@@ -10,6 +10,7 @@
 
   <meta name="description" content="मानस मनुज (लेखक एवं सनातन शोधकर्ता) के सभी साहित्यिक लेख — सनातन दर्शन, पौराणिक साहित्य, प्राचीन भारतीय विज्ञान, संस्कृति और समकालीन चिंतन।" />
   <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://manasmanuj.in/articles/" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,12 +112,7 @@
       font-weight: 700;
       text-decoration: none;
       align-self: flex-start;
-      background: none;
-      border: none;
-      padding: 0;
-      font-family: inherit;
       font-size: 0.95rem;
-      cursor: pointer;
     }
     .article-read-link:hover {
       text-decoration: underline;
@@ -126,25 +122,6 @@
       padding: 2rem 1rem;
       color: var(--text-muted, #5c4b43);
       grid-column: 1 / -1;
-    }
-    /* एडमिन पैनल से लिखे नए लेख पढ़ने के लिए रीडर व्यू */
-    .article-reader-box {
-      max-width: 820px;
-      margin: 0 auto 2rem;
-      padding: 1.8rem 1.5rem;
-      display: none;
-    }
-    .reader-body {
-      margin-top: 1.2rem;
-      line-height: 1.85;
-      font-size: 1.04rem;
-      color: var(--text-dark, #2d1e17);
-      white-space: pre-line;
-    }
-    .reader-back-btn {
-      margin-bottom: 1rem;
-      display: inline-block;
-      cursor: pointer;
     }
   </style>
 </head>
@@ -196,18 +173,6 @@
 
   <!-- मुख्य लेख सेक्शन -->
   <section style="padding-top: 1.2rem;">
-    <!-- इन-पेज रीडर (एडमिन पैनल से लिखे गए नए लेखों के लिए) -->
-    <article class="card article-reader-box" id="articleReader">
-      <button type="button" class="btn btn-outline reader-back-btn" onclick="closeReader()" data-hi="← सभी लेखों पर लौटें" data-en="← Back to All Articles">← सभी लेखों पर लौटें</button>
-      <div class="article-meta-row">
-        <span class="book-badge" id="readerCategory" style="margin:0;"></span>
-        <span class="article-read-time" id="readerTime"></span>
-      </div>
-      <h2 id="readerTitle" style="margin:0.5rem 0 0.8rem; line-height:1.4;"></h2>
-      <div class="reader-body" id="readerBody"></div>
-    </article>
-
-    <!-- खोज, श्रेणी फ़िल्टर और लेखों की सूची -->
     <div id="articlesListWrap">
       <div class="articles-toolbar">
         <div class="article-search-wrap">
@@ -268,28 +233,16 @@
         .replace(/"/g, "&quot;");
     }
 
-    function openArticle(idx) {
-      const art = ARTICLES_LIST[idx];
-      if (!art) return;
-
+    function getArticleUrl(art, idx) {
       if (art.legacyFile && art.legacyFile.trim()) {
-        window.location.href = art.legacyFile.trim();
-        return;
+        return art.legacyFile.trim();
       }
-
-      document.getElementById("readerCategory").textContent = art.category || "साहित्यिक चिंतन";
-      document.getElementById("readerTime").textContent = art.readTime ? `पठन समय: ${art.readTime}` : "";
-      document.getElementById("readerTitle").textContent = art.title || "";
-      document.getElementById("readerBody").textContent = art.body || art.excerpt || "";
-
-      document.getElementById("articlesListWrap").style.display = "none";
-      document.getElementById("articleReader").style.display = "block";
-      document.getElementById("articleReader").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function closeReader() {
-      document.getElementById("articleReader").style.display = "none";
-      document.getElementById("articlesListWrap").style.display = "block";
+      const clean = String(art.slug || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return clean ? `${clean}.html` : `article-${idx + 1}.html`;
     }
 
     function renderArticles() {
@@ -316,14 +269,7 @@
       }
 
       grid.innerHTML = filtered.map(({ art, idx }) => {
-        const isLegacy = art.legacyFile && art.legacyFile.trim();
-        const titleHtml = isLegacy
-          ? `<a href="${escapeHtml(art.legacyFile.trim())}">${escapeHtml(art.title)}</a>`
-          : `<a href="javascript:void(0)" onclick="openArticle(${idx})">${escapeHtml(art.title)}</a>`;
-        const linkHtml = isLegacy
-          ? `<a href="${escapeHtml(art.legacyFile.trim())}" class="article-read-link">पूरा लेख पढ़ें →</a>`
-          : `<button type="button" class="article-read-link" onclick="openArticle(${idx})">पूरा लेख पढ़ें →</button>`;
-
+        const articleUrl = escapeHtml(getArticleUrl(art, idx));
         return `
           <article class="card article-archive-card">
             <div>
@@ -331,10 +277,10 @@
                 <span class="book-badge" style="margin:0;">${escapeHtml(art.category || "साहित्यिक चिंतन")}</span>
                 ${art.readTime ? `<span class="article-read-time">पठन समय: ${escapeHtml(art.readTime)}</span>` : ""}
               </div>
-              <h3>${titleHtml}</h3>
+              <h3><a href="${articleUrl}">${escapeHtml(art.title)}</a></h3>
               <p class="article-excerpt">${escapeHtml(art.excerpt || "")}</p>
             </div>
-            ${linkHtml}
+            <a href="${articleUrl}" class="article-read-link">पूरा लेख पढ़ें →</a>
           </article>
         `;
       }).join("");

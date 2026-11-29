@@ -62,6 +62,7 @@ collections:
             summary: "{{fields.title}}"
             fields:
               - { label: "लेख का शीर्षक (Title)", name: "title", widget: "string" }
+              - { label: "वेब पेज लिंक नाम (SEO Slug — नए लेख के लिए)", name: "slug", widget: "string", required: false, hint: "केवल अंग्रेज़ी छोटे अक्षर और डैश (-) लिखें, जैसे: vedic-vigyan-aur-aaj (इसी नाम से Google के लिए अलग पेज बनेगा)" }
               - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["साहित्यिक चिंतन", "भारतीय ज्ञान परंपरा", "समकालीन चिंतन", "सनातन दर्शन", "विविध"], default: "साहित्यिक चिंतन" }
               - { label: "पठन समय (उदा. 4 मिनट)", name: "readTime", widget: "string", default: "4 मिनट" }
               - { label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)", name: "excerpt", widget: "text" }

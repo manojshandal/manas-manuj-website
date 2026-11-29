@@ -13,10 +13,12 @@
   <meta name="keywords" content="मानस मनुज, Manas Manuj, Author and Researcher, सनातन शोधकर्ता, शिवशक्ति त्रिदेव गाथा, सनातन गौरव गाथा, पौराणिक साहित्य, वैदिक विज्ञान, हिंदी साहित्य" />
   <meta name="author" content="मानस मनुज (मनोज कुमार)" />
   <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://manasmanuj.in/" />
   <meta property="og:title" content="मानस मनुज • लेखक एवं शोधकर्ता | सनातन दर्शन एवं पौराणिक साहित्य" />
   <meta property="og:description" content="सनातन दर्शन, पौराणिक साहित्य, वैदिक विज्ञान एवं भारतीय ज्ञान परंपरा पर आधारित पुस्तकों, शोध और लेखों का आधिकारिक मंच।" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://manasmanuj.in/" />
+  <meta property="og:image" content="https://manasmanuj.in/images/author.jpg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1069,6 +1071,18 @@
       return Object.entries(item).some(([k, val]) => val === true && !/draft|hide|hidden|disable|approved/i.test(k));
     }
 
+    function getHomeArticleUrl(art, origIdx) {
+      if (art.legacyFile && art.legacyFile.trim()) {
+        return `articles/${art.legacyFile.trim()}`;
+      }
+      const clean = String(art.slug || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return clean ? `articles/${clean}.html` : `articles/article-${origIdx + 1}.html`;
+    }
+
     function getHomeEmbedInfo(rawUrl, fallbackPlatform) {
       if (!rawUrl || !rawUrl.trim()) return null;
       const url = rawUrl.trim();
@@ -1350,32 +1364,32 @@
         }
       } catch (err) {}
 
-      // 2. होम पेज लेख लोड करें
+      // 2. होम पेज लेख लोड करें (नए लेखों के लिए सीधे SEO HTML पेज का लिंक)
       try {
         const res = await fetch(`data/articles.json?v=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
         const allArticles = Array.isArray(data.items)
-          ? data.items.filter((a) => a && a.title && a.title.trim())
+          ? data.items
+              .map((art, origIdx) => ({ art, origIdx }))
+              .filter(({ art }) => art && art.title && art.title.trim())
           : [];
-        const featuredArticles = allArticles.filter(isShownOnHome);
+        const featuredArticles = allArticles.filter(({ art }) => isShownOnHome(art));
         const listToShow = featuredArticles.length > 0 ? featuredArticles : allArticles.slice(0, 3);
 
         if (listToShow.length > 0) {
-          HOME_ARTICLES = listToShow;
+          HOME_ARTICLES = listToShow.map(({ art }) => art);
           const grid = document.getElementById("homeArticlesGrid");
-          grid.innerHTML = HOME_ARTICLES.map((art, idx) => {
-            const isLegacy = art.legacyFile && art.legacyFile.trim();
-            const href = isLegacy ? `articles/${art.legacyFile.trim()}` : "javascript:void(0)";
-            const clickAttr = isLegacy ? "" : `onclick="openHomeArticleModal(${idx})"`;
+          grid.innerHTML = listToShow.map(({ art, origIdx }) => {
+            const href = getHomeArticleUrl(art, origIdx);
 
             return `
               <div class="card">
                 <span class="book-badge">${escapeHomeHtml(art.category || "साहित्यिक चिंतन")}</span>
                 <h3>
-                  <a href="${escapeHomeHtml(href)}" ${clickAttr}>${escapeHomeHtml(art.title)}</a>
+                  <a href="${escapeHomeHtml(href)}">${escapeHomeHtml(art.title)}</a>
                 </h3>
                 <p style="margin:0.6rem 0 1rem; color:var(--text-muted);">${escapeHomeHtml(art.excerpt || "")}</p>
-                <a href="${escapeHomeHtml(href)}" ${clickAttr} style="color:var(--maroon); font-weight:700;">पूरा लेख पढ़ें →</a>
+                <a href="${escapeHomeHtml(href)}" style="color:var(--maroon); font-weight:700;">पूरा लेख पढ़ें →</a>
               </div>
             `;
           }).join("");
