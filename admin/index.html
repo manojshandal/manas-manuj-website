@@ -298,6 +298,7 @@
       font-weight: 600 !important;
     }
 
+    /* --- नीचे बाईं ओर वेबसाइट वापसी बटन --- */
     .mm-home-fab {
       position: fixed;
       bottom: 14px;
@@ -307,18 +308,162 @@
       color: var(--mm-gold-light);
       border: 1.5px solid var(--mm-gold);
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.82rem;
+      padding: 8px 13px;
+      font-size: 0.8rem;
       font-weight: 600;
       text-decoration: none;
       box-shadow: 0 4px 14px rgba(72, 12, 16, 0.28);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .mm-home-fab:hover {
       background: var(--mm-maroon-dark);
+    }
+
+    /* --- नीचे दाईं ओर एनालिटिक्स एवं SEO शॉर्टकट बटन व कार्ड --- */
+    .mm-analytics-fab {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 9999;
+      background: var(--mm-saffron);
+      color: #ffffff;
+      border: 1.5px solid var(--mm-gold-light);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(184, 85, 12, 0.34);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .mm-analytics-fab:hover {
+      background: var(--mm-saffron-hover);
+      transform: translateY(-1px);
+    }
+
+    .mm-analytics-card {
+      position: fixed;
+      bottom: 60px;
+      right: 14px;
+      left: 14px;
+      max-width: 390px;
+      margin-left: auto;
+      z-index: 10000;
+      background: var(--mm-card);
+      border: 2px solid var(--mm-gold);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 14px 36px rgba(44, 30, 24, 0.28);
+      display: none;
+    }
+
+    .mm-analytics-card.open {
+      display: block;
+    }
+
+    .mm-ac-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid var(--mm-border);
+    }
+
+    .mm-ac-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--mm-maroon);
+      margin: 0;
+    }
+
+    .mm-ac-close {
+      background: var(--mm-soft);
+      color: var(--mm-maroon);
+      border: 1px solid var(--mm-border);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mm-ac-meta {
+      background: var(--mm-soft);
+      border: 1px solid var(--mm-border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      color: var(--mm-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .mm-ac-meta strong {
+      color: var(--mm-maroon);
+    }
+
+    .mm-ac-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mm-ac-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--mm-border);
+      text-decoration: none;
+      color: var(--mm-text);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .mm-ac-link:hover {
+      border-color: var(--mm-saffron);
+      background: #FFF9EE;
+    }
+
+    .mm-ac-link-title {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--mm-maroon);
+    }
+
+    .mm-ac-link-sub {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--mm-muted);
+      margin-top: 1px;
+    }
+
+    .mm-ac-arrow {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--mm-saffron);
+      flex-shrink: 0;
     }
 
     @media (max-width: 850px) {
@@ -373,7 +518,89 @@
   </style>
 </head>
 <body>
-  <a href="../index.html" class="mm-home-fab" title="मुख्य वेबसाइट पर लौटें">← मानस मनुज वेबसाइट</a>
+  <a href="../index.html" class="mm-home-fab" title="मुख्य वेबसाइट पर लौटें">← मुख्य वेबसाइट</a>
+
+  <button type="button" id="mmAnalyticsToggle" class="mm-analytics-fab" aria-expanded="false" aria-controls="mmAnalyticsCard">
+    📊 एनालिटिक्स
+  </button>
+
+  <aside id="mmAnalyticsCard" class="mm-analytics-card" aria-label="साइट एनालिटिक्स एवं SEO शॉर्टकट">
+    <div class="mm-ac-header">
+      <h3 class="mm-ac-title">📊 एनालिटिक्स एवं SEO केंद्र</h3>
+      <button type="button" id="mmAnalyticsClose" class="mm-ac-close" title="बंद करें">✕</button>
+    </div>
+
+    <div class="mm-ac-meta">
+      <span>डोमेन: <strong>manasmanuj.in</strong></span>
+      <span>GA4: <strong>G-LQLTQRS0X0</strong></span>
+    </div>
+
+    <div class="mm-ac-links">
+      <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer" class="mm-ac-link">
+        <div>
+          <span class="mm-ac-link-title">Google Analytics 4 (लाइव रिपोर्ट)</span>
+          <span class="mm-ac-link-sub">रोज़ाना पाठक संख्या, रियलटाइम विज़िटर व लोकप्रिय पेज</span>
+        </div>
+        <span class="mm-ac-arrow">↗</span>
+      </a>
+
+      <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" class="mm-ac-link">
+        <div>
+          <span class="mm-ac-link-title">Google Search Console</span>
+          <span class="mm-ac-link-sub">Google इंडेक्सिंग, सर्च कीवर्ड और Sitemap स्थिति</span>
+        </div>
+        <span class="mm-ac-arrow">↗</span>
+      </a>
+
+      <a href="../sitemap.xml" target="_blank" rel="noopener noreferrer" class="mm-ac-link">
+        <div>
+          <span class="mm-ac-link-title">लाइव Sitemap.xml जाँचें</span>
+          <span class="mm-ac-link-sub">ऑटो-जनरेट हुए सभी लेखों व पेजों के लिंक देखें</span>
+        </div>
+        <span class="mm-ac-arrow">↗</span>
+      </a>
+
+      <a href="https://app.netlify.com/" target="_blank" rel="noopener noreferrer" class="mm-ac-link">
+        <div>
+          <span class="mm-ac-link-title">Netlify होस्टिंग डैशबोर्ड</span>
+          <span class="mm-ac-link-sub">मासिक क्रेडिट (300/माह) और बिल्ड लॉग जाँचें</span>
+        </div>
+        <span class="mm-ac-arrow">↗</span>
+      </a>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById("mmAnalyticsToggle");
+      var closeBtn = document.getElementById("mmAnalyticsClose");
+      var card = document.getElementById("mmAnalyticsCard");
+
+      if (!toggleBtn || !card) return;
+
+      function setOpen(isOpen) {
+        card.classList.toggle("open", isOpen);
+        toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      }
+
+      toggleBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        setOpen(!card.classList.contains("open"));
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener("click", function () {
+          setOpen(false);
+        });
+      }
+
+      document.addEventListener("click", function (e) {
+        if (card.classList.contains("open") && !card.contains(e.target) && e.target !== toggleBtn) {
+          setOpen(false);
+        }
+      });
+    })();
+  </script>
 
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
 </body>
