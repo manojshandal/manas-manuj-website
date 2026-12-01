@@ -68,7 +68,7 @@
     .articles-archive-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 1.3rem;
+      gap: 1.35rem;
     }
     .article-archive-card {
       display: flex;
@@ -84,7 +84,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.55rem;
       flex-wrap: wrap;
     }
     .article-read-time {
@@ -153,8 +153,8 @@
           <li><a href="index.html" class="active" data-hi="लेख" data-en="Articles">लेख</a></li>
           <li><a href="../videos/index.html" data-hi="वीडियो" data-en="Videos">वीडियो</a></li>
           <li><a href="../podcast/index.html" data-hi="पॉडकास्ट" data-en="Podcast">पॉडकास्ट</a></li>
-          <li><a href="../index.html#consultation" data-hi="परामर्श" data-en="Consultation">परामर्श</a></li>
-          <li><a href="../index.html#contact" class="nav-contact-btn" data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</a></li>
+          <li><a href="../reviews/index.html" data-hi="समीक्षाएँ" data-en="Reviews">समीक्षाएँ</a></li>
+          <li><a href="../contact/index.html" class="nav-contact-btn" data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</a></li>
         </ul>
       </nav>
     </div>
@@ -180,7 +180,9 @@
             type="search"
             id="articleSearch"
             class="article-search-input"
-            placeholder="लेख खोजें (उदा. काव्य, विज्ञान, संस्कृति) / Search articles..."
+            placeholder="लेख खोजें (उदा. काव्य, विज्ञान, संस्कृति)..."
+            data-placeholder-hi="लेख खोजें (उदा. काव्य, विज्ञान, संस्कृति)..."
+            data-placeholder-en="Search articles (e.g., poetry, science, culture)..."
             oninput="renderArticles()"
           />
         </div>
@@ -213,6 +215,10 @@
       <a href="https://www.threads.com/@manasmanuj" target="_blank" rel="noopener noreferrer">Threads</a>
     </div>
     <div class="footer-links" style="margin-top:0.5rem;">
+      <a href="../reviews/index.html" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
+      <a href="../contact/index.html" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
+    </div>
+    <div class="footer-links" style="margin-top:0.4rem;">
       <a href="../legal/privacy-policy.html" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
       <a href="../legal/terms.html" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
       <a href="../legal/disclaimer.html" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
@@ -240,9 +246,20 @@
       const clean = String(art.slug || "")
         .toLowerCase()
         .trim()
+        .replace(/\.html$/i, "")
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
       return clean ? `${clean}.html` : `article-${idx + 1}.html`;
+    }
+
+    function getArticleCoverPath(rawPath) {
+      if (typeof normalizeSiteMediaPath === "function") {
+        return normalizeSiteMediaPath(rawPath, "../");
+      }
+      const p = String(rawPath || "").trim();
+      if (!p) return "";
+      if (/^(https?:\/\/|data:|\/)/i.test(p)) return p;
+      return `../${p.replace(/^\.\//, "")}`;
     }
 
     function renderArticles() {
@@ -252,6 +269,7 @@
       const filtered = ARTICLES_LIST
         .map((art, idx) => ({ art, idx }))
         .filter(({ art }) => {
+          if (!art || !art.title || !art.title.trim()) return false;
           const matchesCat = activeArticleCategory === "all" || art.category === activeArticleCategory;
           if (!matchesCat) return false;
           if (!query) return true;
@@ -262,28 +280,42 @@
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="card no-results-box">
-            <p style="margin:0;">इस श्रेणी या खोज शब्द से जुड़ा कोई लेख अभी उपलब्ध नहीं है। शीघ्र नए लेख जोड़े जाएँगे।</p>
+            <p style="margin:0;" data-hi="इस श्रेणी या खोज शब्द से जुड़ा कोई लेख अभी उपलब्ध नहीं है। शीघ्र नए लेख जोड़े जाएँगे।" data-en="No articles found for this category or search term yet. New articles will be added soon.">इस श्रेणी या खोज शब्द से जुड़ा कोई लेख अभी उपलब्ध नहीं है। शीघ्र नए लेख जोड़े जाएँगे।</p>
           </div>
         `;
+        if (typeof applySavedLanguage === "function") applySavedLanguage();
         return;
       }
 
       grid.innerHTML = filtered.map(({ art, idx }) => {
         const articleUrl = escapeHtml(getArticleUrl(art, idx));
+        const coverUrl = getArticleCoverPath(art.cover_image);
+        const coverHtml = coverUrl
+          ? `
+            <a href="${articleUrl}" class="article-card-cover">
+              <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(art.title)}" loading="lazy" />
+              ${art.is_series ? '<span class="article-series-pill" data-hi="श्रृंखला लेख" data-en="Series">श्रृंखला लेख</span>' : ""}
+            </a>
+          `
+          : "";
+
         return `
           <article class="card article-archive-card">
             <div>
+              ${coverHtml}
               <div class="article-meta-row">
                 <span class="book-badge" style="margin:0;">${escapeHtml(art.category || "साहित्यिक चिंतन")}</span>
-                ${art.readTime ? `<span class="article-read-time">पठन समय: ${escapeHtml(art.readTime)}</span>` : ""}
+                ${art.readTime ? `<span class="article-read-time">${escapeHtml(art.readTime)}</span>` : ""}
               </div>
               <h3><a href="${articleUrl}">${escapeHtml(art.title)}</a></h3>
               <p class="article-excerpt">${escapeHtml(art.excerpt || "")}</p>
             </div>
-            <a href="${articleUrl}" class="article-read-link">पूरा लेख पढ़ें →</a>
+            <a href="${articleUrl}" class="article-read-link" data-hi="पूरा लेख पढ़ें →" data-en="Read Full Article →">पूरा लेख पढ़ें →</a>
           </article>
         `;
       }).join("");
+
+      if (typeof applySavedLanguage === "function") applySavedLanguage();
     }
 
     function filterArticles(category, btnEl) {

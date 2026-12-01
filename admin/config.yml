@@ -62,14 +62,31 @@ collections:
           - label: "लेखों की सूची"
             name: "items"
             widget: "list"
-            summary: "{{fields.title}}"
+            summary: "{{fields.title}} ({{fields.category}})"
             fields:
               - { label: "लेख का शीर्षक (Title)", name: "title", widget: "string" }
               - { label: "वेब पेज लिंक नाम (SEO Slug — नए लेख के लिए)", name: "slug", widget: "string", required: false, hint: "केवल अंग्रेज़ी छोटे अक्षर और डैश (-) लिखें, जैसे: vedic-vigyan-aur-aaj (इसी नाम से Google के लिए अलग पेज बनेगा)" }
               - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["साहित्यिक चिंतन", "भारतीय ज्ञान परंपरा", "समकालीन चिंतन", "सनातन दर्शन", "विविध"], default: "साहित्यिक चिंतन" }
               - { label: "पठन समय (उदा. 4 मिनट)", name: "readTime", widget: "string", default: "4 मिनट" }
+              - { label: "मुख्य कवर फ़ोटो (Cover Image — 16:9 लैंडस्केप)", name: "cover_image", widget: "image", required: false, hint: "लेख के सबसे ऊपर, होम पेज कार्ड और WhatsApp/Facebook शेयरिंग में यही फ़ोटो दिखेगी (150–300 KB JPG/WebP)" }
               - { label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)", name: "excerpt", widget: "text" }
-              - { label: "पूरा लेख यहाँ लिखें (नए लेख के लिए)", name: "body", widget: "markdown", required: false }
+              - { label: "पूरा लेख यहाँ लिखें (नए लेख के लिए)", name: "body", widget: "markdown", required: false, hint: "बीच में फ़ोटो जोड़ने के लिए '+' पर क्लिक करें। श्लोक, दोहा या चौपाई को Quote (>) में लिखें ताकि अंग्रेज़ी मोड में भी वे मूल देवनागरी में सुरक्षित रहें।" }
+              - { label: "क्या यह संपूर्ण कविता / छंद रचना है? (मूल देवनागरी सुरक्षित रखें)", name: "is_poetry", widget: "boolean", default: false, hint: "ON करने पर पूरी रचना पर 'notranslate' लागू रहेगा ताकि कोई भी अनुवादक इसके छंद और लय को न बिगाड़े" }
+              - label: "संबंधित पुस्तक प्रमोशन कार्ड (Book CTA)"
+                name: "related_book"
+                widget: "select"
+                options:
+                  - "शिवशक्ति त्रिदेव गाथा — संपूर्ण ग्रंथ"
+                  - "शिवशक्ति त्रिदेव गाथा — सृष्टि खंड"
+                  - "सनातन गौरव गाथा — भाग 1 (ब्रह्मांड, चेतना और संस्कृति)"
+                  - "सनातन गौरव गाथा — भाग 2 (वैदिक विज्ञान, तकनीक और आयुर्वेद)"
+                  - "सनातन गौरव गाथा — भाग 3 (इतिहास, योग और विश्वगुरु भारत)"
+                  - "सनातन गौरव गाथा — संपूर्ण त्रयी"
+                  - "कोई नहीं"
+                default: "शिवशक्ति त्रिदेव गाथा — संपूर्ण ग्रंथ"
+                hint: "चयनित पुस्तक का परिचय कार्ड और खरीदें बटन लेख के अंत में अपने-आप जुड़ जाएगा"
+              - { label: "क्या यह लेख भागों (श्रृंखला) में है?", name: "is_series", widget: "boolean", default: false, hint: "यदि यह लेख भाग 1, भाग 2 आदि श्रृंखला का हिस्सा है तो इसे ON करें" }
+              - { label: "पिछले भाग का SEO Slug या शीर्षक (भाग 2, 3... के लिए)", name: "prev_article", widget: "string", required: false, hint: "भाग-1 में इसे खाली छोड़ें। भाग-2 में भाग-1 का SEO Slug (जैसे: mahashunya-bhag-1) या सटीक शीर्षक लिखें — दोनों भाग अपने-आप जुड़ जाएँगे" }
               - { label: "पुराने HTML पेज का नाम (केवल पहले से बने लेखों के लिए)", name: "legacyFile", widget: "string", required: false }
               - { label: "होम पेज पर प्रमुख लेख में दिखाएँ?", name: "featured", widget: "boolean", default: true }
 

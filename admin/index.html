@@ -26,6 +26,7 @@
       --mm-text: #2C1E18;
       --mm-muted: #5C4940;
       --mm-border: rgba(200, 155, 60, 0.45);
+      --mm-sticky-top: 62px;
     }
 
     * {
@@ -38,6 +39,7 @@
       background-color: var(--mm-cream) !important;
       color: var(--mm-text) !important;
       font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      overflow-x: clip;
     }
 
     /* --- मुख्य ब्रांडेड हेडर (महरून + सुनहरा) --- */
@@ -48,6 +50,9 @@
       height: auto !important;
       min-height: 58px !important;
       width: 100% !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 350 !important;
     }
 
     [class*="AppHeaderContent"] {
@@ -65,6 +70,13 @@
       display: flex !important;
       align-items: center !important;
       gap: 6px !important;
+      flex-wrap: wrap !important;
+    }
+
+    [class*="AppHeaderActions"] {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
       flex-wrap: wrap !important;
     }
 
@@ -91,6 +103,30 @@
 
     [class*="AppHeader"] svg {
       color: var(--mm-gold-light) !important;
+    }
+
+    /* --- मुख्य हेडर में एनालिटिक्स बटन --- */
+    .mm-header-analytics-btn {
+      background: var(--mm-saffron) !important;
+      color: #ffffff !important;
+      border: 1.5px solid var(--mm-gold-light) !important;
+      border-radius: 999px !important;
+      padding: 6px 13px !important;
+      font-family: inherit !important;
+      font-size: 0.82rem !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2) !important;
+      transition: background-color 0.2s ease, transform 0.2s ease !important;
+      white-space: nowrap !important;
+    }
+
+    .mm-header-analytics-btn:hover {
+      background: var(--mm-saffron-hover) !important;
+      transform: translateY(-1px) !important;
     }
 
     /* --- मुख्य डैशबोर्ड कंटेनर और कार्ड्स --- */
@@ -143,7 +179,16 @@
       color: var(--mm-text) !important;
     }
 
-    /* --- एडिटर पेज और टूलबार --- */
+    /* --- एडिटर पेज और मुख्य Publish टूलबार --- */
+    [class*="EditorContainer"],
+    [class*="Editor-"],
+    [class*="ControlPaneContainer"],
+    [class*="ControlContainer"],
+    [class*="ObjectControl"],
+    [class*="ListItem"] {
+      overflow: visible !important;
+    }
+
     [class*="EditorContainer"],
     [class*="Editor-"] {
       min-width: 0 !important;
@@ -166,7 +211,7 @@
       gap: 8px !important;
       position: sticky !important;
       top: 0 !important;
-      z-index: 300 !important;
+      z-index: 320 !important;
       box-shadow: 0 4px 12px rgba(107, 20, 26, 0.08) !important;
     }
 
@@ -225,6 +270,65 @@
       letter-spacing: 0.01em !important;
       padding: 4px 10px !important;
       border-radius: 6px 6px 0 0 !important;
+    }
+
+    /* --- स्टिकी मार्कडाउन फ़ॉर्मेटिंग व (+) फ़ोटो टूलबार --- */
+    [class*="EditorControlBar"],
+    [class*="ControlContainer"] [class*="Toolbar-"],
+    [class*="ControlContainer"] [class*="StyledToolbar"],
+    [class*="ControlContainer"] [role="toolbar"] {
+      position: sticky !important;
+      top: var(--mm-sticky-top, 62px) !important;
+      z-index: 260 !important;
+      background: #FFF9EC !important;
+      border: 1.5px solid var(--mm-gold) !important;
+      border-radius: 8px !important;
+      box-shadow: 0 6px 16px rgba(107, 20, 26, 0.14) !important;
+      padding: 4px 6px !important;
+      margin-bottom: 6px !important;
+    }
+
+    /* एडिटर के अंदर अपलोड की गई फ़ोटो की स्पष्ट पहचान और आसान चयन/हटाना */
+    [data-slate-editor="true"] img,
+    [class*="ControlContainer"] [class*="StyledEditorComponent"] img,
+    [class*="VisualEditor"] img {
+      display: block !important;
+      max-width: 100% !important;
+      max-height: 280px !important;
+      width: auto !important;
+      object-fit: contain !important;
+      margin: 10px auto !important;
+      padding: 6px !important;
+      background: #FFF9EE !important;
+      border: 2px dashed var(--mm-saffron) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 4px 12px rgba(107, 20, 26, 0.12) !important;
+    }
+
+    [class*="StyledEditorComponent"],
+    [class*="Shortcode"],
+    [class*="EditorComponent"] {
+      border: 1.5px solid var(--mm-gold) !important;
+      border-radius: 10px !important;
+      background: #FFFDF8 !important;
+      margin: 12px 0 !important;
+      padding: 8px !important;
+    }
+
+    [class*="StyledEditorComponent"]:hover,
+    [class*="EditorComponent"]:hover {
+      border-color: var(--mm-saffron) !important;
+      box-shadow: 0 0 0 3px rgba(217, 107, 22, 0.14) !important;
+    }
+
+    /* इमेज अपलोड बॉक्स (Cover Image आदि) का प्रीव्यू और बटन */
+    [class*="ImageWrapper"],
+    [class*="FileWidget"] img {
+      border: 2px solid var(--mm-gold) !important;
+      border-radius: 10px !important;
+      background: #f8f1e5 !important;
+      max-height: 220px !important;
+      object-fit: contain !important;
     }
 
     /* सामान्य इनपुट बॉक्स (react-select ड्रॉपडाउन के अंदर वाले इनपुट को छोड़कर) */
@@ -321,46 +425,20 @@
       background: var(--mm-maroon-dark);
     }
 
-    /* --- नीचे दाईं ओर एनालिटिक्स एवं SEO शॉर्टकट बटन व कार्ड --- */
-    .mm-analytics-fab {
-      position: fixed;
-      bottom: 12px;
-      right: 12px;
-      z-index: 200;
-      background: var(--mm-saffron);
-      color: #ffffff;
-      border: 1.5px solid var(--mm-gold-light);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(184, 85, 12, 0.3);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .mm-analytics-fab:hover {
-      background: var(--mm-saffron-hover);
-      transform: translateY(-1px);
-    }
-
+    /* --- एनालिटिक्स एवं SEO शॉर्टकट कार्ड (ऊपर दाईं ओर से खुलेगा) --- */
     .mm-analytics-card {
       position: fixed;
-      bottom: 58px;
+      top: 66px;
       right: 12px;
       left: 12px;
       max-width: 390px;
       margin-left: auto;
-      z-index: 250;
+      z-index: 420;
       background: var(--mm-card);
       border: 2px solid var(--mm-gold);
       border-radius: 16px;
       padding: 15px;
-      box-shadow: 0 14px 36px rgba(44, 30, 24, 0.28);
+      box-shadow: 0 14px 36px rgba(44, 30, 24, 0.3);
       display: none;
     }
 
@@ -519,10 +597,6 @@
 <body>
   <a href="../index.html" class="mm-home-fab" title="मुख्य वेबसाइट पर लौटें">← मुख्य वेबसाइट</a>
 
-  <button type="button" id="mmAnalyticsToggle" class="mm-analytics-fab" aria-expanded="false" aria-controls="mmAnalyticsCard">
-    📊 एनालिटिक्स
-  </button>
-
   <aside id="mmAnalyticsCard" class="mm-analytics-card" aria-label="साइट एनालिटिक्स एवं SEO शॉर्टकट">
     <div class="mm-ac-header">
       <h3 class="mm-ac-title">📊 एनालिटिक्स एवं SEO केंद्र</h3>
@@ -571,21 +645,65 @@
 
   <script>
     (function () {
-      var toggleBtn = document.getElementById("mmAnalyticsToggle");
       var closeBtn = document.getElementById("mmAnalyticsClose");
       var card = document.getElementById("mmAnalyticsCard");
-
-      if (!toggleBtn || !card) return;
+      if (!card) return;
 
       function setOpen(isOpen) {
         card.classList.toggle("open", isOpen);
-        toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        var btn = document.getElementById("mmAnalyticsToggle");
+        if (btn) {
+          btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        }
       }
 
-      toggleBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        setOpen(!card.classList.contains("open"));
-      });
+      function createAnalyticsButton() {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "mmAnalyticsToggle";
+        btn.className = "mm-header-analytics-btn";
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-controls", "mmAnalyticsCard");
+        btn.textContent = "📊 एनालिटिक्स";
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          setOpen(!card.classList.contains("open"));
+        });
+        return btn;
+      }
+
+      // मुख्य महरून हेडर में दाईं ओर 📊 एनालिटिक्स बटन जोड़ना
+      function mountHeaderAnalyticsBtn() {
+        var headerActions = document.querySelector('[class*="AppHeaderActions"]');
+        var headerContent = document.querySelector('[class*="AppHeaderContent"]');
+        var target = headerActions || headerContent;
+        if (target && !document.getElementById("mmAnalyticsToggle")) {
+          var btn = createAnalyticsButton();
+          if (headerActions) {
+            headerActions.insertBefore(btn, headerActions.firstChild);
+          } else {
+            headerContent.appendChild(btn);
+          }
+        }
+
+        // मुख्य हेडर की ऊँचाई के अनुसार कार्ड की ऊपर से दूरी सेट करें
+        var appHeader = document.querySelector('[class*="AppHeader-"]');
+        if (appHeader) {
+          var h = Math.ceil(appHeader.getBoundingClientRect().height) + 8;
+          card.style.top = h + "px";
+        }
+      }
+
+      // एडिटर के Publish टूलबार की असली ऊँचाई के हिसाब से स्टिकी फ़ॉर्मेटिंग बार सेट करना
+      function syncStickyToolbarOffset() {
+        var topToolbar = document.querySelector('[class*="ToolbarContainer"]');
+        if (topToolbar) {
+          var rect = topToolbar.getBoundingClientRect();
+          if (rect.height > 20) {
+            document.documentElement.style.setProperty("--mm-sticky-top", Math.ceil(rect.height) + 4 + "px");
+          }
+        }
+      }
 
       if (closeBtn) {
         closeBtn.addEventListener("click", function () {
@@ -594,9 +712,25 @@
       }
 
       document.addEventListener("click", function (e) {
-        if (card.classList.contains("open") && !card.contains(e.target) && e.target !== toggleBtn) {
+        var btn = document.getElementById("mmAnalyticsToggle");
+        if (card.classList.contains("open") && !card.contains(e.target) && e.target !== btn) {
           setOpen(false);
         }
+      });
+
+      var observer = new MutationObserver(function () {
+        mountHeaderAnalyticsBtn();
+        syncStickyToolbarOffset();
+      });
+
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("resize", function () {
+        mountHeaderAnalyticsBtn();
+        syncStickyToolbarOffset();
+      });
+      window.addEventListener("load", function () {
+        mountHeaderAnalyticsBtn();
+        syncStickyToolbarOffset();
       });
     })();
   </script>

@@ -895,3 +895,342 @@ footer {
   object-fit: contain;
   border-radius: 4px 7px 7px 4px !important;
 }
+
+/* =========================================
+   साहित्यिक लेख: कवर फ़ोटो, विजुअल्स,
+   श्लोक सुरक्षा, सीरीज़ लिंकिंग एवं पुस्तक CTA
+   ========================================= */
+
+/* होम पेज व आर्टिकल्स पेज कार्ड कवर फ़ोटो */
+.home-article-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.home-article-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(107, 20, 26, 0.12);
+}
+
+.home-article-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+
+.home-article-time {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.home-article-read-link {
+  color: var(--maroon);
+  font-weight: 700;
+  align-self: flex-start;
+  font-size: 0.95rem;
+}
+
+.home-article-read-link:hover {
+  text-decoration: underline;
+}
+
+.article-card-cover {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-gold);
+  margin-bottom: 0.95rem;
+  background: linear-gradient(135deg, var(--cream-soft), #FFF8EA);
+}
+
+.article-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.article-card-cover:hover img {
+  transform: scale(1.03);
+}
+
+.article-series-pill {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  background: rgba(107, 20, 26, 0.9);
+  color: var(--gold-light);
+  border: 1px solid var(--gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+/* लेख पेज की मुख्य कवर फ़ोटो */
+.article-cover-figure {
+  margin: 0 0 1.65rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  box-shadow: 0 10px 24px rgba(107, 20, 26, 0.12);
+  background: var(--cream-soft);
+}
+
+.article-cover-figure img {
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: cover;
+  display: block;
+}
+
+/* लेख के बीच के विजुअल्स व कैप्शन */
+.article-visual-figure {
+  margin: 1.75rem auto;
+  padding: 0.65rem;
+  background: var(--cream-bg);
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(107, 20, 26, 0.08);
+  text-align: center;
+}
+
+.article-visual-figure img {
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+  margin: 0 auto;
+  background: #f8f1e5;
+}
+
+.article-visual-caption {
+  margin-top: 0.65rem;
+  padding: 0 0.4rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.55;
+}
+
+/* लेख बॉडी, शीर्षक, सूची व लिंक */
+.article-body h2 {
+  font-size: clamp(1.32rem, 2.5vw, 1.62rem);
+  margin: 1.7rem 0 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1.5px solid var(--border-gold);
+  line-height: 1.38;
+}
+
+.article-body h3 {
+  font-size: 1.2rem;
+  margin: 1.4rem 0 0.6rem;
+  padding-bottom: 0;
+  border-bottom: none;
+  line-height: 1.4;
+}
+
+.article-list {
+  margin: 0.85rem 0 1.25rem 1.45rem;
+  line-height: 1.82;
+}
+
+.article-list li {
+  margin-bottom: 0.45rem;
+}
+
+.article-inline-link {
+  color: var(--maroon);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-inline-link:hover {
+  color: var(--saffron);
+}
+
+.article-hr {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 1.8rem 0;
+}
+
+/* श्लोक, मंत्र, दोहा-चौपाई (Quote) और संपूर्ण काव्य रचना फ़्रेम */
+.article-verse-box {
+  margin: 1.5rem 0;
+  padding: 1.25rem 1.4rem;
+  background: linear-gradient(135deg, #FFF8EA, var(--cream-soft));
+  border: 1px solid var(--gold);
+  border-left: 5px solid var(--maroon);
+  border-radius: 10px;
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--maroon-dark);
+  line-height: 1.95;
+  text-align: center;
+}
+
+.poetry-lang-note {
+  background: rgba(217, 107, 22, 0.08);
+  border: 1px solid var(--border-gold);
+  border-left: 4px solid var(--saffron);
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1.3rem;
+  font-size: 0.9rem;
+  color: var(--maroon);
+  font-weight: 600;
+}
+
+.article-poetry-body p {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 1.12rem;
+  line-height: 2;
+  text-align: center;
+}
+
+/* दो-तरफ़ा श्रृंखला (पिछला / अगला भाग) नेविगेशन */
+.article-series-nav {
+  margin-top: 2.2rem;
+  padding-top: 1.4rem;
+  border-top: 2px dashed var(--border-gold);
+}
+
+.series-nav-heading {
+  text-align: center;
+  font-family: 'Noto Serif Devanagari', serif;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--maroon);
+  margin-bottom: 1rem;
+}
+
+.series-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.series-nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.15rem;
+  background: var(--cream-bg);
+  border: 1.5px solid var(--border-gold);
+  border-radius: 10px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.series-nav-card:hover {
+  border-color: var(--saffron);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(107, 20, 26, 0.1);
+}
+
+.series-nav-next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.series-nav-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--saffron);
+}
+
+.series-nav-title {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 0.98rem;
+  color: var(--maroon);
+  line-height: 1.4;
+}
+
+/* लेख के अंत में ऑटोमैटिक पुस्तक प्रमोशन (Book CTA) कार्ड */
+.article-book-cta {
+  margin-top: 2.2rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #FFF7E6, var(--cream-soft));
+  border: 1.5px solid var(--gold);
+  border-left: 5px solid var(--maroon);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.article-book-cta-cover img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid var(--gold);
+  box-shadow: 0 8px 18px rgba(44, 30, 24, 0.22);
+  display: block;
+}
+
+.article-book-cta-content p {
+  text-align: left;
+}
+
+.article-book-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ब्राउज़र / Google Translate सक्रिय होने पर अंग्रेज़ी ब्रैकेट शब्दों का ऑटो-हाइड */
+html.page-auto-translated .en-bracket-term,
+html.translated-ltr .en-bracket-term,
+html.translated-rtl .en-bracket-term {
+  display: none !important;
+}
+
+@media (max-width: 680px) {
+  .series-nav-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .series-nav-spacer {
+    display: none;
+  }
+
+  .series-nav-next {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .article-book-cta {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .article-book-cta-cover {
+    max-width: 155px;
+    margin: 0 auto;
+  }
+
+  .article-book-cta-content p {
+    text-align: center;
+  }
+
+  .article-book-cta-actions {
+    justify-content: center;
+  }
+}
