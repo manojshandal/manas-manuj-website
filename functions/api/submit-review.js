@@ -184,9 +184,9 @@ export async function onRequest(context) {
     const updatedJson =
       JSON.stringify({ items: [newReview, ...existingItems] }, null, 2) + "\n";
 
-    // 3. अपडेटेड reviews.json को GitHub में सेव करें
+    // 3. अपडेटेड reviews.json को GitHub में सेव करें (ताकि नई फ़ोटो एडमिन प्रीव्यू में दिखे)
     const putBody = {
-      message: `New pending reader review from ${name} [skip ci]`,
+      message: `New pending reader review from ${name}`,
       content: encodeUtf8Base64(updatedJson),
       branch
     };
