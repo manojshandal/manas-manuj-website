@@ -1,6 +1,9 @@
 backend:
-  name: git-gateway
+  name: github
+  repo: manojshandal/manas-manuj-website
   branch: main
+  base_url: https://manasmanuj.in
+  auth_endpoint: api/auth
 
 site_url: https://manasmanuj.in
 display_url: https://manasmanuj.in
