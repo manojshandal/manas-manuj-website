@@ -1,15 +1,15 @@
 {
   "items": [
     {
-      "approved": false,
-      "featured": false,
-      "name": "Manoj Kumar",
-      "city": "Chandigarh",
-      "book": "सनातन गौरव गाथा",
-      "rating": "5",
       "message": "आपकी सनातन गौरव गाथा नामक पुस्तक कब तक लांच होने वाली है",
+      "book": "सनातन गौरव गाथा",
+      "city": "Chandigarh",
+      "name": "Manoj Kumar",
+      "featured": true,
+      "date": "1 दिसंबर 2026",
       "photo": "/images/uploads/review-1796113307064-sp84w.jpg",
-      "date": "1 दिसंबर 2026"
+      "approved": true,
+      "rating": "5"
     }
   ]
 }
