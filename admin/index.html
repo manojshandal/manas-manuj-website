@@ -109,12 +109,13 @@
     /* --- ऊपर दाईं ओर यूज़र प्रोफ़ाइल आइकन पर मानस मनुज लोगो --- */
     [class*="AvatarDropdownButton"],
     button.mm-avatar-logo-btn {
-      width: 38px !important;
-      height: 38px !important;
-      min-width: 38px !important;
+      position: relative !important;
+      width: 40px !important;
+      height: 40px !important;
+      min-width: 40px !important;
       padding: 0 !important;
       border-radius: 50% !important;
-      background: #430C10 url("../images/logo.png") center/cover no-repeat !important;
+      background: #430C10 !important;
       border: 1.5px solid var(--mm-gold) !important;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
       overflow: hidden !important;
@@ -130,11 +131,23 @@
       transform: scale(1.04) !important;
     }
 
-    [class*="AvatarDropdownButton"] svg,
-    [class*="AvatarDropdownButton"] img,
-    button.mm-avatar-logo-btn svg,
-    button.mm-avatar-logo-btn img {
+    /* अंदर का डिफ़ॉल्ट ग्रे गोला और आइकन पूरी तरह छिपाएँ */
+    [class*="AvatarDropdownButton"] > *,
+    button.mm-avatar-logo-btn > * {
       opacity: 0 !important;
+      visibility: hidden !important;
+    }
+
+    /* लोगो को सबसे ऊपर साफ़ दिखाएँ */
+    [class*="AvatarDropdownButton"]::after,
+    button.mm-avatar-logo-btn::after {
+      content: "" !important;
+      position: absolute !important;
+      inset: 0 !important;
+      background: #430C10 url("/images/logo.png") center/cover no-repeat !important;
+      border-radius: 50% !important;
+      z-index: 5 !important;
+      pointer-events: none !important;
     }
 
     /* --- हेडर में कस्टम एनालिटिक्स व वेबसाइट बटन --- */
