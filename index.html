@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>मानस मनुज • लेखक एवं शोधकर्ता | आधिकारिक साहित्यिक वेबसाइट</title>
 
-  <!-- Favicon (ब्राउज़र टैब लोगो) -->
-  <link rel="icon" type="image/jpeg" href="images/author.jpg" />
+  <!-- Favicon (ब्राउज़र टैब एवं होम स्क्रीन लोगो) -->
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="apple-touch-icon" href="images/logo.png" />
+  <meta name="theme-color" content="#5E1419" />
 
   <!-- SEO एवं Google AdSense के लिए मेटा टैग्स -->
   <meta name="description" content="मानस मनुज (लेखक एवं सनातन विषयों के शोधकर्ता) की आधिकारिक वेबसाइट। सनातन दर्शन, पौराणिक साहित्य, वैदिक विज्ञान, शिवशक्ति त्रिदेव गाथा, सनातन गौरव गाथा, लेख, वीडियो और पाठक समीक्षाएँ।" />
@@ -27,6 +29,28 @@
   <link rel="stylesheet" href="css/style.css" />
 
   <style>
+    .brand-title.brand-with-logo {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .brand-logo-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid #C89B3C;
+      background: #430C10;
+      box-shadow: 0 2px 8px rgba(72, 12, 16, 0.22);
+      flex-shrink: 0;
+      display: block;
+    }
+    .brand-text-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
     .brand-name-row {
       display: inline-flex;
       align-items: baseline;
@@ -482,6 +506,11 @@
     }
 
     @media (max-width: 640px) {
+      .brand-logo-img {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+      }
       .video-modal-overlay {
         padding: 0.45rem 0.45rem 3.4rem;
       }
@@ -500,12 +529,15 @@
   <!-- हेडर एवं नेविगेशन मेनू -->
   <header>
     <div class="nav-container">
-      <a href="#home" class="brand-title">
-        <span class="brand-name-row">
-          <span data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</span>
-          <span class="brand-role" data-hi="• लेखक एवं शोधकर्ता" data-en="• Author & Researcher">• लेखक एवं शोधकर्ता</span>
+      <a href="#home" class="brand-title brand-with-logo">
+        <img src="images/logo.png" alt="मानस मनुज लोगो" class="brand-logo-img" />
+        <span class="brand-text-wrap">
+          <span class="brand-name-row">
+            <span data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</span>
+            <span class="brand-role" data-hi="• लेखक एवं शोधकर्ता" data-en="• Author & Researcher">• लेखक एवं शोधकर्ता</span>
+          </span>
+          <span class="brand-sub" data-hi="सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान" data-en="Sanatan Philosophy • Pauranik Literature & Vedic Science">सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान</span>
         </span>
-        <span class="brand-sub" data-hi="सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान" data-en="Sanatan Philosophy • Pauranik Literature & Vedic Science">सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान</span>
       </a>
 
       <div class="lang-switch">

@@ -4,19 +4,14 @@
   "start_url": "/admin/",
   "scope": "/admin/",
   "display": "standalone",
-  "background_color": "#F7F5F0",
+  "background_color": "#5E1419",
   "theme_color": "#5E1419",
   "icons": [
     {
-      "src": "/admin/icon.png",
+      "src": "/images/logo.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/images/author.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
+      "purpose": "any"
     }
   ]
 }

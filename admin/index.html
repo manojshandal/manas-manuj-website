@@ -6,7 +6,8 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="google" content="notranslate" />
   <title>मानस एडिटोरियल स्टूडियो | मानस मनुज</title>
-  <link rel="icon" type="image/jpeg" href="../images/author.jpg" />
+  <link rel="icon" type="image/png" href="../images/logo.png" />
+  <link rel="apple-touch-icon" href="../images/logo.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#5E1419" />
 
@@ -329,7 +330,6 @@
       margin-top: 20px !important;
     }
 
-    /* आधुनिक मिनिमलिस्ट फ़ील्ड लेबल */
     [class*="FieldLabel"] {
       background: transparent !important;
       background-color: transparent !important;
@@ -354,7 +354,6 @@
       line-height: 1.5 !important;
     }
 
-    /* सामान्य इनपुट, टेक्स्टएरिया और सिलेक्ट बॉक्स */
     [class*="ControlContainer"] input[type="text"]:not([id*="react-select"]),
     [class*="ControlContainer"] input[type="url"],
     [class*="ControlContainer"] input[type="number"],
@@ -380,7 +379,7 @@
       outline: none !important;
     }
 
-    /* React-Select ड्रॉपडाउन फिक्स (सफ़ेद अतिरिक्त बॉक्स हटाना) */
+    /* React-Select ड्रॉपडाउन फिक्स */
     input[id*="react-select"] {
       border: none !important;
       padding: 0 !important;
@@ -391,7 +390,6 @@
       height: auto !important;
     }
 
-    /* मार्कडाउन एडिटर मुख्य बॉक्स */
     [class*="EditorControl"] {
       border: 1px solid var(--mm-input-border) !important;
       border-radius: 12px !important;
@@ -415,7 +413,6 @@
       margin-bottom: 8px !important;
     }
 
-    /* एडिटर के अंदर अपलोड की गई फ़ोटो की स्पष्ट पहचान और आसान हटाना */
     [data-slate-editor="true"] img,
     [class*="ControlContainer"] [class*="StyledEditorComponent"] img,
     [class*="VisualEditor"] img {
@@ -448,7 +445,6 @@
       box-shadow: 0 0 0 3px rgba(200, 90, 23, 0.1) !important;
     }
 
-    /* इमेज अपलोड प्रीव्यू (Cover Image आदि) */
     [class*="ImageWrapper"],
     [class*="FileWidget"] img {
       border: 1px solid var(--mm-border) !important;
@@ -458,7 +454,6 @@
       object-fit: contain !important;
     }
 
-    /* सूची (List) एवं नेस्टेड कार्ड्स (लेख, वीडियो, समीक्षाएँ) */
     [class*="ObjectControl"],
     [class*="ListItem"] {
       border: 1px solid var(--mm-border) !important;
