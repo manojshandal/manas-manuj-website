@@ -106,6 +106,37 @@
       color: var(--mm-gold-soft) !important;
     }
 
+    /* --- ऊपर दाईं ओर यूज़र प्रोफ़ाइल आइकन पर मानस मनुज लोगो --- */
+    [class*="AvatarDropdownButton"],
+    button.mm-avatar-logo-btn {
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      background: #430C10 url("../images/logo.png") center/cover no-repeat !important;
+      border: 1.5px solid var(--mm-gold) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+      overflow: hidden !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+    }
+
+    [class*="AvatarDropdownButton"]:hover,
+    button.mm-avatar-logo-btn:hover {
+      border-color: var(--mm-gold-soft) !important;
+      transform: scale(1.04) !important;
+    }
+
+    [class*="AvatarDropdownButton"] svg,
+    [class*="AvatarDropdownButton"] img,
+    button.mm-avatar-logo-btn svg,
+    button.mm-avatar-logo-btn img {
+      opacity: 0 !important;
+    }
+
     /* --- हेडर में कस्टम एनालिटिक्स व वेबसाइट बटन --- */
     .mm-studio-action-group {
       display: inline-flex;
@@ -605,6 +636,38 @@
         }
       }
 
+      function customizeUserMenu() {
+        var avatarBtn = document.querySelector('[class*="AvatarDropdownButton"]');
+        if (!avatarBtn) {
+          var actions = document.querySelector('[class*="AppHeaderActions"]');
+          if (actions) {
+            var btns = actions.querySelectorAll("button");
+            for (var i = 0; i < btns.length; i++) {
+              var b = btns[i];
+              if (b.textContent.trim() === "" && (b.querySelector("svg") || b.querySelector("img"))) {
+                avatarBtn = b;
+                break;
+              }
+            }
+          }
+        }
+        if (avatarBtn && !avatarBtn.classList.contains("mm-avatar-logo-btn")) {
+          avatarBtn.classList.add("mm-avatar-logo-btn");
+          avatarBtn.setAttribute("title", "मानस मनुज (एडमिन अकाउंट)");
+        }
+
+        var menus = document.querySelectorAll('[role="menu"], [role="menuitem"], [class*="DropdownList"], [class*="DropdownItem"], ul[class*="Dropdown"], div[class*="Dropdown"]');
+        for (var j = 0; j < menus.length; j++) {
+          var walker = document.createTreeWalker(menus[j], NodeFilter.SHOW_TEXT, null, false);
+          var textNode;
+          while ((textNode = walker.nextNode())) {
+            if (textNode.nodeValue && textNode.nodeValue.trim() === "Unknown") {
+              textNode.nodeValue = textNode.nodeValue.replace("Unknown", "मानस मनुज");
+            }
+          }
+        }
+      }
+
       function syncStickyToolbarOffset() {
         var topToolbar = document.querySelector('[class*="ToolbarContainer"]');
         if (topToolbar) {
@@ -620,16 +683,19 @@
 
       var observer = new MutationObserver(function () {
         mountHeaderButtons();
+        customizeUserMenu();
         syncStickyToolbarOffset();
       });
 
       observer.observe(document.body, { childList: true, subtree: true });
       window.addEventListener("resize", function () {
         mountHeaderButtons();
+        customizeUserMenu();
         syncStickyToolbarOffset();
       });
       window.addEventListener("load", function () {
         mountHeaderButtons();
+        customizeUserMenu();
         syncStickyToolbarOffset();
       });
     })();
