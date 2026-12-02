@@ -1,0 +1,22 @@
+{
+  "name": "मानस एडिटोरियल स्टूडियो",
+  "short_name": "मानस एडमिन",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#5E1419",
+  "icons": [
+    {
+      "src": "/admin/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/author.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -7,6 +7,8 @@
   <meta name="google" content="notranslate" />
   <title>मानस एडिटोरियल स्टूडियो | मानस मनुज</title>
   <link rel="icon" type="image/jpeg" href="../images/author.jpg" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#5E1419" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -327,7 +329,7 @@
       margin-top: 20px !important;
     }
 
-    /* आधुनिक मिनिमलिस्ट फ़ील्ड लेबल (भारी महरून पट्टी हटाकर साफ़ एडिटोरियल लेबल) */
+    /* आधुनिक मिनिमलिस्ट फ़ील्ड लेबल */
     [class*="FieldLabel"] {
       background: transparent !important;
       background-color: transparent !important;
@@ -639,5 +641,13 @@
   </script>
 
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
