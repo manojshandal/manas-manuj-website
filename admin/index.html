@@ -472,7 +472,7 @@
       font-weight: 700 !important;
     }
 
-    /* --- लाइव प्रीव्यू मॉडल --- */
+    /* --- लाइव प्रीव्यू मॉडल (हिंदी + अंग्रेज़ी स्विच सहित) --- */
     .mm-preview-overlay {
       position: fixed;
       inset: 0;
@@ -502,35 +502,66 @@
     .mm-preview-topbar {
       background: linear-gradient(90deg, var(--mm-maroon-dark), var(--mm-maroon));
       color: #FFFFFF;
-      padding: 12px 16px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       border-bottom: 2px solid var(--mm-gold);
     }
 
+    .mm-preview-topbar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .mm-preview-topbar-title {
       font-family: 'Noto Serif Devanagari', serif;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 700;
       color: var(--mm-gold-soft);
+    }
+
+    .mm-prev-lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--mm-gold);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .mm-prev-lang-btn {
+      background: transparent;
+      color: #FFFFFF;
+      border: none;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mm-prev-lang-btn.active {
+      background: var(--mm-gold);
+      color: var(--mm-maroon-dark);
     }
 
     .mm-preview-topbar-actions {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .mm-preview-ext-link {
       background: var(--mm-saffron);
       color: #FFFFFF;
       text-decoration: none;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid rgba(246, 230, 188, 0.4);
     }
@@ -540,12 +571,25 @@
       color: #FFFFFF;
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 8px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
+
+    .mm-prev-tr-status {
+      display: none;
+      background: #FFF3D6;
+      color: var(--mm-maroon);
+      border-bottom: 1px solid var(--mm-gold);
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+    }
+
+    .mm-prev-tr-status.show { display: block; }
 
     .mm-preview-paper {
       background: #FFFFFF;
@@ -593,6 +637,17 @@
       display: block;
     }
 
+    .mm-prev-poetry-note {
+      background: #FFF8EA;
+      border: 1px solid var(--mm-gold);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      color: var(--mm-maroon);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
     .mm-preview-body {
       font-size: 0.98rem;
       line-height: 1.85;
@@ -636,6 +691,35 @@
       font-weight: 600;
       color: var(--mm-maroon-dark);
       line-height: 1.9;
+    }
+
+    .mm-prev-verse-roman {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--mm-gold);
+    }
+
+    .mm-preview-modal[data-prev-lang="en"] .mm-prev-verse-roman {
+      display: block;
+    }
+
+    .mm-prev-verse-label {
+      display: block;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mm-saffron);
+      margin-bottom: 4px;
+    }
+
+    .mm-prev-verse-roman-txt {
+      font-style: italic;
+      font-weight: 500;
+      color: #4A3529;
+      font-size: 0.94rem;
     }
 
     .mm-prev-highlight {
@@ -989,6 +1073,15 @@
       var isSyncingTools = false;
       var isSavingAction = false;
       var mmDraftsMode = false;
+      var previewTrRunId = 0;
+
+      var PREV_CAT_EN = {
+        "सनातन दर्शन": "Sanatan Philosophy",
+        "भारतीय ज्ञान परंपरा": "Indian Knowledge Systems",
+        "साहित्यिक चिंतन": "Literary Reflections",
+        "समकालीन चिंतन": "Contemporary Thought",
+        "विविध": "Miscellaneous"
+      };
 
       try {
         mmDraftsMode = sessionStorage.getItem("mmDraftsMode") === "1";
@@ -1075,7 +1168,6 @@
         }
       }
 
-      /* प्रकाशित लेखों और ड्राफ्ट्स को साफ़ लिस्ट व्यू में अलग-अलग दिखाएँ */
       function applyArticlesListFilter() {
         var existingBanner = document.getElementById("mmDraftsBanner");
         var existingEmpty = document.getElementById("mmEmptyFilterNotice");
@@ -1183,6 +1275,15 @@
         if (!shouldHide && isHidden) container.classList.remove("mm-field-hidden");
       }
 
+      function getBoolFieldChecked(fieldName) {
+        var box = findFieldContainer(fieldName);
+        if (!box) return false;
+        var cb = box.querySelector('input[type="checkbox"]');
+        if (cb) return Boolean(cb.checked);
+        var sw = box.querySelector('[role="switch"]');
+        return sw ? sw.getAttribute("aria-checked") === "true" : false;
+      }
+
       function getDraftFieldState() {
         var box = findFieldContainer("is_draft");
         if (!box) return { box: null, cb: null, sw: null, isDraft: false };
@@ -1221,7 +1322,6 @@
         return null;
       }
 
-      /* Decap CMS के मूल Publish / Published बटन (button या role="button") को सटीक खोजें */
       function findNativePublishButton(toolbar) {
         if (!toolbar) return null;
         var nodes = toolbar.querySelectorAll('button, [role="button"]');
@@ -1236,7 +1336,6 @@
         return null;
       }
 
-      /* निष्क्रिय Check for Preview बटन छिपाएँ */
       function hideBrokenPreviewButton(toolbar) {
         if (!toolbar) return;
         var nodes = toolbar.querySelectorAll('button, a, [role="button"]');
@@ -1339,7 +1438,95 @@
         }, 240);
       }
 
-      /* --- त्वरित लेख प्रीव्यू मॉडल --- */
+      /* --- देवनागरी से रोमन उच्चारण (प्रीव्यू में श्लोक के लिए) --- */
+      function devanagariToRoman(input) {
+        var vowels = { "अ":"a","आ":"aa","इ":"i","ई":"i","उ":"u","ऊ":"u","ऋ":"ri","ॠ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ॐ":"Om","ऑ":"o" };
+        var consonants = { "क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","ळ":"l" };
+        var nuktaMap = { "क":"q","ख":"kh","ग":"gh","ज":"z","ड":"r","ढ":"rh","फ":"f" };
+        var matras = { "ा":"a","ि":"i","ी":"i","ु":"u","ू":"u","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","ॉ":"o" };
+        var specials = { "ं":"m","ँ":"n","ः":"h","ऽ":"'","।":"|","॥":"||","०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
+        var str = String(input || "");
+        var out = "";
+        for (var i = 0; i < str.length; i++) {
+          var ch = str[i], next = str[i + 1];
+          if (consonants[ch]) {
+            var base = consonants[ch];
+            if (next === "़" && nuktaMap[ch]) { base = nuktaMap[ch]; i++; }
+            var after = str[i + 1];
+            if (after === "्") { out += base; i++; }
+            else if (matras[after]) { out += base + matras[after]; i++; }
+            else { out += base + "a"; }
+          } else if (vowels[ch]) out += vowels[ch];
+          else if (specials[ch]) out += specials[ch];
+          else if (ch !== "़" && ch !== "्") out += ch;
+        }
+        return out.replace(/\s+/g, " ").trim().replace(/^([a-z])/, function (_, c) { return c.toUpperCase(); });
+      }
+
+      /* --- प्रीव्यू के लिए हिंदी → अंग्रेज़ी अनुवाद --- */
+      function prevSplitChunks(text, maxLen) {
+        var clean = String(text || "").replace(/\s+/g, " ").trim();
+        if (!clean) return [];
+        if (clean.length <= maxLen) return [clean];
+        var sents = clean.match(/[^।.!?]+[।.!?]*/g) || [clean];
+        var chunks = [], buf = "";
+        for (var i = 0; i < sents.length; i++) {
+          var s = sents[i].trim();
+          if (!s) continue;
+          if ((buf ? buf + " " + s : s).length <= maxLen) buf = buf ? buf + " " + s : s;
+          else {
+            if (buf) chunks.push(buf);
+            buf = s.length <= maxLen ? s : s.slice(0, maxLen);
+          }
+        }
+        if (buf) chunks.push(buf);
+        return chunks;
+      }
+
+      async function prevTranslateText(text) {
+        var trimmed = String(text || "").trim();
+        if (!trimmed || !/[\u0900-\u097F]/.test(trimmed)) return trimmed;
+        if (PREV_CAT_EN[trimmed]) return PREV_CAT_EN[trimmed];
+        var cleaned = trimmed.replace(/\s*\([A-Za-z0-9\s&/.,'-]+\)/g, "").trim();
+        var chunks = prevSplitChunks(cleaned, 320);
+        var out = [];
+        for (var i = 0; i < chunks.length; i++) {
+          var ch = chunks[i];
+          var cKey = "mm_en_v1_" + ch;
+          var tr = "";
+          try { tr = sessionStorage.getItem(cKey) || ""; } catch (e) {}
+          if (!tr) {
+            try {
+              var res = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl=en&dt=t&q=" + encodeURIComponent(ch));
+              if (res.ok) {
+                var data = await res.json();
+                if (Array.isArray(data) && Array.isArray(data[0])) {
+                  tr = data[0].map(function (seg) { return seg && seg[0] ? seg[0] : ""; }).join("").trim();
+                }
+              }
+            } catch (e1) {}
+          }
+          if (!tr) {
+            try {
+              var mRes = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(ch) + "&langpair=hi|en");
+              if (mRes.ok) {
+                var mData = await mRes.json();
+                if (mData && mData.responseData && mData.responseData.translatedText) {
+                  tr = String(mData.responseData.translatedText).trim();
+                }
+              }
+            } catch (e2) {}
+          }
+          if (tr) {
+            try { sessionStorage.setItem(cKey, tr); } catch (e3) {}
+            out.push(tr);
+          } else {
+            out.push(ch);
+          }
+        }
+        return out.join(" ");
+      }
+
       function escPrev(str) {
         return String(str || "")
           .replace(/&/g, "&amp;")
@@ -1354,6 +1541,19 @@
           .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
       }
 
+      function buildVersePreviewBlock(rawText) {
+        var lines = String(rawText || "").replace(/\r\n/g, "\n").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+        if (!lines.length) return "";
+        var origHtml = lines.map(formatPrevInline).join("<br/>");
+        var hasDev = /[\u0900-\u097F]/.test(lines.join(" "));
+        var romanHtml = hasDev
+          ? '<div class="mm-prev-verse-roman"><span class="mm-prev-verse-label">Transliteration</span><div class="mm-prev-verse-roman-txt">' +
+              lines.map(function (l) { return escPrev(devanagariToRoman(l.replace(/\*\*/g, "").replace(/\*/g, ""))); }).join("<br/>") +
+            '</div></div>'
+          : "";
+        return '<div class="mm-prev-verse mm-prev-skip-tr">' + origHtml + romanHtml + '</div>';
+      }
+
       function renderMarkdownPreview(md) {
         var lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
         var out = [];
@@ -1364,7 +1564,7 @@
           var line = lines[i].trim();
           if (inVerse) {
             if (line === ":::") {
-              out.push('<div class="mm-prev-verse">' + verseBuf.map(formatPrevInline).join("<br/>") + '</div>');
+              out.push(buildVersePreviewBlock(verseBuf.join("\n")));
               verseBuf = []; inVerse = false;
             } else { verseBuf.push(line); }
             continue;
@@ -1372,8 +1572,8 @@
           if (inHl) {
             if (line === ":::") {
               out.push('<div class="mm-prev-highlight">' +
-                (hlTitle ? '<div class="mm-prev-highlight-title">✦ ' + formatPrevInline(hlTitle) + '</div>' : '') +
-                hlBuf.map(function (l) { return "<p>" + formatPrevInline(l) + "</p>"; }).join("") +
+                (hlTitle ? '<div class="mm-prev-highlight-title mm-prev-tr">✦ ' + formatPrevInline(hlTitle) + '</div>' : '') +
+                hlBuf.map(function (l) { return '<p class="mm-prev-tr">' + formatPrevInline(l) + '</p>'; }).join("") +
               '</div>');
               hlTitle = ""; hlBuf = []; inHl = false;
             } else { hlBuf.push(line); }
@@ -1388,15 +1588,15 @@
           if (imgM) {
             var cap = imgM[3] || imgM[1] || "";
             out.push('<figure style="margin:14px 0;text-align:center;"><img src="' + escPrev(imgM[2]) + '" alt="' + escPrev(cap) + '"/>' +
-              (cap ? '<figcaption style="font-size:0.84rem;color:#665B54;margin-top:4px;">' + escPrev(cap) + '</figcaption>' : '') +
+              (cap ? '<figcaption class="mm-prev-tr" style="font-size:0.84rem;color:#665B54;margin-top:4px;">' + escPrev(cap) + '</figcaption>' : '') +
             '</figure>');
             continue;
           }
-          if (line.indexOf("### ") === 0) out.push("<h3>" + formatPrevInline(line.slice(4)) + "</h3>");
-          else if (line.indexOf("## ") === 0) out.push("<h2>" + formatPrevInline(line.slice(3)) + "</h2>");
-          else if (line.indexOf("# ") === 0) out.push("<h2>" + formatPrevInline(line.slice(2)) + "</h2>");
-          else if (line.indexOf("> ") === 0) out.push('<div class="mm-prev-verse">' + formatPrevInline(line.slice(2)) + '</div>');
-          else out.push("<p>" + formatPrevInline(line) + "</p>");
+          if (line.indexOf("### ") === 0) out.push('<h3 class="mm-prev-tr">' + formatPrevInline(line.slice(4)) + '</h3>');
+          else if (line.indexOf("## ") === 0) out.push('<h2 class="mm-prev-tr">' + formatPrevInline(line.slice(3)) + '</h2>');
+          else if (line.indexOf("# ") === 0) out.push('<h2 class="mm-prev-tr">' + formatPrevInline(line.slice(2)) + '</h2>');
+          else if (line.indexOf("> ") === 0) out.push(buildVersePreviewBlock(line.slice(2)));
+          else out.push('<p class="mm-prev-tr">' + formatPrevInline(line) + '</p>');
         }
         return out.join("");
       }
@@ -1419,9 +1619,9 @@
           if (txt.indexOf("श्लोक / छंद / संदर्भ") !== -1) {
             var vTa = child.querySelector("textarea, input[type='text']");
             if (vTa && vTa.value && vTa.value.trim()) {
-              out.push('<div class="mm-prev-verse">' + escPrev(vTa.value.trim()).replace(/\n/g, "<br/>") + '</div>');
+              out.push(buildVersePreviewBlock(vTa.value.trim()));
             } else {
-              out.push('<div class="mm-prev-collapsed-note">📜 श्लोक / छंद / संदर्भ बॉक्स जुड़ा हुआ है (अंदर का पाठ देखने के लिए एडिटर में इस बॉक्स पर टैप करें)</div>');
+              out.push('<div class="mm-prev-collapsed-note mm-prev-skip-tr">📜 श्लोक / छंद / संदर्भ बॉक्स जुड़ा हुआ है (अंदर का पाठ व रोमन उच्चारण देखने के लिए एडिटर में इस बॉक्स पर टैप करके खोलें)</div>');
             }
             continue;
           }
@@ -1431,10 +1631,10 @@
             var hTa = child.querySelector("textarea");
             if (hTa && hTa.value && hTa.value.trim()) {
               out.push('<div class="mm-prev-highlight">' +
-                (hIn && hIn.value.trim() ? '<div class="mm-prev-highlight-title">✦ ' + escPrev(hIn.value.trim()) + '</div>' : '') +
-                '<p>' + escPrev(hTa.value.trim()).replace(/\n/g, "<br/>") + '</p></div>');
+                (hIn && hIn.value.trim() ? '<div class="mm-prev-highlight-title mm-prev-tr">✦ ' + escPrev(hIn.value.trim()) + '</div>' : '') +
+                '<p class="mm-prev-tr">' + escPrev(hTa.value.trim()).replace(/\n/g, "<br/>") + '</p></div>');
             } else {
-              out.push('<div class="mm-prev-collapsed-note">✨ विशेष हाईलाइट / मुख्य बिंदु बॉक्स जुड़ा हुआ है</div>');
+              out.push('<div class="mm-prev-collapsed-note mm-prev-skip-tr">✨ विशेष हाईलाइट / मुख्य बिंदु बॉक्स जुड़ा हुआ है</div>');
             }
             continue;
           }
@@ -1444,7 +1644,7 @@
             var altIn = child.querySelector('input[id*="alt"], input[type="text"]');
             var capTxt = (altIn && altIn.value) ? altIn.value.trim() : (img.alt || "");
             out.push('<figure style="margin:14px 0;text-align:center;"><img src="' + escPrev(img.src) + '" alt="' + escPrev(capTxt) + '"/>' +
-              (capTxt ? '<figcaption style="font-size:0.84rem;color:#665B54;margin-top:4px;">' + escPrev(capTxt) + '</figcaption>' : '') +
+              (capTxt ? '<figcaption class="mm-prev-tr" style="font-size:0.84rem;color:#665B54;margin-top:4px;">' + escPrev(capTxt) + '</figcaption>' : '') +
             '</figure>');
             continue;
           }
@@ -1458,6 +1658,83 @@
         return out.length ? out.join("") : "<p style='color:#665B54;'>लेख सामग्री अभी खाली है।</p>";
       }
 
+      async function switchPreviewLanguage(lang) {
+        var modal = document.getElementById("mmPreviewModalBox");
+        if (!modal) return;
+        var myId = ++previewTrRunId;
+        modal.setAttribute("data-prev-lang", lang);
+
+        var hiBtn = document.getElementById("mmPrevLangHi");
+        var enBtn = document.getElementById("mmPrevLangEn");
+        if (hiBtn) hiBtn.classList.toggle("active", lang === "hi");
+        if (enBtn) enBtn.classList.toggle("active", lang === "en");
+
+        var staticBi = modal.querySelectorAll("[data-prev-hi][data-prev-en]");
+        for (var s = 0; s < staticBi.length; s++) {
+          staticBi[s].textContent = lang === "en" ? staticBi[s].getAttribute("data-prev-en") : staticBi[s].getAttribute("data-prev-hi");
+        }
+
+        var statusBar = document.getElementById("mmPrevTrStatus");
+
+        if (lang === "hi") {
+          if (statusBar) statusBar.classList.remove("show");
+          var restored = modal.querySelectorAll("[data-mm-prev-orig]");
+          for (var r = 0; r < restored.length; r++) {
+            restored[r].innerHTML = restored[r].getAttribute("data-mm-prev-orig");
+          }
+          return;
+        }
+
+        var isPoetry = modal.getAttribute("data-prev-poetry") === "1";
+        var targets = [];
+        var fixedIds = ["mmPrevBadge", "mmPrevTitle", "mmPrevMetaCat"];
+        for (var f = 0; f < fixedIds.length; f++) {
+          var fe = document.getElementById(fixedIds[f]);
+          if (fe) targets.push(fe);
+        }
+
+        if (!isPoetry) {
+          var bodyContainer = document.getElementById("mmPrevBodyWrap");
+          if (bodyContainer) {
+            var bodyEls = bodyContainer.querySelectorAll("h1, h2, h3, h4, p, li, figcaption, .mm-prev-highlight-title");
+            for (var b = 0; b < bodyEls.length; b++) {
+              var be = bodyEls[b];
+              if (be.closest(".mm-prev-skip-tr")) continue;
+              if (!/[\u0900-\u097F]/.test(be.textContent || "")) continue;
+              targets.push(be);
+            }
+          }
+        }
+
+        if (!targets.length) return;
+        if (statusBar) {
+          statusBar.textContent = "Translating preview to English...";
+          statusBar.classList.add("show");
+        }
+
+        var idx = 0;
+        async function prevWorker() {
+          while (idx < targets.length && myId === previewTrRunId) {
+            var el = targets[idx++];
+            if (!el.hasAttribute("data-mm-prev-orig")) {
+              el.setAttribute("data-mm-prev-orig", el.innerHTML);
+            }
+            var origText = (el.textContent || "").trim();
+            var en = await prevTranslateText(origText);
+            if (myId !== previewTrRunId) return;
+            el.textContent = en;
+          }
+        }
+
+        var workers = [];
+        for (var w = 0; w < Math.min(4, targets.length); w++) workers.push(prevWorker());
+        await Promise.all(workers);
+
+        if (myId === previewTrRunId && statusBar) {
+          statusBar.classList.remove("show");
+        }
+      }
+
       function openArticlePreviewModal() {
         var titleBox = findFieldContainer("title");
         var slugBox = findFieldContainer("slug");
@@ -1465,6 +1742,7 @@
         var coverBox = findFieldContainer("cover_image");
         var bodyBox = findFieldContainer("body");
         var fontBox = findFieldContainer("font_style");
+        var isPoetry = getBoolFieldChecked("is_poetry");
 
         var titleVal = titleBox && titleBox.querySelector("input") ? titleBox.querySelector("input").value.trim() : "शीर्षक";
         var rawSlug = slugBox && slugBox.querySelector("input") ? slugBox.querySelector("input").value.trim() : "";
@@ -1482,44 +1760,69 @@
           overlay.id = "mmPreviewOverlay";
           overlay.className = "mm-preview-overlay";
           overlay.addEventListener("click", function (ev) {
-            if (ev.target === overlay) overlay.classList.remove("open");
+            if (ev.target === overlay) {
+              previewTrRunId++;
+              overlay.classList.remove("open");
+            }
           });
           document.body.appendChild(overlay);
         }
 
         var liveLinkHtml = cleanSlug
-          ? '<a href="/articles/' + escPrev(cleanSlug) + '.html" target="_blank" rel="noopener noreferrer" class="mm-preview-ext-link">🌐 लाइव पेज ↗</a>'
+          ? '<a href="/articles/' + escPrev(cleanSlug) + '.html" target="_blank" rel="noopener noreferrer" class="mm-preview-ext-link">🌐 लाइव ↗</a>'
+          : "";
+
+        var poetryNoteHtml = isPoetry
+          ? '<div class="mm-prev-poetry-note" data-prev-hi="✦ यह काव्य रचना अपनी मूल हिंदी/संस्कृत लय और छंद में सुरक्षित रखी गई है।" data-prev-en="✦ This poetic composition is preserved in its original Hindi/Sanskrit rhythm and meter.">✦ यह काव्य रचना अपनी मूल हिंदी/संस्कृत लय और छंद में सुरक्षित रखी गई है।</div>'
           : "";
 
         overlay.innerHTML =
-          '<div class="mm-preview-modal">' +
+          '<div class="mm-preview-modal" id="mmPreviewModalBox" data-prev-lang="hi" data-prev-poetry="' + (isPoetry ? "1" : "0") + '">' +
             '<div class="mm-preview-topbar">' +
-              '<span class="mm-preview-topbar-title">👁️ लेख प्रीव्यू (Preview)</span>' +
+              '<div class="mm-preview-topbar-left">' +
+                '<span class="mm-preview-topbar-title">👁️ प्रीव्यू</span>' +
+                '<div class="mm-prev-lang-switch">' +
+                  '<button type="button" id="mmPrevLangHi" class="mm-prev-lang-btn active">हिंदी</button>' +
+                  '<button type="button" id="mmPrevLangEn" class="mm-prev-lang-btn">English</button>' +
+                '</div>' +
+              '</div>' +
               '<div class="mm-preview-topbar-actions">' +
                 liveLinkHtml +
                 '<button type="button" class="mm-preview-close-btn" id="mmClosePreviewBtn">✕ बंद करें</button>' +
               '</div>' +
             '</div>' +
+            '<div id="mmPrevTrStatus" class="mm-prev-tr-status"></div>' +
             '<div class="mm-preview-paper">' +
-              '<span class="mm-preview-badge">' + escPrev(catVal) + '</span>' +
-              '<h1 class="mm-preview-h1">' + escPrev(titleVal || "बिना शीर्षक लेख") + '</h1>' +
-              '<p class="mm-preview-meta">लेखक: <strong>मानस मनुज</strong> • श्रेणी: ' + escPrev(catVal) + '</p>' +
+              '<span class="mm-preview-badge" id="mmPrevBadge">' + escPrev(catVal) + '</span>' +
+              '<h1 class="mm-preview-h1" id="mmPrevTitle">' + escPrev(titleVal || "बिना शीर्षक लेख") + '</h1>' +
+              '<p class="mm-preview-meta">' +
+                '<span data-prev-hi="लेखक:" data-prev-en="Author:">लेखक:</span> ' +
+                '<strong data-prev-hi="मानस मनुज" data-prev-en="Manas Manuj">मानस मनुज</strong> • ' +
+                '<span data-prev-hi="श्रेणी:" data-prev-en="Category:">श्रेणी:</span> ' +
+                '<span id="mmPrevMetaCat">' + escPrev(catVal) + '</span>' +
+              '</p>' +
               (coverSrc ? '<img src="' + escPrev(coverSrc) + '" alt="' + escPrev(titleVal) + '" class="mm-preview-cover" />' : '') +
-              '<div class="mm-preview-body ' + (isSerif ? 'mm-prev-serif' : '') + '">' + bodyHtml + '</div>' +
+              poetryNoteHtml +
+              '<div id="mmPrevBodyWrap" class="mm-preview-body ' + (isSerif ? 'mm-prev-serif' : '') + '">' + bodyHtml + '</div>' +
             '</div>' +
-            '<div class="mm-preview-footer-note">पब्लिश करने के 1–2 मिनट बाद लाइव पेज पर सोशल शेयर बार और संबंधित पुस्तक कार्ड स्वतः जुड़ जाते हैं।</div>' +
+            '<div class="mm-preview-footer-note" data-prev-hi="पब्लिश करने के 1–2 मिनट बाद लाइव पेज पर सोशल शेयर बार और संबंधित पुस्तक कार्ड स्वतः जुड़ जाते हैं।" data-prev-en="Social share bar and related book card appear automatically on the live page 1–2 minutes after publishing.">पब्लिश करने के 1–2 मिनट बाद लाइव पेज पर सोशल शेयर बार और संबंधित पुस्तक कार्ड स्वतः जुड़ जाते हैं।</div>' +
           '</div>';
 
         var closeBtn = document.getElementById("mmClosePreviewBtn");
         if (closeBtn) {
           closeBtn.addEventListener("click", function () {
+            previewTrRunId++;
             overlay.classList.remove("open");
           });
         }
+        var hiBtn = document.getElementById("mmPrevLangHi");
+        var enBtn = document.getElementById("mmPrevLangEn");
+        if (hiBtn) hiBtn.addEventListener("click", function () { switchPreviewLanguage("hi"); });
+        if (enBtn) enBtn.addEventListener("click", function () { switchPreviewLanguage("en"); });
+
         overlay.classList.add("open");
       }
 
-      /* लेख एडिटर के ऊपर सीधे 'प्रीव्यू', 'ड्राफ्ट सेव करें' और 'पब्लिश करें' बटन दिखाएँ */
       function setupArticleDirectButtons() {
         var st = getDraftFieldState();
         if (!st.box) return;
@@ -1632,7 +1935,6 @@
         setFieldHidden(prevArticleBox, isFirstPart);
       }
 
-      /* टेक्स्ट बॉक्स को 56–60% स्क्रीन ऊँचाई में स्क्रॉल करने योग्य बनाएँ और लाल स्पेलचेक हटाएँ */
       function setupScrollableEditorArea() {
         var bars = document.querySelectorAll('[class*="EditorControlBar"]');
         for (var i = 0; i < bars.length; i++) {
@@ -1649,7 +1951,6 @@
         }
       }
 
-      /* Undo / Redo */
       function dispatchHistoryKey(targetEl, key, code, keyCode, ctrlKey, metaKey, shiftKey) {
         var ev = new KeyboardEvent("keydown", {
           key: key,

@@ -308,3 +308,397 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+/* =========================================================
+   ऑटो हिंदी → अंग्रेज़ी अनुवाद (लेख पेज, होम पेज एवं लेख सूची)
+   ========================================================= */
+(function () {
+  var CATEGORY_EN_MAP = {
+    "सनातन दर्शन": "Sanatan Philosophy",
+    "भारतीय ज्ञान परंपरा": "Indian Knowledge Systems",
+    "साहित्यिक चिंतन": "Literary Reflections",
+    "समकालीन चिंतन": "Contemporary Thought",
+    "विविध": "Miscellaneous"
+  };
+
+  var runId = 0;
+  var dynamicWatchTimer = null;
+
+  function hasDevanagari(str) {
+    return /[\u0900-\u097F]/.test(String(str || ""));
+  }
+
+  function injectTranslateStyles() {
+    if (document.getElementById("mmAutoTranslateStyles")) return;
+    var st = document.createElement("style");
+    st.id = "mmAutoTranslateStyles";
+    st.textContent =
+      '[data-site-lang="en"] .en-bracket-term { display: none !important; }' +
+      '#mmTranslateToast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 99999; background: #430C10; color: #F6E6BC; border: 1.5px solid #C9A24B; padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.28); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; white-space: nowrap; }' +
+      '#mmTranslateToast.show { opacity: 1; }';
+    document.head.appendChild(st);
+  }
+
+  function setTranslateToast(text) {
+    injectTranslateStyles();
+    var el = document.getElementById("mmTranslateToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "mmTranslateToast";
+      document.body.appendChild(el);
+    }
+    if (text) {
+      el.textContent = text;
+      el.classList.add("show");
+    } else {
+      el.classList.remove("show");
+    }
+  }
+
+  function quickDictionaryTranslate(raw) {
+    var t = String(raw || "").trim();
+    if (CATEGORY_EN_MAP[t]) return CATEGORY_EN_MAP[t];
+    var partM = t.match(/^भाग\s*(\d+)/);
+    if (partM) return "Part " + partM[1];
+    return null;
+  }
+
+  function splitTextChunks(text, maxLen) {
+    var clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return [];
+    if (clean.length <= maxLen) return [clean];
+    var sentences = clean.match(/[^।.!?]+[।.!?]*/g) || [clean];
+    var chunks = [];
+    var buf = "";
+    for (var i = 0; i < sentences.length; i++) {
+      var s = sentences[i].trim();
+      if (!s) continue;
+      if ((buf ? buf + " " + s : s).length <= maxLen) {
+        buf = buf ? buf + " " + s : s;
+      } else {
+        if (buf) chunks.push(buf);
+        if (s.length <= maxLen) {
+          buf = s;
+        } else {
+          var words = s.split(/\s+/);
+          buf = "";
+          for (var w = 0; w < words.length; w++) {
+            if ((buf ? buf + " " + words[w] : words[w]).length <= maxLen) {
+              buf = buf ? buf + " " + words[w] : words[w];
+            } else {
+              if (buf) chunks.push(buf);
+              buf = words[w];
+            }
+          }
+        }
+      }
+    }
+    if (buf) chunks.push(buf);
+    return chunks;
+  }
+
+  async function translateChunkHiToEn(chunk) {
+    var dictHit = quickDictionaryTranslate(chunk);
+    if (dictHit) return dictHit;
+
+    var cacheKey = "mm_en_v1_" + chunk;
+    try {
+      var saved = sessionStorage.getItem(cacheKey);
+      if (saved) return saved;
+    } catch (e) {}
+
+    var translated = "";
+    try {
+      var gUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl=en&dt=t&q=" + encodeURIComponent(chunk);
+      var gRes = await fetch(gUrl);
+      if (gRes.ok) {
+        var gData = await gRes.json();
+        if (Array.isArray(gData) && Array.isArray(gData[0])) {
+          translated = gData[0].map(function (seg) {
+            return seg && seg[0] ? seg[0] : "";
+          }).join("").trim();
+        }
+      }
+    } catch (e1) {}
+
+    if (!translated) {
+      try {
+        var mUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(chunk) + "&langpair=hi|en";
+        var mRes = await fetch(mUrl);
+        if (mRes.ok) {
+          var mData = await mRes.json();
+          if (mData && mData.responseData && mData.responseData.translatedText) {
+            translated = String(mData.responseData.translatedText).trim();
+          }
+        }
+      } catch (e2) {}
+    }
+
+    if (translated) {
+      try { sessionStorage.setItem(cacheKey, translated); } catch (e3) {}
+      return translated;
+    }
+    return chunk;
+  }
+
+  async function translateLongHiToEn(text) {
+    var dictHit = quickDictionaryTranslate(text);
+    if (dictHit) return dictHit;
+    var chunks = splitTextChunks(text, 320);
+    if (!chunks.length) return text;
+    var out = [];
+    for (var i = 0; i < chunks.length; i++) {
+      out.push(await translateChunkHiToEn(chunks[i]));
+    }
+    return out.join(" ");
+  }
+
+  function getCleanHindiText(el) {
+    var clone = el.cloneNode(true);
+    var skip = clone.querySelectorAll(".en-bracket-term, .notranslate, [translate='no']");
+    for (var i = 0; i < skip.length; i++) skip[i].remove();
+    return (clone.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function isSkippedNode(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (el.hasAttribute("data-en") || el.hasAttribute("data-hi")) return true;
+    if (el.closest(".notranslate, [translate='no'], [data-en], [data-hi], header, footer, nav, form, script, style, .article-verse-box, .article-poetry-body, .article-share-bar, .article-book-cta")) {
+      return true;
+    }
+    return false;
+  }
+
+  function collectTranslatableTargets() {
+    var list = [];
+    var seen = new Set();
+    var selector = [
+      ".article-detail-title",
+      ".article-detail-card .book-badge",
+      ".article-body h2",
+      ".article-body h3",
+      ".article-body h4",
+      ".article-body p",
+      ".article-body li",
+      ".article-body figcaption",
+      ".article-highlight-title",
+      ".series-nav-title",
+      "section .book-badge",
+      "section h2",
+      "section h3",
+      "section p",
+      "main .book-badge",
+      "main h2",
+      "main h3",
+      "main p"
+    ].join(", ");
+
+    var nodes = document.querySelectorAll(selector);
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (seen.has(el) || isSkippedNode(el)) continue;
+      if (el.dataset.mmTranslated === "en") continue;
+      if (el.querySelector("[data-en], [data-hi]")) continue;
+      var txt = getCleanHindiText(el);
+      if (!txt || !hasDevanagari(txt)) continue;
+      seen.add(el);
+      list.push(el);
+    }
+    return list;
+  }
+
+  async function translateMetaTextNodes(myRunId) {
+    var metas = document.querySelectorAll(".article-author-meta");
+    for (var i = 0; i < metas.length; i++) {
+      var meta = metas[i];
+      var children = meta.childNodes;
+      for (var c = 0; c < children.length; c++) {
+        var n = children[c];
+        if (n.nodeType !== 3 || !hasDevanagari(n.nodeValue)) continue;
+        if (!n._mmOrigText) n._mmOrigText = n.nodeValue;
+        var trimmed = n._mmOrigText.trim();
+        var tr = await translateLongHiToEn(trimmed);
+        if (myRunId !== runId) return;
+        n.nodeValue = n._mmOrigText.replace(trimmed, tr);
+      }
+    }
+  }
+
+  async function translateSingleElement(el, myRunId) {
+    if (myRunId !== runId) return;
+    if (!el.dataset.mmOrigHtml) {
+      el.dataset.mmOrigHtml = el.innerHTML;
+    }
+
+    /* लिंक वाले पैराग्राफ़ में लिंक सुरक्षित रखते हुए अनुवाद करें */
+    if (el.querySelector("a")) {
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+      var textNodes = [];
+      var tn;
+      while ((tn = walker.nextNode())) {
+        if (tn.parentElement && tn.parentElement.closest(".notranslate, [translate='no'], .en-bracket-term")) continue;
+        if (hasDevanagari(tn.nodeValue)) textNodes.push(tn);
+      }
+      for (var t = 0; t < textNodes.length; t++) {
+        var rawPart = textNodes[t].nodeValue.trim();
+        if (!rawPart) continue;
+        var trPart = await translateLongHiToEn(rawPart);
+        if (myRunId !== runId) return;
+        textNodes[t].nodeValue = textNodes[t].nodeValue.replace(rawPart, trPart);
+      }
+      el.dataset.mmTranslated = "en";
+      return;
+    }
+
+    /* बुलेट सूची (<li>) में शुरुआती बोल्ड शीर्षक सुरक्षित रखें */
+    if (
+      el.tagName === "LI" &&
+      el.firstElementChild &&
+      el.firstElementChild.tagName === "STRONG" &&
+      el.querySelectorAll("strong").length === 1
+    ) {
+      var leadTxt = getCleanHindiText(el.firstElementChild);
+      var cloneLi = el.cloneNode(true);
+      if (cloneLi.firstElementChild) cloneLi.firstElementChild.remove();
+      var restTxt = getCleanHindiText(cloneLi);
+      var trLead = leadTxt ? await translateLongHiToEn(leadTxt) : "";
+      var trRest = restTxt ? await translateLongHiToEn(restTxt) : "";
+      if (myRunId !== runId) return;
+      el.innerHTML = "";
+      if (trLead) {
+        var stEl = document.createElement("strong");
+        stEl.textContent = trLead;
+        el.appendChild(stEl);
+        if (trRest) el.appendChild(document.createTextNode(" " + trRest));
+      } else {
+        el.textContent = trRest;
+      }
+      el.dataset.mmTranslated = "en";
+      return;
+    }
+
+    var cleanHi = getCleanHindiText(el);
+    if (!cleanHi) return;
+    var enText = await translateLongHiToEn(cleanHi);
+    if (myRunId !== runId) return;
+    el.textContent = enText;
+    el.dataset.mmTranslated = "en";
+  }
+
+  async function translatePageToEnglish() {
+    var myRunId = ++runId;
+    document.documentElement.setAttribute("data-site-lang", "en");
+
+    var targets = collectTranslatableTargets();
+    var hasMetaHi = false;
+    var metas = document.querySelectorAll(".article-author-meta");
+    for (var m = 0; m < metas.length; m++) {
+      if (hasDevanagari(metas[m].textContent)) hasMetaHi = true;
+    }
+
+    if (!targets.length && !hasMetaHi) return;
+
+    setTranslateToast("Translating to English...");
+    await translateMetaTextNodes(myRunId);
+
+    var idx = 0;
+    var concurrency = 4;
+    async function worker() {
+      while (idx < targets.length && myRunId === runId) {
+        var current = targets[idx++];
+        await translateSingleElement(current, myRunId);
+      }
+    }
+
+    var pool = [];
+    for (var p = 0; p < Math.min(concurrency, targets.length); p++) {
+      pool.push(worker());
+    }
+    await Promise.all(pool);
+
+    if (myRunId === runId) {
+      setTranslateToast("");
+    }
+  }
+
+  function restorePageToHindi() {
+    runId++;
+    setTranslateToast("");
+    document.documentElement.setAttribute("data-site-lang", "hi");
+
+    var translatedEls = document.querySelectorAll('[data-mm-translated="en"]');
+    for (var i = 0; i < translatedEls.length; i++) {
+      var el = translatedEls[i];
+      if (el.dataset.mmOrigHtml !== undefined) {
+        el.innerHTML = el.dataset.mmOrigHtml;
+      }
+      delete el.dataset.mmTranslated;
+    }
+
+    var metas = document.querySelectorAll(".article-author-meta");
+    for (var m = 0; m < metas.length; m++) {
+      var children = metas[m].childNodes;
+      for (var c = 0; c < children.length; c++) {
+        if (children[c].nodeType === 3 && children[c]._mmOrigText) {
+          children[c].nodeValue = children[c]._mmOrigText;
+        }
+      }
+    }
+  }
+
+  function detectActiveLang() {
+    var attr = document.documentElement.getAttribute("data-site-lang");
+    if (attr === "en" || attr === "hi") return attr;
+    var btnEn = document.getElementById("btn-en");
+    if (btnEn && btnEn.classList.contains("active")) return "en";
+    try {
+      var ls = localStorage.getItem("siteLang") || localStorage.getItem("lang") || localStorage.getItem("language");
+      if (ls === "en") return "en";
+    } catch (e) {}
+    return "hi";
+  }
+
+  function syncDynamicTranslation(lang) {
+    if (lang === "en") translatePageToEnglish();
+    else restorePageToHindi();
+  }
+
+  function hookSetLanguage() {
+    if (typeof window.setLanguage === "function" && !window.setLanguage._mmWrapped) {
+      var origSetLanguage = window.setLanguage;
+      var wrapped = function (lang) {
+        var ret = origSetLanguage.apply(this, arguments);
+        syncDynamicTranslation(lang);
+        return ret;
+      };
+      wrapped._mmWrapped = true;
+      window.setLanguage = wrapped;
+    }
+  }
+
+  hookSetLanguage();
+
+  window.addEventListener("DOMContentLoaded", function () {
+    hookSetLanguage();
+    var btnEn = document.getElementById("btn-en");
+    var btnHi = document.getElementById("btn-hi");
+    if (btnEn) btnEn.addEventListener("click", function () { setTimeout(function () { syncDynamicTranslation("en"); }, 60); });
+    if (btnHi) btnHi.addEventListener("click", function () { setTimeout(function () { syncDynamicTranslation("hi"); }, 60); });
+
+    if (detectActiveLang() === "en") {
+      setTimeout(translatePageToEnglish, 150);
+    }
+
+    /* होम पेज और /articles/ पर JSON से देर से लोड होने वाले कार्ड्स का भी स्वतः अनुवाद हो */
+    var mo = new MutationObserver(function () {
+      if (detectActiveLang() !== "en") return;
+      if (dynamicWatchTimer) clearTimeout(dynamicWatchTimer);
+      dynamicWatchTimer = setTimeout(function () {
+        if (detectActiveLang() === "en" && collectTranslatableTargets().length > 0) {
+          translatePageToEnglish();
+        }
+      }, 280);
+    });
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+ 
