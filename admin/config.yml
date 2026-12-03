@@ -45,17 +45,39 @@ collections:
     slug: "{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}-{{fields.slug}}"
     identifier_field: "title"
     summary: "{{title}} • {{category}}"
-    sortable_fields: ["date", "title", "category"]
+    sortable_fields: ["commit_date", "title", "category"]
     editor:
       preview: false
     fields:
-      - { label: "प्रकाशन तिथि एवं समय (Date)", name: "date", widget: "datetime", format: "YYYY-MM-DD HH:mm", date_format: "YYYY-MM-DD", time_format: "HH:mm", picker_utc: false }
       - { label: "लेख का शीर्षक (Title)", name: "title", widget: "string" }
-      - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string" }
+      - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string", pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', 'केवल अंग्रेज़ी छोटे अक्षर (a-z), अंक (0-9) और डैश (-) लिखें, स्पेस नहीं।'], hint: "जैसे: shivshakti-darshan-bhag-1 (कॉपी-पेस्ट करें)" }
       - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["सनातन दर्शन", "भारतीय ज्ञान परंपरा", "साहित्यिक चिंतन", "समकालीन चिंतन", "विविध"], default: "सनातन दर्शन" }
       - { label: "मुख्य कवर फ़ोटो (16:9 लैंडस्केप)", name: "cover_image", widget: "image", required: false }
-      - { label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)", name: "excerpt", widget: "text" }
-      - { label: "पूरा लेख यहाँ लिखें", name: "body", widget: "markdown", required: false }
+      - { label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)", name: "excerpt", widget: "text", hint: "यह केवल होम पेज, लेख सूची और Google/WhatsApp प्रीव्यू में दिखेगा।" }
+      - { label: "पूरा लेख यहाँ लिखें", name: "body", widget: "markdown", required: false, hint: "बीच में फ़ोटो या श्लोक/छंद/संदर्भ जोड़ने के लिए ऊपर '+' बटन दबाएँ।" }
+      - { label: "100% संपूर्ण कविता / छंद रचना है?", name: "is_poetry", widget: "boolean", default: false, required: false, hint: "केवल तब ON करें जब पूरा लेख कविता/छंद हो (सामान्य लेख में बीच के श्लोक के लिए ऊपर '+' बटन चुनें)।" }
+      - label: "संबंधित पुस्तक प्रमोशन कार्ड (Book CTA)"
+        name: "related_book"
+        widget: "relation"
+        collection: "books"
+        search_fields: ["title"]
+        value_field: "slug"
+        display_fields: ["title"]
+        required: false
+        hint: "पुस्तक चुनें (कोई कार्ड न दिखाने के लिए खाली छोड़ें)।"
+      - { label: "क्या यह श्रृंखला (Series) लेख है?", name: "is_series", widget: "boolean", default: false, required: false }
+      - { label: "श्रृंखला का भाग संख्या", name: "series_part", widget: "select", options: ["भाग 1 (पहला भाग)", "भाग 2", "भाग 3", "भाग 4", "भाग 5", "भाग 6", "भाग 7", "भाग 8", "भाग 9", "भाग 10"], default: "भाग 1 (पहला भाग)", required: false }
+      - label: "पिछला भाग चुनें (भाग 2 या आगे के लिए)"
+        name: "prev_article"
+        widget: "relation"
+        collection: "articles"
+        search_fields: ["title", "slug"]
+        value_field: "slug"
+        display_fields: ["title"]
+        options_length: 50
+        required: false
+        hint: "सबसे नया प्रकाशित लेख सूची में सबसे ऊपर दिखेगा।"
+      - { label: "होम पेज के प्रमुख लेखों में दिखाएँ? (Featured)", name: "featured", widget: "boolean", default: true, required: false }
 
   - name: "videos"
     label: "🎬 वीडियो एवं व्याख्यान (Videos)"

@@ -1234,3 +1234,116 @@ html.translated-rtl .en-bracket-term {
     justify-content: center;
   }
 }
+/* =========================================
+   भाग 2 सुधार: प्रभावी शीर्षक, दो-भाग श्लोक बॉक्स,
+   और पठन समय (Read Time) पूरी तरह हटाना
+   ========================================= */
+
+.home-article-time,
+.article-read-time {
+  display: none !important;
+}
+
+.article-header-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.article-part-badge {
+  background: rgba(217, 107, 22, 0.14);
+  color: var(--saffron-hover);
+  border: 1px solid rgba(217, 107, 22, 0.35);
+}
+
+.article-detail-title {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: clamp(1.75rem, 3.8vw, 2.45rem);
+  font-weight: 800;
+  color: #5E1419;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  margin: 0.3rem 0 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 2px solid var(--border-gold);
+}
+
+.article-author-meta {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 1.35rem;
+}
+
+/* श्लोक / छंद / संदर्भ बॉक्स (हिंदी में एकल, अंग्रेज़ी में ऑटो दो-भाग) */
+.article-verse-box .verse-original {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: var(--maroon-dark);
+  line-height: 1.95;
+}
+
+.article-verse-box .verse-roman {
+  display: none;
+}
+
+html[data-site-lang="en"] .article-verse-box.has-roman,
+html.page-auto-translated .article-verse-box.has-roman,
+html.translated-ltr .article-verse-box.has-roman,
+html.translated-rtl .article-verse-box.has-roman {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  align-items: center;
+  text-align: center;
+}
+
+html[data-site-lang="en"] .article-verse-box.has-roman .verse-roman,
+html.page-auto-translated .article-verse-box.has-roman .verse-roman,
+html.translated-ltr .article-verse-box.has-roman .verse-roman,
+html.translated-rtl .article-verse-box.has-roman .verse-roman {
+  display: block;
+  border-left: 1.5px dashed var(--gold);
+  padding-left: 1.1rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.02rem;
+  font-style: italic;
+  font-weight: 500;
+  color: #4A3529;
+  line-height: 1.85;
+}
+
+.verse-roman-label {
+  display: block;
+  font-family: 'Noto Sans Devanagari', sans-serif;
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--saffron);
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 680px) {
+
+  html[data-site-lang="en"] .article-verse-box.has-roman,
+  html.page-auto-translated .article-verse-box.has-roman,
+  html.translated-ltr .article-verse-box.has-roman,
+  html.translated-rtl .article-verse-box.has-roman {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+  
+  html[data-site-lang="en"] .article-verse-box.has-roman .verse-roman,
+  html.page-auto-translated .article-verse-box.has-roman .verse-roman,
+  html.translated-ltr .article-verse-box.has-roman .verse-roman,
+  html.translated-rtl .article-verse-box.has-roman .verse-roman {
+    border-left: none;
+    border-top: 1.5px dashed var(--gold);
+    padding-left: 0;
+    padding-top: 0.85rem;
+  }
+}

@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>सभी साहित्यिक लेख | मानस मनुज • लेखक एवं शोधकर्ता</title>
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/jpeg" href="../images/author.jpg" />
+  <link rel="icon" type="image/png" href="../images/logo.png" />
+  <link rel="apple-touch-icon" href="../images/logo.png" />
+  <meta name="theme-color" content="#5E1419" />
 
   <meta name="description" content="मानस मनुज (लेखक एवं सनातन शोधकर्ता) के सभी साहित्यिक लेख — सनातन दर्शन, पौराणिक साहित्य, प्राचीन भारतीय विज्ञान, संस्कृति और समकालीन चिंतन।" />
   <meta name="robots" content="index, follow" />
@@ -18,124 +19,53 @@
   <link rel="stylesheet" href="../css/style.css" />
 
   <style>
-    .articles-toolbar {
-      max-width: 960px;
-      margin: 0 auto 1.6rem;
-    }
-    .article-search-wrap {
-      max-width: 520px;
-      margin: 0 auto 1.1rem;
-    }
+    .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
+    .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
+    .brand-text-wrap { display:flex; flex-direction:column; line-height:1.25; }
+    @media (max-width:640px) { .brand-logo-img { width:38px; height:38px; border-radius:8px; } }
+    .articles-toolbar { max-width: 960px; margin: 0 auto 1.6rem; }
+    .article-search-wrap { max-width: 520px; margin: 0 auto 1.1rem; }
     .article-search-input {
-      width: 100%;
-      padding: 0.72rem 1rem;
-      border-radius: 999px;
-      border: 1px solid rgba(122, 28, 28, 0.28);
-      background: #ffffff;
-      font-family: inherit;
-      font-size: 0.95rem;
-      color: inherit;
-      outline: none;
+      width: 100%; padding: 0.72rem 1rem; border-radius: 999px;
+      border: 1px solid rgba(122, 28, 28, 0.28); background: #ffffff;
+      font-family: inherit; font-size: 0.95rem; color: inherit; outline: none;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
-    .article-search-input:focus {
-      border-color: var(--maroon, #7a1c1c);
-      box-shadow: 0 0 0 3px rgba(122, 28, 28, 0.1);
-    }
-    .filter-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.55rem;
-    }
+    .article-search-input:focus { border-color: var(--maroon, #7a1c1c); box-shadow: 0 0 0 3px rgba(122, 28, 28, 0.1); }
+    .filter-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem; }
     .filter-btn {
-      padding: 0.48rem 1rem;
-      border-radius: 999px;
-      border: 1px solid rgba(122, 28, 28, 0.28);
-      background: #ffffff;
-      color: var(--maroon, #7a1c1c);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      padding: 0.48rem 1rem; border-radius: 999px;
+      border: 1px solid rgba(122, 28, 28, 0.28); background: #ffffff;
+      color: var(--maroon, #7a1c1c); font-family: inherit; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; transition: all 0.2s ease;
     }
-    .filter-btn.active,
-    .filter-btn:hover {
-      background: var(--maroon, #7a1c1c);
-      color: #ffffff;
-    }
-    .articles-archive-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 1.35rem;
-    }
-    .article-archive-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .article-archive-card:hover {
-      transform: translateY(-3px);
-    }
-    .article-meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.55rem;
-      flex-wrap: wrap;
-    }
-    .article-read-time {
-      font-size: 0.8rem;
-      color: var(--text-muted, #5c4b43);
-    }
-    .article-archive-card h3 {
-      margin: 0.25rem 0 0.55rem;
-      line-height: 1.4;
-    }
-    .article-archive-card h3 a {
-      text-decoration: none;
-      color: inherit;
-    }
-    .article-archive-card h3 a:hover {
-      color: var(--maroon, #7a1c1c);
-    }
-    .article-excerpt {
-      margin: 0 0 1.1rem;
-      color: var(--text-muted, #5c4b43);
-      font-size: 0.94rem;
-    }
-    .article-read-link {
-      color: var(--maroon, #7a1c1c);
-      font-weight: 700;
-      text-decoration: none;
-      align-self: flex-start;
-      font-size: 0.95rem;
-    }
-    .article-read-link:hover {
-      text-decoration: underline;
-    }
-    .no-results-box {
-      text-align: center;
-      padding: 2rem 1rem;
-      color: var(--text-muted, #5c4b43);
-      grid-column: 1 / -1;
-    }
+    .filter-btn.active, .filter-btn:hover { background: var(--maroon, #7a1c1c); color: #ffffff; }
+    .articles-archive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.35rem; }
+    .article-archive-card { display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .article-archive-card:hover { transform: translateY(-3px); }
+    .article-meta-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; flex-wrap: wrap; }
+    .article-archive-card h3 { margin: 0.25rem 0 0.55rem; line-height: 1.4; }
+    .article-archive-card h3 a { text-decoration: none; color: inherit; }
+    .article-archive-card h3 a:hover { color: var(--maroon, #7a1c1c); }
+    .article-excerpt { margin: 0 0 1.1rem; color: var(--text-muted, #5c4b43); font-size: 0.94rem; }
+    .article-read-link { color: var(--maroon, #7a1c1c); font-weight: 700; text-decoration: none; align-self: flex-start; font-size: 0.95rem; }
+    .article-read-link:hover { text-decoration: underline; }
+    .no-results-box { text-align: center; padding: 2rem 1rem; color: var(--text-muted, #5c4b43); grid-column: 1 / -1; }
   </style>
 </head>
 <body>
 
-  <!-- हेडर एवं नेविगेशन मेनू -->
   <header>
     <div class="nav-container">
-      <a href="../index.html#home" class="brand-title">
-        <span class="brand-name-row">
-          <span data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</span>
-          <span class="brand-role" data-hi="• लेखक एवं शोधकर्ता" data-en="• Author & Researcher">• लेखक एवं शोधकर्ता</span>
+      <a href="/" class="brand-title brand-with-logo">
+        <img src="../images/logo.png" alt="मानस मनुज लोगो" class="brand-logo-img" />
+        <span class="brand-text-wrap">
+          <span class="brand-name-row">
+            <span data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</span>
+            <span class="brand-role" data-hi="• लेखक एवं शोधकर्ता" data-en="• Author & Researcher">• लेखक एवं शोधकर्ता</span>
+          </span>
+          <span class="brand-sub" data-hi="सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान" data-en="Sanatan Philosophy • Pauranik Literature & Vedic Science">सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान</span>
         </span>
-        <span class="brand-sub" data-hi="सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान" data-en="Sanatan Philosophy • Pauranik Literature & Vedic Science">सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान</span>
       </a>
 
       <div class="lang-switch">
@@ -147,20 +77,19 @@
 
       <nav>
         <ul id="navList">
-          <li><a href="../index.html#home" data-hi="मुख्य पृष्ठ" data-en="Home">मुख्य पृष्ठ</a></li>
-          <li><a href="../index.html#about" data-hi="लेखक परिचय" data-en="About">लेखक परिचय</a></li>
-          <li><a href="../index.html#books" data-hi="पुस्तकें" data-en="Books">पुस्तकें</a></li>
-          <li><a href="index.html" class="active" data-hi="लेख" data-en="Articles">लेख</a></li>
-          <li><a href="../videos/index.html" data-hi="वीडियो" data-en="Videos">वीडियो</a></li>
-          <li><a href="../podcast/index.html" data-hi="पॉडकास्ट" data-en="Podcast">पॉडकास्ट</a></li>
-          <li><a href="../reviews/index.html" data-hi="समीक्षाएँ" data-en="Reviews">समीक्षाएँ</a></li>
-          <li><a href="../contact/index.html" class="nav-contact-btn" data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</a></li>
+          <li><a href="/" data-hi="मुख्य पृष्ठ" data-en="Home">मुख्य पृष्ठ</a></li>
+          <li><a href="/#about" data-hi="लेखक परिचय" data-en="About">लेखक परिचय</a></li>
+          <li><a href="/#books" data-hi="पुस्तकें" data-en="Books">पुस्तकें</a></li>
+          <li><a href="/articles/" class="active" data-hi="लेख" data-en="Articles">लेख</a></li>
+          <li><a href="/videos/" data-hi="वीडियो" data-en="Videos">वीडियो</a></li>
+          <li><a href="/podcast/" data-hi="पॉडकास्ट" data-en="Podcast">पॉडकास्ट</a></li>
+          <li><a href="/reviews/" data-hi="समीक्षाएँ" data-en="Reviews">समीक्षाएँ</a></li>
+          <li><a href="/contact/" class="nav-contact-btn" data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <!-- शीर्षक -->
   <div class="hero" style="padding: 1.8rem 1.2rem 1rem;">
     <div class="hero-inner" style="margin-bottom: 0;">
       <div class="sacred-badge" data-hi="✦ साहित्यिक संग्रह एवं विचार-विमर्श ✦" data-en="✦ Literary Archive & Reflections ✦">✦ साहित्यिक संग्रह एवं विचार-विमर्श ✦</div>
@@ -171,7 +100,6 @@
     </div>
   </div>
 
-  <!-- मुख्य लेख सेक्शन -->
   <section style="padding-top: 1.2rem;">
     <div id="articlesListWrap">
       <div class="articles-toolbar">
@@ -201,11 +129,10 @@
     </div>
 
     <div style="text-align:center; margin-top:2rem;">
-      <a href="../index.html#articles" class="btn btn-outline" data-hi="← मुख्य पृष्ठ पर लौटें" data-en="← Back to Home">← मुख्य पृष्ठ पर लौटें</a>
+      <a href="/#articles" class="btn btn-outline" data-hi="← मुख्य पृष्ठ पर लौटें" data-en="← Back to Home">← मुख्य पृष्ठ पर लौटें</a>
     </div>
   </section>
 
-  <!-- फुटर -->
   <footer>
     <div class="brand-title" style="font-size:1.35rem;" data-hi="मानस मनुज • लेखक एवं शोधकर्ता" data-en="Manas Manuj • Author & Researcher">मानस मनुज • लेखक एवं शोधकर्ता</div>
     <div class="footer-links">
@@ -215,13 +142,13 @@
       <a href="https://www.threads.com/@manasmanuj" target="_blank" rel="noopener noreferrer">Threads</a>
     </div>
     <div class="footer-links" style="margin-top:0.5rem;">
-      <a href="../reviews/index.html" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
-      <a href="../contact/index.html" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
+      <a href="/reviews/" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
+      <a href="/contact/" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
     </div>
     <div class="footer-links" style="margin-top:0.4rem;">
-      <a href="../legal/privacy-policy.html" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
-      <a href="../legal/terms.html" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
-      <a href="../legal/disclaimer.html" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
+      <a href="/legal/privacy-policy.html" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
+      <a href="/legal/terms.html" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
+      <a href="/legal/disclaimer.html" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
     </div>
     <p style="font-size:0.88rem; margin-top:0.8rem;" data-hi="© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।" data-en="© 2026 Manas Manuj. All rights reserved.">© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।</p>
   </footer>
@@ -240,9 +167,6 @@
     }
 
     function getArticleUrl(art, idx) {
-      if (art.legacyFile && art.legacyFile.trim()) {
-        return art.legacyFile.trim();
-      }
       const clean = String(art.slug || "")
         .toLowerCase()
         .trim()
@@ -290,11 +214,14 @@
       grid.innerHTML = filtered.map(({ art, idx }) => {
         const articleUrl = escapeHtml(getArticleUrl(art, idx));
         const coverUrl = getArticleCoverPath(art.cover_image);
+        const partTag = art.is_series && art.series_part
+          ? String(art.series_part).replace(/\s*\([^)]*\)/g, "").trim()
+          : (art.is_series ? "श्रृंखला लेख" : "");
         const coverHtml = coverUrl
           ? `
             <a href="${articleUrl}" class="article-card-cover">
               <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(art.title)}" loading="lazy" />
-              ${art.is_series ? '<span class="article-series-pill" data-hi="श्रृंखला लेख" data-en="Series">श्रृंखला लेख</span>' : ""}
+              ${partTag ? `<span class="article-series-pill">${escapeHtml(partTag)}</span>` : ""}
             </a>
           `
           : "";
@@ -305,7 +232,6 @@
               ${coverHtml}
               <div class="article-meta-row">
                 <span class="book-badge" style="margin:0;">${escapeHtml(art.category || "साहित्यिक चिंतन")}</span>
-                ${art.readTime ? `<span class="article-read-time">${escapeHtml(art.readTime)}</span>` : ""}
               </div>
               <h3><a href="${articleUrl}">${escapeHtml(art.title)}</a></h3>
               <p class="article-excerpt">${escapeHtml(art.excerpt || "")}</p>

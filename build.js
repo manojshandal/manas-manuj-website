@@ -4,6 +4,7 @@ const path = require("path");
 const SITE_URL = "https://manasmanuj.in";
 const ROOT_DIR = __dirname;
 const CONTENT_ARTICLES_DIR = path.join(ROOT_DIR, "content", "articles");
+const CONTENT_BOOKS_DIR = path.join(ROOT_DIR, "content", "books");
 const ARTICLES_JSON = path.join(ROOT_DIR, "data", "articles.json");
 const ARTICLES_DIR = path.join(ROOT_DIR, "articles");
 
@@ -39,13 +40,6 @@ function makeSlug(rawSlug, idx) {
   return clean ? `${clean}.html` : `article-${idx + 1}.html`;
 }
 
-function normalizeArticleFileName(art, idx) {
-  if (art.legacyFile && art.legacyFile.trim()) {
-    return art.legacyFile.trim();
-  }
-  return makeSlug(art.slug, idx);
-}
-
 function normalizeAssetRelPath(rawPath) {
   const p = String(rawPath || "").trim();
   if (!p) return "";
@@ -61,49 +55,95 @@ function normalizeAssetAbsUrl(rawPath) {
   return `${SITE_URL}/${p.replace(/^\/+/, "").replace(/^\.\//, "")}`;
 }
 
-function isArticlePublished(art) {
-  if (!art || typeof art !== "object") return false;
-  const statusStr = String(art.status || "").toLowerCase();
-  if (
-    statusStr.includes("पेंडिंग") ||
-    statusStr.includes("unpublished") ||
-    statusStr.includes("draft")
-  ) {
-    return false;
-  }
-  if (art.published === false) return false;
-  return true;
-}
-
-function calculateReadTime(art) {
-  const rawText = `${art.title || ""} ${art.excerpt || ""} ${art.body || ""}`
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[#>*_`~-]/g, " ")
-    .trim();
-  const words = rawText ? rawText.split(/\s+/).filter(Boolean).length : 0;
-  if (words < 40) {
-    return art.readTime && String(art.readTime).trim()
-      ? String(art.readTime).trim()
-      : "4 मिनट";
-  }
-  const mins = Math.max(2, Math.ceil(words / 175));
-  return `${mins} मिनट`;
-}
-
-function getDateSortValue(art, sourceName) {
-  const rawDate = String(art.date || "").trim();
-  if (rawDate) {
-    const parsed = Date.parse(rawDate.replace(" ", "T"));
-    if (!Number.isNaN(parsed)) return parsed;
-  }
+function extractPublishedMeta(art, sourceName) {
   const match = String(sourceName || "").match(/^(\d{4}-\d{2}-\d{2})(?:-(\d{2})(\d{2}))?/);
   if (match) {
-    const iso = match[2] ? `${match[1]}T${match[2]}:${match[3]}:00` : `${match[1]}T00:00:00`;
-    const parsed = Date.parse(iso);
-    if (!Number.isNaN(parsed)) return parsed;
+    const iso = match[2]
+      ? `${match[1]}T${match[2]}:${match[3]}:00+05:30`
+      : `${match[1]}T00:00:00+05:30`;
+    const ts = Date.parse(iso);
+    return { sortVal: Number.isNaN(ts) ? 0 : ts, isoDate: iso, shortDate: match[1] };
   }
-  return 0;
+  const rawDate = String(art.date || "").trim();
+  if (rawDate) {
+    const iso = rawDate.includes("T") ? rawDate : rawDate.replace(" ", "T");
+    const ts = Date.parse(iso);
+    if (!Number.isNaN(ts)) {
+      return { sortVal: ts, isoDate: new Date(ts).toISOString(), shortDate: rawDate.slice(0, 10) };
+    }
+  }
+  const today = new Date().toISOString().split("T")[0];
+  return { sortVal: 0, isoDate: `${today}T00:00:00+05:30`, shortDate: today };
+}
+
+// देवनागरी श्लोक/दोहा/चौपाई का अंग्रेज़ी अक्षरों में स्वतः लिप्यंतरण (Transliteration)
+function devanagariToRoman(input) {
+  const vowels = {
+    "अ": "a", "आ": "aa", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u",
+    "ऋ": "ri", "ॠ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au",
+    "ॐ": "Om", "ऑ": "o"
+  };
+  const consonants = {
+    "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ng",
+    "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "ny",
+    "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n",
+    "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
+    "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
+    "य": "y", "र": "r", "ल": "l", "व": "v",
+    "श": "sh", "ष": "sh", "स": "s", "ह": "h", "ळ": "l"
+  };
+  const nuktaMap = {
+    "क": "q", "ख": "kh", "ग": "gh", "ज": "z", "ड": "r", "ढ": "rh", "फ": "f"
+  };
+  const matras = {
+    "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u",
+    "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ॉ": "o"
+  };
+  const specials = {
+    "ं": "m", "ँ": "n", "ः": "h", "ऽ": "'",
+    "।": "|", "॥": "||",
+    "०": "0", "१": "1", "२": "2", "३": "3", "४": "4",
+    "५": "5", "६": "6", "७": "7", "८": "8", "९": "9"
+  };
+
+  const str = String(input || "");
+  let out = "";
+
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    const next = str[i + 1];
+
+    if (consonants[ch]) {
+      let base = consonants[ch];
+      if (next === "़" && nuktaMap[ch]) {
+        base = nuktaMap[ch];
+        i++;
+      }
+      const after = str[i + 1];
+      if (after === "्") {
+        out += base;
+        i++;
+      } else if (matras[after]) {
+        out += base + matras[after];
+        i++;
+      } else {
+        out += base + "a";
+      }
+    } else if (vowels[ch]) {
+      out += vowels[ch];
+    } else if (specials[ch]) {
+      out += specials[ch];
+    } else if (ch === "़" || ch === "्") {
+      // पहले से संसाधित
+    } else {
+      out += ch;
+    }
+  }
+
+  return out
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^([a-z])/, (_, c) => c.toUpperCase());
 }
 
 // केवल अंग्रेज़ी अक्षरों वाले ब्रैकेट को चिह्नित करना (हिंदी/संस्कृत संदर्भ सुरक्षित रहेंगे)
@@ -151,37 +191,78 @@ function formatInline(text, options = {}) {
   return html;
 }
 
+function renderVerseBoxHtml(lines) {
+  const cleaned = lines.map((l) => String(l || "").trim());
+  const nonEmpty = cleaned.filter(Boolean);
+  if (nonEmpty.length === 0) return "";
+
+  const originalHtml = cleaned
+    .map((l) => (l === "" ? "" : formatInline(l, { skipBracketWrap: true })))
+    .join("<br />");
+
+  const hasDevanagari = /[\u0900-\u097F]/.test(nonEmpty.join(" "));
+  if (!hasDevanagari) {
+    return `<div class="article-verse-box notranslate" translate="no"><div class="verse-original">${originalHtml}</div></div>`;
+  }
+
+  const romanHtml = cleaned
+    .map((l) => (l === "" ? "" : escapeHtml(devanagariToRoman(l.replace(/\*\*/g, "").replace(/\*/g, "")))))
+    .join("<br />");
+
+  return (
+    `<div class="article-verse-box has-roman notranslate" translate="no">` +
+      `<div class="verse-original">${originalHtml}</div>` +
+      `<div class="verse-roman">` +
+        `<span class="verse-roman-label">Transliteration</span>` +
+        `<div class="verse-roman-text">${romanHtml}</div>` +
+      `</div>` +
+    `</div>`
+  );
+}
+
 function markdownToHtml(md, isPoetry = false) {
   const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
   const html = [];
   let inUl = false;
   let inOl = false;
+  let inVerseBlock = false;
+  let verseLines = [];
   let quoteLines = [];
 
   function closeLists() {
-    if (inUl) {
-      html.push("</ul>");
-      inUl = false;
-    }
-    if (inOl) {
-      html.push("</ol>");
-      inOl = false;
-    }
+    if (inUl) { html.push("</ul>"); inUl = false; }
+    if (inOl) { html.push("</ol>"); inOl = false; }
   }
 
   function flushQuote() {
     if (quoteLines.length === 0) return;
-    const content = quoteLines
-      .map((l) => (l === "" ? "" : formatInline(l, { skipBracketWrap: true })))
-      .join("<br />");
-    html.push(
-      `<blockquote class="article-verse-box notranslate" translate="no">${content}</blockquote>`
-    );
+    const box = renderVerseBoxHtml(quoteLines);
+    if (box) html.push(box);
     quoteLines = [];
   }
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
+
+    if (inVerseBlock) {
+      if (line === ":::") {
+        const box = renderVerseBoxHtml(verseLines);
+        if (box) html.push(box);
+        verseLines = [];
+        inVerseBlock = false;
+      } else {
+        verseLines.push(line);
+      }
+      continue;
+    }
+
+    if (/^:::verse\b/i.test(line)) {
+      flushQuote();
+      closeLists();
+      inVerseBlock = true;
+      verseLines = [];
+      continue;
+    }
 
     if (line.startsWith(">")) {
       closeLists();
@@ -196,7 +277,6 @@ function markdownToHtml(md, isPoetry = false) {
       continue;
     }
 
-    // लेख के बीच की तस्वीर: ![कैप्शन या विवरण](पथ "वैकल्पिक शीर्षक")
     const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
     if (imgMatch) {
       closeLists();
@@ -229,124 +309,139 @@ function markdownToHtml(md, isPoetry = false) {
       closeLists();
       html.push(`<h2>${formatInline(line.slice(2), { skipBracketWrap: isPoetry })}</h2>`);
     } else if (line.startsWith("- ") || line.startsWith("* ")) {
-      if (inOl) {
-        html.push("</ol>");
-        inOl = false;
-      }
-      if (!inUl) {
-        html.push('<ul class="article-list">');
-        inUl = true;
-      }
+      if (inOl) { html.push("</ol>"); inOl = false; }
+      if (!inUl) { html.push('<ul class="article-list">'); inUl = true; }
       html.push(`<li>${formatInline(line.slice(2), { skipBracketWrap: isPoetry })}</li>`);
     } else if (/^\d+\.\s+/.test(line)) {
-      if (inUl) {
-        html.push("</ul>");
-        inUl = false;
-      }
-      if (!inOl) {
-        html.push('<ol class="article-list">');
-        inOl = true;
-      }
-      html.push(
-        `<li>${formatInline(line.replace(/^\d+\.\s+/, ""), { skipBracketWrap: isPoetry })}</li>`
-      );
+      if (inUl) { html.push("</ul>"); inUl = false; }
+      if (!inOl) { html.push('<ol class="article-list">'); inOl = true; }
+      html.push(`<li>${formatInline(line.replace(/^\d+\.\s+/, ""), { skipBracketWrap: isPoetry })}</li>`);
     } else {
       closeLists();
       html.push(`<p>${formatInline(line, { skipBracketWrap: isPoetry })}</p>`);
     }
   }
 
+  if (inVerseBlock && verseLines.length > 0) {
+    const box = renderVerseBoxHtml(verseLines);
+    if (box) html.push(box);
+  }
   flushQuote();
   closeLists();
   return html.join("\n      ");
 }
 
-function getBookCtaConfig(relatedBook) {
-  const key = String(relatedBook || "शिवशक्ति त्रिदेव गाथा").trim();
-  if (key === "कोई नहीं" || key.toLowerCase() === "none") {
-    return null;
+function loadBooksCatalog() {
+  const known = {
+    "shivshakti-tridev-gatha": {
+      badgeHi: "संबंधित प्रकाशित कृति • भारतीय साहित्य संग्रह",
+      badgeEn: "Related Published Work • Bhartiya Sahitya Sangrah",
+      titleHi: "शिवशक्ति त्रिदेव गाथा",
+      titleEn: "ShivShakti Tridev Gatha",
+      descHi: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित यह काव्य ग्रंथ श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता प्रस्तुत करता है।",
+      descEn: "Structured across 6 Khands (109 Chapters), this poetic treatise presents cosmic creation, Adishakti, and the unity of the Tridev in Shlokas, Doha-Chaupai verses, and lucid Hindi commentary.",
+      img: "../images/shivshakti-front.jpg",
+      detailUrl: "../books/shivshakti-tridev-gatha.html",
+      orderUrl: "/#direct-order",
+      detailBtnHi: "पुस्तक का विवरण पढ़ें →",
+      detailBtnEn: "Read Book Details →",
+      orderBtnHi: "ऑटोग्राफ कॉपी खरीदें (₹720)",
+      orderBtnEn: "Order Autographed Copy (₹720)"
+    },
+    "sanatan-gaurav-gatha-part-1": {
+      badgeHi: "आगामी त्रयी • भाग 1",
+      badgeEn: "Upcoming Trilogy • Volume 1",
+      titleHi: "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति",
+      titleEn: "Sanatan Gaurav Gatha — Vol. 1: Cosmos, Consciousness & Culture",
+      descHi: "महाशून्य, नाद-ब्रह्म, बहु-ब्रह्मांड (Multiverse), 14 लोकों और वैदिक काल-गणना का आधुनिक विज्ञान के साथ तार्किक समन्वय।",
+      descEn: "A logical synthesis of Vedic cosmology, Nada-Brahma, Multiverse concepts, the 14 Lokas, and cyclical timekeeping with modern science.",
+      img: "../images/sanatan-gaurav-gatha-part-1.png",
+      detailUrl: "../books/sanatan-gaurav-gatha.html",
+      orderUrl: "/#direct-order",
+      detailBtnHi: "भाग 1 की विषय-संरचना देखें →",
+      detailBtnEn: "View Volume 1 Blueprint →",
+      orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
+      orderBtnEn: "Pre-Book / Get Alert"
+    },
+    "sanatan-gaurav-gatha-part-2": {
+      badgeHi: "आगामी त्रयी • भाग 2",
+      badgeEn: "Upcoming Trilogy • Volume 2",
+      titleHi: "सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद",
+      titleEn: "Sanatan Gaurav Gatha — Vol. 2: Vedic Science, Technology & Ayurveda",
+      descHi: "मंदिर वास्तुकला, महर्षि कणाद का परमाणु दर्शन, प्राचीन चिकित्सा (चरक-सुश्रुत), वैदिक गणित और भारतीय तकनीक की प्रामाणिक खोज।",
+      descEn: "An evidence-oriented exploration of temple engineering, Maharshi Kanada's atomic theory, Ayurveda and surgery, Vedic mathematics, and ancient Indian technology.",
+      img: "../images/sanatan-gaurav-gatha-part-2.png",
+      detailUrl: "../books/sanatan-gaurav-gatha.html",
+      orderUrl: "/#direct-order",
+      detailBtnHi: "भाग 2 की विषय-संरचना देखें →",
+      detailBtnEn: "View Volume 2 Blueprint →",
+      orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
+      orderBtnEn: "Pre-Book / Get Alert"
+    },
+    "sanatan-gaurav-gatha-part-3": {
+      badgeHi: "आगामी त्रयी • भाग 3",
+      badgeEn: "Upcoming Trilogy • Volume 3",
+      titleHi: "सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत",
+      titleEn: "Sanatan Gaurav Gatha — Vol. 3: History, Yoga & Vishwaguru Bharat",
+      descHi: "भारतीय ज्ञान परंपरा, योग-मनोविज्ञान, पर्यावरण-दर्शन और वैश्विक संस्कृति में सनातन भारत के कालजयी योगदान का विमर्श।",
+      descEn: "Reflections on Indian Knowledge Systems, Yoga psychology, ecological philosophy, and India's timeless contribution to global civilization.",
+      img: "../images/sanatan-gaurav-gatha-part-3.png",
+      detailUrl: "../books/sanatan-gaurav-gatha.html",
+      orderUrl: "/#direct-order",
+      detailBtnHi: "भाग 3 की विषय-संरचना देखें →",
+      detailBtnEn: "View Volume 3 Blueprint →",
+      orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
+      orderBtnEn: "Pre-Book / Get Alert"
+    }
+  };
+
+  if (fs.existsSync(CONTENT_BOOKS_DIR)) {
+    const files = fs.readdirSync(CONTENT_BOOKS_DIR).filter((f) => f.endsWith(".json"));
+    for (const file of files) {
+      try {
+        const b = JSON.parse(fs.readFileSync(path.join(CONTENT_BOOKS_DIR, file), "utf8"));
+        const slug = cleanSlugBase(b.slug || file.replace(/\.json$/i, ""));
+        if (!slug) continue;
+        if (!known[slug]) {
+          const detailFile = path.join(ROOT_DIR, "books", `${slug}.html`);
+          known[slug] = {
+            badgeHi: b.book_type || "संबंधित पुस्तक",
+            badgeEn: "Related Book",
+            titleHi: b.title || slug,
+            titleEn: b.title || slug,
+            descHi: b.description || "मानस मनुज द्वारा रचित साहित्यिक एवं शोधपरक कृति। पुस्तक के पूर्ण विवरण और प्राप्ति हेतु नीचे देखें।",
+            descEn: "A literary and research work by Manas Manuj. Explore full details and ordering options below.",
+            img: b.cover_image ? normalizeAssetRelPath(b.cover_image) : "../images/logo.png",
+            detailUrl: fs.existsSync(detailFile) ? `../books/${slug}.html` : "/#books",
+            orderUrl: "/#direct-order",
+            detailBtnHi: "पुस्तक का विवरण पढ़ें →",
+            detailBtnEn: "Read Book Details →",
+            orderBtnHi: "पुस्तक ऑर्डर करें",
+            orderBtnEn: "Order Book"
+          };
+        }
+      } catch (e) {}
+    }
   }
 
-  const shivshaktiBook = {
-    badgeHi: "संबंधित प्रकाशित कृति • भारतीय साहित्य संग्रह",
-    badgeEn: "Related Published Work • Bhartiya Sahitya Sangrah",
-    titleHi: "शिवशक्ति त्रिदेव गाथा",
-    titleEn: "ShivShakti Tridev Gatha",
-    descHi:
-      "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित यह काव्य ग्रंथ श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता प्रस्तुत करता है।",
-    descEn:
-      "Structured across 6 Khands (109 Chapters), this poetic treatise presents cosmic creation, Adishakti, and the unity of the Tridev in Shlokas, Doha-Chaupai verses, and lucid Hindi commentary.",
-    img: "../images/shivshakti-front.jpg",
-    detailUrl: "../books/shivshakti-tridev-gatha.html",
-    orderUrl: "../index.html#direct-order",
-    detailBtnHi: "पुस्तक का विवरण पढ़ें →",
-    detailBtnEn: "Read Book Details →",
-    orderBtnHi: "ऑटोग्राफ कॉपी खरीदें (₹720)",
-    orderBtnEn: "Order Autographed Copy (₹720)"
-  };
-
-  const sggPart1 = {
-    badgeHi: "आगामी त्रयी • भाग 1",
-    badgeEn: "Upcoming Trilogy • Volume 1",
-    titleHi: "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति",
-    titleEn: "Sanatan Gaurav Gatha — Vol. 1: Cosmos, Consciousness & Culture",
-    descHi:
-      "महाशून्य, नाद-ब्रह्म, बहु-ब्रह्मांड (Multiverse), 14 लोकों और वैदिक काल-गणना का आधुनिक विज्ञान के साथ तार्किक समन्वय।",
-    descEn:
-      "A logical synthesis of Vedic cosmology, Nada-Brahma, Multiverse concepts, the 14 Lokas, and cyclical timekeeping with modern science.",
-    img: "../images/sanatan-gaurav-gatha-part-1.png",
-    detailUrl: "../books/sanatan-gaurav-gatha.html",
-    orderUrl: "../index.html#direct-order",
-    detailBtnHi: "भाग 1 की विषय-संरचना देखें →",
-    detailBtnEn: "View Volume 1 Blueprint →",
-    orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
-    orderBtnEn: "Pre-Book / Get Alert"
-  };
-
-  const sggPart2 = {
-    badgeHi: "आगामी त्रयी • भाग 2",
-    badgeEn: "Upcoming Trilogy • Volume 2",
-    titleHi: "सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद",
-    titleEn: "Sanatan Gaurav Gatha — Vol. 2: Vedic Science, Technology & Ayurveda",
-    descHi:
-      "मंदिर वास्तुकला, महर्षि कणाद का परमाणु दर्शन, प्राचीन चिकित्सा (चरक-सुश्रुत), वैदिक गणित और भारतीय तकनीक की प्रामाणिक खोज।",
-    descEn:
-      "An evidence-oriented exploration of temple engineering, Maharshi Kanada's atomic theory, Ayurveda and surgery, Vedic mathematics, and ancient Indian technology.",
-    img: "../images/sanatan-gaurav-gatha-part-2.png",
-    detailUrl: "../books/sanatan-gaurav-gatha.html",
-    orderUrl: "../index.html#direct-order",
-    detailBtnHi: "भाग 2 की विषय-संरचना देखें →",
-    detailBtnEn: "View Volume 2 Blueprint →",
-    orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
-    orderBtnEn: "Pre-Book / Get Alert"
-  };
-
-  const sggPart3 = {
-    badgeHi: "आगामी त्रयी • भाग 3",
-    badgeEn: "Upcoming Trilogy • Volume 3",
-    titleHi: "सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत",
-    titleEn: "Sanatan Gaurav Gatha — Vol. 3: History, Yoga & Vishwaguru Bharat",
-    descHi:
-      "भारतीय ज्ञान परंपरा, योग-मनोविज्ञान, पर्यावरण-दर्शन और वैश्विक संस्कृति में सनातन भारत के कालजयी योगदान का विमर्श।",
-    descEn:
-      "Reflections on Indian Knowledge Systems, Yoga psychology, ecological philosophy, and India's timeless contribution to global civilization.",
-    img: "../images/sanatan-gaurav-gatha-part-3.png",
-    detailUrl: "../books/sanatan-gaurav-gatha.html",
-    orderUrl: "../index.html#direct-order",
-    detailBtnHi: "भाग 3 की विषय-संरचना देखें →",
-    detailBtnEn: "View Volume 3 Blueprint →",
-    orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
-    orderBtnEn: "Pre-Book / Get Alert"
-  };
-
-  if (key.includes("भाग 1")) return sggPart1;
-  if (key.includes("भाग 2")) return sggPart2;
-  if (key.includes("भाग 3")) return sggPart3;
-  return shivshaktiBook;
+  return known;
 }
 
-function renderBookCtaHtml(relatedBook) {
-  const book = getBookCtaConfig(relatedBook);
+function getBookCtaConfig(relatedBook, catalog) {
+  const key = String(relatedBook || "").trim();
+  if (!key || key === "कोई नहीं" || key.toLowerCase() === "none") return null;
+
+  const slugKey = cleanSlugBase(key);
+  if (catalog[slugKey]) return catalog[slugKey];
+  if (key.includes("भाग 1")) return catalog["sanatan-gaurav-gatha-part-1"];
+  if (key.includes("भाग 2")) return catalog["sanatan-gaurav-gatha-part-2"];
+  if (key.includes("भाग 3")) return catalog["sanatan-gaurav-gatha-part-3"];
+  if (key.includes("शिवशक्ति")) return catalog["shivshakti-tridev-gatha"];
+  return null;
+}
+
+function renderBookCtaHtml(relatedBook, catalog) {
+  const book = getBookCtaConfig(relatedBook, catalog);
   if (!book) return "";
 
   return `
@@ -395,17 +490,21 @@ function renderSeriesNavHtml(seriesLink) {
       </nav>`;
 }
 
-function renderArticlePage(art, fileName, seriesLink, readTime) {
+function renderArticlePage(rec, seriesLink, booksCatalog) {
+  const art = rec.art;
   const title = art.title || "साहित्यिक लेख";
   const category = art.category || "साहित्यिक चिंतन";
   const excerpt = art.excerpt || title;
   const isPoetry = art.is_poetry === true;
+  const partLabel = art.is_series === true && art.series_part
+    ? String(art.series_part).replace(/\s*\([^)]*\)/g, "").trim()
+    : "";
   const coverRel = normalizeAssetRelPath(art.cover_image);
   const ogImageUrl = normalizeAssetAbsUrl(art.cover_image);
   const bodyHtml = markdownToHtml(art.body || art.excerpt || "", isPoetry);
-  const canonicalUrl = `${SITE_URL}/articles/${fileName}`;
+  const canonicalUrl = `${SITE_URL}/articles/${rec.fileName}`;
   const seriesNavHtml = renderSeriesNavHtml(seriesLink);
-  const bookCtaHtml = renderBookCtaHtml(art.related_book);
+  const bookCtaHtml = renderBookCtaHtml(art.related_book, booksCatalog);
 
   const coverHtml = coverRel
     ? `
@@ -431,6 +530,7 @@ function renderArticlePage(art, fileName, seriesLink, readTime) {
     headline: title,
     description: excerpt,
     image: [ogImageUrl],
+    datePublished: rec.pubMeta.isoDate,
     inLanguage: "hi",
     author: {
       "@type": "Person",
@@ -455,7 +555,6 @@ function renderArticlePage(art, fileName, seriesLink, readTime) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)} | मानस मनुज • लेखक एवं शोधकर्ता</title>
 
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="../images/logo.png" />
   <link rel="apple-touch-icon" href="../images/logo.png" />
   <meta name="theme-color" content="#5E1419" />
@@ -464,7 +563,6 @@ function renderArticlePage(art, fileName, seriesLink, readTime) {
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
 
-  <!-- Open Graph & Twitter (WhatsApp / Facebook / X Share) -->
   <meta property="og:type" content="article" />
   <meta property="og:title" content="${escapeHtml(title)} | मानस मनुज" />
   <meta property="og:description" content="${escapeHtml(excerpt)}" />
@@ -491,7 +589,7 @@ function renderArticlePage(art, fileName, seriesLink, readTime) {
 
   <header>
     <div class="nav-container">
-      <a href="../index.html" class="brand-title brand-with-logo">
+      <a href="/" class="brand-title brand-with-logo">
         <img src="../images/logo.png" alt="मानस मनुज लोगो" class="brand-logo-img" />
         <span class="brand-text-wrap">
           <span class="brand-name-row">
@@ -511,14 +609,14 @@ function renderArticlePage(art, fileName, seriesLink, readTime) {
 
       <nav>
         <ul id="navList">
-          <li><a href="../index.html" data-hi="मुख्य पृष्ठ" data-en="Home">मुख्य पृष्ठ</a></li>
-          <li><a href="../index.html#about" data-hi="लेखक परिचय" data-en="About">लेखक परिचय</a></li>
-          <li><a href="../index.html#books" data-hi="पुस्तकें" data-en="Books">पुस्तकें</a></li>
-          <li><a href="index.html" class="active" data-hi="लेख" data-en="Articles">लेख</a></li>
-          <li><a href="../videos/index.html" data-hi="वीडियो" data-en="Videos">वीडियो</a></li>
-          <li><a href="../podcast/index.html" data-hi="पॉडकास्ट" data-en="Podcast">पॉडकास्ट</a></li>
-          <li><a href="../reviews/index.html" data-hi="समीक्षाएँ" data-en="Reviews">समीक्षाएँ</a></li>
-          <li><a href="../contact/index.html" class="nav-contact-btn" data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</a></li>
+          <li><a href="/" data-hi="मुख्य पृष्ठ" data-en="Home">मुख्य पृष्ठ</a></li>
+          <li><a href="/#about" data-hi="लेखक परिचय" data-en="About">लेखक परिचय</a></li>
+          <li><a href="/#books" data-hi="पुस्तकें" data-en="Books">पुस्तकें</a></li>
+          <li><a href="/articles/" class="active" data-hi="लेख" data-en="Articles">लेख</a></li>
+          <li><a href="/videos/" data-hi="वीडियो" data-en="Videos">वीडियो</a></li>
+          <li><a href="/podcast/" data-hi="पॉडकास्ट" data-en="Podcast">पॉडकास्ट</a></li>
+          <li><a href="/reviews/" data-hi="समीक्षाएँ" data-en="Reviews">समीक्षाएँ</a></li>
+          <li><a href="/contact/" class="nav-contact-btn" data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</a></li>
         </ul>
       </nav>
     </div>
@@ -526,13 +624,16 @@ function renderArticlePage(art, fileName, seriesLink, readTime) {
 
   <section>
     <p style="margin-bottom:1.2rem;">
-      <a href="index.html" style="color:var(--maroon); font-weight:600;" data-hi="← सभी लेखों पर वापस जाएँ" data-en="← Back to All Articles">← सभी लेखों पर वापस जाएँ</a>
+      <a href="/articles/" style="color:var(--maroon); font-weight:600;" data-hi="← सभी लेखों पर वापस जाएँ" data-en="← Back to All Articles">← सभी लेखों पर वापस जाएँ</a>
     </p>
 
     <article class="card about-bio article-detail-card" style="max-width:860px; margin:auto;">
-      <span class="book-badge">${escapeHtml(category)} • पढ़ने का समय: ${escapeHtml(readTime)}</span>
-      <h1 style="font-size:clamp(1.65rem, 3.4vw, 2.25rem); margin:0.4rem 0 0.7rem; line-height:1.35;">${escapeHtml(title)}</h1>
-      <p style="font-size:0.92rem; color:var(--text-muted); border-bottom:1px solid rgba(122,28,28,0.12); padding-bottom:0.9rem; margin-bottom:1.3rem;">
+      <div class="article-header-badges">
+        <span class="book-badge" style="margin:0;">${escapeHtml(category)}</span>
+        ${partLabel ? `<span class="book-badge article-part-badge" style="margin:0;">${escapeHtml(partLabel)}</span>` : ""}
+      </div>
+      <h1 class="article-detail-title">${escapeHtml(title)}</h1>
+      <p class="article-author-meta">
         <span data-hi="लेखक:" data-en="Author:">लेखक:</span> <strong data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</strong> • <span data-hi="श्रेणी:" data-en="Category:">श्रेणी:</span> ${escapeHtml(category)}
       </p>
       ${coverHtml}
@@ -555,13 +656,13 @@ function renderArticlePage(art, fileName, seriesLink, readTime) {
       <a href="https://www.threads.com/@manasmanuj" target="_blank" rel="noopener noreferrer">Threads</a>
     </div>
     <div class="footer-links" style="margin-top:0.5rem;">
-      <a href="../reviews/index.html" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
-      <a href="../contact/index.html" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
+      <a href="/reviews/" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
+      <a href="/contact/" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
     </div>
     <div class="footer-links" style="margin-top:0.4rem;">
-      <a href="../legal/privacy-policy.html" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
-      <a href="../legal/terms.html" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
-      <a href="../legal/disclaimer.html" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
+      <a href="/legal/privacy-policy.html" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
+      <a href="/legal/terms.html" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
+      <a href="/legal/disclaimer.html" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
     </div>
     <p style="font-size:0.88rem; margin-top:0.8rem;" data-hi="© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।" data-en="© 2026 Manas Manuj. All rights reserved.">© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।</p>
   </footer>
@@ -571,68 +672,56 @@ function renderArticlePage(art, fileName, seriesLink, readTime) {
 </html>`;
 }
 
-function loadRawArticles() {
-  if (fs.existsSync(CONTENT_ARTICLES_DIR)) {
-    const files = fs
-      .readdirSync(CONTENT_ARTICLES_DIR)
-      .filter((f) => f.endsWith(".json"))
-      .sort();
-
-    if (files.length > 0) {
-      return files.map((file) => {
-        const raw = JSON.parse(
-          fs.readFileSync(path.join(CONTENT_ARTICLES_DIR, file), "utf8")
-        );
-        return { art: raw, sourceName: file };
-      });
-    }
-  }
-
-  if (fs.existsSync(ARTICLES_JSON)) {
-    const data = JSON.parse(fs.readFileSync(ARTICLES_JSON, "utf8"));
-    const items = Array.isArray(data.items) ? data.items : [];
-    return items.map((art, idx) => ({ art, sourceName: `legacy-${idx}` }));
-  }
-
-  return [];
-}
-
 function buildArticles() {
-  const loaded = loadRawArticles();
-  if (loaded.length === 0) return;
+  if (!fs.existsSync(CONTENT_ARTICLES_DIR)) {
+    fs.mkdirSync(CONTENT_ARTICLES_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(ARTICLES_DIR)) {
+    fs.mkdirSync(ARTICLES_DIR, { recursive: true });
+  }
 
-  // पेंडिंग (Unpublished) लेखों का HTML पेज सार्वजनिक न रहने दें
-  loaded.forEach(({ art }, idx) => {
-    if (!isArticlePublished(art)) {
-      const fileName = normalizeArticleFileName(art, idx);
-      if (fileName && fileName !== "index.html") {
-        const draftOutPath = path.join(ARTICLES_DIR, fileName);
-        if (fs.existsSync(draftOutPath)) {
-          fs.unlinkSync(draftOutPath);
-        }
+  const files = fs
+    .readdirSync(CONTENT_ARTICLES_DIR)
+    .filter((f) => f.endsWith(".json"))
+    .sort();
+
+  const loaded = files
+    .map((file) => {
+      try {
+        const raw = JSON.parse(fs.readFileSync(path.join(CONTENT_ARTICLES_DIR, file), "utf8"));
+        return { art: raw, sourceName: file, pubMeta: extractPublishedMeta(raw, file) };
+      } catch (e) {
+        return null;
       }
-    }
-  });
-
-  // केवल प्रकाशित (Published) लेख चुनें और समय के अनुसार सबसे नया सबसे ऊपर रखें
-  const published = loaded
-    .filter(({ art }) => isArticlePublished(art) && art.title && art.title.trim())
+    })
+    .filter((item) => item && item.art && item.art.title && String(item.art.title).trim())
     .sort((a, b) => {
-      const diff = getDateSortValue(b.art, b.sourceName) - getDateSortValue(a.art, a.sourceName);
+      const diff = b.pubMeta.sortVal - a.pubMeta.sortVal;
       return diff !== 0 ? diff : b.sourceName.localeCompare(a.sourceName);
     });
 
-  const records = published.map(({ art }, idx) => {
-    const fileName = normalizeArticleFileName(art, idx);
-    const slugKey = cleanSlugBase(art.slug || fileName);
-    const titleKey = String(art.title || "").trim().toLowerCase();
-    const readTime = calculateReadTime(art);
-    return { art, idx, fileName, slugKey, titleKey, readTime };
+  const records = loaded.map((item, idx) => {
+    const fileName = makeSlug(item.art.slug, idx);
+    const slugKey = cleanSlugBase(item.art.slug || fileName);
+    const titleKey = String(item.art.title || "").trim().toLowerCase();
+    return { ...item, idx, fileName, slugKey, titleKey };
   });
+
+  // हटाए गए लेखों के पुराने HTML पेज स्वतः साफ़ करें (articles/index.html सुरक्षित रहेगा)
+  const activeHtmlSet = new Set(records.map((r) => r.fileName));
+  for (const existing of fs.readdirSync(ARTICLES_DIR)) {
+    if (existing.endsWith(".html") && existing !== "index.html" && !activeHtmlSet.has(existing)) {
+      fs.unlinkSync(path.join(ARTICLES_DIR, existing));
+    }
+  }
 
   const seriesLinks = records.map(() => ({ prev: null, next: null }));
 
   records.forEach((rec, i) => {
+    if (rec.art.is_series !== true) return;
+    const partStr = String(rec.art.series_part || "");
+    if (partStr.includes("भाग 1") || partStr.includes("पहला")) return;
+
     const rawPrev = String(rec.art.prev_article || "").trim();
     if (!rawPrev) return;
 
@@ -663,59 +752,38 @@ function buildArticles() {
     }
   });
 
+  const booksCatalog = loadBooksCatalog();
+
   records.forEach((rec, i) => {
     const outPath = path.join(ARTICLES_DIR, rec.fileName);
-    const hasBody = Boolean(rec.art.body && String(rec.art.body).trim());
-    if (!hasBody && fs.existsSync(outPath)) {
-      return;
-    }
-    fs.writeFileSync(
-      outPath,
-      renderArticlePage(rec.art, rec.fileName, seriesLinks[i], rec.readTime),
-      "utf8"
-    );
+    fs.writeFileSync(outPath, renderArticlePage(rec, seriesLinks[i], booksCatalog), "utf8");
   });
 
-  // होम पेज और articles/index.html के लिए data/articles.json ऑटो-अपडेट करें
   const publicItems = records.map((rec) => ({
     title: rec.art.title || "",
     slug: rec.slugKey,
     category: rec.art.category || "साहित्यिक चिंतन",
-    readTime: rec.readTime,
     cover_image: rec.art.cover_image || "",
     excerpt: rec.art.excerpt || "",
     is_series: rec.art.is_series === true,
+    series_part: rec.art.is_series === true ? (rec.art.series_part || "") : "",
     featured: rec.art.featured !== false,
-    date: rec.art.date || ""
+    date: rec.pubMeta.shortDate
   }));
 
-  fs.writeFileSync(
-    ARTICLES_JSON,
-    JSON.stringify({ items: publicItems }, null, 2),
-    "utf8"
-  );
+  fs.writeFileSync(ARTICLES_JSON, JSON.stringify({ items: publicItems }, null, 2), "utf8");
 }
 
 function collectHtmlFiles(dir, list = []) {
   const skipDirs = new Set([
-    ".git",
-    "node_modules",
-    "admin",
-    "netlify",
-    "functions",
-    "css",
-    "js",
-    "images",
-    "data",
-    "content"
+    ".git", "node_modules", "admin", "netlify", "functions",
+    "css", "js", "images", "data", "content"
   ]);
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name.startsWith(".")) continue;
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (!skipDirs.has(entry.name)) {
-        collectHtmlFiles(fullPath, list);
-      }
+      if (!skipDirs.has(entry.name)) collectHtmlFiles(fullPath, list);
     } else if (
       entry.isFile() &&
       entry.name.endsWith(".html") &&

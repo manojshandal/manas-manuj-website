@@ -71,13 +71,13 @@
       gap: 8px !important;
     }
 
-    /* अनावश्यक डिफ़ॉल्ट मेन्यू, Quick add, Media और डोमेन लिंक पूरी तरह हटाएँ */
     [class*="AppHeader"] nav,
     [class*="AppHeaderNavList"],
     [class*="AppHeaderSiteLink"],
     [class*="AppHeaderQuickNewButton"],
     [class*="QuickNewButton"],
-    .mm-hidden-item {
+    .mm-hidden-item,
+    .mm-field-hidden {
       display: none !important;
     }
 
@@ -119,9 +119,7 @@
       border: 1px solid rgba(246, 230, 188, 0.35) !important;
     }
 
-    .mm-header-btn-primary:hover {
-      background: var(--mm-saffron-hover) !important;
-    }
+    .mm-header-btn-primary:hover { background: var(--mm-saffron-hover) !important; }
 
     .mm-header-btn-ghost {
       background: rgba(255, 255, 255, 0.1) !important;
@@ -194,9 +192,7 @@
       box-shadow: var(--mm-shadow-sm) !important;
     }
 
-    [class*="SidebarContainer"] {
-      padding: 16px 14px !important;
-    }
+    [class*="SidebarContainer"] { padding: 16px 14px !important; }
 
     [class*="SidebarHeading"],
     [class*="CollectionTopHeading"] {
@@ -217,9 +213,7 @@
       transition: all 0.16s ease !important;
     }
 
-    [class*="SidebarNavLink"] svg {
-      display: none !important;
-    }
+    [class*="SidebarNavLink"] svg { display: none !important; }
 
     [class*="SidebarNavLink"].sidebar-active,
     [class*="SidebarNavLink"]:hover {
@@ -229,10 +223,7 @@
       border-left-color: var(--mm-saffron) !important;
     }
 
-    [class*="CollectionTopContainer"] {
-      padding: 18px 20px !important;
-      margin-bottom: 14px !important;
-    }
+    [class*="CollectionTopContainer"] { padding: 18px 20px !important; margin-bottom: 14px !important; }
 
     [class*="CollectionTopNewButton"] {
       background: var(--mm-saffron) !important;
@@ -245,9 +236,7 @@
       box-shadow: 0 3px 10px rgba(200, 90, 23, 0.24) !important;
     }
 
-    [class*="ListCard-"] {
-      margin-bottom: 10px !important;
-    }
+    [class*="ListCard-"] { margin-bottom: 10px !important; }
 
     [class*="ListCardLink"] {
       padding: 16px 18px !important;
@@ -256,7 +245,59 @@
       color: var(--mm-text) !important;
     }
 
-    /* --- एडिटर व टूलबार आधारभूत स्टाइल --- */
+    /* --- साफ़ एकल ड्राफ्ट्स व्यू (In Review और Ready छिपाएँ) --- */
+    [class*="WorkflowListContainer"],
+    [class*="WorkflowList-"] {
+      display: block !important;
+      max-width: 860px !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+    }
+
+    [class*="WorkflowList"] > div:nth-child(2),
+    [class*="WorkflowList"] > div:nth-child(3) {
+      display: none !important;
+    }
+
+    [class*="WorkflowList"] > div:first-child {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      background: var(--mm-surface) !important;
+      border: 1px solid var(--mm-border) !important;
+      border-radius: 16px !important;
+      padding: 18px !important;
+      box-shadow: var(--mm-shadow-sm) !important;
+    }
+
+    [class*="WorkflowCard-"] {
+      background: #FCFBF8 !important;
+      border: 1px solid var(--mm-border) !important;
+      border-left: 4px solid var(--mm-saffron) !important;
+      border-radius: 12px !important;
+      padding: 14px !important;
+      margin-bottom: 12px !important;
+    }
+
+    [class*="WorkflowCard"] [class*="DeleteButton"],
+    [class*="DeleteButton"] {
+      background: #FDECEC !important;
+      color: #9E1B1B !important;
+      border: 1px solid #F3B8B8 !important;
+      border-radius: 8px !important;
+      font-weight: 700 !important;
+      padding: 6px 12px !important;
+    }
+
+    [class*="WorkflowCard"] [class*="PublishButton"],
+    [class*="PublishButton"] {
+      background: var(--mm-saffron) !important;
+      color: #FFFFFF !important;
+      border-radius: 8px !important;
+      font-weight: 700 !important;
+    }
+
+    /* --- एडिटर, टूलबार और फ़ील्ड सुधार --- */
     [class*="EditorContainer"],
     [class*="Editor-"] {
       min-width: 0 !important;
@@ -265,12 +306,12 @@
     }
 
     [class*="ToolbarContainer"] {
-      background: rgba(255, 255, 255, 0.97) !important;
+      background: rgba(255, 255, 255, 0.98) !important;
       border-bottom: 1px solid var(--mm-border) !important;
       min-width: 0 !important;
       width: 100% !important;
       height: auto !important;
-      min-height: 60px !important;
+      min-height: 58px !important;
       padding: 10px 14px !important;
       display: flex !important;
       flex-wrap: wrap !important;
@@ -307,10 +348,11 @@
       background: transparent !important;
       color: var(--mm-maroon) !important;
       font-weight: 700 !important;
-      font-size: 0.86rem !important;
+      font-size: 0.88rem !important;
       padding: 0 0 6px 2px !important;
     }
 
+    /* सामान्य इनपुट बॉक्स */
     [class*="ControlContainer"] input[type="text"]:not([id*="react-select"]):not([role="combobox"]):not([aria-autocomplete="list"]),
     [class*="ControlContainer"] input[type="url"],
     [class*="ControlContainer"] textarea {
@@ -323,22 +365,118 @@
       padding: 11px 13px !important;
     }
 
+    /* ड्रॉपडाउन (react-select) का सफ़ेद बॉक्स बग पूरी तरह ठीक करें */
+    [class*="ControlContainer"] [class*="-control"] {
+      background: #FCFBF8 !important;
+      border: 1.5px solid var(--mm-input-border) !important;
+      border-radius: 10px !important;
+      min-height: 44px !important;
+      box-shadow: none !important;
+    }
+
+    [class*="ControlContainer"] [class*="-ValueContainer"] {
+      padding: 4px 12px !important;
+    }
+
+    [class*="ControlContainer"] [class*="-singleValue"] {
+      color: var(--mm-text) !important;
+      font-weight: 500 !important;
+    }
+
+    [class*="ControlContainer"] [class*="-Input"],
+    [class*="ControlContainer"] [class*="-Input"] input,
     [class*="ControlContainer"] input[role="combobox"],
     [class*="ControlContainer"] input[aria-autocomplete="list"],
     [class*="ControlContainer"] [class*="-control"] input,
     input[id*="react-select"] {
-      border: none !important;
+      border: 0 !important;
+      outline: none !important;
       padding: 0 !important;
       margin: 0 !important;
+      min-height: 0 !important;
+      height: auto !important;
       background: transparent !important;
       box-shadow: none !important;
     }
 
+    /* पिछले भाग के ड्रॉपडाउन में सबसे नया लेख सबसे ऊपर दिखे */
+    .mm-reverse-dropdown [class*="-MenuList"] {
+      display: flex !important;
+      flex-direction: column-reverse !important;
+    }
+
+    /* --- अंदरूनी स्क्रॉल वाला लेखन बॉक्स + साफ़ टूलबार आइकन --- */
     [class*="EditorControlBar"],
     [class*="ControlContainer"] [role="toolbar"] {
-      position: static !important;
-      background: #FAF7F0 !important;
+      position: relative !important;
+      top: auto !important;
+      z-index: 6 !important;
+      background: #FAF6EC !important;
+      border: 1.5px solid var(--mm-input-border) !important;
       border-bottom: 1px solid var(--mm-border) !important;
+      border-radius: 10px 10px 0 0 !important;
+      padding: 6px 8px !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 4px !important;
+    }
+
+    /* Heading, +, Quote और सभी टूलबार आइकन साफ़ दिखें */
+    [class*="EditorControlBar"] button,
+    [class*="EditorControlBar"] [role="button"],
+    [class*="ControlContainer"] [role="toolbar"] button {
+      color: #2C1E18 !important;
+      background: #FFFFFF !important;
+      border: 1px solid #D6CEBF !important;
+      border-radius: 6px !important;
+      min-width: 30px !important;
+      height: 30px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      opacity: 1 !important;
+    }
+
+    [class*="EditorControlBar"] button svg,
+    [class*="EditorControlBar"] [role="button"] svg,
+    [class*="ControlContainer"] [role="toolbar"] button svg {
+      fill: #2C1E18 !important;
+      color: #2C1E18 !important;
+      stroke: #2C1E18 !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    /* अंदरूनी स्क्रॉल वाला मुख्य लेखन क्षेत्र */
+    [class*="VisualEditor"],
+    [class*="RawEditor"],
+    [class*="EditorWrapper"] [data-slate-editor="true"] {
+      min-height: 280px !important;
+      max-height: 58vh !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior: contain !important;
+      background: #FCFBF8 !important;
+      border: 1.5px solid var(--mm-input-border) !important;
+      border-top: none !important;
+      border-radius: 0 0 10px 10px !important;
+      padding: 14px !important;
+      line-height: 1.8 !important;
+    }
+
+    /* कवर और लेख के भीतर फ़ोटो का साफ़ प्रीव्यू */
+    [class*="ControlContainer"] img,
+    [data-slate-editor="true"] img {
+      max-width: 100% !important;
+      max-height: 240px !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      border-radius: 8px !important;
+      border: 1px solid var(--mm-border) !important;
+      background: #FAF6EC !important;
+      display: block !important;
+      margin: 8px auto !important;
     }
 
     [class*="LoginButton"] {
@@ -379,7 +517,7 @@
         analyticsLink.textContent = "📊 एनालिटिक्स";
 
         var siteLink = document.createElement("a");
-        siteLink.href = "../index.html";
+        siteLink.href = "/";
         siteLink.target = "_blank";
         siteLink.rel = "noopener noreferrer";
         siteLink.className = "mm-header-btn mm-header-btn-ghost";
@@ -404,12 +542,8 @@
         var targetHref = isWorkflow ? "#/collections/articles" : "#/workflow";
         var targetText = isWorkflow ? "← वापस" : "ड्राफ्ट्स";
 
-        if (btn.getAttribute("href") !== targetHref) {
-          btn.setAttribute("href", targetHref);
-        }
-        if (btn.textContent !== targetText) {
-          btn.textContent = targetText;
-        }
+        if (btn.getAttribute("href") !== targetHref) btn.setAttribute("href", targetHref);
+        if (btn.textContent !== targetText) btn.textContent = targetText;
         if (isWorkflow && !btn.classList.contains("mm-header-btn-active")) {
           btn.classList.add("mm-header-btn-active");
         } else if (!isWorkflow && btn.classList.contains("mm-header-btn-active")) {
@@ -417,7 +551,60 @@
         }
       }
 
-      function customizeStudioHeader() {
+      function findFieldContainer(fieldName) {
+        var el = document.querySelector('[id^="' + fieldName + '-field-"], label[for^="' + fieldName + '-field-"]');
+        if (!el) return null;
+        return el.closest('[class*="ControlContainer"]') || el.parentElement;
+      }
+
+      function setFieldHidden(container, shouldHide) {
+        if (!container) return;
+        var isHidden = container.classList.contains("mm-field-hidden");
+        if (shouldHide && !isHidden) container.classList.add("mm-field-hidden");
+        if (!shouldHide && isHidden) container.classList.remove("mm-field-hidden");
+      }
+
+      function syncSeriesFields() {
+        var isSeriesBox = findFieldContainer("is_series");
+        var seriesPartBox = findFieldContainer("series_part");
+        var prevArticleBox = findFieldContainer("prev_article");
+
+        if (prevArticleBox && !prevArticleBox.classList.contains("mm-reverse-dropdown")) {
+          prevArticleBox.classList.add("mm-reverse-dropdown");
+        }
+
+        if (!isSeriesBox) return;
+
+        var seriesOn = null;
+        var cb = isSeriesBox.querySelector('input[type="checkbox"]');
+        if (cb) {
+          seriesOn = Boolean(cb.checked);
+        } else {
+          var sw = isSeriesBox.querySelector('[role="switch"]');
+          if (sw) seriesOn = sw.getAttribute("aria-checked") === "true";
+        }
+
+        if (seriesOn === null) return;
+
+        if (!seriesOn) {
+          setFieldHidden(seriesPartBox, true);
+          setFieldHidden(prevArticleBox, true);
+          return;
+        }
+
+        setFieldHidden(seriesPartBox, false);
+
+        var partText = "";
+        if (seriesPartBox) {
+          var valEl = seriesPartBox.querySelector('[class*="-singleValue"]');
+          partText = valEl ? (valEl.textContent || "").trim() : "";
+        }
+
+        var isFirstPart = !partText || partText.indexOf("भाग 1") !== -1 || partText.indexOf("पहला") !== -1;
+        setFieldHidden(prevArticleBox, isFirstPart);
+      }
+
+      function customizeStudio() {
         scheduled = false;
 
         var headerActions = document.querySelector('[class*="AppHeaderActions"]');
@@ -426,6 +613,7 @@
         }
 
         syncDraftsButton();
+        syncSeriesFields();
 
         // Quick add बटन को पूरी तरह छुपाएँ
         var headerRoot = document.querySelector('[class*="AppHeader-"]') || document.querySelector("header");
@@ -436,9 +624,7 @@
             if (el.closest("#mmStudioHeaderActions")) continue;
             var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
             if (/quick\s*add/i.test(txt)) {
-              if (!el.classList.contains("mm-hidden-item")) {
-                el.classList.add("mm-hidden-item");
-              }
+              if (!el.classList.contains("mm-hidden-item")) el.classList.add("mm-hidden-item");
               var parent = el.parentElement;
               if (
                 parent &&
@@ -452,7 +638,7 @@
           }
         }
 
-        // यूज़र प्रोफ़ाइल लोगो और Unknown -> मानस मनुज
+        // प्रोफ़ाइल लोगो और Unknown -> मानस मनुज
         var avatarBtn = document.querySelector('[class*="AvatarDropdownButton"]');
         if (!avatarBtn && headerActions) {
           var btns = headerActions.querySelectorAll("button");
@@ -484,11 +670,13 @@
       function scheduleCustomize() {
         if (scheduled) return;
         scheduled = true;
-        setTimeout(customizeStudioHeader, 60);
+        setTimeout(customizeStudio, 120);
       }
 
       var observer = new MutationObserver(scheduleCustomize);
       observer.observe(document.body, { childList: true, subtree: true });
+      document.addEventListener("change", scheduleCustomize, true);
+      document.addEventListener("click", scheduleCustomize, true);
       window.addEventListener("hashchange", scheduleCustomize);
       window.addEventListener("load", scheduleCustomize);
     })();
@@ -497,6 +685,38 @@
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
 
   <script>
+    // '+' बटन में सीधा '📜 श्लोक / छंद / संदर्भ' बॉक्स जोड़ें
+    if (window.CMS && typeof window.CMS.registerEditorComponent === "function") {
+      window.CMS.registerEditorComponent({
+        id: "shloka-verse-box",
+        label: "📜 श्लोक / छंद / संदर्भ",
+        fields: [
+          {
+            name: "verse",
+            label: "मूल श्लोक, दोहा, चौपाई या शास्त्र संदर्भ (अंग्रेज़ी मोड में देवनागरी + रोमन उच्चारण स्वतः बनेगा)",
+            widget: "text"
+          }
+        ],
+        pattern: /^:::verse\s*\n([\s\S]*?)\n:::$/m,
+        fromBlock: function (match) {
+          return { verse: (match[1] || "").trim() };
+        },
+        toBlock: function (data) {
+          var txt = (data && data.verse ? String(data.verse) : "").trim();
+          return ":::verse\n" + txt + "\n:::";
+        },
+        toPreview: function (data) {
+          var txt = (data && data.verse ? String(data.verse) : "")
+            .trim()
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\n/g, "<br/>");
+          return '<div style="padding:12px 16px;background:#FFF8EA;border:1px solid #C9A24B;border-left:4px solid #5E1419;border-radius:8px;text-align:center;font-weight:600;color:#430C10;line-height:1.9;">' + txt + '</div>';
+        }
+      });
+    }
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("sw.js").catch(function () {});
