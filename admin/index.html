@@ -34,9 +34,7 @@
       --mm-shadow-md: 0 10px 28px rgba(31, 25, 22, 0.07);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -48,13 +46,13 @@
       overflow-x: clip;
     }
 
-    /* --- शीर्ष ब्रांडेड स्टूडियो हेडर --- */
+    /* --- एक-पंक्ति साफ़ स्टूडियो हेडर --- */
     [class*="AppHeader-"] {
       background: linear-gradient(90deg, var(--mm-maroon-dark), var(--mm-maroon)) !important;
       border-bottom: 2px solid var(--mm-gold) !important;
       box-shadow: 0 4px 16px rgba(31, 25, 22, 0.14) !important;
       height: auto !important;
-      min-height: 58px !important;
+      min-height: 54px !important;
       width: 100% !important;
       position: sticky !important;
       top: 0 !important;
@@ -64,54 +62,102 @@
     [class*="AppHeaderContent"] {
       max-width: 1180px !important;
       width: 100% !important;
-      padding: 8px 16px !important;
+      padding: 7px 12px !important;
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      flex-wrap: wrap !important;
-      gap: 10px !important;
+      flex-wrap: nowrap !important;
+      gap: 6px !important;
     }
 
     [class*="AppHeaderNavList"],
     [class*="AppHeaderActions"] {
       display: flex !important;
       align-items: center !important;
-      gap: 6px !important;
-      flex-wrap: wrap !important;
+      gap: 5px !important;
+      flex-wrap: nowrap !important;
+      margin: 0 !important;
+      padding: 0 !important;
     }
 
-    [class*="AppHeaderNavLink"],
-    [class*="AppHeaderButton"],
-    [class*="AppHeaderSiteLink"] {
-      color: rgba(255, 255, 255, 0.9) !important;
-      font-weight: 500 !important;
-      font-size: 0.88rem !important;
+    /* अतिरिक्त डोमेन लिंक और अनावश्यक बटन छुपाएँ */
+    [class*="AppHeaderSiteLink"],
+    .mm-hidden-item {
+      display: none !important;
+    }
+
+    [class*="AppHeaderNavLink"] {
+      color: rgba(255, 255, 255, 0.92) !important;
+      font-weight: 600 !important;
+      font-size: 0.8rem !important;
       border-radius: 8px !important;
-      padding: 7px 12px !important;
-      border: 1px solid transparent !important;
+      padding: 6px 10px !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      white-space: nowrap !important;
       transition: all 0.18s ease !important;
     }
 
+    [class*="AppHeaderNavLink"] svg {
+      display: none !important;
+    }
+
     [class*="AppHeaderNavLink"]:hover,
-    [class*="AppHeaderButton"]:hover,
     [class*="AppHeaderNavLink"].header-link-active,
     [class*="AppHeaderNavLink"][aria-current="page"] {
-      background: rgba(255, 255, 255, 0.12) !important;
+      background: rgba(255, 255, 255, 0.16) !important;
       color: var(--mm-gold-soft) !important;
-      border-color: rgba(201, 162, 75, 0.35) !important;
+      border-color: var(--mm-gold) !important;
     }
 
-    [class*="AppHeader"] svg {
-      color: var(--mm-gold-soft) !important;
+    /* कस्टम एनालिटिक्स व वेबसाइट बटन */
+    .mm-studio-action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    /* --- ऊपर दाईं ओर यूज़र प्रोफ़ाइल आइकन पर मानस मनुज लोगो --- */
+    .mm-header-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding: 6px 10px !important;
+      border-radius: 8px !important;
+      font-family: inherit !important;
+      font-size: 0.8rem !important;
+      font-weight: 600 !important;
+      text-decoration: none !important;
+      white-space: nowrap !important;
+      transition: all 0.18s ease !important;
+    }
+
+    .mm-header-btn-primary {
+      background: var(--mm-saffron) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(246, 230, 188, 0.35) !important;
+    }
+
+    .mm-header-btn-primary:hover {
+      background: var(--mm-saffron-hover) !important;
+    }
+
+    .mm-header-btn-ghost {
+      background: rgba(255, 255, 255, 0.1) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    }
+
+    .mm-header-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: var(--mm-gold) !important;
+    }
+
+    /* प्रोफ़ाइल लोगो आइकन */
     [class*="AvatarDropdownButton"],
     button.mm-avatar-logo-btn {
       position: relative !important;
-      width: 40px !important;
-      height: 40px !important;
-      min-width: 40px !important;
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
       padding: 0 !important;
       border-radius: 50% !important;
       background: #430C10 !important;
@@ -122,12 +168,6 @@
       align-items: center !important;
       justify-content: center !important;
       cursor: pointer !important;
-    }
-
-    [class*="AvatarDropdownButton"]:hover,
-    button.mm-avatar-logo-btn:hover {
-      border-color: var(--mm-gold-soft) !important;
-      transform: scale(1.04) !important;
     }
 
     [class*="AvatarDropdownButton"] > *,
@@ -147,57 +187,12 @@
       pointer-events: none !important;
     }
 
-    /* --- हेडर में कस्टम एनालिटिक्स व वेबसाइट बटन --- */
-    .mm-studio-action-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-right: 4px;
-    }
-
-    .mm-header-btn {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 5px !important;
-      padding: 6px 13px !important;
-      border-radius: 8px !important;
-      font-family: inherit !important;
-      font-size: 0.82rem !important;
-      font-weight: 600 !important;
-      text-decoration: none !important;
-      white-space: nowrap !important;
-      transition: all 0.18s ease !important;
-    }
-
-    .mm-header-btn-primary {
-      background: var(--mm-saffron) !important;
-      color: #FFFFFF !important;
-      border: 1px solid rgba(246, 230, 188, 0.35) !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
-    }
-
-    .mm-header-btn-primary:hover {
-      background: var(--mm-saffron-hover) !important;
-      transform: translateY(-1px) !important;
-    }
-
-    .mm-header-btn-ghost {
-      background: rgba(255, 255, 255, 0.1) !important;
-      color: #FFFFFF !important;
-      border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    }
-
-    .mm-header-btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.18) !important;
-      border-color: var(--mm-gold) !important;
-    }
-
-    /* --- मुख्य डैशबोर्ड लेआउट और कार्ड्स --- */
+    /* --- मुख्य डैशबोर्ड और 6 मेन्यू कार्ड्स --- */
     [class*="AppMainContainer"] {
       max-width: 1180px !important;
       width: 100% !important;
       margin: 0 auto !important;
-      padding: 26px 16px 80px !important;
+      padding: 22px 16px 80px !important;
     }
 
     [class*="SidebarContainer"],
@@ -211,7 +206,7 @@
     }
 
     [class*="SidebarContainer"] {
-      padding: 18px 14px !important;
+      padding: 16px 14px !important;
     }
 
     [class*="SidebarHeading"],
@@ -219,31 +214,35 @@
       font-family: 'Noto Serif Devanagari', serif !important;
       color: var(--mm-maroon) !important;
       font-weight: 700 !important;
-      letter-spacing: -0.01em !important;
     }
 
     [class*="SidebarNavLink"] {
-      border-radius: 9px !important;
-      margin-bottom: 5px !important;
-      padding: 10px 13px !important;
-      font-size: 0.93rem !important;
-      font-weight: 500 !important;
+      border-radius: 10px !important;
+      margin-bottom: 6px !important;
+      padding: 11px 13px !important;
+      font-size: 0.94rem !important;
+      font-weight: 600 !important;
       color: var(--mm-text) !important;
+      border: 1px solid #EFEAE0 !important;
       border-left: 3px solid transparent !important;
       transition: all 0.16s ease !important;
+    }
+
+    [class*="SidebarNavLink"] svg {
+      display: none !important;
     }
 
     [class*="SidebarNavLink"].sidebar-active,
     [class*="SidebarNavLink"]:hover {
       background: var(--mm-subtle) !important;
       color: var(--mm-maroon) !important;
+      border-color: var(--mm-border) !important;
       border-left-color: var(--mm-saffron) !important;
-      font-weight: 600 !important;
     }
 
     [class*="CollectionTopContainer"] {
-      padding: 20px 22px !important;
-      margin-bottom: 16px !important;
+      padding: 18px 20px !important;
+      margin-bottom: 14px !important;
     }
 
     [class*="CollectionTopNewButton"] {
@@ -251,36 +250,24 @@
       color: #FFFFFF !important;
       border-radius: 10px !important;
       font-weight: 600 !important;
-      padding: 0 20px !important;
+      padding: 0 18px !important;
       height: 40px !important;
       line-height: 40px !important;
-      box-shadow: 0 3px 10px rgba(200, 90, 23, 0.25) !important;
-    }
-
-    [class*="CollectionTopNewButton"]:hover {
-      background: var(--mm-saffron-hover) !important;
+      box-shadow: 0 3px 10px rgba(200, 90, 23, 0.24) !important;
     }
 
     [class*="ListCard-"] {
       margin-bottom: 10px !important;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease !important;
-    }
-
-    [class*="ListCard-"]:hover {
-      border-color: var(--mm-gold) !important;
-      box-shadow: var(--mm-shadow-md) !important;
-      transform: translateY(-1px) !important;
     }
 
     [class*="ListCardLink"] {
-      padding: 18px 20px !important;
-      font-size: 0.98rem !important;
+      padding: 16px 18px !important;
+      font-size: 0.96rem !important;
       font-weight: 600 !important;
       color: var(--mm-text) !important;
-      line-height: 1.5 !important;
     }
 
-    /* --- एडिटर पेज और मुख्य Publish टूलबार (प्रोफेशनल स्टूडियो लुक) --- */
+    /* --- एडिटर व टूलबार आधारभूत स्टाइल --- */
     [class*="EditorContainer"],
     [class*="Editor-"] {
       min-width: 0 !important;
@@ -290,405 +277,100 @@
 
     [class*="ToolbarContainer"] {
       background: rgba(255, 255, 255, 0.97) !important;
-      backdrop-filter: blur(10px) !important;
       border-bottom: 1px solid var(--mm-border) !important;
       min-width: 0 !important;
       width: 100% !important;
       height: auto !important;
-      min-height: 62px !important;
-      padding: 10px 18px !important;
+      min-height: 60px !important;
+      padding: 10px 14px !important;
       display: flex !important;
       flex-wrap: wrap !important;
       align-items: center !important;
       justify-content: space-between !important;
-      gap: 10px !important;
+      gap: 8px !important;
       position: sticky !important;
       top: 0 !important;
       z-index: 320 !important;
-      box-shadow: 0 2px 14px rgba(31, 25, 22, 0.07) !important;
     }
 
     [class*="ToolbarSectionBackLink"] {
       border-right: none !important;
-      padding: 8px 14px !important;
-      min-width: 0 !important;
-      flex: 1 1 200px !important;
+      padding: 7px 12px !important;
       color: var(--mm-text) !important;
       background: var(--mm-subtle) !important;
-      border-radius: 10px !important;
+      border-radius: 9px !important;
       border: 1px solid var(--mm-border) !important;
       font-weight: 600 !important;
-      transition: border-color 0.16s ease !important;
     }
 
-    [class*="ToolbarSectionBackLink"]:hover {
-      border-color: var(--mm-maroon) !important;
-      color: var(--mm-maroon) !important;
-    }
-
-    [class*="ToolbarSectionMain"],
-    [class*="ToolbarSubSectionFirst"] {
-      min-width: 0 !important;
-      padding: 0 !important;
-      display: flex !important;
-      align-items: center !important;
-      gap: 8px !important;
-      flex-wrap: wrap !important;
-    }
-
-    /* केवल शीर्ष Publish टूलबार के बटन को केसरिया रंग दें (मार्कडाउन टूलबार को नहीं) */
-    [class*="ToolbarContainer"] [class*="PublishedToolbarButton"],
-    [class*="ToolbarContainer"] [class*="ToolbarDropdown"] > button,
-    [class*="ToolbarContainer"] [class*="StyledDropdownButton"] {
-      background: var(--mm-saffron) !important;
-      color: #FFFFFF !important;
-      border-radius: 10px !important;
-      font-weight: 600 !important;
-      font-size: 0.9rem !important;
-      padding: 0 18px !important;
-      height: 40px !important;
-      line-height: 40px !important;
-      box-shadow: 0 3px 10px rgba(200, 90, 23, 0.26) !important;
-      transition: background-color 0.16s ease !important;
-    }
-
-    [class*="ToolbarContainer"] [class*="PublishedToolbarButton"]:hover,
-    [class*="ToolbarContainer"] [class*="StyledDropdownButton"]:hover {
-      background: var(--mm-saffron-hover) !important;
-    }
-
-    /* --- मुख्य लेखन कैनवास (प्रोफेशनल सफ़ेद पब्लिशिंग शीट) --- */
     [class*="ControlPaneContainer"] {
       width: 100% !important;
       max-width: 860px !important;
-      margin: 22px auto 110px !important;
-      padding: 26px 28px 40px !important;
+      margin: 18px auto 100px !important;
+      padding: 22px 24px 36px !important;
       background: var(--mm-surface) !important;
       border: 1px solid var(--mm-border) !important;
-      border-radius: 18px !important;
+      border-radius: 16px !important;
       box-shadow: var(--mm-shadow-md) !important;
-    }
-
-    [class*="ControlContainer"] {
-      margin-top: 22px !important;
-      padding-bottom: 18px !important;
-      border-bottom: 1px solid #F1ECE2 !important;
-    }
-
-    [class*="ControlContainer"]:first-child {
-      margin-top: 0 !important;
-    }
-
-    [class*="ControlContainer"]:last-child {
-      border-bottom: none !important;
-      padding-bottom: 0 !important;
     }
 
     [class*="FieldLabel"] {
       background: transparent !important;
-      background-color: transparent !important;
       color: var(--mm-maroon) !important;
       font-weight: 700 !important;
-      font-size: 0.88rem !important;
-      letter-spacing: 0.01em !important;
-      text-transform: none !important;
-      padding: 0 0 8px 2px !important;
-      border-radius: 0 !important;
-      display: inline-block !important;
+      font-size: 0.86rem !important;
+      padding: 0 0 6px 2px !important;
     }
 
-    [class*="ControlHint"] {
-      color: var(--mm-muted) !important;
-      font-size: 0.8rem !important;
-      margin-top: 7px !important;
-      line-height: 1.55 !important;
-    }
-
-    /* सामान्य इनपुट और टेक्स्टएरिया (react-select ड्रॉपडाउन इनपुट को पूरी तरह छोड़कर) */
     [class*="ControlContainer"] input[type="text"]:not([id*="react-select"]):not([role="combobox"]):not([aria-autocomplete="list"]),
     [class*="ControlContainer"] input[type="url"],
-    [class*="ControlContainer"] input[type="number"],
     [class*="ControlContainer"] textarea {
       background: #FCFBF8 !important;
       border: 1.5px solid var(--mm-input-border) !important;
       border-radius: 10px !important;
       color: var(--mm-text) !important;
       font-family: inherit !important;
-      font-size: 0.98rem !important;
-      line-height: 1.65 !important;
-      padding: 12px 14px !important;
-      box-shadow: none !important;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
+      font-size: 0.96rem !important;
+      padding: 11px 13px !important;
     }
 
-    [class*="ControlContainer"] input[type="text"]:not([id*="react-select"]):not([role="combobox"]):not([aria-autocomplete="list"]):focus,
-    [class*="ControlContainer"] input[type="url"]:focus,
-    [class*="ControlContainer"] input[type="number"]:focus,
-    [class*="ControlContainer"] textarea:focus {
-      background: #FFFFFF !important;
-      border-color: var(--mm-maroon) !important;
-      box-shadow: 0 0 0 3px rgba(94, 20, 25, 0.09) !important;
-      outline: none !important;
-    }
-
-    /* React-Select ड्रॉपडाउन का सफ़ेद बॉक्स बग 100% फिक्स */
     [class*="ControlContainer"] input[role="combobox"],
     [class*="ControlContainer"] input[aria-autocomplete="list"],
     [class*="ControlContainer"] [class*="-control"] input,
-    [class*="ControlContainer"] [class*="-Input"] input,
     input[id*="react-select"] {
       border: none !important;
       padding: 0 !important;
       margin: 0 !important;
       background: transparent !important;
       box-shadow: none !important;
-      outline: none !important;
-      min-height: 0 !important;
-      height: auto !important;
-      width: auto !important;
-      border-radius: 0 !important;
     }
 
-    [class*="ControlContainer"] [class*="-control"] {
-      background: #FCFBF8 !important;
-      border: 1.5px solid var(--mm-input-border) !important;
-      border-radius: 10px !important;
-      min-height: 46px !important;
-      padding: 2px 6px !important;
-      box-shadow: none !important;
-    }
-
-    [class*="ControlContainer"] [class*="-menu"] {
-      border-radius: 10px !important;
-      border: 1px solid var(--mm-border) !important;
-      box-shadow: 0 12px 28px rgba(31, 25, 22, 0.14) !important;
-      z-index: 400 !important;
-    }
-
-    /* पिछले भाग के ड्रॉपडाउन में सबसे नया लेख सबसे ऊपर दिखाने के लिए */
-    [class*="ControlContainer"]:has([for*="prev_article"]) [class*="-MenuList"],
-    [class*="ControlContainer"]:has([id*="prev_article"]) [class*="-MenuList"] {
-      display: flex !important;
-      flex-direction: column-reverse !important;
-    }
-
-    /* स्विच (Boolean Toggle) का कॉम्पैक्ट और साफ लुक */
-    [class*="ToggleContainer"],
-    [class*="ControlContainer"] [class*="StyledToggle"] {
-      border-radius: 10px !important;
-    }
-
-    /* --- मार्कडाउन लेखन एडिटर (बिना अटकने वाला टूलबार + स्पष्ट आइकन) --- */
-    [class*="EditorControl"] {
-      border: 1.5px solid var(--mm-input-border) !important;
-      border-radius: 12px !important;
-      background: #FFFFFF !important;
-      overflow: hidden !important;
-    }
-
-    /* स्टिकी हटाया गया ताकि मोबाइल पर कॉपी-पेस्ट मेन्यू कभी न छिपे */
     [class*="EditorControlBar"],
-    [class*="ControlContainer"] [class*="Toolbar-"],
-    [class*="ControlContainer"] [class*="StyledToolbar"],
     [class*="ControlContainer"] [role="toolbar"] {
       position: static !important;
-      top: auto !important;
-      z-index: 10 !important;
       background: #FAF7F0 !important;
-      border: none !important;
       border-bottom: 1px solid var(--mm-border) !important;
-      border-radius: 12px 12px 0 0 !important;
-      box-shadow: none !important;
-      padding: 8px 10px !important;
-      margin-bottom: 0 !important;
-    }
-
-    /* मार्कडाउन टूलबार के सभी बटन (Heading व '+' सहित) साफ़ दिखें */
-    [class*="EditorControlBar"] button,
-    [class*="ControlContainer"] [class*="Toolbar-"] button,
-    [class*="ControlContainer"] [class*="StyledToolbar"] button,
-    [class*="ControlContainer"] [role="toolbar"] button {
-      background: #FFFFFF !important;
-      color: var(--mm-text) !important;
-      border: 1px solid var(--mm-border) !important;
-      border-radius: 7px !important;
-      box-shadow: none !important;
-      height: 34px !important;
-      min-width: 34px !important;
-      line-height: 1 !important;
-      padding: 0 9px !important;
-      font-weight: 600 !important;
-    }
-
-    [class*="EditorControlBar"] button:hover,
-    [class*="ControlContainer"] [role="toolbar"] button:hover {
-      background: var(--mm-subtle) !important;
-      border-color: var(--mm-gold) !important;
-      color: var(--mm-maroon) !important;
-    }
-
-    [class*="EditorControlBar"] button svg,
-    [class*="ControlContainer"] [class*="Toolbar-"] button svg,
-    [class*="ControlContainer"] [class*="StyledToolbar"] button svg,
-    [class*="ControlContainer"] [role="toolbar"] button svg {
-      color: var(--mm-maroon) !important;
-      fill: currentColor !important;
-    }
-
-    [data-slate-editor="true"],
-    [class*="RawEditor"] textarea {
-      min-height: 300px !important;
-      padding: 16px !important;
-      font-size: 1.02rem !important;
-      line-height: 1.8 !important;
-    }
-
-    /* एडिटर के अंदर अपलोड की गई फ़ोटो */
-    [data-slate-editor="true"] img,
-    [class*="ControlContainer"] [class*="StyledEditorComponent"] img,
-    [class*="VisualEditor"] img {
-      display: block !important;
-      max-width: 100% !important;
-      max-height: 290px !important;
-      width: auto !important;
-      object-fit: contain !important;
-      margin: 12px auto !important;
-      padding: 6px !important;
-      background: #FAF8F4 !important;
-      border: 1.5px dashed var(--mm-saffron) !important;
-      border-radius: 10px !important;
-    }
-
-    [class*="StyledEditorComponent"],
-    [class*="Shortcode"],
-    [class*="EditorComponent"] {
-      border: 1px solid var(--mm-border) !important;
-      border-radius: 10px !important;
-      background: #FCFBF8 !important;
-      margin: 12px 0 !important;
-      padding: 10px !important;
-    }
-
-    /* इमेज अपलोड प्रीव्यू (Cover Image आदि) */
-    [class*="ImageWrapper"],
-    [class*="FileWidget"] img {
-      border: 1px solid var(--mm-border) !important;
-      border-radius: 10px !important;
-      background: var(--mm-subtle) !important;
-      max-height: 220px !important;
-      object-fit: contain !important;
-    }
-
-    /* वीडियो / पॉडकास्ट / समीक्षाएँ लिस्ट कार्ड्स */
-    [class*="ObjectControl"],
-    [class*="ListItem"] {
-      border: 1px solid var(--mm-border) !important;
-      border-radius: 12px !important;
-      background: var(--mm-surface) !important;
-      box-shadow: var(--mm-shadow-sm) !important;
-      margin-bottom: 12px !important;
-    }
-
-    [class*="TopBarContainer"] {
-      background: #FAF8F4 !important;
-      border-bottom: 1px solid var(--mm-border) !important;
-      border-radius: 12px 12px 0 0 !important;
-      padding: 10px 14px !important;
-    }
-
-    [class*="AddButton"] {
-      background: var(--mm-maroon) !important;
-      color: #FFFFFF !important;
-      border-radius: 9px !important;
-      padding: 8px 16px !important;
-      font-weight: 600 !important;
-      font-size: 0.86rem !important;
-      box-shadow: 0 2px 8px rgba(94, 20, 25, 0.18) !important;
-    }
-
-    [class*="AddButton"]:hover {
-      background: var(--mm-maroon-dark) !important;
     }
 
     /* लॉगिन स्क्रीन */
-    [class*="StyledAuthenticationPage"] {
-      background: radial-gradient(circle at top, #FFFDF8 0%, var(--mm-bg) 100%) !important;
-    }
-
     [class*="LoginButton"] {
       background: var(--mm-maroon) !important;
       color: var(--mm-gold-soft) !important;
       border: 1.5px solid var(--mm-gold) !important;
       border-radius: 10px !important;
       font-weight: 700 !important;
-      padding: 12px 28px !important;
-      box-shadow: 0 6px 18px rgba(94, 20, 25, 0.2) !important;
-    }
-
-    [class*="GoBackButton"] {
-      color: var(--mm-maroon) !important;
-      font-weight: 600 !important;
     }
 
     @media (max-width: 850px) {
-      [class*="AppMainContainer"] {
-        padding: 16px 12px 70px !important;
-      }
-
-      [class*="CollectionContainer"] {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 14px !important;
-      }
-
-      [class*="SidebarContainer"] {
-        position: relative !important;
-        top: auto !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 14px !important;
-      }
-
-      [class*="CollectionMain"] {
-        width: 100% !important;
-        max-width: 100% !important;
-        padding-left: 0 !important;
-        margin: 0 !important;
-      }
-
-      [class*="CollectionTopContainer"] {
-        padding: 16px !important;
-        margin-bottom: 12px !important;
-      }
-
-      [class*="CollectionTopRow"] {
-        flex-wrap: wrap !important;
-        gap: 8px !important;
-      }
-
-      [class*="ToolbarSectionMeta"] {
-        display: none !important;
-      }
-
-      [class*="ControlPaneContainer"] {
-        margin: 12px 10px 90px !important;
-        width: calc(100% - 20px) !important;
-        padding: 18px 14px 28px !important;
-        border-radius: 14px !important;
-      }
-
-      [class*="StyledModal"] {
-        width: 96vw !important;
-        max-width: 96vw !important;
-        height: 88vh !important;
-        padding: 14px !important;
-      }
-
-      [class*="CardGrid"] {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 10px !important;
-      }
+      [class*="AppHeaderContent"] { padding: 6px 8px !important; gap: 4px !important; }
+      [class*="AppHeaderNavLink"], .mm-header-btn { padding: 5px 7px !important; font-size: 0.74rem !important; }
+      [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn { width: 32px !important; height: 32px !important; min-width: 32px !important; }
+      [class*="AppMainContainer"] { padding: 14px 10px 70px !important; }
+      [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+      [class*="SidebarContainer"] { position: relative !important; top: auto !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+      [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
+      [class*="ControlPaneContainer"] { margin: 12px 8px 80px !important; width: calc(100% - 16px) !important; padding: 16px 12px 26px !important; }
+      [class*="ToolbarSectionMeta"] { display: none !important; }
     }
   </style>
 </head>
@@ -703,7 +385,6 @@
         var analyticsLink = document.createElement("a");
         analyticsLink.href = "analytics.html";
         analyticsLink.className = "mm-header-btn mm-header-btn-primary";
-        analyticsLink.title = "लाइव पाठक एनालिटिक्स एवं SEO रिपोर्ट देखें";
         analyticsLink.textContent = "📊 एनालिटिक्स";
 
         var siteLink = document.createElement("a");
@@ -711,7 +392,6 @@
         siteLink.target = "_blank";
         siteLink.rel = "noopener noreferrer";
         siteLink.className = "mm-header-btn mm-header-btn-ghost";
-        siteLink.title = "मुख्य वेबसाइट नई टैब में खोलें";
         siteLink.textContent = "↗ वेबसाइट";
 
         group.appendChild(analyticsLink);
@@ -719,63 +399,77 @@
         return group;
       }
 
-      function mountHeaderButtons() {
+      function customizeStudioHeader() {
+        // 1. एनालिटिक्स व वेबसाइट बटन जोड़ें
         var headerActions = document.querySelector('[class*="AppHeaderActions"]');
-        var headerContent = document.querySelector('[class*="AppHeaderContent"]');
-        var target = headerActions || headerContent;
-        if (target && !document.getElementById("mmStudioHeaderActions")) {
-          var group = createHeaderActionsGroup();
-          if (headerActions) {
-            headerActions.insertBefore(group, headerActions.firstChild);
-          } else {
-            headerContent.appendChild(group);
+        if (headerActions && !document.getElementById("mmStudioHeaderActions")) {
+          headerActions.insertBefore(createHeaderActionsGroup(), headerActions.firstChild);
+        }
+
+        // 2. Quick add बटन छुपाएँ
+        if (headerActions) {
+          var actionBtns = headerActions.querySelectorAll("button");
+          for (var i = 0; i < actionBtns.length; i++) {
+            var txt = (actionBtns[i].textContent || "").trim();
+            if (/quick\s*add/i.test(txt)) {
+              var wrapper = actionBtns[i].closest('[class*="Dropdown"]') || actionBtns[i];
+              wrapper.classList.add("mm-hidden-item");
+            }
           }
         }
-      }
 
-      function customizeUserMenu() {
-        var avatarBtn = document.querySelector('[class*="AvatarDropdownButton"]');
-        if (!avatarBtn) {
-          var actions = document.querySelector('[class*="AppHeaderActions"]');
-          if (actions) {
-            var btns = actions.querySelectorAll("button");
-            for (var i = 0; i < btns.length; i++) {
-              var b = btns[i];
-              if (b.textContent.trim() === "" && (b.querySelector("svg") || b.querySelector("img"))) {
-                avatarBtn = b;
-                break;
+        // 3. Media टैब छुपाएँ और Contents -> मेन्यू, Workflow -> ड्राफ्ट्स करें
+        var navList = document.querySelector('[class*="AppHeaderNavList"]');
+        if (navList) {
+          var items = navList.querySelectorAll("li");
+          for (var k = 0; k < items.length; k++) {
+            var itemText = (items[k].textContent || "").trim();
+            if (/^media$/i.test(itemText)) {
+              items[k].classList.add("mm-hidden-item");
+            } else {
+              var walker = document.createTreeWalker(items[k], NodeFilter.SHOW_TEXT, null, false);
+              var tNode;
+              while ((tNode = walker.nextNode())) {
+                var v = (tNode.nodeValue || "").trim();
+                if (v === "Contents") tNode.nodeValue = "मेन्यू";
+                if (v === "Workflow") tNode.nodeValue = "ड्राफ्ट्स";
               }
+            }
+          }
+        }
+
+        // 4. यूज़र प्रोफ़ाइल लोगो और Unknown -> मानस मनुज
+        var avatarBtn = document.querySelector('[class*="AvatarDropdownButton"]');
+        if (!avatarBtn && headerActions) {
+          var btns = headerActions.querySelectorAll("button");
+          for (var a = 0; a < btns.length; a++) {
+            var b = btns[a];
+            if (!b.classList.contains("mm-hidden-item") && b.textContent.trim() === "" && (b.querySelector("svg") || b.querySelector("img"))) {
+              avatarBtn = b;
+              break;
             }
           }
         }
         if (avatarBtn && !avatarBtn.classList.contains("mm-avatar-logo-btn")) {
           avatarBtn.classList.add("mm-avatar-logo-btn");
-          avatarBtn.setAttribute("title", "मानस मनुज (एडमिन अकाउंट)");
+          avatarBtn.setAttribute("title", "मानस मनुज");
         }
 
         var menus = document.querySelectorAll('[role="menu"], [role="menuitem"], [class*="DropdownList"], [class*="DropdownItem"], ul[class*="Dropdown"], div[class*="Dropdown"]');
         for (var j = 0; j < menus.length; j++) {
-          var walker = document.createTreeWalker(menus[j], NodeFilter.SHOW_TEXT, null, false);
-          var textNode;
-          while ((textNode = walker.nextNode())) {
-            if (textNode.nodeValue && textNode.nodeValue.trim() === "Unknown") {
-              textNode.nodeValue = textNode.nodeValue.replace("Unknown", "मानस मनुज");
+          var mWalker = document.createTreeWalker(menus[j], NodeFilter.SHOW_TEXT, null, false);
+          var mNode;
+          while ((mNode = mWalker.nextNode())) {
+            if (mNode.nodeValue && mNode.nodeValue.trim() === "Unknown") {
+              mNode.nodeValue = mNode.nodeValue.replace("Unknown", "मानस मनुज");
             }
           }
         }
       }
 
-      var observer = new MutationObserver(function () {
-        mountHeaderButtons();
-        customizeUserMenu();
-      });
-
+      var observer = new MutationObserver(customizeStudioHeader);
       observer.observe(document.body, { childList: true, subtree: true });
-      window.addEventListener("resize", mountHeaderButtons);
-      window.addEventListener("load", function () {
-        mountHeaderButtons();
-        customizeUserMenu();
-      });
+      window.addEventListener("load", customizeStudioHeader);
     })();
   </script>
 

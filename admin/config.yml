@@ -5,6 +5,9 @@ backend:
   base_url: https://manasmanuj.in
   auth_endpoint: api/auth
 
+publish_mode: editorial_workflow
+show_preview_links: false
+
 site_url: https://manasmanuj.in
 display_url: https://manasmanuj.in
 logo_url: /images/logo.png
@@ -13,9 +16,27 @@ media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
 collections:
+  - name: "books"
+    label: "📚 पुस्तकें (Books)"
+    label_singular: "पुस्तक"
+    folder: "content/books"
+    create: true
+    delete: true
+    format: "json"
+    extension: "json"
+    slug: "{{fields.slug}}"
+    identifier_field: "title"
+    summary: "{{title}} • {{book_type}}"
+    editor:
+      preview: false
+    fields:
+      - { label: "पुस्तक का नाम (Title)", name: "title", widget: "string" }
+      - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string" }
+      - { label: "पुस्तक का प्रकार", name: "book_type", widget: "select", options: ["एकल पुस्तक", "भागों में (श्रृंखला)"], default: "एकल पुस्तक" }
+
   - name: "articles"
     label: "✍️ साहित्यिक लेख (Articles)"
-    label_singular: "नया लेख"
+    label_singular: "लेख"
     folder: "content/articles"
     create: true
     delete: true
@@ -23,145 +44,82 @@ collections:
     extension: "json"
     slug: "{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}-{{fields.slug}}"
     identifier_field: "title"
-    summary: "{{status}}  |  {{title}}  •  {{category}}"
-    sortable_fields: ["date", "title", "category", "status"]
-    view_filters:
-      - label: "🟢 केवल प्रकाशित (Published)"
-        field: "status"
-        pattern: "प्रकाशित"
-      - label: "🟡 केवल पेंडिंग (Unpublished)"
-        field: "status"
-        pattern: "पेंडिंग"
+    summary: "{{title}} • {{category}}"
+    sortable_fields: ["date", "title", "category"]
     editor:
       preview: false
     fields:
-      - label: "प्रकाशन स्थिति (Status)"
-        name: "status"
-        widget: "select"
-        options:
-          - "🟢 प्रकाशित (Published)"
-          - "🟡 पेंडिंग (Unpublished)"
-        default: "🟢 प्रकाशित (Published)"
-        hint: "‘पेंडिंग’ चुनने पर लेख केवल एडमिन में ड्राफ्ट रहेगा; ‘प्रकाशित’ चुनते ही वेबसाइट पर लाइव हो जाएगा"
-      - label: "प्रकाशन तिथि एवं समय (Date)"
-        name: "date"
-        widget: "datetime"
-        format: "YYYY-MM-DD HH:mm"
-        date_format: "YYYY-MM-DD"
-        time_format: "HH:mm"
-        picker_utc: false
-        hint: "नए लेख समय के अनुसार हमेशा सबसे ऊपर दिखेंगे"
-      - label: "लेख का शीर्षक (Title)"
-        name: "title"
-        widget: "string"
-      - label: "वेब पेज लिंक नाम (SEO Slug)"
-        name: "slug"
-        widget: "string"
-        pattern:
-          - "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-          - "केवल अंग्रेज़ी छोटे अक्षर (a-z), अंक (0-9) और डैश (-) लिखें, स्पेस न दें (जैसे: mahashunya-bhag-1)"
-        hint: "केवल अंग्रेज़ी छोटे अक्षर और डैश (-) लिखें, जैसे: mahashunya-bhag-1 (इसी से Google के लिए अलग पेज बनेगा)"
-      - label: "श्रेणी (Category)"
-        name: "category"
-        widget: "select"
-        options:
-          - "सनातन दर्शन"
-          - "भारतीय ज्ञान परंपरा"
-          - "साहित्यिक चिंतन"
-          - "समकालीन चिंतन"
-          - "विविध"
-        default: "सनातन दर्शन"
-      - label: "मुख्य कवर फ़ोटो (Cover Image — 16:9 लैंडस्केप)"
-        name: "cover_image"
-        widget: "image"
-        required: false
-        hint: "16:9 लैंडस्केप फ़ोटो (150–300 KB JPG/WebP) चुनें। फ़ाइल के नाम में स्पेस या हिंदी अक्षर न रखें।"
-      - label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)"
-        name: "excerpt"
-        widget: "text"
-      - label: "पूरा लेख यहाँ लिखें"
-        name: "body"
-        widget: "markdown"
-        required: false
-        hint: "बीच में फ़ोटो जोड़ने के लिए '+' दबाएँ। लेख के बीच में कोई श्लोक, दोहा या चौपाई आए तो उन्हें Quote (”) बटन से चुनें — वे अंग्रेज़ी मोड में भी मूल देवनागरी में सुरक्षित रहेंगे।"
-      - label: "क्या यह 100% संपूर्ण कविता / छंद रचना है?"
-        name: "is_poetry"
-        widget: "boolean"
-        default: false
-        hint: "केवल तब ON करें जब पूरा लेख ही कविता/छंद हो। सामान्य लेख में बीच-बीच में श्लोक/दोहा हों तो इसे OFF रखें और उन पंक्तियों को ऊपर Quote (”) में लिखें।"
-      - label: "संबंधित पुस्तक प्रमोशन कार्ड (Book CTA)"
-        name: "related_book"
-        widget: "select"
-        options:
-          - "शिवशक्ति त्रिदेव गाथा"
-          - "सनातन गौरव गाथा — भाग 1"
-          - "सनातन गौरव गाथा — भाग 2"
-          - "सनातन गौरव गाथा — भाग 3"
-          - "कोई नहीं"
-        default: "शिवशक्ति त्रिदेव गाथा"
-        hint: "चयनित पुस्तक का परिचय कार्ड और खरीदें बटन लेख के अंत में अपने-आप जुड़ जाएगा"
-      - label: "क्या यह लेख भागों (श्रृंखला) में है?"
-        name: "is_series"
-        widget: "boolean"
-        default: false
-        hint: "यदि यह लेख भाग 1, भाग 2 आदि श्रृंखला का हिस्सा है तो इसे ON करें"
-      - label: "पिछला भाग चुनें (भाग 2, 3... के लिए)"
-        name: "prev_article"
-        widget: "relation"
-        collection: "articles"
-        search_fields: ["title", "slug", "date"]
-        value_field: "slug"
-        display_fields: ["title", "date"]
-        options_length: 50
-        required: false
-        hint: "भाग-1 में खाली छोड़ें। भाग-2 या आगे के भाग में इस सूची से पिछला लेख चुनें (सबसे नया लेख सबसे ऊपर दिखेगा) — दोनों भाग अपने-आप जुड़ जाएँगे।"
-      - label: "होम पेज पर प्रमुख लेख में दिखाएँ?"
-        name: "featured"
-        widget: "boolean"
-        default: true
+      - { label: "प्रकाशन तिथि एवं समय (Date)", name: "date", widget: "datetime", format: "YYYY-MM-DD HH:mm", date_format: "YYYY-MM-DD", time_format: "HH:mm", picker_utc: false }
+      - { label: "लेख का शीर्षक (Title)", name: "title", widget: "string" }
+      - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string" }
+      - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["सनातन दर्शन", "भारतीय ज्ञान परंपरा", "साहित्यिक चिंतन", "समकालीन चिंतन", "विविध"], default: "सनातन दर्शन" }
+      - { label: "मुख्य कवर फ़ोटो (16:9 लैंडस्केप)", name: "cover_image", widget: "image", required: false }
+      - { label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)", name: "excerpt", widget: "text" }
+      - { label: "पूरा लेख यहाँ लिखें", name: "body", widget: "markdown", required: false }
 
-  - name: "site_content"
-    label: "वेबसाइट के अन्य सेक्शन (वीडियो, पॉडकास्ट, समीक्षाएँ)"
+  - name: "videos"
+    label: "🎬 वीडियो एवं व्याख्यान (Videos)"
+    label_singular: "वीडियो"
+    folder: "content/videos"
+    create: true
+    delete: true
+    format: "json"
+    extension: "json"
+    slug: "{{year}}-{{month}}-{{day}}-{{fields.slug}}"
+    identifier_field: "title"
+    summary: "{{title}} ({{platform}})"
+    editor:
+      preview: false
+    fields:
+      - { label: "वीडियो का शीर्षक (Title)", name: "title", widget: "string" }
+      - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string" }
+      - { label: "प्लेटफ़ॉर्म", name: "platform", widget: "select", options: ["YouTube", "Facebook"], default: "YouTube" }
+      - { label: "वीडियो लिंक (URL)", name: "url", widget: "string" }
+
+  - name: "podcasts"
+    label: "🎙️ पॉडकास्ट एवं संवाद (Podcast)"
+    label_singular: "पॉडकास्ट"
+    folder: "content/podcasts"
+    create: true
+    delete: true
+    format: "json"
+    extension: "json"
+    slug: "{{year}}-{{month}}-{{day}}-{{fields.slug}}"
+    identifier_field: "title"
+    summary: "{{title}}"
+    editor:
+      preview: false
+    fields:
+      - { label: "एपिसोड का शीर्षक (Title)", name: "title", widget: "string" }
+      - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string" }
+      - { label: "ऑडियो / वीडियो लिंक", name: "mediaUrl", widget: "string" }
+
+  - name: "gallery"
+    label: "🖼️ फोटो गैलरी (Photo Gallery)"
+    label_singular: "फ़ोटो"
+    folder: "content/gallery"
+    create: true
+    delete: true
+    format: "json"
+    extension: "json"
+    slug: "{{year}}-{{month}}-{{day}}-{{fields.slug}}"
+    identifier_field: "title"
+    summary: "{{title}} • {{category}}"
+    editor:
+      preview: false
+    fields:
+      - { label: "फ़ोटो का शीर्षक (Title)", name: "title", widget: "string" }
+      - { label: "लिंक नाम (Slug)", name: "slug", widget: "string" }
+      - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["पुस्तक विमोचन", "साहित्यिक आयोजन", "पाठक मिलन", "रचना-यात्रा", "विविध"], default: "रचना-यात्रा" }
+      - { label: "फ़ोटो चुनें", name: "image", widget: "image" }
+
+  - name: "reviews"
+    label: "⭐ पाठक समीक्षाएँ (Reviews)"
     editor:
       preview: false
     files:
-      - label: "🎬 वीडियो गैलरी (Videos)"
-        name: "videos"
-        file: "data/videos.json"
-        editor:
-          preview: false
-        fields:
-          - label: "वीडियो सूची"
-            name: "items"
-            widget: "list"
-            summary: "{{fields.title}} ({{fields.platform}})"
-            fields:
-              - { label: "वीडियो का शीर्षक (Title)", name: "title", widget: "string" }
-              - { label: "YouTube या Facebook लिंक", name: "url", widget: "string", hint: "सीधे YouTube या Facebook वीडियो का लिंक पेस्ट करें" }
-              - { label: "प्लेटफ़ॉर्म", name: "platform", widget: "select", options: ["YouTube", "Facebook"], default: "YouTube" }
-              - { label: "कस्टम थंबनेल (वैकल्पिक — Facebook वीडियो के लिए)", name: "thumbnail", widget: "image", required: false }
-              - { label: "छोटा विवरण (वैकल्पिक)", name: "desc", widget: "text", required: false }
-              - { label: "होम पेज पर दिखाएँ?", name: "featured", widget: "boolean", default: true }
-
-      - label: "🎙️ पॉडकास्ट एवं चर्चा (Podcast)"
-        name: "podcasts"
-        file: "data/podcasts.json"
-        editor:
-          preview: false
-        fields:
-          - label: "पॉडकास्ट एपिसोड सूची"
-            name: "items"
-            widget: "list"
-            summary: "{{fields.title}}"
-            fields:
-              - { label: "एपिसोड का शीर्षक (Title)", name: "title", widget: "string" }
-              - { label: "होस्ट / चैनल का नाम (वैकल्पिक)", name: "host", widget: "string", required: false }
-              - { label: "YouTube, Spotify या MP3 लिंक", name: "mediaUrl", widget: "string", hint: "पॉडकास्ट वीडियो या ऑडियो का लिंक पेस्ट करें" }
-              - { label: "संक्षिप्त विवरण (वैकल्पिक)", name: "desc", widget: "text", required: false }
-              - { label: "होम पेज पर दिखाएँ?", name: "featured", widget: "boolean", default: true }
-
-      - label: "⭐ पाठक समीक्षाएँ (Reader Reviews)"
-        name: "reviews"
+      - label: "सभी पाठक समीक्षाएँ प्रबंधित करें"
+        name: "reviews_list"
         file: "data/reviews.json"
         editor:
           preview: false
@@ -171,12 +129,12 @@ collections:
             widget: "list"
             summary: "{{fields.name}} — {{fields.book}} ({{fields.rating}}★) | Approved: {{fields.approved}}"
             fields:
-              - { label: "✅ वेबसाइट पर प्रकाशित करें? (Approve)", name: "approved", widget: "boolean", default: false, hint: "ON करके Publish दबाने पर ही यह समीक्षा वेबसाइट पर दिखेगी" }
+              - { label: "✅ वेबसाइट पर प्रकाशित करें? (Approve)", name: "approved", widget: "boolean", default: false }
               - { label: "🏠 होम पेज पर प्रमुख समीक्षा में दिखाएँ?", name: "featured", widget: "boolean", default: false }
-              - { label: "पाठक का नाम (Reader Name)", name: "name", widget: "string" }
+              - { label: "पाठक का नाम", name: "name", widget: "string" }
               - { label: "शहर / स्थान (वैकल्पिक)", name: "city", widget: "string", required: false }
               - { label: "पुस्तक / विषय", name: "book", widget: "select", options: ["शिवशक्ति त्रिदेव गाथा", "सनातन गौरव गाथा", "वेबसाइट एवं साहित्य"], default: "शिवशक्ति त्रिदेव गाथा" }
               - { label: "रेटिंग (Stars)", name: "rating", widget: "select", options: ["5", "4", "3", "2", "1"], default: "5" }
-              - { label: "समीक्षा संदेश (Review Message)", name: "message", widget: "text" }
+              - { label: "समीक्षा संदेश", name: "message", widget: "text" }
               - { label: "पाठक या पुस्तक की फ़ोटो (वैकल्पिक)", name: "photo", widget: "image", required: false }
               - { label: "दिनांक (वैकल्पिक)", name: "date", widget: "string", required: false }
