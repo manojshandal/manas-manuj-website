@@ -366,6 +366,8 @@
 <body>
   <script>
     (function () {
+      var scheduled = false;
+
       function createHeaderActionsGroup() {
         var group = document.createElement("div");
         group.id = "mmStudioHeaderActions";
@@ -399,18 +401,25 @@
         var btn = document.getElementById("mmDraftsNavBtn");
         if (!btn) return;
         var isWorkflow = window.location.hash.indexOf("#/workflow") === 0;
-        if (isWorkflow) {
-          btn.href = "#/collections/articles";
-          btn.textContent = "← वापस";
+        var targetHref = isWorkflow ? "#/collections/articles" : "#/workflow";
+        var targetText = isWorkflow ? "← वापस" : "ड्राफ्ट्स";
+
+        if (btn.getAttribute("href") !== targetHref) {
+          btn.setAttribute("href", targetHref);
+        }
+        if (btn.textContent !== targetText) {
+          btn.textContent = targetText;
+        }
+        if (isWorkflow && !btn.classList.contains("mm-header-btn-active")) {
           btn.classList.add("mm-header-btn-active");
-        } else {
-          btn.href = "#/workflow";
-          btn.textContent = "ड्राफ्ट्स";
+        } else if (!isWorkflow && btn.classList.contains("mm-header-btn-active")) {
           btn.classList.remove("mm-header-btn-active");
         }
       }
 
       function customizeStudioHeader() {
+        scheduled = false;
+
         var headerActions = document.querySelector('[class*="AppHeaderActions"]');
         if (headerActions && !document.getElementById("mmStudioHeaderActions")) {
           headerActions.insertBefore(createHeaderActionsGroup(), headerActions.firstChild);
@@ -427,9 +436,16 @@
             if (el.closest("#mmStudioHeaderActions")) continue;
             var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
             if (/quick\s*add/i.test(txt)) {
-              el.classList.add("mm-hidden-item");
+              if (!el.classList.contains("mm-hidden-item")) {
+                el.classList.add("mm-hidden-item");
+              }
               var parent = el.parentElement;
-              if (parent && parent.children.length === 1 && !parent.contains(document.getElementById("mmStudioHeaderActions"))) {
+              if (
+                parent &&
+                parent.children.length === 1 &&
+                !parent.contains(document.getElementById("mmStudioHeaderActions")) &&
+                !parent.classList.contains("mm-hidden-item")
+              ) {
                 parent.classList.add("mm-hidden-item");
               }
             }
@@ -465,10 +481,16 @@
         }
       }
 
-      var observer = new MutationObserver(customizeStudioHeader);
+      function scheduleCustomize() {
+        if (scheduled) return;
+        scheduled = true;
+        setTimeout(customizeStudioHeader, 60);
+      }
+
+      var observer = new MutationObserver(scheduleCustomize);
       observer.observe(document.body, { childList: true, subtree: true });
-      window.addEventListener("hashchange", syncDraftsButton);
-      window.addEventListener("load", customizeStudioHeader);
+      window.addEventListener("hashchange", scheduleCustomize);
+      window.addEventListener("load", scheduleCustomize);
     })();
   </script>
 
