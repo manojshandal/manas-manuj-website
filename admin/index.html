@@ -330,7 +330,7 @@
       margin-top: 10px;
     }
 
-    /* --- एडिटर, ऊपरी 'ड्राफ्ट सेव' व 'पब्लिश' बटन --- */
+    /* --- एडिटर, ऊपरी 'प्रीव्यू', 'ड्राफ्ट सेव' व 'पब्लिश' बटन --- */
     [class*="EditorContainer"],
     [class*="Editor-"] {
       min-width: 0 !important;
@@ -383,21 +383,40 @@
     .mm-article-action-group {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
+
+    .mm-preview-live-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--mm-maroon);
+      border: 1.5px solid var(--mm-maroon);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .mm-preview-live-btn:hover { background: var(--mm-subtle); }
 
     .mm-save-draft-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 9px;
       background: #FFF8EA;
       color: var(--mm-maroon);
       border: 1.5px solid var(--mm-gold);
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -410,13 +429,13 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 8px 16px;
+      padding: 8px 15px;
       border-radius: 9px;
       background: linear-gradient(135deg, var(--mm-saffron), #B24B0E);
       color: #FFFFFF;
       border: 1.5px solid rgba(201, 162, 75, 0.55);
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -451,6 +470,209 @@
       border: 1px solid #F3B8B8 !important;
       border-radius: 8px !important;
       font-weight: 700 !important;
+    }
+
+    /* --- लाइव प्रीव्यू मॉडल --- */
+    .mm-preview-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000000;
+      background: rgba(30, 24, 21, 0.72);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px 10px 28px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mm-preview-overlay.open { display: flex; }
+
+    .mm-preview-modal {
+      width: 100%;
+      max-width: 820px;
+      background: #FAF6EC;
+      border: 2px solid var(--mm-gold);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      margin: auto 0;
+    }
+
+    .mm-preview-topbar {
+      background: linear-gradient(90deg, var(--mm-maroon-dark), var(--mm-maroon));
+      color: #FFFFFF;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--mm-gold);
+    }
+
+    .mm-preview-topbar-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--mm-gold-soft);
+    }
+
+    .mm-preview-topbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mm-preview-ext-link {
+      background: var(--mm-saffron);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(246, 230, 188, 0.4);
+    }
+
+    .mm-preview-close-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mm-preview-paper {
+      background: #FFFFFF;
+      margin: 14px;
+      padding: 20px 18px 26px;
+      border: 1px solid var(--mm-border);
+      border-radius: 14px;
+    }
+
+    .mm-preview-badge {
+      display: inline-block;
+      background: #FFF3D6;
+      color: var(--mm-maroon);
+      border: 1px solid var(--mm-gold);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .mm-preview-h1 {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.45rem;
+      line-height: 1.4;
+      color: var(--mm-maroon);
+      margin: 0 0 8px;
+    }
+
+    .mm-preview-meta {
+      font-size: 0.84rem;
+      color: var(--mm-muted);
+      margin: 0 0 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--mm-border);
+    }
+
+    .mm-preview-cover {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--mm-border);
+      margin: 0 0 16px;
+      display: block;
+    }
+
+    .mm-preview-body {
+      font-size: 0.98rem;
+      line-height: 1.85;
+      color: var(--mm-text);
+    }
+
+    .mm-preview-body.mm-prev-serif,
+    .mm-preview-body.mm-prev-serif p,
+    .mm-preview-body.mm-prev-serif li {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.03rem;
+      line-height: 1.95;
+    }
+
+    .mm-preview-body h2, .mm-preview-body h3 {
+      font-family: 'Noto Serif Devanagari', serif;
+      color: var(--mm-maroon);
+      margin: 1.25rem 0 0.55rem;
+    }
+
+    .mm-preview-body p { margin: 0 0 0.95rem; }
+
+    .mm-preview-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--mm-border);
+      display: block;
+      margin: 12px auto 6px;
+    }
+
+    .mm-prev-verse {
+      margin: 16px 0;
+      padding: 13px 16px;
+      background: #FFF8EA;
+      border: 1px solid var(--mm-gold);
+      border-left: 4px solid var(--mm-maroon);
+      border-radius: 9px;
+      text-align: center;
+      font-family: 'Noto Serif Devanagari', serif;
+      font-weight: 600;
+      color: var(--mm-maroon-dark);
+      line-height: 1.9;
+    }
+
+    .mm-prev-highlight {
+      margin: 16px 0;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #FDF4E3, #FFFDF8);
+      border: 1.5px solid rgba(200, 90, 23, 0.45);
+      border-left: 5px solid var(--mm-saffron);
+      border-radius: 9px;
+      color: var(--mm-text);
+      line-height: 1.8;
+    }
+
+    .mm-prev-highlight-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-weight: 700;
+      color: var(--mm-maroon);
+      margin-bottom: 4px;
+    }
+
+    .mm-prev-collapsed-note {
+      margin: 12px 0;
+      padding: 10px 14px;
+      background: #FFF8EA;
+      border: 1px dashed var(--mm-gold);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: var(--mm-maroon);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .mm-preview-footer-note {
+      font-size: 0.8rem;
+      color: var(--mm-muted);
+      text-align: center;
+      padding: 0 16px 14px;
     }
 
     /* ControlPaneContainer का बाहरी पेज स्क्रॉल पूरी तरह सुरक्षित */
@@ -753,7 +975,7 @@
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
       [class*="ControlPaneContainer"] { margin: 10px 10px 80px !important; width: calc(100% - 20px) !important; padding: 16px 14px 26px !important; }
       [class*="ToolbarSectionMeta"] { display: none !important; }
-      .mm-save-draft-btn, .mm-publish-live-btn { padding: 7px 11px; font-size: 0.81rem; }
+      .mm-preview-live-btn, .mm-save-draft-btn, .mm-publish-live-btn { padding: 7px 10px; font-size: 0.79rem; }
       [class*="EditorControlBar"] + div,
       .mm-scroll-editor-area { height: 55vh !important; max-height: 58vh !important; }
     }
@@ -963,7 +1185,7 @@
 
       function getDraftFieldState() {
         var box = findFieldContainer("is_draft");
-        if (!box) return { box: null, ctrl: null, isDraft: false };
+        if (!box) return { box: null, cb: null, sw: null, isDraft: false };
         var cb = box.querySelector('input[type="checkbox"]');
         var sw = box.querySelector('[role="switch"]');
         var isDraft = cb
@@ -977,12 +1199,12 @@
         if (!st.box) return false;
         if (st.isDraft === Boolean(targetDraft)) return true;
 
-        var primary = st.sw || st.cb;
+        var primary = st.cb || st.sw;
         if (primary) primary.click();
 
         var after = getDraftFieldState();
         if (after.isDraft !== Boolean(targetDraft)) {
-          var fallback = primary === st.sw ? st.cb : st.sw;
+          var fallback = primary === st.cb ? st.sw : st.cb;
           if (fallback) fallback.click();
         }
         return true;
@@ -999,18 +1221,33 @@
         return null;
       }
 
+      /* Decap CMS के मूल Publish / Published बटन (button या role="button") को सटीक खोजें */
       function findNativePublishButton(toolbar) {
         if (!toolbar) return null;
-        var btns = toolbar.querySelectorAll("button");
-        for (var i = 0; i < btns.length; i++) {
-          var b = btns[i];
+        var nodes = toolbar.querySelectorAll('button, [role="button"]');
+        for (var i = 0; i < nodes.length; i++) {
+          var b = nodes[i];
           if (b.closest("#mmArticleActionGroup")) continue;
           var txt = (b.textContent || "").replace(/\s+/g, " ").trim();
-          if (/^publish(ed)?$/i.test(txt) || /^publishing/i.test(txt)) {
+          if (/^(publish|published|publishing)/i.test(txt) && txt.length < 24) {
             return b;
           }
         }
         return null;
+      }
+
+      /* निष्क्रिय Check for Preview बटन छिपाएँ */
+      function hideBrokenPreviewButton(toolbar) {
+        if (!toolbar) return;
+        var nodes = toolbar.querySelectorAll('button, a, [role="button"]');
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          if (el.closest("#mmArticleActionGroup")) continue;
+          var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+          if (/check\s*for\s*preview/i.test(txt)) {
+            if (!el.classList.contains("mm-hidden-item")) el.classList.add("mm-hidden-item");
+          }
+        }
       }
 
       function showActionStatus(msg) {
@@ -1018,7 +1255,7 @@
         if (!el) return;
         el.textContent = msg;
         el.classList.add("show");
-        setTimeout(function () { el.classList.remove("show"); }, 3200);
+        setTimeout(function () { el.classList.remove("show"); }, 3400);
       }
 
       function triggerDirectArticleSave(targetDraft) {
@@ -1030,13 +1267,14 @@
         var pubBtn = document.getElementById("mmPublishLiveBtn");
         var stBefore = getDraftFieldState();
         var nativeBtnBefore = findNativePublishButton(toolbar);
+        var nativeTxtBefore = nativeBtnBefore ? (nativeBtnBefore.textContent || "").replace(/\s+/g, " ").trim() : "";
 
         if (
           stBefore.isDraft === Boolean(targetDraft) &&
           nativeBtnBefore &&
-          (nativeBtnBefore.disabled || /^published$/i.test((nativeBtnBefore.textContent || "").trim()))
+          (nativeBtnBefore.disabled || /^published$/i.test(nativeTxtBefore))
         ) {
-          showActionStatus(targetDraft ? "ड्राफ्ट पहले से सुरक्षित है" : "लेख पहले से प्रकाशित है");
+          showActionStatus(targetDraft ? "✅ ड्राफ्ट पहले से सुरक्षित है" : "✅ लेख पहले से प्रकाशित है");
           return;
         }
 
@@ -1068,7 +1306,7 @@
         setTimeout(function () {
           var nativeBtn = findNativePublishButton(findTopEditorToolbar());
           if (!nativeBtn || nativeBtn.disabled) {
-            finishUi(targetDraft ? "कोई नया बदलाव नहीं है" : "कोई नया बदलाव नहीं है");
+            finishUi("कोई नया बदलाव नहीं है");
             return;
           }
 
@@ -1077,7 +1315,7 @@
           var attempts = 0;
           var poll = setInterval(function () {
             attempts++;
-            var menuItems = document.querySelectorAll('[class*="DropdownList"] button, [class*="DropdownList"] li, [role="menuitem"], [class*="DropdownItem"]');
+            var menuItems = document.querySelectorAll('[role="menuitem"], [class*="DropdownList"] button, [class*="DropdownList"] li, [class*="DropdownItem"]');
             var publishNowEl = null;
             for (var k = 0; k < menuItems.length; k++) {
               var mTxt = (menuItems[k].textContent || "").replace(/\s+/g, " ").trim();
@@ -1091,17 +1329,197 @@
               clearInterval(poll);
               publishNowEl.click();
               setTimeout(function () {
-                finishUi(targetDraft ? "✅ ड्राफ्ट में सेव हो गया!" : "✅ पब्लिश हो गया!");
+                finishUi(targetDraft ? "✅ ड्राफ्ट में सेव हो गया!" : "✅ पब्लिश / अपडेट हो गया!");
               }, 1600);
-            } else if (attempts >= 16) {
+            } else if (attempts >= 18) {
               clearInterval(poll);
               finishUi("कृपया शीर्षक और SEO Slug जाँच लें");
             }
-          }, 75);
-        }, 180);
+          }, 80);
+        }, 240);
       }
 
-      /* लेख एडिटर के ऊपर सीधे 'ड्राफ्ट सेव करें' और 'पब्लिश करें' बटन दिखाएँ */
+      /* --- त्वरित लेख प्रीव्यू मॉडल --- */
+      function escPrev(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatPrevInline(txt) {
+        return escPrev(txt)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+      }
+
+      function renderMarkdownPreview(md) {
+        var lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+        var out = [];
+        var inVerse = false, verseBuf = [];
+        var inHl = false, hlTitle = "", hlBuf = [];
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (inVerse) {
+            if (line === ":::") {
+              out.push('<div class="mm-prev-verse">' + verseBuf.map(formatPrevInline).join("<br/>") + '</div>');
+              verseBuf = []; inVerse = false;
+            } else { verseBuf.push(line); }
+            continue;
+          }
+          if (inHl) {
+            if (line === ":::") {
+              out.push('<div class="mm-prev-highlight">' +
+                (hlTitle ? '<div class="mm-prev-highlight-title">✦ ' + formatPrevInline(hlTitle) + '</div>' : '') +
+                hlBuf.map(function (l) { return "<p>" + formatPrevInline(l) + "</p>"; }).join("") +
+              '</div>');
+              hlTitle = ""; hlBuf = []; inHl = false;
+            } else { hlBuf.push(line); }
+            continue;
+          }
+          if (/^:::verse\b/i.test(line)) { inVerse = true; verseBuf = []; continue; }
+          var hlMatch = line.match(/^:::highlight(?:[ \t]+(.*))?$/i);
+          if (hlMatch) { inHl = true; hlTitle = (hlMatch[1] || "").trim(); hlBuf = []; continue; }
+          if (!line) continue;
+
+          var imgM = line.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+          if (imgM) {
+            var cap = imgM[3] || imgM[1] || "";
+            out.push('<figure style="margin:14px 0;text-align:center;"><img src="' + escPrev(imgM[2]) + '" alt="' + escPrev(cap) + '"/>' +
+              (cap ? '<figcaption style="font-size:0.84rem;color:#665B54;margin-top:4px;">' + escPrev(cap) + '</figcaption>' : '') +
+            '</figure>');
+            continue;
+          }
+          if (line.indexOf("### ") === 0) out.push("<h3>" + formatPrevInline(line.slice(4)) + "</h3>");
+          else if (line.indexOf("## ") === 0) out.push("<h2>" + formatPrevInline(line.slice(3)) + "</h2>");
+          else if (line.indexOf("# ") === 0) out.push("<h2>" + formatPrevInline(line.slice(2)) + "</h2>");
+          else if (line.indexOf("> ") === 0) out.push('<div class="mm-prev-verse">' + formatPrevInline(line.slice(2)) + '</div>');
+          else out.push("<p>" + formatPrevInline(line) + "</p>");
+        }
+        return out.join("");
+      }
+
+      function buildRichTextPreviewHtml(bodyBox) {
+        var cmEl = bodyBox.querySelector(".CodeMirror");
+        if (cmEl && cmEl.CodeMirror) {
+          return renderMarkdownPreview(cmEl.CodeMirror.getValue());
+        }
+        var slate = bodyBox.querySelector('[data-slate-editor="true"]');
+        if (!slate) return "<p style='color:#665B54;'>लेख सामग्री अभी खाली है।</p>";
+
+        var out = [];
+        var children = slate.children;
+        for (var i = 0; i < children.length; i++) {
+          var child = children[i];
+          var txt = (child.textContent || "").trim();
+          if (!txt && !child.querySelector("img")) continue;
+
+          if (txt.indexOf("श्लोक / छंद / संदर्भ") !== -1) {
+            var vTa = child.querySelector("textarea, input[type='text']");
+            if (vTa && vTa.value && vTa.value.trim()) {
+              out.push('<div class="mm-prev-verse">' + escPrev(vTa.value.trim()).replace(/\n/g, "<br/>") + '</div>');
+            } else {
+              out.push('<div class="mm-prev-collapsed-note">📜 श्लोक / छंद / संदर्भ बॉक्स जुड़ा हुआ है (अंदर का पाठ देखने के लिए एडिटर में इस बॉक्स पर टैप करें)</div>');
+            }
+            continue;
+          }
+
+          if (txt.indexOf("विशेष हाईलाइट / मुख्य बिंदु") !== -1) {
+            var hIn = child.querySelector("input[type='text']");
+            var hTa = child.querySelector("textarea");
+            if (hTa && hTa.value && hTa.value.trim()) {
+              out.push('<div class="mm-prev-highlight">' +
+                (hIn && hIn.value.trim() ? '<div class="mm-prev-highlight-title">✦ ' + escPrev(hIn.value.trim()) + '</div>' : '') +
+                '<p>' + escPrev(hTa.value.trim()).replace(/\n/g, "<br/>") + '</p></div>');
+            } else {
+              out.push('<div class="mm-prev-collapsed-note">✨ विशेष हाईलाइट / मुख्य बिंदु बॉक्स जुड़ा हुआ है</div>');
+            }
+            continue;
+          }
+
+          var img = child.querySelector("img");
+          if (img && img.src) {
+            var altIn = child.querySelector('input[id*="alt"], input[type="text"]');
+            var capTxt = (altIn && altIn.value) ? altIn.value.trim() : (img.alt || "");
+            out.push('<figure style="margin:14px 0;text-align:center;"><img src="' + escPrev(img.src) + '" alt="' + escPrev(capTxt) + '"/>' +
+              (capTxt ? '<figcaption style="font-size:0.84rem;color:#665B54;margin-top:4px;">' + escPrev(capTxt) + '</figcaption>' : '') +
+            '</figure>');
+            continue;
+          }
+
+          var clone = child.cloneNode(true);
+          var editables = clone.querySelectorAll("[contenteditable]");
+          for (var e = 0; e < editables.length; e++) editables[e].removeAttribute("contenteditable");
+          clone.removeAttribute("contenteditable");
+          out.push(clone.outerHTML);
+        }
+        return out.length ? out.join("") : "<p style='color:#665B54;'>लेख सामग्री अभी खाली है।</p>";
+      }
+
+      function openArticlePreviewModal() {
+        var titleBox = findFieldContainer("title");
+        var slugBox = findFieldContainer("slug");
+        var catBox = findFieldContainer("category");
+        var coverBox = findFieldContainer("cover_image");
+        var bodyBox = findFieldContainer("body");
+        var fontBox = findFieldContainer("font_style");
+
+        var titleVal = titleBox && titleBox.querySelector("input") ? titleBox.querySelector("input").value.trim() : "शीर्षक";
+        var rawSlug = slugBox && slugBox.querySelector("input") ? slugBox.querySelector("input").value.trim() : "";
+        var cleanSlug = rawSlug.toLowerCase().replace(/\.html$/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        var catVal = catBox && catBox.querySelector('[class*="-singleValue"]') ? catBox.querySelector('[class*="-singleValue"]').textContent.trim() : "साहित्यिक चिंतन";
+        var fontVal = fontBox && fontBox.querySelector('[class*="-singleValue"]') ? fontBox.querySelector('[class*="-singleValue"]').textContent.trim() : "";
+        var isSerif = fontVal.indexOf("Serif") !== -1 || fontVal.indexOf("पारंपरिक") !== -1;
+        var coverImg = coverBox ? coverBox.querySelector("img") : null;
+        var coverSrc = coverImg && coverImg.src ? coverImg.src : "";
+        var bodyHtml = bodyBox ? buildRichTextPreviewHtml(bodyBox) : "";
+
+        var overlay = document.getElementById("mmPreviewOverlay");
+        if (!overlay) {
+          overlay = document.createElement("div");
+          overlay.id = "mmPreviewOverlay";
+          overlay.className = "mm-preview-overlay";
+          overlay.addEventListener("click", function (ev) {
+            if (ev.target === overlay) overlay.classList.remove("open");
+          });
+          document.body.appendChild(overlay);
+        }
+
+        var liveLinkHtml = cleanSlug
+          ? '<a href="/articles/' + escPrev(cleanSlug) + '.html" target="_blank" rel="noopener noreferrer" class="mm-preview-ext-link">🌐 लाइव पेज ↗</a>'
+          : "";
+
+        overlay.innerHTML =
+          '<div class="mm-preview-modal">' +
+            '<div class="mm-preview-topbar">' +
+              '<span class="mm-preview-topbar-title">👁️ लेख प्रीव्यू (Preview)</span>' +
+              '<div class="mm-preview-topbar-actions">' +
+                liveLinkHtml +
+                '<button type="button" class="mm-preview-close-btn" id="mmClosePreviewBtn">✕ बंद करें</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mm-preview-paper">' +
+              '<span class="mm-preview-badge">' + escPrev(catVal) + '</span>' +
+              '<h1 class="mm-preview-h1">' + escPrev(titleVal || "बिना शीर्षक लेख") + '</h1>' +
+              '<p class="mm-preview-meta">लेखक: <strong>मानस मनुज</strong> • श्रेणी: ' + escPrev(catVal) + '</p>' +
+              (coverSrc ? '<img src="' + escPrev(coverSrc) + '" alt="' + escPrev(titleVal) + '" class="mm-preview-cover" />' : '') +
+              '<div class="mm-preview-body ' + (isSerif ? 'mm-prev-serif' : '') + '">' + bodyHtml + '</div>' +
+            '</div>' +
+            '<div class="mm-preview-footer-note">पब्लिश करने के 1–2 मिनट बाद लाइव पेज पर सोशल शेयर बार और संबंधित पुस्तक कार्ड स्वतः जुड़ जाते हैं।</div>' +
+          '</div>';
+
+        var closeBtn = document.getElementById("mmClosePreviewBtn");
+        if (closeBtn) {
+          closeBtn.addEventListener("click", function () {
+            overlay.classList.remove("open");
+          });
+        }
+        overlay.classList.add("open");
+      }
+
+      /* लेख एडिटर के ऊपर सीधे 'प्रीव्यू', 'ड्राफ्ट सेव करें' और 'पब्लिश करें' बटन दिखाएँ */
       function setupArticleDirectButtons() {
         var st = getDraftFieldState();
         if (!st.box) return;
@@ -1113,11 +1531,14 @@
         var toolbar = findTopEditorToolbar();
         if (!toolbar) return;
 
+        hideBrokenPreviewButton(toolbar);
+
         var nativePub = findNativePublishButton(toolbar);
         if (nativePub) {
-          var wrap = nativePub.closest('[class*="Dropdown"]') || nativePub;
+          var wrap = nativePub.closest('[class*="Dropdown"]');
           if (
             wrap &&
+            !wrap.contains(document.getElementById("mmArticleActionGroup")) &&
             !wrap.querySelector('[class*="ToolbarSectionBackLink"]') &&
             !wrap.querySelector('[class*="DeleteButton"]')
           ) {
@@ -1133,6 +1554,13 @@
           var group = document.createElement("div");
           group.id = "mmArticleActionGroup";
           group.className = "mm-article-action-group";
+
+          var prevBtn = document.createElement("button");
+          prevBtn.type = "button";
+          prevBtn.id = "mmPreviewLiveBtn";
+          prevBtn.className = "mm-preview-live-btn";
+          prevBtn.textContent = "👁️ प्रीव्यू";
+          prevBtn.addEventListener("click", openArticlePreviewModal);
 
           var draftBtn = document.createElement("button");
           draftBtn.type = "button";
@@ -1156,6 +1584,7 @@
           statusMsg.id = "mmActionStatusMsg";
           statusMsg.className = "mm-action-status-msg";
 
+          group.appendChild(prevBtn);
           group.appendChild(draftBtn);
           group.appendChild(pubBtn);
           group.appendChild(statusMsg);
