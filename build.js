@@ -220,6 +220,26 @@ function renderVerseBoxHtml(lines) {
   );
 }
 
+function renderHighlightBoxHtml(heading, lines, isPoetry) {
+  const cleanHeading = String(heading || "").trim();
+  const nonEmpty = lines.map((l) => String(l || "").trim()).filter(Boolean);
+  if (!cleanHeading && nonEmpty.length === 0) return "";
+
+  const titleHtml = cleanHeading
+    ? `<div class="article-highlight-title">✦ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })}</div>`
+    : "";
+  const bodyHtml = nonEmpty
+    .map((l) => `<p>${formatInline(l, { skipBracketWrap: isPoetry })}</p>`)
+    .join("");
+
+  return (
+    `<aside class="article-highlight-box">` +
+      titleHtml +
+      `<div class="article-highlight-content">${bodyHtml}</div>` +
+    `</aside>`
+  );
+}
+
 function markdownToHtml(md, isPoetry = false) {
   const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
   const html = [];
@@ -227,6 +247,9 @@ function markdownToHtml(md, isPoetry = false) {
   let inOl = false;
   let inVerseBlock = false;
   let verseLines = [];
+  let inHighlightBlock = false;
+  let highlightHeading = "";
+  let highlightLines = [];
   let quoteLines = [];
 
   function closeLists() {
@@ -256,11 +279,34 @@ function markdownToHtml(md, isPoetry = false) {
       continue;
     }
 
+    if (inHighlightBlock) {
+      if (line === ":::") {
+        const box = renderHighlightBoxHtml(highlightHeading, highlightLines, isPoetry);
+        if (box) html.push(box);
+        highlightHeading = "";
+        highlightLines = [];
+        inHighlightBlock = false;
+      } else {
+        highlightLines.push(line);
+      }
+      continue;
+    }
+
     if (/^:::verse\b/i.test(line)) {
       flushQuote();
       closeLists();
       inVerseBlock = true;
       verseLines = [];
+      continue;
+    }
+
+    const hlMatch = line.match(/^:::highlight(?:[ \t]+(.*))?$/i);
+    if (hlMatch) {
+      flushQuote();
+      closeLists();
+      inHighlightBlock = true;
+      highlightHeading = (hlMatch[1] || "").trim();
+      highlightLines = [];
       continue;
     }
 
@@ -324,6 +370,10 @@ function markdownToHtml(md, isPoetry = false) {
 
   if (inVerseBlock && verseLines.length > 0) {
     const box = renderVerseBoxHtml(verseLines);
+    if (box) html.push(box);
+  }
+  if (inHighlightBlock && (highlightHeading || highlightLines.length > 0)) {
+    const box = renderHighlightBoxHtml(highlightHeading, highlightLines, isPoetry);
     if (box) html.push(box);
   }
   flushQuote();
@@ -490,12 +540,38 @@ function renderSeriesNavHtml(seriesLink) {
       </nav>`;
 }
 
+function renderShareBarHtml(title, canonicalUrl) {
+  const shareText = `${title} — मानस मनुज`;
+  const waHref = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${canonicalUrl}`)}`;
+  const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonicalUrl)}`;
+  const threadsHref = `https://www.threads.net/intent/post?text=${encodeURIComponent(`${shareText} ${canonicalUrl}`)}`;
+  const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(canonicalUrl)}`;
+
+  return `
+      <div class="article-share-bar">
+        <div class="article-share-heading" data-hi="✦ इस लेख को साझा करें (Share Article) ✦" data-en="✦ Share This Article ✦">✦ इस लेख को साझा करें (Share Article) ✦</div>
+        <div class="article-share-buttons">
+          <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="share-btn share-wa">WhatsApp</a>
+          <a href="${escapeHtml(fbHref)}" target="_blank" rel="noopener noreferrer" class="share-btn share-fb">Facebook</a>
+          <button type="button" class="share-btn share-ig" onclick="shareArticleInstagram()">Instagram</button>
+          <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" class="share-btn share-th">Threads</a>
+          <a href="${escapeHtml(xHref)}" target="_blank" rel="noopener noreferrer" class="share-btn share-x">X</a>
+          <button type="button" class="share-btn share-copy" onclick="copyArticleShareLink()" data-hi="🔗 लिंक कॉपी करें" data-en="🔗 Copy Link">🔗 लिंक कॉपी करें</button>
+          <button type="button" id="nativeShareBtn" class="share-btn share-native" onclick="shareArticleNative()" style="display:none;" data-hi="📤 अन्य ऐप्स" data-en="📤 More Apps">📤 अन्य ऐप्स</button>
+        </div>
+        <div id="articleShareToast" class="article-share-toast" aria-live="polite"></div>
+      </div>`;
+}
+
 function renderArticlePage(rec, seriesLink, booksCatalog) {
   const art = rec.art;
   const title = art.title || "साहित्यिक लेख";
   const category = art.category || "साहित्यिक चिंतन";
   const excerpt = art.excerpt || title;
   const isPoetry = art.is_poetry === true;
+  const isSerifFont =
+    String(art.font_style || "").includes("Serif") ||
+    String(art.font_style || "").includes("पारंपरिक");
   const partLabel = art.is_series === true && art.series_part
     ? String(art.series_part).replace(/\s*\([^)]*\)/g, "").trim()
     : "";
@@ -503,6 +579,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
   const ogImageUrl = normalizeAssetAbsUrl(art.cover_image);
   const bodyHtml = markdownToHtml(art.body || art.excerpt || "", isPoetry);
   const canonicalUrl = `${SITE_URL}/articles/${rec.fileName}`;
+  const shareBarHtml = renderShareBarHtml(title, canonicalUrl);
   const seriesNavHtml = renderSeriesNavHtml(seriesLink);
   const bookCtaHtml = renderBookCtaHtml(art.related_book, booksCatalog);
 
@@ -520,9 +597,15 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
       </div>`
     : "";
 
+  const bodyClasses = ["article-body"];
+  if (isPoetry) bodyClasses.push("article-poetry-body", "notranslate");
+  if (isSerifFont) bodyClasses.push("article-serif-body");
   const bodyWrapAttrs = isPoetry
-    ? 'class="article-body article-poetry-body notranslate" translate="no"'
-    : 'class="article-body"';
+    ? `class="${bodyClasses.join(" ")}" translate="no"`
+    : `class="${bodyClasses.join(" ")}"`;
+
+  const safeTitleJs = JSON.stringify(`${title} — मानस मनुज`).replace(/<\//g, "<\\/");
+  const safeUrlJs = JSON.stringify(canonicalUrl).replace(/<\//g, "<\\/");
 
   const schemaData = JSON.stringify({
     "@context": "https://schema.org",
@@ -642,6 +725,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
       <div ${bodyWrapAttrs}>
       ${bodyHtml}
       </div>
+      ${shareBarHtml}
       ${seriesNavHtml}
       ${bookCtaHtml}
     </article>
@@ -668,6 +752,70 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
   </footer>
 
   <script src="../js/main.js"></script>
+  <script>
+    (function () {
+      var shareTitle = ${safeTitleJs};
+      var shareUrl = ${safeUrlJs};
+      var toastTimer = null;
+
+      function showShareToast(msgHi, msgEn) {
+        var el = document.getElementById("articleShareToast");
+        if (!el) return;
+        var lang = document.documentElement.getAttribute("data-site-lang") || "hi";
+        el.textContent = lang === "en" ? msgEn : msgHi;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3500);
+      }
+
+      function copyTextSafe(text, onDone) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onDone).catch(function () {
+            fallbackCopy(text, onDone);
+          });
+        } else {
+          fallbackCopy(text, onDone);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        onDone();
+      }
+
+      window.copyArticleShareLink = function () {
+        copyTextSafe(shareUrl, function () {
+          showShareToast("✅ लेख का लिंक कॉपी हो गया!", "✅ Article link copied!");
+        });
+      };
+
+      window.shareArticleInstagram = function () {
+        copyTextSafe(shareUrl, function () {
+          showShareToast("✅ लिंक कॉपी हो गया! अब Instagram Story या Chat में पेस्ट करें।", "✅ Link copied! Paste it in your Instagram Story or DM.");
+        });
+      };
+
+      window.shareArticleNative = function () {
+        if (navigator.share) {
+          navigator.share({ title: shareTitle, text: shareTitle, url: shareUrl }).catch(function () {});
+        } else {
+          window.copyArticleShareLink();
+        }
+      };
+
+      if (navigator.share) {
+        var nativeBtn = document.getElementById("nativeShareBtn");
+        if (nativeBtn) nativeBtn.style.display = "inline-flex";
+      }
+    })();
+  </script>
 </body>
 </html>`;
 }
@@ -707,7 +855,6 @@ function buildArticles() {
     return { ...item, idx, fileName, slugKey, titleKey };
   });
 
-  // हटाए गए लेखों के पुराने HTML पेज स्वतः साफ़ करें (articles/index.html सुरक्षित रहेगा)
   const activeHtmlSet = new Set(records.map((r) => r.fileName));
   for (const existing of fs.readdirSync(ARTICLES_DIR)) {
     if (existing.endsWith(".html") && existing !== "index.html" && !activeHtmlSet.has(existing)) {

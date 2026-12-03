@@ -383,7 +383,7 @@
       padding: 11px 13px !important;
     }
 
-    /* CodeMirror (Code Block / Raw Markdown) का अंदरूनी इनपुट सुरक्षित रखें */
+    /* CodeMirror सुरक्षित रखें */
     .CodeMirror {
       border: 1px solid var(--mm-input-border) !important;
       border-radius: 8px !important;
@@ -437,11 +437,11 @@
       flex-direction: column-reverse !important;
     }
 
-    /* --- मार्कडाउन टूलबार, फ़्लोटिंग '+' / 'H' सूची और सक्रिय बटन हाईलाइट --- */
+    /* --- मार्कडाउन टूलबार हमेशा सफ़ेद टेक्स्ट बॉक्स के ऊपर रहे (Stacking Context स्थायी फिक्स) --- */
     [class*="EditorControlBar"] {
       position: relative !important;
       top: auto !important;
-      z-index: 100 !important;
+      z-index: 250 !important;
       overflow: visible !important;
       background: #FAF6EC !important;
       color: #2C1E18;
@@ -455,7 +455,13 @@
       gap: 4px !important;
     }
 
-    /* बाहरी [role="menu"] रैपर बिल्कुल पारदर्शी रहे ताकि अंदर की सूची कभी न कटे */
+    /* टूलबार के ठीक नीचे वाला सफ़ेद टेक्स्ट बॉक्स हमेशा निचली परत (z-index: 1) पर रहे */
+    [class*="EditorControlBar"] ~ * {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    /* बाहरी [role="menu"] रैपर बिल्कुल पारदर्शी रहे */
     [class*="EditorControlBar"] [role="menu"]:not([class*="DropdownList"]) {
       overflow: visible !important;
       border: none !important;
@@ -472,7 +478,7 @@
       border: 1.5px solid var(--mm-gold) !important;
       border-radius: 10px !important;
       box-shadow: 0 14px 36px rgba(31, 25, 22, 0.28) !important;
-      min-width: 240px !important;
+      min-width: 230px !important;
       height: auto !important;
       max-height: 280px !important;
       overflow-y: auto !important;
@@ -709,7 +715,6 @@
         setFieldHidden(prevArticleBox, isFirstPart);
       }
 
-      /* DropdownList के ऊपर जाकर ठीक उसका ट्रिगर बटन (+ या H) खोजें */
       function findTriggerButton(menu) {
         var cur = menu.parentElement;
         var depth = 0;
@@ -728,19 +733,53 @@
         return null;
       }
 
-      /* केवल असली DropdownList को स्क्रीन के सबसे ऊपर फ़्लोट करें (बाहरी role="menu" को नहीं) */
+      /* मेन्यू की पूरी पैरेंट शाखा को ऊपर और नीचे वाले सफ़ेद टेक्स्ट बॉक्स को z-index: 1 पर लॉक करें */
+      function boostMenuBranchZIndex(menu) {
+        var fieldBox = menu.closest('[class*="ControlContainer"]');
+        var cur = menu.parentElement;
+        var depth = 0;
+        while (cur && cur !== document.body && depth < 10) {
+          cur.style.setProperty("overflow", "visible", "important");
+          if (window.getComputedStyle(cur).position === "static") {
+            cur.style.setProperty("position", "relative", "important");
+          }
+          if (cur === fieldBox) {
+            cur.style.setProperty("z-index", "280", "important");
+            break;
+          }
+          cur.style.setProperty("z-index", "9000", "important");
+
+          var parent = cur.parentElement;
+          if (parent) {
+            var siblings = parent.children;
+            for (var s = 0; s < siblings.length; s++) {
+              var sib = siblings[s];
+              if (sib === cur || sib.contains(menu)) continue;
+              if (window.getComputedStyle(sib).position === "static") {
+                sib.style.setProperty("position", "relative", "important");
+              }
+              sib.style.setProperty("z-index", "1", "important");
+            }
+          }
+          cur = parent;
+          depth++;
+        }
+      }
+
       function positionFloatingToolbarMenus() {
         var menus = document.querySelectorAll('[class*="EditorControlBar"] [class*="DropdownList"]');
         for (var i = 0; i < menus.length; i++) {
           var menu = menus[i];
+          boostMenuBranchZIndex(menu);
+
           var trigger = findTriggerButton(menu);
           if (!trigger) continue;
 
           var rect = trigger.getBoundingClientRect();
           if (rect.width === 0 && rect.height === 0) continue;
 
-          var menuWidth = 245;
-          var desiredLeft = Math.max(10, Math.min(rect.left, window.innerWidth - menuWidth - 10));
+          var menuWidth = Math.min(235, window.innerWidth - 32);
+          var desiredLeft = Math.max(16, Math.min(rect.left, window.innerWidth - menuWidth - 16));
           var spaceBelow = window.innerHeight - rect.bottom - 14;
           var openAbove = spaceBelow < 150 && rect.top > 200;
           var estHeight = Math.min(260, Math.max(135, menu.scrollHeight || 150));
@@ -754,7 +793,7 @@
           menu.style.setProperty("bottom", "auto", "important");
           menu.style.setProperty("transform", "none", "important");
           menu.style.setProperty("margin", "0", "important");
-          menu.style.setProperty("width", menuWidth + "px", "important");
+          menu.style.setProperty("width", Math.round(menuWidth) + "px", "important");
           menu.style.setProperty("height", "auto", "important");
           menu.style.setProperty("max-height", Math.round(maxH) + "px", "important");
           menu.style.setProperty("z-index", "999999", "important");
@@ -988,7 +1027,7 @@
             widget: "text"
           }
         ],
-        pattern: /^:::verse\s*\n([\s\S]*?)\n:::$/m,
+        pattern: /^:::verse[ \t]*\r?\n([\s\S]*?)\r?\n:::$/m,
         fromBlock: function (match) {
           return { verse: (match[1] || "").trim() };
         },
@@ -1004,6 +1043,53 @@
             .replace(/>/g, "&gt;")
             .replace(/\n/g, "<br/>");
           return '<div style="padding:12px 16px;background:#FFF8EA;border:1px solid #C9A24B;border-left:4px solid #5E1419;border-radius:8px;text-align:center;font-weight:600;color:#430C10;line-height:1.9;">' + txt + '</div>';
+        }
+      });
+
+      window.CMS.registerEditorComponent({
+        id: "highlight-callout-box",
+        label: "✨ विशेष हाईलाइट / मुख्य बिंदु",
+        collapsed: false,
+        fields: [
+          {
+            name: "heading",
+            label: "शीर्षक (वैकल्पिक — जैसे: मुख्य बिंदु, विशेष तथ्य)",
+            widget: "string",
+            required: false
+          },
+          {
+            name: "content",
+            label: "हाईलाइट सामग्री यहाँ लिखें",
+            widget: "text"
+          }
+        ],
+        pattern: /^:::highlight(?:[ \t]+([^\n]*))?\r?\n([\s\S]*?)\r?\n:::$/m,
+        fromBlock: function (match) {
+          return {
+            heading: (match[1] || "").trim(),
+            content: (match[2] || "").trim()
+          };
+        },
+        toBlock: function (data) {
+          var h = (data && data.heading ? String(data.heading) : "").trim();
+          var c = (data && data.content ? String(data.content) : "").trim();
+          return ":::highlight" + (h ? " " + h : "") + "\n" + c + "\n:::";
+        },
+        toPreview: function (data) {
+          var h = (data && data.heading ? String(data.heading) : "")
+            .trim()
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          var c = (data && data.content ? String(data.content) : "")
+            .trim()
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\n/g, "<br/>");
+          return '<div style="padding:12px 16px;background:#FDF4E3;border:1px solid #D96B16;border-left:5px solid #D96B16;border-radius:8px;color:#2C1E18;line-height:1.75;">' +
+            (h ? '<div style="font-weight:700;color:#5E1419;margin-bottom:4px;">✦ ' + h + '</div>' : '') +
+            '<div>' + c + '</div></div>';
         }
       });
     }

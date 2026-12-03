@@ -1347,3 +1347,118 @@ html.translated-rtl .article-verse-box.has-roman .verse-roman {
     padding-top: 0.85rem;
   }
 }
+/* =========================================
+   पारंपरिक ग्रंथ फ़ॉन्ट, विशेष हाईलाइट बॉक्स
+   एवं सोशल शेयर बार (WhatsApp/FB/Insta/Threads/X)
+   ========================================= */
+
+.article-serif-body,
+.article-serif-body p,
+.article-serif-body li {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 1.06rem;
+  line-height: 1.95;
+}
+
+.article-highlight-box {
+  margin: 1.55rem 0;
+  padding: 1.15rem 1.35rem;
+  background: linear-gradient(135deg, #FDF4E3, #FFFDF8);
+  border: 1.5px solid rgba(217, 107, 22, 0.45);
+  border-left: 5px solid var(--saffron);
+  border-radius: 10px;
+  box-shadow: 0 5px 16px rgba(217, 107, 22, 0.08);
+}
+
+.article-highlight-title {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--maroon);
+  margin-bottom: 0.45rem;
+}
+
+.article-highlight-content p {
+  margin-bottom: 0.55rem;
+  text-align: left;
+}
+
+.article-highlight-content p:last-child {
+  margin-bottom: 0;
+}
+
+.article-share-bar {
+  margin-top: 2rem;
+  padding: 1.25rem 1.3rem;
+  background: var(--cream-bg);
+  border: 1.5px solid var(--border-gold);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.article-share-heading {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--maroon);
+  margin-bottom: 0.85rem;
+}
+
+.article-share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.share-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+.share-wa { background: #1E7E34; color: #FFFFFF; }
+.share-fb { background: #1877F2; color: #FFFFFF; }
+.share-ig { background: linear-gradient(135deg, #D62976, #FA7E1E); color: #FFFFFF; }
+.share-th { background: #1E1815; color: #FFFFFF; }
+.share-x  { background: #2D2D2D; color: #FFFFFF; }
+.share-copy {
+  background: #FFFFFF;
+  color: var(--maroon);
+  border-color: var(--gold);
+}
+.share-native {
+  background: var(--maroon);
+  color: var(--gold-light);
+  border-color: var(--gold);
+}
+
+.article-share-toast {
+  margin-top: 0.7rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #166534;
+  min-height: 1.2em;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.article-share-toast.show {
+  opacity: 1;
+}
+ 

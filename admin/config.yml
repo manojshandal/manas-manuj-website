@@ -54,7 +54,8 @@ collections:
       - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["सनातन दर्शन", "भारतीय ज्ञान परंपरा", "साहित्यिक चिंतन", "समकालीन चिंतन", "विविध"], default: "सनातन दर्शन" }
       - { label: "मुख्य कवर फ़ोटो (16:9 लैंडस्केप)", name: "cover_image", widget: "image", required: false }
       - { label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)", name: "excerpt", widget: "text", hint: "यह केवल होम पेज, लेख सूची और Google/WhatsApp प्रीव्यू में दिखेगा।" }
-      - { label: "पूरा लेख यहाँ लिखें", name: "body", widget: "markdown", required: false, hint: "बीच में फ़ोटो या श्लोक/छंद/संदर्भ जोड़ने के लिए ऊपर '+' बटन दबाएँ।" }
+      - { label: "पूरा लेख यहाँ लिखें", name: "body", widget: "markdown", required: false, hint: "बीच में फ़ोटो, श्लोक/छंद या विशेष हाईलाइट बॉक्स जोड़ने के लिए ऊपर '+' बटन दबाएँ।" }
+      - { label: "लेख की फ़ॉन्ट शैली (Font Style)", name: "font_style", widget: "select", options: ["आधुनिक पठनीय (Noto Sans)", "पारंपरिक ग्रंथ शैली (Noto Serif)"], default: "आधुनिक पठनीय (Noto Sans)", required: false }
       - { label: "100% संपूर्ण कविता / छंद रचना है?", name: "is_poetry", widget: "boolean", default: false, required: false, hint: "केवल तब ON करें जब पूरा लेख कविता/छंद हो (सामान्य लेख में बीच के श्लोक के लिए ऊपर '+' बटन चुनें)।" }
       - label: "संबंधित पुस्तक प्रमोशन कार्ड (Book CTA)"
         name: "related_book"
