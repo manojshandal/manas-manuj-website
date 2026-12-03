@@ -7,14 +7,121 @@ backend:
 
 site_url: https://manasmanuj.in
 display_url: https://manasmanuj.in
-logo_url: /images/author.jpg
+logo_url: /images/logo.png
 
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
 collections:
+  - name: "articles"
+    label: "✍️ साहित्यिक लेख (Articles)"
+    label_singular: "नया लेख"
+    folder: "content/articles"
+    create: true
+    delete: true
+    format: "json"
+    extension: "json"
+    slug: "{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}-{{fields.slug}}"
+    identifier_field: "title"
+    summary: "{{status}}  |  {{title}}  •  {{category}}"
+    sortable_fields: ["date", "title", "category", "status"]
+    view_filters:
+      - label: "🟢 केवल प्रकाशित (Published)"
+        field: "status"
+        pattern: "प्रकाशित"
+      - label: "🟡 केवल पेंडिंग (Unpublished)"
+        field: "status"
+        pattern: "पेंडिंग"
+    editor:
+      preview: false
+    fields:
+      - label: "प्रकाशन स्थिति (Status)"
+        name: "status"
+        widget: "select"
+        options:
+          - "🟢 प्रकाशित (Published)"
+          - "🟡 पेंडिंग (Unpublished)"
+        default: "🟢 प्रकाशित (Published)"
+        hint: "‘पेंडिंग’ चुनने पर लेख केवल एडमिन में ड्राफ्ट रहेगा; ‘प्रकाशित’ चुनते ही वेबसाइट पर लाइव हो जाएगा"
+      - label: "प्रकाशन तिथि एवं समय (Date)"
+        name: "date"
+        widget: "datetime"
+        format: "YYYY-MM-DD HH:mm"
+        date_format: "YYYY-MM-DD"
+        time_format: "HH:mm"
+        picker_utc: false
+        hint: "नए लेख समय के अनुसार हमेशा सबसे ऊपर दिखेंगे"
+      - label: "लेख का शीर्षक (Title)"
+        name: "title"
+        widget: "string"
+      - label: "वेब पेज लिंक नाम (SEO Slug)"
+        name: "slug"
+        widget: "string"
+        pattern:
+          - "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          - "केवल अंग्रेज़ी छोटे अक्षर (a-z), अंक (0-9) और डैश (-) लिखें, स्पेस न दें (जैसे: mahashunya-bhag-1)"
+        hint: "केवल अंग्रेज़ी छोटे अक्षर और डैश (-) लिखें, जैसे: mahashunya-bhag-1 (इसी से Google के लिए अलग पेज बनेगा)"
+      - label: "श्रेणी (Category)"
+        name: "category"
+        widget: "select"
+        options:
+          - "सनातन दर्शन"
+          - "भारतीय ज्ञान परंपरा"
+          - "साहित्यिक चिंतन"
+          - "समकालीन चिंतन"
+          - "विविध"
+        default: "सनातन दर्शन"
+      - label: "मुख्य कवर फ़ोटो (Cover Image — 16:9 लैंडस्केप)"
+        name: "cover_image"
+        widget: "image"
+        required: false
+        hint: "16:9 लैंडस्केप फ़ोटो (150–300 KB JPG/WebP) चुनें। फ़ाइल के नाम में स्पेस या हिंदी अक्षर न रखें।"
+      - label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)"
+        name: "excerpt"
+        widget: "text"
+      - label: "पूरा लेख यहाँ लिखें"
+        name: "body"
+        widget: "markdown"
+        required: false
+        hint: "बीच में फ़ोटो जोड़ने के लिए '+' दबाएँ। लेख के बीच में कोई श्लोक, दोहा या चौपाई आए तो उन्हें Quote (”) बटन से चुनें — वे अंग्रेज़ी मोड में भी मूल देवनागरी में सुरक्षित रहेंगे।"
+      - label: "क्या यह 100% संपूर्ण कविता / छंद रचना है?"
+        name: "is_poetry"
+        widget: "boolean"
+        default: false
+        hint: "केवल तब ON करें जब पूरा लेख ही कविता/छंद हो। सामान्य लेख में बीच-बीच में श्लोक/दोहा हों तो इसे OFF रखें और उन पंक्तियों को ऊपर Quote (”) में लिखें।"
+      - label: "संबंधित पुस्तक प्रमोशन कार्ड (Book CTA)"
+        name: "related_book"
+        widget: "select"
+        options:
+          - "शिवशक्ति त्रिदेव गाथा"
+          - "सनातन गौरव गाथा — भाग 1"
+          - "सनातन गौरव गाथा — भाग 2"
+          - "सनातन गौरव गाथा — भाग 3"
+          - "कोई नहीं"
+        default: "शिवशक्ति त्रिदेव गाथा"
+        hint: "चयनित पुस्तक का परिचय कार्ड और खरीदें बटन लेख के अंत में अपने-आप जुड़ जाएगा"
+      - label: "क्या यह लेख भागों (श्रृंखला) में है?"
+        name: "is_series"
+        widget: "boolean"
+        default: false
+        hint: "यदि यह लेख भाग 1, भाग 2 आदि श्रृंखला का हिस्सा है तो इसे ON करें"
+      - label: "पिछला भाग चुनें (भाग 2, 3... के लिए)"
+        name: "prev_article"
+        widget: "relation"
+        collection: "articles"
+        search_fields: ["title", "slug", "date"]
+        value_field: "slug"
+        display_fields: ["title", "date"]
+        options_length: 50
+        required: false
+        hint: "भाग-1 में खाली छोड़ें। भाग-2 या आगे के भाग में इस सूची से पिछला लेख चुनें (सबसे नया लेख सबसे ऊपर दिखेगा) — दोनों भाग अपने-आप जुड़ जाएँगे।"
+      - label: "होम पेज पर प्रमुख लेख में दिखाएँ?"
+        name: "featured"
+        widget: "boolean"
+        default: true
+
   - name: "site_content"
-    label: "वेबसाइट सामग्री (Manage Content)"
+    label: "वेबसाइट के अन्य सेक्शन (वीडियो, पॉडकास्ट, समीक्षाएँ)"
     editor:
       preview: false
     files:
@@ -52,43 +159,6 @@ collections:
               - { label: "YouTube, Spotify या MP3 लिंक", name: "mediaUrl", widget: "string", hint: "पॉडकास्ट वीडियो या ऑडियो का लिंक पेस्ट करें" }
               - { label: "संक्षिप्त विवरण (वैकल्पिक)", name: "desc", widget: "text", required: false }
               - { label: "होम पेज पर दिखाएँ?", name: "featured", widget: "boolean", default: true }
-
-      - label: "✍️ साहित्यिक लेख (Articles)"
-        name: "articles"
-        file: "data/articles.json"
-        editor:
-          preview: false
-        fields:
-          - label: "लेखों की सूची"
-            name: "items"
-            widget: "list"
-            summary: "{{fields.title}} ({{fields.category}})"
-            fields:
-              - { label: "लेख का शीर्षक (Title)", name: "title", widget: "string" }
-              - { label: "वेब पेज लिंक नाम (SEO Slug — नए लेख के लिए)", name: "slug", widget: "string", required: false, hint: "केवल अंग्रेज़ी छोटे अक्षर और डैश (-) लिखें, जैसे: vedic-vigyan-aur-aaj (इसी नाम से Google के लिए अलग पेज बनेगा)" }
-              - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["साहित्यिक चिंतन", "भारतीय ज्ञान परंपरा", "समकालीन चिंतन", "सनातन दर्शन", "विविध"], default: "साहित्यिक चिंतन" }
-              - { label: "पठन समय (उदा. 4 मिनट)", name: "readTime", widget: "string", default: "4 मिनट" }
-              - { label: "मुख्य कवर फ़ोटो (Cover Image — 16:9 लैंडस्केप)", name: "cover_image", widget: "image", required: false, hint: "लेख के सबसे ऊपर, होम पेज कार्ड और WhatsApp/Facebook शेयरिंग में यही फ़ोटो दिखेगी (150–300 KB JPG/WebP)" }
-              - { label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)", name: "excerpt", widget: "text" }
-              - { label: "पूरा लेख यहाँ लिखें (नए लेख के लिए)", name: "body", widget: "markdown", required: false, hint: "बीच में फ़ोटो जोड़ने के लिए '+' पर क्लिक करें। श्लोक, दोहा या चौपाई को Quote (>) में लिखें ताकि अंग्रेज़ी मोड में भी वे मूल देवनागरी में सुरक्षित रहें।" }
-              - { label: "क्या यह संपूर्ण कविता / छंद रचना है? (मूल देवनागरी सुरक्षित रखें)", name: "is_poetry", widget: "boolean", default: false, hint: "ON करने पर पूरी रचना पर 'notranslate' लागू रहेगा ताकि कोई भी अनुवादक इसके छंद और लय को न बिगाड़े" }
-              - label: "संबंधित पुस्तक प्रमोशन कार्ड (Book CTA)"
-                name: "related_book"
-                widget: "select"
-                options:
-                  - "शिवशक्ति त्रिदेव गाथा — संपूर्ण ग्रंथ"
-                  - "शिवशक्ति त्रिदेव गाथा — सृष्टि खंड"
-                  - "सनातन गौरव गाथा — भाग 1 (ब्रह्मांड, चेतना और संस्कृति)"
-                  - "सनातन गौरव गाथा — भाग 2 (वैदिक विज्ञान, तकनीक और आयुर्वेद)"
-                  - "सनातन गौरव गाथा — भाग 3 (इतिहास, योग और विश्वगुरु भारत)"
-                  - "सनातन गौरव गाथा — संपूर्ण त्रयी"
-                  - "कोई नहीं"
-                default: "शिवशक्ति त्रिदेव गाथा — संपूर्ण ग्रंथ"
-                hint: "चयनित पुस्तक का परिचय कार्ड और खरीदें बटन लेख के अंत में अपने-आप जुड़ जाएगा"
-              - { label: "क्या यह लेख भागों (श्रृंखला) में है?", name: "is_series", widget: "boolean", default: false, hint: "यदि यह लेख भाग 1, भाग 2 आदि श्रृंखला का हिस्सा है तो इसे ON करें" }
-              - { label: "पिछले भाग का SEO Slug या शीर्षक (भाग 2, 3... के लिए)", name: "prev_article", widget: "string", required: false, hint: "भाग-1 में इसे खाली छोड़ें। भाग-2 में भाग-1 का SEO Slug (जैसे: mahashunya-bhag-1) या सटीक शीर्षक लिखें — दोनों भाग अपने-आप जुड़ जाएँगे" }
-              - { label: "पुराने HTML पेज का नाम (केवल पहले से बने लेखों के लिए)", name: "legacyFile", widget: "string", required: false }
-              - { label: "होम पेज पर प्रमुख लेख में दिखाएँ?", name: "featured", widget: "boolean", default: true }
 
       - label: "⭐ पाठक समीक्षाएँ (Reader Reviews)"
         name: "reviews"
