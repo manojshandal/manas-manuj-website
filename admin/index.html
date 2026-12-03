@@ -383,7 +383,7 @@
       padding: 11px 13px !important;
     }
 
-    /* CodeMirror (Code Block / Raw Markdown) का अंदरूनी इनपुट बिल्कुल न बिगड़े */
+    /* CodeMirror (Code Block / Raw Markdown) का अंदरूनी इनपुट सुरक्षित रखें */
     .CodeMirror {
       border: 1px solid var(--mm-input-border) !important;
       border-radius: 8px !important;
@@ -437,7 +437,7 @@
       flex-direction: column-reverse !important;
     }
 
-    /* --- मार्कडाउन टूलबार, फ़्लोटिंग '+' / 'H' मेन्यू और सक्रिय बटन हाईलाइट --- */
+    /* --- मार्कडाउन टूलबार, फ़्लोटिंग '+' / 'H' सूची और सक्रिय बटन हाईलाइट --- */
     [class*="EditorControlBar"] {
       position: relative !important;
       top: auto !important;
@@ -455,30 +455,41 @@
       gap: 4px !important;
     }
 
-    /* '+' और 'H' पॉप-अप मेन्यू: स्क्रीन के सबसे ऊपर साफ़ खुले, कभी न कटे */
-    [class*="EditorControlBar"] [class*="DropdownList"],
-    [class*="EditorControlBar"] [role="menu"] {
-      z-index: 99999 !important;
+    /* बाहरी [role="menu"] रैपर बिल्कुल पारदर्शी रहे ताकि अंदर की सूची कभी न कटे */
+    [class*="EditorControlBar"] [role="menu"]:not([class*="DropdownList"]) {
+      overflow: visible !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    /* केवल असली DropdownList (ul) ही स्टाइल और फ़्लोट होगी */
+    [class*="EditorControlBar"] [class*="DropdownList"] {
+      z-index: 999999 !important;
       background: #FFFFFF !important;
       border: 1.5px solid var(--mm-gold) !important;
       border-radius: 10px !important;
       box-shadow: 0 14px 36px rgba(31, 25, 22, 0.28) !important;
-      min-width: 235px !important;
+      min-width: 240px !important;
       height: auto !important;
       max-height: 280px !important;
       overflow-y: auto !important;
-      padding: 4px 0 !important;
+      padding: 6px 0 !important;
+      list-style: none !important;
+      display: block !important;
     }
 
     [class*="EditorControlBar"] [class*="DropdownList"] li,
     [class*="EditorControlBar"] [class*="DropdownList"] button,
-    [class*="EditorControlBar"] [class*="DropdownItem"],
-    [class*="EditorControlBar"] [role="menuitem"] {
+    [class*="EditorControlBar"] [class*="DropdownItem"] {
+      position: static !important;
       width: 100% !important;
       min-width: 0 !important;
       height: auto !important;
-      min-height: 40px !important;
-      padding: 10px 14px !important;
+      min-height: 42px !important;
+      padding: 10px 15px !important;
       border: none !important;
       border-radius: 0 !important;
       background: transparent !important;
@@ -487,16 +498,16 @@
       align-items: center !important;
       justify-content: flex-start !important;
       text-align: left !important;
-      font-size: 0.93rem !important;
+      font-size: 0.94rem !important;
       font-weight: 600 !important;
       box-shadow: none !important;
       white-space: nowrap !important;
+      cursor: pointer !important;
     }
 
     [class*="EditorControlBar"] [class*="DropdownList"] li:hover,
     [class*="EditorControlBar"] [class*="DropdownList"] button:hover,
-    [class*="EditorControlBar"] [class*="DropdownItem"]:hover,
-    [class*="EditorControlBar"] [role="menuitem"]:hover {
+    [class*="EditorControlBar"] [class*="DropdownItem"]:hover {
       background: var(--mm-subtle) !important;
       color: var(--mm-maroon) !important;
     }
@@ -698,25 +709,43 @@
         setFieldHidden(prevArticleBox, isFirstPart);
       }
 
-      /* '+' और 'H' के खुले मेन्यू को सीधे स्क्रीन के ऊपर फ़्लोट करें ताकि टेक्स्ट बॉक्स उसे कभी न काट सके */
+      /* DropdownList के ऊपर जाकर ठीक उसका ट्रिगर बटन (+ या H) खोजें */
+      function findTriggerButton(menu) {
+        var cur = menu.parentElement;
+        var depth = 0;
+        while (cur && depth < 5) {
+          if (cur.className && String(cur.className).indexOf("EditorControlBar") !== -1) break;
+          var candidates = cur.querySelectorAll('button, [role="button"]');
+          for (var k = 0; k < candidates.length; k++) {
+            var c = candidates[k];
+            if (!menu.contains(c) && c.getAttribute("role") !== "switch") {
+              return c;
+            }
+          }
+          cur = cur.parentElement;
+          depth++;
+        }
+        return null;
+      }
+
+      /* केवल असली DropdownList को स्क्रीन के सबसे ऊपर फ़्लोट करें (बाहरी role="menu" को नहीं) */
       function positionFloatingToolbarMenus() {
-        var menus = document.querySelectorAll('[class*="EditorControlBar"] [class*="DropdownList"], [class*="EditorControlBar"] [role="menu"]');
+        var menus = document.querySelectorAll('[class*="EditorControlBar"] [class*="DropdownList"]');
         for (var i = 0; i < menus.length; i++) {
           var menu = menus[i];
-          var wrapper = menu.parentElement;
-          if (!wrapper) continue;
-          var trigger = wrapper.querySelector('button:not([class*="DropdownItem"])');
+          var trigger = findTriggerButton(menu);
           if (!trigger) continue;
 
           var rect = trigger.getBoundingClientRect();
           if (rect.width === 0 && rect.height === 0) continue;
 
-          var menuWidth = 240;
+          var menuWidth = 245;
           var desiredLeft = Math.max(10, Math.min(rect.left, window.innerWidth - menuWidth - 10));
           var spaceBelow = window.innerHeight - rect.bottom - 14;
-          var openAbove = spaceBelow < 160 && rect.top > 200;
-          var desiredTop = openAbove ? Math.max(60, rect.top - Math.min(240, rect.top - 70)) : (rect.bottom + 5);
-          var maxH = openAbove ? Math.min(240, rect.top - 70) : Math.max(150, Math.min(280, spaceBelow));
+          var openAbove = spaceBelow < 150 && rect.top > 200;
+          var estHeight = Math.min(260, Math.max(135, menu.scrollHeight || 150));
+          var desiredTop = openAbove ? Math.max(60, rect.top - estHeight - 6) : (rect.bottom + 6);
+          var maxH = openAbove ? Math.min(260, rect.top - 70) : Math.max(160, Math.min(280, spaceBelow));
 
           menu.style.setProperty("position", "fixed", "important");
           menu.style.setProperty("top", Math.round(desiredTop) + "px", "important");
@@ -726,10 +755,10 @@
           menu.style.setProperty("transform", "none", "important");
           menu.style.setProperty("margin", "0", "important");
           menu.style.setProperty("width", menuWidth + "px", "important");
+          menu.style.setProperty("height", "auto", "important");
           menu.style.setProperty("max-height", Math.round(maxH) + "px", "important");
-          menu.style.setProperty("z-index", "99999", "important");
+          menu.style.setProperty("z-index", "999999", "important");
 
-          /* किसी transformed पैरेंट के होने पर स्वचालित सुधार */
           var placed = menu.getBoundingClientRect();
           var dy = placed.top - desiredTop;
           var dx = placed.left - desiredLeft;
