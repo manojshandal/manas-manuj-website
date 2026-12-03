@@ -55,6 +55,13 @@ function normalizeAssetAbsUrl(rawPath) {
   return `${SITE_URL}/${p.replace(/^\/+/, "").replace(/^\.\//, "")}`;
 }
 
+function isArticleDraft(art) {
+  if (!art) return true;
+  if (art.is_draft === true) return true;
+  const st = String(art.status || "").toLowerCase();
+  return st.includes("ड्राफ्ट") || st.includes("draft");
+}
+
 function extractPublishedMeta(art, sourceName) {
   const match = String(sourceName || "").match(/^(\d{4}-\d{2}-\d{2})(?:-(\d{2})(\d{2}))?/);
   if (match) {
@@ -76,7 +83,6 @@ function extractPublishedMeta(art, sourceName) {
   return { sortVal: 0, isoDate: `${today}T00:00:00+05:30`, shortDate: today };
 }
 
-// देवनागरी श्लोक/दोहा/चौपाई का अंग्रेज़ी अक्षरों में स्वतः लिप्यंतरण (Transliteration)
 function devanagariToRoman(input) {
   const vowels = {
     "अ": "a", "आ": "aa", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u",
@@ -146,7 +152,6 @@ function devanagariToRoman(input) {
     .replace(/^([a-z])/, (_, c) => c.toUpperCase());
 }
 
-// केवल अंग्रेज़ी अक्षरों वाले ब्रैकेट को चिह्नित करना (हिंदी/संस्कृत संदर्भ सुरक्षित रहेंगे)
 function wrapEnglishBrackets(escapedText) {
   return escapedText.replace(/(\s*)\(([^()]+)\)/g, (fullMatch, space, inner) => {
     const hasLatin = /[A-Za-z]/.test(inner);
@@ -842,7 +847,7 @@ function buildArticles() {
         return null;
       }
     })
-    .filter((item) => item && item.art && item.art.title && String(item.art.title).trim())
+    .filter((item) => item && item.art && item.art.title && String(item.art.title).trim() && !isArticleDraft(item.art))
     .sort((a, b) => {
       const diff = b.pubMeta.sortVal - a.pubMeta.sortVal;
       return diff !== 0 ? diff : b.sourceName.localeCompare(a.sourceName);

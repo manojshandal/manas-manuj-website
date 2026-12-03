@@ -132,12 +132,6 @@
       border-color: var(--mm-gold) !important;
     }
 
-    .mm-header-btn-active {
-      background: rgba(201, 162, 75, 0.24) !important;
-      color: var(--mm-gold-soft) !important;
-      border-color: var(--mm-gold) !important;
-    }
-
     /* प्रोफ़ाइल लोगो आइकन */
     [class*="AvatarDropdownButton"],
     button.mm-avatar-logo-btn {
@@ -245,61 +239,7 @@
       color: var(--mm-text) !important;
     }
 
-    /* --- ड्राफ्ट्स व्यू: Drafts व Ready (Publish सहित) दोनों दिखें --- */
-    [class*="WorkflowListContainer"],
-    [class*="WorkflowList-"] {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 16px !important;
-      max-width: 860px !important;
-      margin: 0 auto !important;
-      padding: 0 !important;
-    }
-
-    [class*="WorkflowList"] > div:nth-child(2) {
-      display: none !important;
-    }
-
-    [class*="WorkflowList"] > div:first-child,
-    [class*="WorkflowList"] > div:nth-child(3) {
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      background: var(--mm-surface) !important;
-      border: 1px solid var(--mm-border) !important;
-      border-radius: 16px !important;
-      padding: 16px !important;
-      box-shadow: var(--mm-shadow-sm) !important;
-    }
-
-    [class*="WorkflowCard-"] {
-      background: #FCFBF8 !important;
-      border: 1px solid var(--mm-border) !important;
-      border-left: 4px solid var(--mm-saffron) !important;
-      border-radius: 12px !important;
-      padding: 14px !important;
-      margin-bottom: 12px !important;
-    }
-
-    [class*="WorkflowCard"] [class*="DeleteButton"],
-    [class*="DeleteButton"] {
-      background: #FDECEC !important;
-      color: #9E1B1B !important;
-      border: 1px solid #F3B8B8 !important;
-      border-radius: 8px !important;
-      font-weight: 700 !important;
-      padding: 6px 12px !important;
-    }
-
-    [class*="WorkflowCard"] [class*="PublishButton"],
-    [class*="PublishButton"] {
-      background: var(--mm-saffron) !important;
-      color: #FFFFFF !important;
-      border-radius: 8px !important;
-      font-weight: 700 !important;
-    }
-
-    /* --- एडिटर, ऊपरी Save/Publish टूलबार और सुचारु स्क्रॉल --- */
+    /* --- एडिटर, ऊपरी Publish टूलबार और सुचारु स्क्रॉल --- */
     [class*="EditorContainer"],
     [class*="Editor-"] {
       min-width: 0 !important;
@@ -349,7 +289,21 @@
       font-weight: 600 !important;
     }
 
-    /* ControlPaneContainer का मूल स्क्रॉल पूरी तरह सुरक्षित */
+    [class*="DeleteButton"] {
+      background: #FDECEC !important;
+      color: #9E1B1B !important;
+      border: 1px solid #F3B8B8 !important;
+      border-radius: 8px !important;
+      font-weight: 700 !important;
+    }
+
+    [class*="PublishButton"],
+    [class*="ToolbarButton"][class*="Published"] {
+      border-radius: 8px !important;
+      font-weight: 700 !important;
+    }
+
+    /* ControlPaneContainer का बाहरी पेज स्क्रॉल पूरी तरह सुरक्षित */
     [class*="ControlPaneContainer"] {
       width: 100% !important;
       max-width: 860px !important;
@@ -437,7 +391,7 @@
       flex-direction: column-reverse !important;
     }
 
-    /* --- मार्कडाउन टूलबार हमेशा सफ़ेद टेक्स्ट बॉक्स के ऊपर रहे (Stacking Context स्थायी फिक्स) --- */
+    /* --- मार्कडाउन टूलबार (हमेशा लेखन बॉक्स के ठीक ऊपर स्थिर) --- */
     [class*="EditorControlBar"] {
       position: relative !important;
       top: auto !important;
@@ -455,10 +409,41 @@
       gap: 4px !important;
     }
 
-    /* टूलबार के ठीक नीचे वाला सफ़ेद टेक्स्ट बॉक्स हमेशा निचली परत (z-index: 1) पर रहे */
-    [class*="EditorControlBar"] ~ * {
+    /* टूलबार के ठीक नीचे वाला लेखन बॉक्स (56–60% स्क्रीन ऊँचाई + अंदरूनी स्क्रॉल) */
+    [class*="EditorControlBar"] + div,
+    .mm-scroll-editor-area {
       position: relative !important;
       z-index: 1 !important;
+      height: 56vh !important;
+      min-height: 280px !important;
+      max-height: 60vh !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior-y: auto !important;
+      background: #FCFBF8 !important;
+      border: 1.5px solid var(--mm-input-border) !important;
+      border-top: none !important;
+      border-radius: 0 0 10px 10px !important;
+      padding: 14px !important;
+      line-height: 1.8 !important;
+    }
+
+    /* अंदरूनी रैपर अपनी पूरी सामग्री बढ़ने दें ताकि बाहरी 56vh बॉक्स में साफ़ स्क्रॉल चले */
+    [class*="EditorControlBar"] + div > div,
+    .mm-scroll-editor-area > div {
+      height: auto !important;
+      max-height: none !important;
+      min-height: 240px !important;
+      overflow: visible !important;
+      border: none !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+
+    [data-slate-editor="true"] {
+      min-height: 240px !important;
+      outline: none !important;
     }
 
     /* बाहरी [role="menu"] रैपर बिल्कुल पारदर्शी रहे */
@@ -537,6 +522,41 @@
       visibility: visible !important;
     }
 
+    /* Undo / Redo बटन */
+    .mm-history-group {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      margin-right: 4px !important;
+      padding-right: 6px !important;
+      border-right: 1px solid var(--mm-input-border) !important;
+    }
+
+    button.mm-history-btn {
+      background: #FFFFFF !important;
+      color: var(--mm-maroon) !important;
+      border: 1px solid var(--mm-gold) !important;
+      cursor: pointer !important;
+      padding: 0 !important;
+    }
+
+    button.mm-history-btn:active,
+    button.mm-history-btn.mm-history-flash {
+      background: var(--mm-maroon) !important;
+      color: #FFFFFF !important;
+      border-color: var(--mm-saffron) !important;
+    }
+
+    button.mm-history-btn svg {
+      width: 17px !important;
+      height: 17px !important;
+      fill: none !important;
+      stroke: currentColor !important;
+      stroke-width: 2.2 !important;
+      stroke-linecap: round !important;
+      stroke-linejoin: round !important;
+    }
+
     /* सक्रिय (ON) बटन (Bold, Italic, Quote, List, Heading, +) का गहरा महरून हाईलाइट */
     [class*="EditorControlBar"] button.mm-tool-active {
       background-color: var(--mm-maroon) !important;
@@ -548,29 +568,6 @@
     [class*="EditorControlBar"] button.mm-tool-active svg {
       color: #FFFFFF !important;
       fill: #FFFFFF !important;
-    }
-
-    /* अंदरूनी स्क्रॉल वाला मुख्य लेखन क्षेत्र */
-    [class*="VisualEditor"],
-    [class*="RawEditor"] {
-      position: relative !important;
-      z-index: 1 !important;
-      min-height: 280px !important;
-      max-height: 58vh !important;
-      overflow-y: auto !important;
-      -webkit-overflow-scrolling: touch !important;
-      overscroll-behavior: contain !important;
-      background: #FCFBF8 !important;
-      border: 1.5px solid var(--mm-input-border) !important;
-      border-top: none !important;
-      border-radius: 0 0 10px 10px !important;
-      padding: 14px !important;
-      line-height: 1.8 !important;
-    }
-
-    [data-slate-editor="true"] {
-      min-height: 245px !important;
-      outline: none !important;
     }
 
     /* कवर और लेख के भीतर फ़ोटो का साफ़ प्रीव्यू */
@@ -599,14 +596,16 @@
     @media (max-width: 850px) {
       [class*="AppHeaderContent"] { padding: 7px 10px !important; }
       .mm-studio-action-group { gap: 5px; }
-      .mm-header-btn { padding: 6px 9px !important; font-size: 0.77rem !important; }
+      .mm-header-btn { padding: 6px 10px !important; font-size: 0.78rem !important; }
       [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; }
       [class*="AppMainContainer"] { padding: 14px 10px 70px !important; }
       [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
       [class*="SidebarContainer"] { position: relative !important; top: auto !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
-      [class*="ControlPaneContainer"] { margin: 10px 8px 80px !important; width: calc(100% - 16px) !important; padding: 16px 12px 26px !important; }
+      [class*="ControlPaneContainer"] { margin: 10px 10px 80px !important; width: calc(100% - 20px) !important; padding: 16px 14px 26px !important; }
       [class*="ToolbarSectionMeta"] { display: none !important; }
+      [class*="EditorControlBar"] + div,
+      .mm-scroll-editor-area { height: 55vh !important; max-height: 58vh !important; }
     }
   </style>
 </head>
@@ -634,32 +633,9 @@
         siteLink.className = "mm-header-btn mm-header-btn-ghost";
         siteLink.textContent = "↗ वेबसाइट";
 
-        var draftsLink = document.createElement("a");
-        draftsLink.id = "mmDraftsNavBtn";
-        draftsLink.href = "#/workflow";
-        draftsLink.className = "mm-header-btn mm-header-btn-ghost";
-        draftsLink.textContent = "ड्राफ्ट्स";
-
         group.appendChild(analyticsLink);
         group.appendChild(siteLink);
-        group.appendChild(draftsLink);
         return group;
-      }
-
-      function syncDraftsButton() {
-        var btn = document.getElementById("mmDraftsNavBtn");
-        if (!btn) return;
-        var isWorkflow = window.location.hash.indexOf("#/workflow") === 0;
-        var targetHref = isWorkflow ? "#/collections/articles" : "#/workflow";
-        var targetText = isWorkflow ? "← वापस" : "ड्राफ्ट्स";
-
-        if (btn.getAttribute("href") !== targetHref) btn.setAttribute("href", targetHref);
-        if (btn.textContent !== targetText) btn.textContent = targetText;
-        if (isWorkflow && !btn.classList.contains("mm-header-btn-active")) {
-          btn.classList.add("mm-header-btn-active");
-        } else if (!isWorkflow && btn.classList.contains("mm-header-btn-active")) {
-          btn.classList.remove("mm-header-btn-active");
-        }
       }
 
       function findFieldContainer(fieldName) {
@@ -715,6 +691,161 @@
         setFieldHidden(prevArticleBox, isFirstPart);
       }
 
+      /* टेक्स्ट बॉक्स को 56–60% स्क्रीन ऊँचाई में स्क्रॉल करने योग्य बनाएँ और लाल स्पेलचेक हटाएँ */
+      function setupScrollableEditorArea() {
+        var bars = document.querySelectorAll('[class*="EditorControlBar"]');
+        for (var i = 0; i < bars.length; i++) {
+          var editorBox = bars[i].nextElementSibling;
+          if (editorBox && !editorBox.classList.contains("mm-scroll-editor-area")) {
+            editorBox.classList.add("mm-scroll-editor-area");
+          }
+        }
+        var slateEditors = document.querySelectorAll('[data-slate-editor="true"]');
+        for (var j = 0; j < slateEditors.length; j++) {
+          if (slateEditors[j].getAttribute("spellcheck") !== "false") {
+            slateEditors[j].setAttribute("spellcheck", "false");
+          }
+        }
+      }
+
+      /* Undo / Redo कीबोर्ड इवेंट हेल्पर */
+      function dispatchHistoryKey(targetEl, key, code, keyCode, ctrlKey, metaKey, shiftKey) {
+        var ev = new KeyboardEvent("keydown", {
+          key: key,
+          code: code,
+          keyCode: keyCode,
+          which: keyCode,
+          ctrlKey: ctrlKey,
+          metaKey: metaKey,
+          shiftKey: shiftKey,
+          altKey: false,
+          bubbles: true,
+          cancelable: true
+        });
+        try {
+          Object.defineProperty(ev, "keyCode", { get: function () { return keyCode; } });
+          Object.defineProperty(ev, "which", { get: function () { return keyCode; } });
+        } catch (e) {}
+        targetEl.dispatchEvent(ev);
+      }
+
+      function triggerEditorHistory(bar, action, btn) {
+        if (btn) {
+          btn.classList.add("mm-history-flash");
+          setTimeout(function () { btn.classList.remove("mm-history-flash"); }, 180);
+        }
+
+        var wrapper = bar.parentElement;
+        if (!wrapper) return;
+
+        /* 1. Raw Markdown (CodeMirror) मोड */
+        var cmEl = wrapper.querySelector(".CodeMirror");
+        if (cmEl && cmEl.CodeMirror) {
+          if (action === "undo") cmEl.CodeMirror.undo();
+          else cmEl.CodeMirror.redo();
+          cmEl.CodeMirror.focus();
+          return;
+        }
+
+        /* 2. Rich Text (Slate) मोड */
+        var slateEl = wrapper.querySelector('[data-slate-editor="true"]');
+        if (!slateEl) return;
+
+        var beforeHtml = slateEl.innerHTML;
+        slateEl.focus();
+
+        var isMac = /Mac|iPod|iPhone|iPad/i.test(navigator.platform || "");
+
+        if (action === "undo") {
+          dispatchHistoryKey(slateEl, "z", "KeyZ", 90, !isMac, isMac, false);
+          setTimeout(function () {
+            if (slateEl.innerHTML === beforeHtml) {
+              try {
+                slateEl.dispatchEvent(new InputEvent("beforeinput", {
+                  inputType: "historyUndo",
+                  bubbles: true,
+                  cancelable: true
+                }));
+              } catch (e1) {}
+            }
+            if (slateEl.innerHTML === beforeHtml) {
+              try { document.execCommand("undo"); } catch (e2) {}
+            }
+          }, 35);
+        } else {
+          if (isMac) {
+            dispatchHistoryKey(slateEl, "z", "KeyZ", 90, false, true, true);
+          } else {
+            dispatchHistoryKey(slateEl, "y", "KeyY", 89, true, false, false);
+          }
+          setTimeout(function () {
+            if (slateEl.innerHTML === beforeHtml) {
+              dispatchHistoryKey(slateEl, "z", "KeyZ", 90, !isMac, isMac, true);
+            }
+            setTimeout(function () {
+              if (slateEl.innerHTML === beforeHtml) {
+                try {
+                  slateEl.dispatchEvent(new InputEvent("beforeinput", {
+                    inputType: "historyRedo",
+                    bubbles: true,
+                    cancelable: true
+                  }));
+                } catch (e3) {}
+              }
+              if (slateEl.innerHTML === beforeHtml) {
+                try { document.execCommand("redo"); } catch (e4) {}
+              }
+            }, 35);
+          }, 35);
+        }
+      }
+
+      /* टूलबार में Undo (↶) और Redo (↷) बटन जोड़ें */
+      function injectUndoRedoButtons() {
+        var bars = document.querySelectorAll('[class*="EditorControlBar"]');
+        for (var i = 0; i < bars.length; i++) {
+          var bar = bars[i];
+          if (bar.querySelector(".mm-history-group")) continue;
+
+          var targetRow = bar.querySelector('[class*="ToolbarContainer"]') || bar;
+          var group = document.createElement("div");
+          group.className = "mm-history-group";
+
+          var undoBtn = document.createElement("button");
+          undoBtn.type = "button";
+          undoBtn.className = "mm-history-btn";
+          undoBtn.setAttribute("title", "Undo (पिछला बदलाव वापस लें)");
+          undoBtn.setAttribute("aria-label", "Undo");
+          undoBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
+
+          var redoBtn = document.createElement("button");
+          redoBtn.type = "button";
+          redoBtn.className = "mm-history-btn";
+          redoBtn.setAttribute("title", "Redo (वापस लिया बदलाव फिर लाएँ)");
+          redoBtn.setAttribute("aria-label", "Redo");
+          redoBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>';
+
+          (function (currentBar, uBtn, rBtn) {
+            uBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
+            rBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
+            uBtn.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              triggerEditorHistory(currentBar, "undo", uBtn);
+            });
+            rBtn.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              triggerEditorHistory(currentBar, "redo", rBtn);
+            });
+          })(bar, undoBtn, redoBtn);
+
+          group.appendChild(undoBtn);
+          group.appendChild(redoBtn);
+          targetRow.insertBefore(group, targetRow.firstChild);
+        }
+      }
+
       function findTriggerButton(menu) {
         var cur = menu.parentElement;
         var depth = 0;
@@ -723,7 +854,7 @@
           var candidates = cur.querySelectorAll('button, [role="button"]');
           for (var k = 0; k < candidates.length; k++) {
             var c = candidates[k];
-            if (!menu.contains(c) && c.getAttribute("role") !== "switch") {
+            if (!menu.contains(c) && !c.classList.contains("mm-history-btn") && c.getAttribute("role") !== "switch") {
               return c;
             }
           }
@@ -733,13 +864,14 @@
         return null;
       }
 
-      /* मेन्यू की पूरी पैरेंट शाखा को ऊपर और नीचे वाले सफ़ेद टेक्स्ट बॉक्स को z-index: 1 पर लॉक करें */
       function boostMenuBranchZIndex(menu) {
         var fieldBox = menu.closest('[class*="ControlContainer"]');
         var cur = menu.parentElement;
         var depth = 0;
         while (cur && cur !== document.body && depth < 10) {
-          cur.style.setProperty("overflow", "visible", "important");
+          if (!cur.classList.contains("mm-scroll-editor-area")) {
+            cur.style.setProperty("overflow", "visible", "important");
+          }
           if (window.getComputedStyle(cur).position === "static") {
             cur.style.setProperty("position", "relative", "important");
           }
@@ -876,7 +1008,10 @@
         if (isSyncingTools) return;
         isSyncingTools = true;
         try {
+          setupScrollableEditorArea();
+          injectUndoRedoButtons();
           positionFloatingToolbarMenus();
+
           var slateFormats = getSlateActiveFormats();
           var bars = document.querySelectorAll('[class*="EditorControlBar"]');
           for (var i = 0; i < bars.length; i++) {
@@ -884,6 +1019,7 @@
             for (var j = 0; j < btns.length; j++) {
               var btn = btns[j];
               if (
+                btn.classList.contains("mm-history-btn") ||
                 btn.getAttribute("role") === "switch" ||
                 btn.closest('[class*="DropdownList"], [role="menu"], [class*="Toggle"]')
               ) {
@@ -930,7 +1066,6 @@
           headerActions.insertBefore(createHeaderActionsGroup(), headerActions.firstChild);
         }
 
-        syncDraftsButton();
         syncSeriesFields();
         syncActiveToolbarButtons();
 

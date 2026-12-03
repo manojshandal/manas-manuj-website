@@ -5,7 +5,6 @@ backend:
   base_url: https://manasmanuj.in
   auth_endpoint: api/auth
 
-publish_mode: editorial_workflow
 show_preview_links: false
 
 site_url: https://manasmanuj.in
@@ -44,17 +43,18 @@ collections:
     extension: "json"
     slug: "{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}-{{fields.slug}}"
     identifier_field: "title"
-    summary: "{{title}} • {{category}}"
+    summary: "{{status}} | {{title}} • {{category}}"
     sortable_fields: ["commit_date", "title", "category"]
     editor:
       preview: false
     fields:
+      - { label: "प्रकाशन स्थिति (Publish Status)", name: "status", widget: "select", options: ["🟢 प्रकाशित (Live)", "📝 ड्राफ्ट (छिपा रखें)"], default: "🟢 प्रकाशित (Live)", hint: "तुरंत लाइव करने के लिए 'प्रकाशित' रखें; अधूरा लेख सुरक्षित रखने के लिए 'ड्राफ्ट' चुनकर ऊपर Publish दबा दें (यह वेबसाइट पर नहीं दिखेगा)।" }
       - { label: "लेख का शीर्षक (Title)", name: "title", widget: "string" }
       - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string", pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', 'केवल अंग्रेज़ी छोटे अक्षर (a-z), अंक (0-9) और डैश (-) लिखें, स्पेस नहीं।'], hint: "जैसे: shivshakti-darshan-bhag-1 (कॉपी-पेस्ट करें)" }
       - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["सनातन दर्शन", "भारतीय ज्ञान परंपरा", "साहित्यिक चिंतन", "समकालीन चिंतन", "विविध"], default: "सनातन दर्शन" }
       - { label: "मुख्य कवर फ़ोटो (16:9 लैंडस्केप)", name: "cover_image", widget: "image", required: false }
       - { label: "संक्षिप्त परिचय (2-3 पंक्तियाँ)", name: "excerpt", widget: "text", hint: "यह केवल होम पेज, लेख सूची और Google/WhatsApp प्रीव्यू में दिखेगा।" }
-      - { label: "पूरा लेख यहाँ लिखें", name: "body", widget: "markdown", required: false, hint: "बीच में फ़ोटो, श्लोक/छंद या विशेष हाईलाइट बॉक्स जोड़ने के लिए ऊपर '+' बटन दबाएँ।" }
+      - { label: "पूरा लेख यहाँ लिखें", name: "body", widget: "markdown", required: false, hint: "टेक्स्ट के अंदर स्क्रॉल करें (टूलबार ऊपर स्थिर रहेगा); बीच में फ़ोटो, श्लोक/छंद या हाईलाइट बॉक्स जोड़ने के लिए '+' दबाएँ।" }
       - { label: "लेख की फ़ॉन्ट शैली (Font Style)", name: "font_style", widget: "select", options: ["आधुनिक पठनीय (Noto Sans)", "पारंपरिक ग्रंथ शैली (Noto Serif)"], default: "आधुनिक पठनीय (Noto Sans)", required: false }
       - { label: "100% संपूर्ण कविता / छंद रचना है?", name: "is_poetry", widget: "boolean", default: false, required: false, hint: "केवल तब ON करें जब पूरा लेख कविता/छंद हो (सामान्य लेख में बीच के श्लोक के लिए ऊपर '+' बटन चुनें)।" }
       - label: "संबंधित पुस्तक प्रमोशन कार्ड (Book CTA)"
