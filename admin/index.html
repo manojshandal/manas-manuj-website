@@ -245,7 +245,7 @@
       color: var(--mm-text) !important;
     }
 
-    /* --- ड्राफ्ट्स व्यू: केवल अनावश्यक In Review छिपाएँ, Drafts व Ready (Publish सहित) दोनों दिखें --- */
+    /* --- ड्राफ्ट्स व्यू: Drafts व Ready (Publish सहित) दोनों दिखें --- */
     [class*="WorkflowListContainer"],
     [class*="WorkflowList-"] {
       display: flex !important;
@@ -326,7 +326,6 @@
       z-index: 320 !important;
     }
 
-    /* मार्कडाउन एडिटर के अंदर वाले टूलबार पर ऊपरी Save बार का sticky नियम न लगे */
     [class*="ControlContainer"] [class*="ToolbarContainer"],
     [class*="EditorControlBar"] [class*="ToolbarContainer"] {
       position: static !important;
@@ -363,10 +362,6 @@
       -webkit-overflow-scrolling: touch !important;
     }
 
-    [class*="ControlContainer"] {
-      overflow: visible !important;
-    }
-
     [class*="FieldLabel"] {
       background: transparent !important;
       color: var(--mm-maroon) !important;
@@ -375,10 +370,10 @@
       padding: 0 0 6px 2px !important;
     }
 
-    /* सामान्य इनपुट बॉक्स */
+    /* सामान्य इनपुट बॉक्स (CodeMirror और react-select को छोड़कर) */
     [class*="ControlContainer"] input[type="text"]:not([id*="react-select"]):not([role="combobox"]):not([aria-autocomplete="list"]),
     [class*="ControlContainer"] input[type="url"],
-    [class*="ControlContainer"] textarea {
+    [class*="ControlContainer"] textarea:not([autocorrect="off"]) {
       background: #FCFBF8 !important;
       border: 1.5px solid var(--mm-input-border) !important;
       border-radius: 10px !important;
@@ -386,6 +381,26 @@
       font-family: inherit !important;
       font-size: 0.96rem !important;
       padding: 11px 13px !important;
+    }
+
+    /* CodeMirror (Code Block / Raw Markdown) का अंदरूनी इनपुट बिल्कुल न बिगड़े */
+    .CodeMirror {
+      border: 1px solid var(--mm-input-border) !important;
+      border-radius: 8px !important;
+      min-height: 110px !important;
+      height: auto !important;
+      font-size: 0.9rem !important;
+    }
+
+    .CodeMirror textarea,
+    .CodeMirror-scroll textarea {
+      border: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border-radius: 0 !important;
+      min-height: 0 !important;
+      box-shadow: none !important;
     }
 
     /* ड्रॉपडाउन (react-select) का सफ़ेद बॉक्स बग फिक्स */
@@ -422,7 +437,7 @@
       flex-direction: column-reverse !important;
     }
 
-    /* --- मार्कडाउन टूलबार, '+' पॉप-अप और सक्रिय (ON) बटन हाईलाइट --- */
+    /* --- मार्कडाउन टूलबार, फ़्लोटिंग '+' / 'H' मेन्यू और सक्रिय बटन हाईलाइट --- */
     [class*="EditorControlBar"] {
       position: relative !important;
       top: auto !important;
@@ -440,36 +455,30 @@
       gap: 4px !important;
     }
 
-    /* टूलबार के अंदर के सभी रैपर overflow: visible रहें ताकि '+' और 'H' मेन्यू कभी न कटे */
-    [class*="EditorControlBar"] [class*="Toolbar"],
-    [class*="EditorControlBar"] [class*="Dropdown"]:not([class*="DropdownList"]):not([class*="DropdownItem"]),
-    [class*="EditorControlBar"] > div {
-      overflow: visible !important;
-    }
-
-    /* '+' और 'H' पॉप-अप मेन्यू: Decap CMS की मूल position सुरक्षित रखते हुए ऊपर साफ़ दिखे */
-    [class*="EditorControlBar"] [class*="DropdownList"] {
-      z-index: 500 !important;
+    /* '+' और 'H' पॉप-अप मेन्यू: स्क्रीन के सबसे ऊपर साफ़ खुले, कभी न कटे */
+    [class*="EditorControlBar"] [class*="DropdownList"],
+    [class*="EditorControlBar"] [role="menu"] {
+      z-index: 99999 !important;
       background: #FFFFFF !important;
-      border: 1px solid var(--mm-border) !important;
+      border: 1.5px solid var(--mm-gold) !important;
       border-radius: 10px !important;
-      box-shadow: 0 12px 30px rgba(31, 25, 22, 0.22) !important;
-      min-width: 230px !important;
+      box-shadow: 0 14px 36px rgba(31, 25, 22, 0.28) !important;
+      min-width: 235px !important;
       height: auto !important;
       max-height: 280px !important;
       overflow-y: auto !important;
       padding: 4px 0 !important;
     }
 
-    /* '+' और 'H' मेन्यू के भीतर के हर विकल्प (Code Block, Image, श्लोक/छंद) साफ़ दिखें */
     [class*="EditorControlBar"] [class*="DropdownList"] li,
     [class*="EditorControlBar"] [class*="DropdownList"] button,
-    [class*="EditorControlBar"] [class*="DropdownItem"] {
+    [class*="EditorControlBar"] [class*="DropdownItem"],
+    [class*="EditorControlBar"] [role="menuitem"] {
       width: 100% !important;
       min-width: 0 !important;
       height: auto !important;
-      min-height: 38px !important;
-      padding: 9px 14px !important;
+      min-height: 40px !important;
+      padding: 10px 14px !important;
       border: none !important;
       border-radius: 0 !important;
       background: transparent !important;
@@ -478,19 +487,21 @@
       align-items: center !important;
       justify-content: flex-start !important;
       text-align: left !important;
-      font-size: 0.92rem !important;
-      font-weight: 500 !important;
+      font-size: 0.93rem !important;
+      font-weight: 600 !important;
       box-shadow: none !important;
+      white-space: nowrap !important;
     }
 
     [class*="EditorControlBar"] [class*="DropdownList"] li:hover,
     [class*="EditorControlBar"] [class*="DropdownList"] button:hover,
-    [class*="EditorControlBar"] [class*="DropdownItem"]:hover {
+    [class*="EditorControlBar"] [class*="DropdownItem"]:hover,
+    [class*="EditorControlBar"] [role="menuitem"]:hover {
       background: var(--mm-subtle) !important;
       color: var(--mm-maroon) !important;
     }
 
-    /* टूलबार के सामान्य बटन (background व color पर !important नहीं, ताकि ON रंग न दबे) */
+    /* टूलबार के सामान्य बटन */
     [class*="EditorControlBar"] button:not([role="switch"]):not([class*="DropdownItem"]) {
       border: 1px solid #D6CEBF !important;
       border-radius: 6px !important;
@@ -524,8 +535,7 @@
 
     /* अंदरूनी स्क्रॉल वाला मुख्य लेखन क्षेत्र */
     [class*="VisualEditor"],
-    [class*="RawEditor"],
-    [class*="EditorWrapper"] [data-slate-editor="true"] {
+    [class*="RawEditor"] {
       position: relative !important;
       z-index: 1 !important;
       min-height: 280px !important;
@@ -539,6 +549,11 @@
       border-radius: 0 0 10px 10px !important;
       padding: 14px !important;
       line-height: 1.8 !important;
+    }
+
+    [data-slate-editor="true"] {
+      min-height: 245px !important;
+      outline: none !important;
     }
 
     /* कवर और लेख के भीतर फ़ोटो का साफ़ प्रीव्यू */
@@ -683,6 +698,48 @@
         setFieldHidden(prevArticleBox, isFirstPart);
       }
 
+      /* '+' और 'H' के खुले मेन्यू को सीधे स्क्रीन के ऊपर फ़्लोट करें ताकि टेक्स्ट बॉक्स उसे कभी न काट सके */
+      function positionFloatingToolbarMenus() {
+        var menus = document.querySelectorAll('[class*="EditorControlBar"] [class*="DropdownList"], [class*="EditorControlBar"] [role="menu"]');
+        for (var i = 0; i < menus.length; i++) {
+          var menu = menus[i];
+          var wrapper = menu.parentElement;
+          if (!wrapper) continue;
+          var trigger = wrapper.querySelector('button:not([class*="DropdownItem"])');
+          if (!trigger) continue;
+
+          var rect = trigger.getBoundingClientRect();
+          if (rect.width === 0 && rect.height === 0) continue;
+
+          var menuWidth = 240;
+          var desiredLeft = Math.max(10, Math.min(rect.left, window.innerWidth - menuWidth - 10));
+          var spaceBelow = window.innerHeight - rect.bottom - 14;
+          var openAbove = spaceBelow < 160 && rect.top > 200;
+          var desiredTop = openAbove ? Math.max(60, rect.top - Math.min(240, rect.top - 70)) : (rect.bottom + 5);
+          var maxH = openAbove ? Math.min(240, rect.top - 70) : Math.max(150, Math.min(280, spaceBelow));
+
+          menu.style.setProperty("position", "fixed", "important");
+          menu.style.setProperty("top", Math.round(desiredTop) + "px", "important");
+          menu.style.setProperty("left", Math.round(desiredLeft) + "px", "important");
+          menu.style.setProperty("right", "auto", "important");
+          menu.style.setProperty("bottom", "auto", "important");
+          menu.style.setProperty("transform", "none", "important");
+          menu.style.setProperty("margin", "0", "important");
+          menu.style.setProperty("width", menuWidth + "px", "important");
+          menu.style.setProperty("max-height", Math.round(maxH) + "px", "important");
+          menu.style.setProperty("z-index", "99999", "important");
+
+          /* किसी transformed पैरेंट के होने पर स्वचालित सुधार */
+          var placed = menu.getBoundingClientRect();
+          var dy = placed.top - desiredTop;
+          var dx = placed.left - desiredLeft;
+          if (Math.abs(dy) > 2 || Math.abs(dx) > 2) {
+            menu.style.setProperty("top", Math.round(desiredTop - dy) + "px", "important");
+            menu.style.setProperty("left", Math.round(desiredLeft - dx) + "px", "important");
+          }
+        }
+      }
+
       function isNativeActiveStyle(colorStr, bgStr) {
         var cm = String(colorStr || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
         if (cm) {
@@ -751,6 +808,7 @@
         if (isSyncingTools) return;
         isSyncingTools = true;
         try {
+          positionFloatingToolbarMenus();
           var slateFormats = getSlateActiveFormats();
           var bars = document.querySelectorAll('[class*="EditorControlBar"]');
           for (var i = 0; i < bars.length; i++) {
@@ -792,7 +850,7 @@
       function scheduleToolSync() {
         if (isSyncingTools || toolSyncScheduled) return;
         toolSyncScheduled = true;
-        setTimeout(syncActiveToolbarButtons, 40);
+        setTimeout(syncActiveToolbarButtons, 30);
       }
 
       function customizeStudio() {
@@ -861,16 +919,22 @@
       function scheduleCustomize() {
         if (isSyncingTools || scheduled) return;
         scheduled = true;
-        setTimeout(customizeStudio, 120);
+        setTimeout(customizeStudio, 100);
       }
 
-      var observer = new MutationObserver(scheduleCustomize);
+      var observer = new MutationObserver(function () {
+        positionFloatingToolbarMenus();
+        scheduleCustomize();
+      });
       observer.observe(document.body, { childList: true, subtree: true });
       document.addEventListener("change", scheduleCustomize, true);
       document.addEventListener("click", function () {
+        setTimeout(positionFloatingToolbarMenus, 15);
         scheduleCustomize();
         scheduleToolSync();
       }, true);
+      document.addEventListener("scroll", positionFloatingToolbarMenus, true);
+      window.addEventListener("resize", positionFloatingToolbarMenus);
       document.addEventListener("mouseup", scheduleToolSync, true);
       document.addEventListener("touchend", scheduleToolSync, true);
       document.addEventListener("keyup", scheduleToolSync, true);
@@ -887,6 +951,7 @@
       window.CMS.registerEditorComponent({
         id: "shloka-verse-box",
         label: "📜 श्लोक / छंद / संदर्भ",
+        collapsed: false,
         fields: [
           {
             name: "verse",
