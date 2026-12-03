@@ -245,28 +245,30 @@
       color: var(--mm-text) !important;
     }
 
-    /* --- साफ़ एकल ड्राफ्ट्स व्यू (In Review और Ready छिपाएँ) --- */
+    /* --- ड्राफ्ट्स व्यू: केवल अनावश्यक In Review छिपाएँ, Drafts व Ready (Publish सहित) दोनों दिखें --- */
     [class*="WorkflowListContainer"],
     [class*="WorkflowList-"] {
-      display: block !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 16px !important;
       max-width: 860px !important;
       margin: 0 auto !important;
       padding: 0 !important;
     }
 
-    [class*="WorkflowList"] > div:nth-child(2),
-    [class*="WorkflowList"] > div:nth-child(3) {
+    [class*="WorkflowList"] > div:nth-child(2) {
       display: none !important;
     }
 
-    [class*="WorkflowList"] > div:first-child {
+    [class*="WorkflowList"] > div:first-child,
+    [class*="WorkflowList"] > div:nth-child(3) {
       width: 100% !important;
       max-width: 100% !important;
       min-width: 0 !important;
       background: var(--mm-surface) !important;
       border: 1px solid var(--mm-border) !important;
       border-radius: 16px !important;
-      padding: 18px !important;
+      padding: 16px !important;
       box-shadow: var(--mm-shadow-sm) !important;
     }
 
@@ -297,11 +299,12 @@
       font-weight: 700 !important;
     }
 
-    /* --- एडिटर, टूलबार और फ़ील्ड सुधार --- */
+    /* --- एडिटर, ऊपरी Save/Publish टूलबार और फ़ील्ड सुधार --- */
     [class*="EditorContainer"],
     [class*="Editor-"] {
       min-width: 0 !important;
       width: 100% !important;
+      padding-top: 0 !important;
       background-color: var(--mm-bg) !important;
     }
 
@@ -311,8 +314,8 @@
       min-width: 0 !important;
       width: 100% !important;
       height: auto !important;
-      min-height: 58px !important;
-      padding: 10px 14px !important;
+      min-height: 50px !important;
+      padding: 8px 12px !important;
       display: flex !important;
       flex-wrap: wrap !important;
       align-items: center !important;
@@ -323,9 +326,23 @@
       z-index: 320 !important;
     }
 
+    /* मार्कडाउन एडिटर के अंदर वाले टूलबार पर ऊपरी Save बार का sticky नियम न लगे */
+    [class*="ControlContainer"] [class*="ToolbarContainer"],
+    [class*="EditorControlBar"] [class*="ToolbarContainer"] {
+      position: static !important;
+      top: auto !important;
+      z-index: auto !important;
+      background: transparent !important;
+      border: none !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      gap: 4px !important;
+      overflow: visible !important;
+    }
+
     [class*="ToolbarSectionBackLink"] {
       border-right: none !important;
-      padding: 7px 12px !important;
+      padding: 6px 11px !important;
       color: var(--mm-text) !important;
       background: var(--mm-subtle) !important;
       border-radius: 9px !important;
@@ -336,12 +353,18 @@
     [class*="ControlPaneContainer"] {
       width: 100% !important;
       max-width: 860px !important;
-      margin: 18px auto 100px !important;
-      padding: 22px 24px 36px !important;
+      margin: 14px auto 100px !important;
+      padding: 20px 22px 36px !important;
       background: var(--mm-surface) !important;
       border: 1px solid var(--mm-border) !important;
       border-radius: 16px !important;
       box-shadow: var(--mm-shadow-md) !important;
+      overflow: visible !important;
+    }
+
+    [class*="ControlContainer"],
+    [class*="EditorWrapper"] {
+      overflow: visible !important;
     }
 
     [class*="FieldLabel"] {
@@ -365,7 +388,7 @@
       padding: 11px 13px !important;
     }
 
-    /* ड्रॉपडाउन (react-select) का सफ़ेद बॉक्स बग पूरी तरह ठीक करें */
+    /* ड्रॉपडाउन (react-select) का सफ़ेद बॉक्स बग फिक्स */
     [class*="ControlContainer"] [class*="-control"] {
       background: #FCFBF8 !important;
       border: 1.5px solid var(--mm-input-border) !important;
@@ -374,14 +397,8 @@
       box-shadow: none !important;
     }
 
-    [class*="ControlContainer"] [class*="-ValueContainer"] {
-      padding: 4px 12px !important;
-    }
-
-    [class*="ControlContainer"] [class*="-singleValue"] {
-      color: var(--mm-text) !important;
-      font-weight: 500 !important;
-    }
+    [class*="ControlContainer"] [class*="-ValueContainer"] { padding: 4px 12px !important; }
+    [class*="ControlContainer"] [class*="-singleValue"] { color: var(--mm-text) !important; font-weight: 500 !important; }
 
     [class*="ControlContainer"] [class*="-Input"],
     [class*="ControlContainer"] [class*="-Input"] input,
@@ -405,52 +422,122 @@
       flex-direction: column-reverse !important;
     }
 
-    /* --- अंदरूनी स्क्रॉल वाला लेखन बॉक्स + साफ़ टूलबार आइकन --- */
+    /* --- अंदरूनी स्क्रॉल वाला लेखन बॉक्स + पॉप-अप (+) ओवरले और सक्रिय बटन रंग --- */
     [class*="EditorControlBar"],
     [class*="ControlContainer"] [role="toolbar"] {
       position: relative !important;
       top: auto !important;
-      z-index: 6 !important;
+      z-index: 60 !important;
+      overflow: visible !important;
       background: #FAF6EC !important;
       border: 1.5px solid var(--mm-input-border) !important;
       border-bottom: 1px solid var(--mm-border) !important;
       border-radius: 10px 10px 0 0 !important;
-      padding: 6px 8px !important;
+      padding: 8px !important;
       display: flex !important;
       flex-wrap: wrap !important;
+      align-items: center !important;
       gap: 4px !important;
     }
 
-    /* Heading, +, Quote और सभी टूलबार आइकन साफ़ दिखें */
-    [class*="EditorControlBar"] button,
-    [class*="EditorControlBar"] [role="button"],
-    [class*="ControlContainer"] [role="toolbar"] button {
-      color: #2C1E18 !important;
+    [class*="EditorControlBar"] > div,
+    [class*="EditorControlBar"] [class*="Dropdown"],
+    [class*="EditorControlBar"] [class*="ToolbarButton"] {
+      overflow: visible !important;
+    }
+
+    /* '+' और Heading पॉप-अप विंडो टेक्स्ट बॉक्स के ऊपर पूरी साफ़ दिखे */
+    [class*="EditorControlBar"] [class*="DropdownList"],
+    [class*="EditorControlBar"] [role="menu"],
+    [class*="EditorControlBar"] ul {
+      position: absolute !important;
+      z-index: 450 !important;
+      background: #FFFFFF !important;
+      border: 1px solid var(--mm-border) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 10px 28px rgba(31, 25, 22, 0.2) !important;
+      min-width: 220px !important;
+      max-height: 260px !important;
+      overflow-y: auto !important;
+      padding: 4px 0 !important;
+    }
+
+    /* निष्क्रिय (OFF) टूलबार बटन — button का मूल color लॉक नहीं किया गया है ताकि ON स्थिति पहचानी जा सके */
+    [class*="EditorControlBar"] button:not([role="switch"]),
+    [class*="EditorControlBar"] [role="button"]:not([role="switch"]),
+    [class*="ControlContainer"] [role="toolbar"] button:not([role="switch"]) {
       background: #FFFFFF !important;
       border: 1px solid #D6CEBF !important;
       border-radius: 6px !important;
-      min-width: 30px !important;
-      height: 30px !important;
+      min-width: 32px !important;
+      height: 32px !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       opacity: 1 !important;
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
     }
 
-    [class*="EditorControlBar"] button svg,
-    [class*="EditorControlBar"] [role="button"] svg,
-    [class*="ControlContainer"] [role="toolbar"] button svg {
-      fill: #2C1E18 !important;
+    [class*="EditorControlBar"] button:not([role="switch"]) svg,
+    [class*="EditorControlBar"] [role="button"]:not([role="switch"]) svg,
+    [class*="ControlContainer"] [role="toolbar"] button:not([role="switch"]) svg {
       color: #2C1E18 !important;
-      stroke: #2C1E18 !important;
+      fill: currentColor !important;
       opacity: 1 !important;
       visibility: visible !important;
+    }
+
+    /* सक्रिय (ON) टूलबार बटन (Bold, Italic, Quote, List, Heading आदि) का स्पष्ट महरून हाईलाइट */
+    [class*="EditorControlBar"] button.mm-tool-active,
+    [class*="EditorControlBar"] [role="button"].mm-tool-active,
+    [class*="EditorControlBar"] button[aria-pressed="true"],
+    [class*="ControlContainer"] [role="toolbar"] button.mm-tool-active,
+    [class*="ControlContainer"] [role="toolbar"] button[aria-pressed="true"] {
+      background: var(--mm-maroon) !important;
+      border-color: var(--mm-saffron) !important;
+      box-shadow: 0 0 0 2px rgba(200, 90, 23, 0.28) !important;
+    }
+
+    [class*="EditorControlBar"] button.mm-tool-active svg,
+    [class*="EditorControlBar"] [role="button"].mm-tool-active svg,
+    [class*="EditorControlBar"] button[aria-pressed="true"] svg,
+    [class*="ControlContainer"] [role="toolbar"] button.mm-tool-active svg,
+    [class*="ControlContainer"] [role="toolbar"] button[aria-pressed="true"] svg {
+      color: #FFFFFF !important;
+      fill: currentColor !important;
+    }
+
+    /* '+' और Heading पॉप-अप के भीतर के विकल्प साफ़ और पूरी चौड़ाई में दिखें */
+    [class*="EditorControlBar"] [class*="DropdownList"] button,
+    [class*="EditorControlBar"] [class*="DropdownItem"],
+    [class*="EditorControlBar"] [role="menuitem"] {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: auto !important;
+      padding: 9px 14px !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #1E1815 !important;
+      justify-content: flex-start !important;
+      text-align: left !important;
+      font-weight: 500 !important;
+      box-shadow: none !important;
+    }
+
+    [class*="EditorControlBar"] [class*="DropdownList"] button:hover,
+    [class*="EditorControlBar"] [class*="DropdownItem"]:hover,
+    [class*="EditorControlBar"] [role="menuitem"]:hover {
+      background: var(--mm-subtle) !important;
+      color: var(--mm-maroon) !important;
     }
 
     /* अंदरूनी स्क्रॉल वाला मुख्य लेखन क्षेत्र */
     [class*="VisualEditor"],
     [class*="RawEditor"],
     [class*="EditorWrapper"] [data-slate-editor="true"] {
+      position: relative !important;
+      z-index: 1 !important;
       min-height: 280px !important;
       max-height: 58vh !important;
       overflow-y: auto !important;
@@ -496,7 +583,7 @@
       [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
       [class*="SidebarContainer"] { position: relative !important; top: auto !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
-      [class*="ControlPaneContainer"] { margin: 12px 8px 80px !important; width: calc(100% - 16px) !important; padding: 16px 12px 26px !important; }
+      [class*="ControlPaneContainer"] { margin: 10px 8px 80px !important; width: calc(100% - 16px) !important; padding: 16px 12px 26px !important; }
       [class*="ToolbarSectionMeta"] { display: none !important; }
     }
   </style>
@@ -505,6 +592,7 @@
   <script>
     (function () {
       var scheduled = false;
+      var toolSyncScheduled = false;
 
       function createHeaderActionsGroup() {
         var group = document.createElement("div");
@@ -604,6 +692,45 @@
         setFieldHidden(prevArticleBox, isFirstPart);
       }
 
+      function isActiveToolColor(rgbStr) {
+        var m = String(rgbStr || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (!m) return false;
+        var r = parseInt(m[1], 10);
+        var b = parseInt(m[3], 10);
+        return b > 140 && (b - r) > 45;
+      }
+
+      function syncActiveToolbarButtons() {
+        toolSyncScheduled = false;
+        var bars = document.querySelectorAll('[class*="EditorControlBar"], [class*="ControlContainer"] [role="toolbar"]');
+        for (var i = 0; i < bars.length; i++) {
+          var btns = bars[i].querySelectorAll('button, [role="button"]');
+          for (var j = 0; j < btns.length; j++) {
+            var btn = btns[j];
+            if (
+              btn.getAttribute("role") === "switch" ||
+              btn.closest('[class*="DropdownList"], [role="menu"], [class*="Toggle"]')
+            ) {
+              continue;
+            }
+            var cs = window.getComputedStyle(btn);
+            var active =
+              btn.getAttribute("aria-pressed") === "true" ||
+              btn.getAttribute("aria-expanded") === "true" ||
+              isActiveToolColor(cs.color);
+            var hasCls = btn.classList.contains("mm-tool-active");
+            if (active && !hasCls) btn.classList.add("mm-tool-active");
+            if (!active && hasCls) btn.classList.remove("mm-tool-active");
+          }
+        }
+      }
+
+      function scheduleToolSync() {
+        if (toolSyncScheduled) return;
+        toolSyncScheduled = true;
+        setTimeout(syncActiveToolbarButtons, 45);
+      }
+
       function customizeStudio() {
         scheduled = false;
 
@@ -614,8 +741,8 @@
 
         syncDraftsButton();
         syncSeriesFields();
+        syncActiveToolbarButtons();
 
-        // Quick add बटन को पूरी तरह छुपाएँ
         var headerRoot = document.querySelector('[class*="AppHeader-"]') || document.querySelector("header");
         if (headerRoot) {
           var clickables = headerRoot.querySelectorAll('button, [role="button"], a');
@@ -638,7 +765,6 @@
           }
         }
 
-        // प्रोफ़ाइल लोगो और Unknown -> मानस मनुज
         var avatarBtn = document.querySelector('[class*="AvatarDropdownButton"]');
         if (!avatarBtn && headerActions) {
           var btns = headerActions.querySelectorAll("button");
@@ -676,7 +802,14 @@
       var observer = new MutationObserver(scheduleCustomize);
       observer.observe(document.body, { childList: true, subtree: true });
       document.addEventListener("change", scheduleCustomize, true);
-      document.addEventListener("click", scheduleCustomize, true);
+      document.addEventListener("click", function () {
+        scheduleCustomize();
+        scheduleToolSync();
+      }, true);
+      document.addEventListener("mouseup", scheduleToolSync, true);
+      document.addEventListener("touchend", scheduleToolSync, true);
+      document.addEventListener("keyup", scheduleToolSync, true);
+      document.addEventListener("selectionchange", scheduleToolSync);
       window.addEventListener("hashchange", scheduleCustomize);
       window.addEventListener("load", scheduleCustomize);
     })();
@@ -685,7 +818,6 @@
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
 
   <script>
-    // '+' बटन में सीधा '📜 श्लोक / छंद / संदर्भ' बॉक्स जोड़ें
     if (window.CMS && typeof window.CMS.registerEditorComponent === "function") {
       window.CMS.registerEditorComponent({
         id: "shloka-verse-box",
