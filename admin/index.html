@@ -77,8 +77,22 @@
     [class*="AppHeaderQuickNewButton"],
     [class*="QuickNewButton"],
     .mm-hidden-item,
-    .mm-field-hidden {
+    .mm-field-hidden,
+    .mm-filter-hidden {
       display: none !important;
+    }
+
+    /* आंतरिक फ़्लैग और मूल Publish बटन DOM में सक्रिय रहें, स्क्रीन पर न दिखें */
+    .mm-sr-only-field,
+    .mm-native-publish-wrap {
+      position: fixed !important;
+      left: -9999px !important;
+      top: 0 !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     [class*="AppHeaderActions"] {
@@ -103,13 +117,14 @@
       display: inline-flex !important;
       align-items: center !important;
       gap: 4px !important;
-      padding: 6px 12px !important;
+      padding: 6px 11px !important;
       border-radius: 8px !important;
       font-family: inherit !important;
-      font-size: 0.82rem !important;
+      font-size: 0.81rem !important;
       font-weight: 600 !important;
       text-decoration: none !important;
       white-space: nowrap !important;
+      cursor: pointer !important;
       transition: all 0.18s ease !important;
     }
 
@@ -124,12 +139,18 @@
     .mm-header-btn-ghost {
       background: rgba(255, 255, 255, 0.1) !important;
       color: #FFFFFF !important;
-      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
     }
 
     .mm-header-btn-ghost:hover {
       background: rgba(255, 255, 255, 0.18) !important;
       border-color: var(--mm-gold) !important;
+    }
+
+    .mm-header-btn-active {
+      background: rgba(201, 162, 75, 0.28) !important;
+      color: var(--mm-gold-soft) !important;
+      border: 1px solid var(--mm-gold) !important;
     }
 
     /* प्रोफ़ाइल लोगो आइकन */
@@ -168,7 +189,7 @@
       pointer-events: none !important;
     }
 
-    /* --- मुख्य डैशबोर्ड और 6 मेन्यू कार्ड्स --- */
+    /* --- मुख्य डैशबोर्ड और लिस्ट व्यू --- */
     [class*="AppMainContainer"] {
       max-width: 1180px !important;
       width: 100% !important;
@@ -233,13 +254,83 @@
     [class*="ListCard-"] { margin-bottom: 10px !important; }
 
     [class*="ListCardLink"] {
-      padding: 16px 18px !important;
-      font-size: 0.96rem !important;
+      padding: 15px 18px !important;
+      font-size: 0.95rem !important;
       font-weight: 600 !important;
       color: var(--mm-text) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
     }
 
-    /* --- एडिटर, ऊपरी Publish टूलबार और सुचारु स्क्रॉल --- */
+    .mm-draft-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFF3D6;
+      color: var(--mm-maroon);
+      border: 1px solid var(--mm-gold);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mm-drafts-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFF8EA, #FFFFFF);
+      border: 1.5px solid var(--mm-gold);
+      border-left: 5px solid var(--mm-maroon);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--mm-shadow-sm);
+    }
+
+    .mm-drafts-banner-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--mm-maroon);
+    }
+
+    .mm-drafts-banner-sub {
+      font-size: 0.82rem;
+      color: var(--mm-muted);
+      margin-top: 2px;
+    }
+
+    .mm-drafts-back-btn {
+      background: var(--mm-maroon);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mm-empty-filter-box {
+      background: var(--mm-surface);
+      border: 1.5px dashed var(--mm-gold);
+      border-radius: 14px;
+      padding: 26px 18px;
+      text-align: center;
+      color: var(--mm-muted);
+      font-size: 0.94rem;
+      line-height: 1.7;
+      margin-top: 10px;
+    }
+
+    /* --- एडिटर, ऊपरी 'ड्राफ्ट सेव' व 'पब्लिश' बटन --- */
     [class*="EditorContainer"],
     [class*="Editor-"] {
       min-width: 0 !important;
@@ -254,7 +345,7 @@
       min-width: 0 !important;
       width: 100% !important;
       height: auto !important;
-      min-height: 50px !important;
+      min-height: 54px !important;
       padding: 8px 12px !important;
       display: flex !important;
       flex-wrap: wrap !important;
@@ -289,16 +380,75 @@
       font-weight: 600 !important;
     }
 
+    .mm-article-action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mm-save-draft-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: #FFF8EA;
+      color: var(--mm-maroon);
+      border: 1.5px solid var(--mm-gold);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .mm-save-draft-btn:hover { background: #FCEFD2; }
+
+    .mm-publish-live-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 16px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--mm-saffron), #B24B0E);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(201, 162, 75, 0.55);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(200, 90, 23, 0.25);
+      transition: all 0.16s ease;
+    }
+
+    .mm-publish-live-btn:hover { filter: brightness(1.06); }
+
+    .mm-save-draft-btn:disabled,
+    .mm-publish-live-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .mm-action-status-msg {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #166534;
+      background: #EAF7EE;
+      border: 1px solid #B7DFC2;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .mm-action-status-msg.show { display: inline-flex; }
+
     [class*="DeleteButton"] {
       background: #FDECEC !important;
       color: #9E1B1B !important;
       border: 1px solid #F3B8B8 !important;
-      border-radius: 8px !important;
-      font-weight: 700 !important;
-    }
-
-    [class*="PublishButton"],
-    [class*="ToolbarButton"][class*="Published"] {
       border-radius: 8px !important;
       font-weight: 700 !important;
     }
@@ -324,7 +474,7 @@
       padding: 0 0 6px 2px !important;
     }
 
-    /* सामान्य इनपुट बॉक्स (CodeMirror और react-select को छोड़कर) */
+    /* सामान्य इनपुट बॉक्स */
     [class*="ControlContainer"] input[type="text"]:not([id*="react-select"]):not([role="combobox"]):not([aria-autocomplete="list"]),
     [class*="ControlContainer"] input[type="url"],
     [class*="ControlContainer"] textarea:not([autocorrect="off"]) {
@@ -429,7 +579,6 @@
       line-height: 1.8 !important;
     }
 
-    /* अंदरूनी रैपर अपनी पूरी सामग्री बढ़ने दें ताकि बाहरी 56vh बॉक्स में साफ़ स्क्रॉल चले */
     [class*="EditorControlBar"] + div > div,
     .mm-scroll-editor-area > div {
       height: auto !important;
@@ -446,7 +595,7 @@
       outline: none !important;
     }
 
-    /* बाहरी [role="menu"] रैपर बिल्कुल पारदर्शी रहे */
+    /* बाहरी [role="menu"] रैपर पारदर्शी रहे */
     [class*="EditorControlBar"] [role="menu"]:not([class*="DropdownList"]) {
       overflow: visible !important;
       border: none !important;
@@ -557,7 +706,7 @@
       stroke-linejoin: round !important;
     }
 
-    /* सक्रिय (ON) बटन (Bold, Italic, Quote, List, Heading, +) का गहरा महरून हाईलाइट */
+    /* सक्रिय (ON) बटन का गहरा महरून हाईलाइट */
     [class*="EditorControlBar"] button.mm-tool-active {
       background-color: var(--mm-maroon) !important;
       border-color: var(--mm-saffron) !important;
@@ -596,7 +745,7 @@
     @media (max-width: 850px) {
       [class*="AppHeaderContent"] { padding: 7px 10px !important; }
       .mm-studio-action-group { gap: 5px; }
-      .mm-header-btn { padding: 6px 10px !important; font-size: 0.78rem !important; }
+      .mm-header-btn { padding: 6px 9px !important; font-size: 0.77rem !important; }
       [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; }
       [class*="AppMainContainer"] { padding: 14px 10px 70px !important; }
       [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
@@ -604,6 +753,7 @@
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
       [class*="ControlPaneContainer"] { margin: 10px 10px 80px !important; width: calc(100% - 20px) !important; padding: 16px 14px 26px !important; }
       [class*="ToolbarSectionMeta"] { display: none !important; }
+      .mm-save-draft-btn, .mm-publish-live-btn { padding: 7px 11px; font-size: 0.81rem; }
       [class*="EditorControlBar"] + div,
       .mm-scroll-editor-area { height: 55vh !important; max-height: 58vh !important; }
     }
@@ -615,6 +765,27 @@
       var scheduled = false;
       var toolSyncScheduled = false;
       var isSyncingTools = false;
+      var isSavingAction = false;
+      var mmDraftsMode = false;
+
+      try {
+        mmDraftsMode = sessionStorage.getItem("mmDraftsMode") === "1";
+      } catch (e) {}
+
+      function setDraftsMode(on) {
+        mmDraftsMode = Boolean(on);
+        try {
+          sessionStorage.setItem("mmDraftsMode", mmDraftsMode ? "1" : "0");
+        } catch (e) {}
+      }
+
+      function isArticlesListPage() {
+        var h = window.location.hash || "";
+        return (
+          h === "#/collections/articles" ||
+          h.indexOf("#/collections/articles?") === 0
+        );
+      }
 
       function createHeaderActionsGroup() {
         var group = document.createElement("div");
@@ -633,9 +804,148 @@
         siteLink.className = "mm-header-btn mm-header-btn-ghost";
         siteLink.textContent = "↗ वेबसाइट";
 
+        var draftsBtn = document.createElement("button");
+        draftsBtn.type = "button";
+        draftsBtn.id = "mmDraftsNavBtn";
+        draftsBtn.className = "mm-header-btn mm-header-btn-ghost";
+        draftsBtn.textContent = "📝 ड्राफ्ट्स";
+        draftsBtn.addEventListener("click", function () {
+          if (isArticlesListPage() && mmDraftsMode) {
+            setDraftsMode(false);
+          } else {
+            setDraftsMode(true);
+            if (!isArticlesListPage()) {
+              window.location.hash = "#/collections/articles";
+            }
+          }
+          scheduleCustomize();
+        });
+
         group.appendChild(analyticsLink);
         group.appendChild(siteLink);
+        group.appendChild(draftsBtn);
         return group;
+      }
+
+      function syncDraftsHeaderButton(draftCount) {
+        var btn = document.getElementById("mmDraftsNavBtn");
+        if (!btn) return;
+        var active = isArticlesListPage() && mmDraftsMode;
+        var label = active
+          ? "← प्रकाशित लेख"
+          : (typeof draftCount === "number" && draftCount > 0 ? "📝 ड्राफ्ट्स (" + draftCount + ")" : "📝 ड्राफ्ट्स");
+
+        if (btn.textContent !== label) btn.textContent = label;
+        if (active && !btn.classList.contains("mm-header-btn-active")) {
+          btn.classList.add("mm-header-btn-active");
+        } else if (!active && btn.classList.contains("mm-header-btn-active")) {
+          btn.classList.remove("mm-header-btn-active");
+        }
+      }
+
+      function cleanCardSummaryText(card) {
+        var walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null, false);
+        var node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue && node.nodeValue.indexOf("[[draft:") !== -1) {
+            node.nodeValue = node.nodeValue.replace(/\s*\[\[draft:[^\]]*\]\]/g, "");
+          }
+        }
+      }
+
+      /* प्रकाशित लेखों और ड्राफ्ट्स को साफ़ लिस्ट व्यू में अलग-अलग दिखाएँ */
+      function applyArticlesListFilter() {
+        var existingBanner = document.getElementById("mmDraftsBanner");
+        var existingEmpty = document.getElementById("mmEmptyFilterNotice");
+
+        if (!isArticlesListPage()) {
+          if (existingBanner) existingBanner.remove();
+          if (existingEmpty) existingEmpty.remove();
+          syncDraftsHeaderButton(null);
+          return;
+        }
+
+        var cards = document.querySelectorAll('[class*="ListCard-"], [class*="GridCard-"]');
+        var totalCards = cards.length;
+        var draftCount = 0;
+        var visibleCount = 0;
+
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          if (!card.dataset.mmStatus) {
+            var rawTxt = card.textContent || "";
+            if (rawTxt.indexOf("[[draft:true]]") !== -1) {
+              card.dataset.mmStatus = "draft";
+            } else {
+              card.dataset.mmStatus = "published";
+            }
+            cleanCardSummaryText(card);
+          }
+
+          var isDraftCard = card.dataset.mmStatus === "draft";
+          if (isDraftCard) {
+            draftCount++;
+            if (!card.querySelector(".mm-draft-pill")) {
+              var linkEl = card.querySelector('[class*="ListCardLink"], a') || card;
+              var pill = document.createElement("span");
+              pill.className = "mm-draft-pill";
+              pill.textContent = "📝 ड्राफ्ट";
+              linkEl.appendChild(pill);
+            }
+          }
+
+          var shouldShow = mmDraftsMode ? isDraftCard : !isDraftCard;
+          if (shouldShow) {
+            visibleCount++;
+            if (card.classList.contains("mm-filter-hidden")) card.classList.remove("mm-filter-hidden");
+          } else {
+            if (!card.classList.contains("mm-filter-hidden")) card.classList.add("mm-filter-hidden");
+          }
+        }
+
+        syncDraftsHeaderButton(draftCount);
+
+        var colMain = document.querySelector('[class*="CollectionMain"]') || document.querySelector('[class*="CollectionTopContainer"]');
+        var colTop = document.querySelector('[class*="CollectionTopContainer"]');
+
+        if (mmDraftsMode && colTop && colTop.parentElement) {
+          if (!existingBanner) {
+            existingBanner = document.createElement("div");
+            existingBanner.id = "mmDraftsBanner";
+            existingBanner.className = "mm-drafts-banner";
+            existingBanner.innerHTML =
+              '<div>' +
+                '<div class="mm-drafts-banner-title">📝 सहेजे गए ड्राफ्ट्स (Drafts)</div>' +
+                '<div class="mm-drafts-banner-sub">किसी भी ड्राफ्ट पर टैप करें—वह वहीं से खुलेगा और काम पूरा होते ही आप सीधे पब्लिश कर सकेंगे।</div>' +
+              '</div>';
+            var backBtn = document.createElement("button");
+            backBtn.type = "button";
+            backBtn.className = "mm-drafts-back-btn";
+            backBtn.textContent = "← प्रकाशित लेख देखें";
+            backBtn.addEventListener("click", function () {
+              setDraftsMode(false);
+              scheduleCustomize();
+            });
+            existingBanner.appendChild(backBtn);
+            colTop.parentElement.insertBefore(existingBanner, colTop.nextSibling);
+          }
+        } else if (existingBanner) {
+          existingBanner.remove();
+        }
+
+        if (totalCards > 0 && visibleCount === 0 && colMain) {
+          if (!existingEmpty) {
+            existingEmpty = document.createElement("div");
+            existingEmpty.id = "mmEmptyFilterNotice";
+            existingEmpty.className = "mm-empty-filter-box";
+            colMain.appendChild(existingEmpty);
+          }
+          existingEmpty.textContent = mmDraftsMode
+            ? "📝 अभी कोई ड्राफ्ट नहीं है। लेख लिखते समय काम रोकना हो तो ऊपर '💾 ड्राफ्ट सेव करें' दबाएँ।"
+            : "✍️ अभी कोई प्रकाशित लेख नहीं है। आपके ड्राफ्ट ऊपर '📝 ड्राफ्ट्स' बटन में सुरक्षित हैं।";
+        } else if (existingEmpty) {
+          existingEmpty.remove();
+        }
       }
 
       function findFieldContainer(fieldName) {
@@ -649,6 +959,208 @@
         var isHidden = container.classList.contains("mm-field-hidden");
         if (shouldHide && !isHidden) container.classList.add("mm-field-hidden");
         if (!shouldHide && isHidden) container.classList.remove("mm-field-hidden");
+      }
+
+      function getDraftFieldState() {
+        var box = findFieldContainer("is_draft");
+        if (!box) return { box: null, ctrl: null, isDraft: false };
+        var cb = box.querySelector('input[type="checkbox"]');
+        var sw = box.querySelector('[role="switch"]');
+        var isDraft = cb
+          ? Boolean(cb.checked)
+          : (sw ? sw.getAttribute("aria-checked") === "true" : false);
+        return { box: box, cb: cb, sw: sw, isDraft: isDraft };
+      }
+
+      function setDraftFlagValue(targetDraft) {
+        var st = getDraftFieldState();
+        if (!st.box) return false;
+        if (st.isDraft === Boolean(targetDraft)) return true;
+
+        var primary = st.sw || st.cb;
+        if (primary) primary.click();
+
+        var after = getDraftFieldState();
+        if (after.isDraft !== Boolean(targetDraft)) {
+          var fallback = primary === st.sw ? st.cb : st.sw;
+          if (fallback) fallback.click();
+        }
+        return true;
+      }
+
+      function findTopEditorToolbar() {
+        var toolbars = document.querySelectorAll('[class*="ToolbarContainer"]');
+        for (var i = 0; i < toolbars.length; i++) {
+          var tb = toolbars[i];
+          if (!tb.closest('[class*="ControlContainer"]') && !tb.closest('[class*="EditorControlBar"]')) {
+            return tb;
+          }
+        }
+        return null;
+      }
+
+      function findNativePublishButton(toolbar) {
+        if (!toolbar) return null;
+        var btns = toolbar.querySelectorAll("button");
+        for (var i = 0; i < btns.length; i++) {
+          var b = btns[i];
+          if (b.closest("#mmArticleActionGroup")) continue;
+          var txt = (b.textContent || "").replace(/\s+/g, " ").trim();
+          if (/^publish(ed)?$/i.test(txt) || /^publishing/i.test(txt)) {
+            return b;
+          }
+        }
+        return null;
+      }
+
+      function showActionStatus(msg) {
+        var el = document.getElementById("mmActionStatusMsg");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(function () { el.classList.remove("show"); }, 3200);
+      }
+
+      function triggerDirectArticleSave(targetDraft) {
+        if (isSavingAction) return;
+        var toolbar = findTopEditorToolbar();
+        if (!toolbar) return;
+
+        var draftBtn = document.getElementById("mmSaveDraftBtn");
+        var pubBtn = document.getElementById("mmPublishLiveBtn");
+        var stBefore = getDraftFieldState();
+        var nativeBtnBefore = findNativePublishButton(toolbar);
+
+        if (
+          stBefore.isDraft === Boolean(targetDraft) &&
+          nativeBtnBefore &&
+          (nativeBtnBefore.disabled || /^published$/i.test((nativeBtnBefore.textContent || "").trim()))
+        ) {
+          showActionStatus(targetDraft ? "ड्राफ्ट पहले से सुरक्षित है" : "लेख पहले से प्रकाशित है");
+          return;
+        }
+
+        isSavingAction = true;
+        if (draftBtn) {
+          draftBtn.disabled = true;
+          if (targetDraft) draftBtn.textContent = "सेव हो रहा है...";
+        }
+        if (pubBtn) {
+          pubBtn.disabled = true;
+          if (!targetDraft) pubBtn.textContent = "पब्लिश हो रहा है...";
+        }
+
+        setDraftFlagValue(targetDraft);
+
+        function finishUi(msg) {
+          isSavingAction = false;
+          if (draftBtn) {
+            draftBtn.disabled = false;
+            draftBtn.textContent = "💾 ड्राफ्ट सेव करें";
+          }
+          if (pubBtn) {
+            pubBtn.disabled = false;
+            pubBtn.textContent = "🚀 पब्लिश करें";
+          }
+          if (msg) showActionStatus(msg);
+        }
+
+        setTimeout(function () {
+          var nativeBtn = findNativePublishButton(findTopEditorToolbar());
+          if (!nativeBtn || nativeBtn.disabled) {
+            finishUi(targetDraft ? "कोई नया बदलाव नहीं है" : "कोई नया बदलाव नहीं है");
+            return;
+          }
+
+          nativeBtn.click();
+
+          var attempts = 0;
+          var poll = setInterval(function () {
+            attempts++;
+            var menuItems = document.querySelectorAll('[class*="DropdownList"] button, [class*="DropdownList"] li, [role="menuitem"], [class*="DropdownItem"]');
+            var publishNowEl = null;
+            for (var k = 0; k < menuItems.length; k++) {
+              var mTxt = (menuItems[k].textContent || "").replace(/\s+/g, " ").trim();
+              if (/^publish\s*now$/i.test(mTxt)) {
+                publishNowEl = menuItems[k];
+                break;
+              }
+            }
+
+            if (publishNowEl) {
+              clearInterval(poll);
+              publishNowEl.click();
+              setTimeout(function () {
+                finishUi(targetDraft ? "✅ ड्राफ्ट में सेव हो गया!" : "✅ पब्लिश हो गया!");
+              }, 1600);
+            } else if (attempts >= 16) {
+              clearInterval(poll);
+              finishUi("कृपया शीर्षक और SEO Slug जाँच लें");
+            }
+          }, 75);
+        }, 180);
+      }
+
+      /* लेख एडिटर के ऊपर सीधे 'ड्राफ्ट सेव करें' और 'पब्लिश करें' बटन दिखाएँ */
+      function setupArticleDirectButtons() {
+        var st = getDraftFieldState();
+        if (!st.box) return;
+
+        if (!st.box.classList.contains("mm-sr-only-field")) {
+          st.box.classList.add("mm-sr-only-field");
+        }
+
+        var toolbar = findTopEditorToolbar();
+        if (!toolbar) return;
+
+        var nativePub = findNativePublishButton(toolbar);
+        if (nativePub) {
+          var wrap = nativePub.closest('[class*="Dropdown"]') || nativePub;
+          if (
+            wrap &&
+            !wrap.querySelector('[class*="ToolbarSectionBackLink"]') &&
+            !wrap.querySelector('[class*="DeleteButton"]')
+          ) {
+            if (!wrap.classList.contains("mm-native-publish-wrap")) {
+              wrap.classList.add("mm-native-publish-wrap");
+            }
+          } else if (!nativePub.classList.contains("mm-native-publish-wrap")) {
+            nativePub.classList.add("mm-native-publish-wrap");
+          }
+        }
+
+        if (!document.getElementById("mmArticleActionGroup")) {
+          var group = document.createElement("div");
+          group.id = "mmArticleActionGroup";
+          group.className = "mm-article-action-group";
+
+          var draftBtn = document.createElement("button");
+          draftBtn.type = "button";
+          draftBtn.id = "mmSaveDraftBtn";
+          draftBtn.className = "mm-save-draft-btn";
+          draftBtn.textContent = "💾 ड्राफ्ट सेव करें";
+          draftBtn.addEventListener("click", function () {
+            triggerDirectArticleSave(true);
+          });
+
+          var pubBtn = document.createElement("button");
+          pubBtn.type = "button";
+          pubBtn.id = "mmPublishLiveBtn";
+          pubBtn.className = "mm-publish-live-btn";
+          pubBtn.textContent = "🚀 पब्लिश करें";
+          pubBtn.addEventListener("click", function () {
+            triggerDirectArticleSave(false);
+          });
+
+          var statusMsg = document.createElement("span");
+          statusMsg.id = "mmActionStatusMsg";
+          statusMsg.className = "mm-action-status-msg";
+
+          group.appendChild(draftBtn);
+          group.appendChild(pubBtn);
+          group.appendChild(statusMsg);
+          toolbar.appendChild(group);
+        }
       }
 
       function syncSeriesFields() {
@@ -708,7 +1220,7 @@
         }
       }
 
-      /* Undo / Redo कीबोर्ड इवेंट हेल्पर */
+      /* Undo / Redo */
       function dispatchHistoryKey(targetEl, key, code, keyCode, ctrlKey, metaKey, shiftKey) {
         var ev = new KeyboardEvent("keydown", {
           key: key,
@@ -738,7 +1250,6 @@
         var wrapper = bar.parentElement;
         if (!wrapper) return;
 
-        /* 1. Raw Markdown (CodeMirror) मोड */
         var cmEl = wrapper.querySelector(".CodeMirror");
         if (cmEl && cmEl.CodeMirror) {
           if (action === "undo") cmEl.CodeMirror.undo();
@@ -747,13 +1258,11 @@
           return;
         }
 
-        /* 2. Rich Text (Slate) मोड */
         var slateEl = wrapper.querySelector('[data-slate-editor="true"]');
         if (!slateEl) return;
 
         var beforeHtml = slateEl.innerHTML;
         slateEl.focus();
-
         var isMac = /Mac|iPod|iPhone|iPad/i.test(navigator.platform || "");
 
         if (action === "undo") {
@@ -800,7 +1309,6 @@
         }
       }
 
-      /* टूलबार में Undo (↶) और Redo (↷) बटन जोड़ें */
       function injectUndoRedoButtons() {
         var bars = document.querySelectorAll('[class*="EditorControlBar"]');
         for (var i = 0; i < bars.length; i++) {
@@ -1066,6 +1574,8 @@
           headerActions.insertBefore(createHeaderActionsGroup(), headerActions.firstChild);
         }
 
+        applyArticlesListFilter();
+        setupArticleDirectButtons();
         syncSeriesFields();
         syncActiveToolbarButtons();
 
@@ -1131,7 +1641,10 @@
       });
       observer.observe(document.body, { childList: true, subtree: true });
       document.addEventListener("change", scheduleCustomize, true);
-      document.addEventListener("click", function () {
+      document.addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest('[class*="SidebarNavLink"]')) {
+          setDraftsMode(false);
+        }
         setTimeout(positionFloatingToolbarMenus, 15);
         scheduleCustomize();
         scheduleToolSync();
