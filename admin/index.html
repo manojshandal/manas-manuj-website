@@ -62,68 +62,51 @@
     [class*="AppHeaderContent"] {
       max-width: 1180px !important;
       width: 100% !important;
-      padding: 7px 12px !important;
+      margin: 0 auto !important;
+      padding: 8px 14px !important;
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
       flex-wrap: nowrap !important;
-      gap: 6px !important;
+      gap: 8px !important;
     }
 
+    /* अनावश्यक डिफ़ॉल्ट मेन्यू, Quick add, Media और डोमेन लिंक पूरी तरह हटाएँ */
+    [class*="AppHeader"] nav,
     [class*="AppHeaderNavList"],
-    [class*="AppHeaderActions"] {
-      display: flex !important;
-      align-items: center !important;
-      gap: 5px !important;
-      flex-wrap: nowrap !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-
-    /* अतिरिक्त डोमेन लिंक और अनावश्यक बटन छुपाएँ */
     [class*="AppHeaderSiteLink"],
+    [class*="AppHeaderQuickNewButton"],
+    [class*="QuickNewButton"],
     .mm-hidden-item {
       display: none !important;
     }
 
-    [class*="AppHeaderNavLink"] {
-      color: rgba(255, 255, 255, 0.92) !important;
-      font-weight: 600 !important;
-      font-size: 0.8rem !important;
-      border-radius: 8px !important;
-      padding: 6px 10px !important;
-      border: 1px solid rgba(255, 255, 255, 0.18) !important;
-      white-space: nowrap !important;
-      transition: all 0.18s ease !important;
+    [class*="AppHeaderActions"] {
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+      margin: 0 !important;
+      padding: 0 !important;
     }
 
-    [class*="AppHeaderNavLink"] svg {
-      display: none !important;
-    }
-
-    [class*="AppHeaderNavLink"]:hover,
-    [class*="AppHeaderNavLink"].header-link-active,
-    [class*="AppHeaderNavLink"][aria-current="page"] {
-      background: rgba(255, 255, 255, 0.16) !important;
-      color: var(--mm-gold-soft) !important;
-      border-color: var(--mm-gold) !important;
-    }
-
-    /* कस्टम एनालिटिक्स व वेबसाइट बटन */
     .mm-studio-action-group {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      flex-wrap: nowrap;
     }
 
     .mm-header-btn {
       display: inline-flex !important;
       align-items: center !important;
       gap: 4px !important;
-      padding: 6px 10px !important;
+      padding: 6px 12px !important;
       border-radius: 8px !important;
       font-family: inherit !important;
-      font-size: 0.8rem !important;
+      font-size: 0.82rem !important;
       font-weight: 600 !important;
       text-decoration: none !important;
       white-space: nowrap !important;
@@ -151,13 +134,19 @@
       border-color: var(--mm-gold) !important;
     }
 
+    .mm-header-btn-active {
+      background: rgba(201, 162, 75, 0.24) !important;
+      color: var(--mm-gold-soft) !important;
+      border-color: var(--mm-gold) !important;
+    }
+
     /* प्रोफ़ाइल लोगो आइकन */
     [class*="AvatarDropdownButton"],
     button.mm-avatar-logo-btn {
       position: relative !important;
-      width: 36px !important;
-      height: 36px !important;
-      min-width: 36px !important;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
       padding: 0 !important;
       border-radius: 50% !important;
       background: #430C10 !important;
@@ -352,7 +341,6 @@
       border-bottom: 1px solid var(--mm-border) !important;
     }
 
-    /* लॉगिन स्क्रीन */
     [class*="LoginButton"] {
       background: var(--mm-maroon) !important;
       color: var(--mm-gold-soft) !important;
@@ -362,9 +350,10 @@
     }
 
     @media (max-width: 850px) {
-      [class*="AppHeaderContent"] { padding: 6px 8px !important; gap: 4px !important; }
-      [class*="AppHeaderNavLink"], .mm-header-btn { padding: 5px 7px !important; font-size: 0.74rem !important; }
-      [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn { width: 32px !important; height: 32px !important; min-width: 32px !important; }
+      [class*="AppHeaderContent"] { padding: 7px 10px !important; }
+      .mm-studio-action-group { gap: 5px; }
+      .mm-header-btn { padding: 6px 9px !important; font-size: 0.77rem !important; }
+      [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; }
       [class*="AppMainContainer"] { padding: 14px 10px 70px !important; }
       [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
       [class*="SidebarContainer"] { position: relative !important; top: auto !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
@@ -394,51 +383,60 @@
         siteLink.className = "mm-header-btn mm-header-btn-ghost";
         siteLink.textContent = "↗ वेबसाइट";
 
+        var draftsLink = document.createElement("a");
+        draftsLink.id = "mmDraftsNavBtn";
+        draftsLink.href = "#/workflow";
+        draftsLink.className = "mm-header-btn mm-header-btn-ghost";
+        draftsLink.textContent = "ड्राफ्ट्स";
+
         group.appendChild(analyticsLink);
         group.appendChild(siteLink);
+        group.appendChild(draftsLink);
         return group;
       }
 
+      function syncDraftsButton() {
+        var btn = document.getElementById("mmDraftsNavBtn");
+        if (!btn) return;
+        var isWorkflow = window.location.hash.indexOf("#/workflow") === 0;
+        if (isWorkflow) {
+          btn.href = "#/collections/articles";
+          btn.textContent = "← वापस";
+          btn.classList.add("mm-header-btn-active");
+        } else {
+          btn.href = "#/workflow";
+          btn.textContent = "ड्राफ्ट्स";
+          btn.classList.remove("mm-header-btn-active");
+        }
+      }
+
       function customizeStudioHeader() {
-        // 1. एनालिटिक्स व वेबसाइट बटन जोड़ें
         var headerActions = document.querySelector('[class*="AppHeaderActions"]');
         if (headerActions && !document.getElementById("mmStudioHeaderActions")) {
           headerActions.insertBefore(createHeaderActionsGroup(), headerActions.firstChild);
         }
 
-        // 2. Quick add बटन छुपाएँ
-        if (headerActions) {
-          var actionBtns = headerActions.querySelectorAll("button");
-          for (var i = 0; i < actionBtns.length; i++) {
-            var txt = (actionBtns[i].textContent || "").trim();
-            if (/quick\s*add/i.test(txt)) {
-              var wrapper = actionBtns[i].closest('[class*="Dropdown"]') || actionBtns[i];
-              wrapper.classList.add("mm-hidden-item");
-            }
-          }
-        }
+        syncDraftsButton();
 
-        // 3. Media टैब छुपाएँ और Contents -> मेन्यू, Workflow -> ड्राफ्ट्स करें
-        var navList = document.querySelector('[class*="AppHeaderNavList"]');
-        if (navList) {
-          var items = navList.querySelectorAll("li");
-          for (var k = 0; k < items.length; k++) {
-            var itemText = (items[k].textContent || "").trim();
-            if (/^media$/i.test(itemText)) {
-              items[k].classList.add("mm-hidden-item");
-            } else {
-              var walker = document.createTreeWalker(items[k], NodeFilter.SHOW_TEXT, null, false);
-              var tNode;
-              while ((tNode = walker.nextNode())) {
-                var v = (tNode.nodeValue || "").trim();
-                if (v === "Contents") tNode.nodeValue = "मेन्यू";
-                if (v === "Workflow") tNode.nodeValue = "ड्राफ्ट्स";
+        // Quick add बटन को पूरी तरह छुपाएँ
+        var headerRoot = document.querySelector('[class*="AppHeader-"]') || document.querySelector("header");
+        if (headerRoot) {
+          var clickables = headerRoot.querySelectorAll('button, [role="button"], a');
+          for (var i = 0; i < clickables.length; i++) {
+            var el = clickables[i];
+            if (el.closest("#mmStudioHeaderActions")) continue;
+            var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+            if (/quick\s*add/i.test(txt)) {
+              el.classList.add("mm-hidden-item");
+              var parent = el.parentElement;
+              if (parent && parent.children.length === 1 && !parent.contains(document.getElementById("mmStudioHeaderActions"))) {
+                parent.classList.add("mm-hidden-item");
               }
             }
           }
         }
 
-        // 4. यूज़र प्रोफ़ाइल लोगो और Unknown -> मानस मनुज
+        // यूज़र प्रोफ़ाइल लोगो और Unknown -> मानस मनुज
         var avatarBtn = document.querySelector('[class*="AvatarDropdownButton"]');
         if (!avatarBtn && headerActions) {
           var btns = headerActions.querySelectorAll("button");
@@ -469,6 +467,7 @@
 
       var observer = new MutationObserver(customizeStudioHeader);
       observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("hashchange", syncDraftsButton);
       window.addEventListener("load", customizeStudioHeader);
     })();
   </script>
