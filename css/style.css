@@ -639,10 +639,6 @@ footer {
   .about-layout {
     grid-template-columns: 1fr;
   }
-
-  .about-bio p {
-    text-align: left;
-  }
 }
 
 /* --- पुस्तक विवरण पेज (Book Detail Page) --- */
@@ -1186,7 +1182,8 @@ footer {
 }
 
 .article-book-cta-content p {
-  text-align: left;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .article-book-cta-actions {
@@ -1226,14 +1223,11 @@ html.translated-rtl .en-bracket-term {
     margin: 0 auto;
   }
 
-  .article-book-cta-content p {
-    text-align: center;
-  }
-
   .article-book-cta-actions {
     justify-content: center;
   }
 }
+
 /* =========================================
    भाग 2 सुधार: प्रभावी शीर्षक, दो-भाग श्लोक बॉक्स,
    और पठन समय (Read Time) पूरी तरह हटाना
@@ -1328,7 +1322,6 @@ html.translated-rtl .article-verse-box.has-roman .verse-roman {
 }
 
 @media (max-width: 680px) {
-
   html[data-site-lang="en"] .article-verse-box.has-roman,
   html.page-auto-translated .article-verse-box.has-roman,
   html.translated-ltr .article-verse-box.has-roman,
@@ -1336,7 +1329,7 @@ html.translated-rtl .article-verse-box.has-roman .verse-roman {
     grid-template-columns: 1fr;
     gap: 0.9rem;
   }
-  
+
   html[data-site-lang="en"] .article-verse-box.has-roman .verse-roman,
   html.page-auto-translated .article-verse-box.has-roman .verse-roman,
   html.translated-ltr .article-verse-box.has-roman .verse-roman,
@@ -1347,6 +1340,7 @@ html.translated-rtl .article-verse-box.has-roman .verse-roman {
     padding-top: 0.85rem;
   }
 }
+
 /* =========================================
    पारंपरिक ग्रंथ फ़ॉन्ट, विशेष हाईलाइट बॉक्स
    एवं सोशल शेयर बार (WhatsApp/FB/Insta/Threads/X)
@@ -1380,7 +1374,6 @@ html.translated-rtl .article-verse-box.has-roman .verse-roman {
 
 .article-highlight-content p {
   margin-bottom: 0.55rem;
-  text-align: left;
 }
 
 .article-highlight-content p:last-child {
@@ -1461,10 +1454,16 @@ html.translated-rtl .article-verse-box.has-roman .verse-roman {
 .article-share-toast.show {
   opacity: 1;
 }
+
 /* =========================================
-   लेख के पैराग्राफ़ का ऑटोमैटिक Justify अलाइनमेंट
+   पूरी वेबसाइट (होम पेज, पुस्तकें, लेख सूची एवं लेख)
+   का ऑटोमैटिक Justify अलाइनमेंट
    ========================================= */
 
+.card:not([style*="center"]) p:not([style*="center"]),
+.card:not([style*="center"]) li,
+.about-bio p,
+.about-bio li,
 .article-body p,
 .article-body li,
 .article-highlight-content p {
@@ -1472,13 +1471,26 @@ html.translated-rtl .article-verse-box.has-roman .verse-roman {
   text-justify: inter-word;
 }
 
-/* संपूर्ण कविता/छंद लेख और उप-शीर्षकों पर Justify लागू न हो */
-.article-body.article-poetry-body p,
-.article-body.article-poetry-body li {
+/* उप-शीर्षक, क्विक प्रोफ़ाइल, स्पेसिफिकेशन एवं मेटा पंक्ति Left रहें */
+.article-body h2,
+.article-body h3,
+.profile-list li,
+.spec-item p,
+.article-author-meta,
+.poetry-lang-note {
   text-align: left;
 }
 
-.article-body h2,
-.article-body h3 {
-  text-align: left;
+/* संपूर्ण कविता, श्लोक बॉक्स, कोट बॉक्स, कैप्शन, शेयर बार एवं फ़ुटर Center रहें */
+.article-body.article-poetry-body p,
+.article-body.article-poetry-body li,
+.article-verse-box,
+.article-verse-box p,
+.quote-box,
+.quote-box p,
+.article-visual-caption,
+.article-share-bar,
+.article-share-bar p,
+footer p {
+  text-align: center;
 }
