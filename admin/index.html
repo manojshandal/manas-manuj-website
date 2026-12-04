@@ -2478,5 +2478,186 @@
       });
     }
   </script>
+
+  <script>
+    /* --- अपलोड से पहले फ़ोटो ऑटो-कंप्रेसर (max 1400px, ~150-300 KB) --- */
+    (function () {
+      if (window.__mmAutoCompressLoaded) return;
+      window.__mmAutoCompressLoaded = true;
+
+      var MAX_DIM = 1400;
+      var MIN_SIZE_BYTES = 200 * 1024;
+      var TARGET_MAX_BYTES = 350 * 1024;
+
+      function formatBytes(bytes) {
+        if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+        return Math.max(1, Math.round(bytes / 1024)) + " KB";
+      }
+
+      function showCompressToast(msg, autoHideMs) {
+        var el = document.getElementById("mmCompressToast");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "mmCompressToast";
+          el.style.cssText =
+            "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:1000005;" +
+            "background:#430C10;color:#F6E6BC;border:1.5px solid #C9A24B;padding:9px 16px;" +
+            "border-radius:999px;font-size:0.84rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.3);" +
+            "white-space:nowrap;pointer-events:none;transition:opacity 0.2s ease;";
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.style.opacity = "1";
+        if (el._hideTimer) clearTimeout(el._hideTimer);
+        if (autoHideMs) {
+          el._hideTimer = setTimeout(function () {
+            el.style.opacity = "0";
+          }, autoHideMs);
+        }
+      }
+
+      function isCompressibleImage(file) {
+        if (!file || !file.type) return false;
+        var t = file.type.toLowerCase();
+        return (
+          (t === "image/jpeg" || t === "image/jpg" || t === "image/png" || t === "image/webp") &&
+          file.size > MIN_SIZE_BYTES
+        );
+      }
+
+      function hasTransparentPixels(ctx, w, h) {
+        try {
+          var data = ctx.getImageData(0, 0, w, h).data;
+          for (var i = 3; i < data.length; i += 64) {
+            if (data[i] < 250) return true;
+          }
+        } catch (e) {
+          return true;
+        }
+        return false;
+      }
+
+      function canvasToBlob(canvas, mime, quality) {
+        return new Promise(function (resolve) {
+          if (canvas.toBlob) {
+            canvas.toBlob(function (b) { resolve(b); }, mime, quality);
+          } else {
+            resolve(null);
+          }
+        });
+      }
+
+      function compressOneFile(file) {
+        return new Promise(function (resolve) {
+          if (!isCompressibleImage(file)) {
+            resolve(file);
+            return;
+          }
+          var objUrl = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = async function () {
+            URL.revokeObjectURL(objUrl);
+            try {
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              if (!w || !h) { resolve(file); return; }
+
+              if (w > MAX_DIM || h > MAX_DIM) {
+                var scale = Math.min(MAX_DIM / w, MAX_DIM / h);
+                w = Math.round(w * scale);
+                h = Math.round(h * scale);
+              }
+
+              var canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+
+              var outMime = file.type.toLowerCase();
+              var outName = file.name;
+
+              if (outMime === "image/png") {
+                if (!hasTransparentPixels(ctx, w, h)) {
+                  ctx.globalCompositeOperation = "destination-over";
+                  ctx.fillStyle = "#FFFFFF";
+                  ctx.fillRect(0, 0, w, h);
+                  ctx.globalCompositeOperation = "source-over";
+                  outMime = "image/jpeg";
+                  outName = outName.replace(/\.png$/i, ".jpg");
+                }
+              } else if (outMime === "image/jpg") {
+                outMime = "image/jpeg";
+              }
+
+              var blob = await canvasToBlob(canvas, outMime, 0.82);
+              if (blob && blob.size > TARGET_MAX_BYTES && (outMime === "image/jpeg" || outMime === "image/webp")) {
+                var smaller = await canvasToBlob(canvas, outMime, 0.72);
+                if (smaller && smaller.size < blob.size) blob = smaller;
+              }
+
+              if (blob && blob.size < file.size) {
+                resolve(new File([blob], outName, { type: outMime, lastModified: Date.now() }));
+              } else {
+                resolve(file);
+              }
+            } catch (err) {
+              resolve(file);
+            }
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(objUrl);
+            resolve(file);
+          };
+          img.src = objUrl;
+        });
+      }
+
+      window.addEventListener("change", function (e) {
+        var input = e.target;
+        if (!input || input.tagName !== "INPUT" || input.type !== "file") return;
+        if (input._mmBypassCompress) {
+          input._mmBypassCompress = false;
+          return;
+        }
+        if (!input.files || !input.files.length) return;
+
+        var origFiles = Array.prototype.slice.call(input.files);
+        var needsWork = origFiles.some(isCompressibleImage);
+        if (!needsWork) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        showCompressToast("⏳ फ़ोटो स्वतः कंप्रेस हो रही है...", 0);
+
+        Promise.all(origFiles.map(compressOneFile)).then(function (processed) {
+          try {
+            var origTotal = 0;
+            var newTotal = 0;
+            var dt = new DataTransfer();
+            for (var i = 0; i < origFiles.length; i++) {
+              origTotal += origFiles[i].size;
+              newTotal += processed[i].size;
+              dt.items.add(processed[i]);
+            }
+            input.files = dt.files;
+            if (input._valueTracker) input._valueTracker.setValue("");
+
+            if (newTotal < origTotal) {
+              showCompressToast("✅ फ़ोटो कंप्रेस हुई: " + formatBytes(origTotal) + " → " + formatBytes(newTotal), 3800);
+            } else {
+              showCompressToast("✅ फ़ोटो अपलोड के लिए तैयार है", 2200);
+            }
+          } catch (err) {
+            showCompressToast("⚠️ मूल फ़ोटो अपलोड हो रही है", 2500);
+          }
+
+          input._mmBypassCompress = true;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      }, true);
+    })();
+  </script>
 </body>
 </html>
