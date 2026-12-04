@@ -1461,4 +1461,24 @@ html.translated-rtl .article-verse-box.has-roman .verse-roman {
 .article-share-toast.show {
   opacity: 1;
 }
- 
+/* =========================================
+   लेख के पैराग्राफ़ का ऑटोमैटिक Justify अलाइनमेंट
+   ========================================= */
+
+.article-body p,
+.article-body li,
+.article-highlight-content p {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+/* संपूर्ण कविता/छंद लेख और उप-शीर्षकों पर Justify लागू न हो */
+.article-body.article-poetry-body p,
+.article-body.article-poetry-body li {
+  text-align: left;
+}
+
+.article-body h2,
+.article-body h3 {
+  text-align: left;
+}
