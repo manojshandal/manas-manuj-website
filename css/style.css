@@ -1626,3 +1626,91 @@ footer p {
     padding: 0.58rem 1rem !important;
   }
 }
+/* =========================================
+   डेस्कटॉप एवं टैबलेट हेडर लेआउट सुधार
+   (शब्दों के टूटने और टकराने से सुरक्षा)
+   ========================================= */
+@media (min-width: 821px) {
+  .nav-container {
+    gap: 1rem;
+  }
+
+  .nav-container > :first-child {
+    flex-shrink: 0;
+  }
+
+  .brand-name-row {
+    flex-wrap: nowrap;
+  }
+
+  .nav-container .lang-switch {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .nav-container nav a {
+    white-space: nowrap;
+  }
+}
+
+/* टैबलेट एवं Chrome Desktop View (821px – 1180px): 2-पंक्ति संतुलित हेडर */
+@media (min-width: 821px) and (max-width: 1180px) {
+  .nav-container {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    row-gap: 0.55rem;
+    padding: 0.7rem 1.25rem;
+  }
+
+  .nav-container > :first-child {
+    order: 1;
+  }
+
+  .nav-container .lang-switch {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .nav-container nav {
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    border-top: 1px solid rgba(200, 155, 60, 0.28);
+    padding-top: 0.55rem;
+  }
+
+  .nav-container nav ul {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 1.1rem;
+    width: 100%;
+  }
+
+  .nav-container nav a {
+    font-size: 0.92rem;
+  }
+}
+
+/* बड़े लैपटॉप/डेस्कटॉप (1181px से ऊपर): एकल पंक्ति में पर्याप्त जगह */
+@media (min-width: 1181px) {
+  .nav-container {
+    max-width: 1240px;
+    flex-wrap: nowrap;
+  }
+
+  .nav-container .brand-title {
+    font-size: 1.45rem;
+  }
+
+  .nav-container nav ul {
+    gap: 0.95rem;
+    flex-wrap: nowrap;
+  }
+
+  .nav-container nav a {
+    font-size: 0.92rem;
+  }
+}
