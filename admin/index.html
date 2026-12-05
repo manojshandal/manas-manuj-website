@@ -251,7 +251,52 @@
       box-shadow: 0 3px 10px rgba(200, 90, 23, 0.24) !important;
     }
 
-    [class*="ListCard-"] { margin-bottom: 10px !important; }
+    /* लिस्ट व्यू में CSS order से 'सबसे नया पहले' सुरक्षित क्रम */
+    .mm-sortable-list {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    [class*="ListCard-"] {
+      margin-bottom: 10px !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* 'नया पहले / पुराना पहले' टॉगल बटन */
+    .mm-sort-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      margin-right: 10px;
+      border-radius: 999px;
+      background: #FFF8EA;
+      color: var(--mm-maroon);
+      border: 1.5px solid var(--mm-gold);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--mm-shadow-sm);
+      transition: all 0.16s ease;
+    }
+
+    .mm-sort-toggle-btn:hover {
+      background: #FCEFD2;
+    }
+
+    .mm-sort-toggle-btn.mm-sort-newest {
+      background: var(--mm-maroon);
+      color: var(--mm-gold-soft);
+      border-color: var(--mm-gold);
+    }
+
+    .mm-sort-fallback-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 0 10px;
+    }
 
     [class*="ListCardLink"] {
       padding: 15px 18px !important;
@@ -841,12 +886,6 @@
       box-shadow: none !important;
     }
 
-    /* पिछले भाग के ड्रॉपडाउन में सबसे नया लेख सबसे ऊपर दिखे */
-    .mm-reverse-dropdown [class*="-MenuList"] {
-      display: flex !important;
-      flex-direction: column-reverse !important;
-    }
-
     /* --- मार्कडाउन टूलबार (हमेशा लेखन बॉक्स के ठीक ऊपर स्थिर) --- */
     [class*="EditorControlBar"] {
       position: relative !important;
@@ -1073,7 +1112,10 @@
       var isSyncingTools = false;
       var isSavingAction = false;
       var mmDraftsMode = false;
+      var mmSortMode = "newest"; /* "newest" या "oldest" */
       var previewTrRunId = 0;
+      var mmSiteOrderMap = {};
+      var mmSiteOrderLoaded = false;
 
       var PREV_CAT_EN = {
         "सनातन दर्शन": "Sanatan Philosophy",
@@ -1085,6 +1127,8 @@
 
       try {
         mmDraftsMode = sessionStorage.getItem("mmDraftsMode") === "1";
+        var savedSort = sessionStorage.getItem("mmArticlesSortMode");
+        if (savedSort === "oldest" || savedSort === "newest") mmSortMode = savedSort;
       } catch (e) {}
 
       function setDraftsMode(on) {
@@ -1092,6 +1136,136 @@
         try {
           sessionStorage.setItem("mmDraftsMode", mmDraftsMode ? "1" : "0");
         } catch (e) {}
+      }
+
+      function setSortMode(mode) {
+        mmSortMode = mode === "oldest" ? "oldest" : "newest";
+        try {
+          sessionStorage.setItem("mmArticlesSortMode", mmSortMode);
+        } catch (e) {}
+      }
+
+      function normalizeKey(str) {
+        return String(str || "")
+          .replace(/\s*\[\[draft:[^\]]*\]\]/g, "")
+          .replace(/📝\s*ड्राफ्ट/g, "")
+          .replace(/\s*[•·]\s*(सनातन दर्शन|भारतीय ज्ञान परंपरा|साहित्यिक चिंतन|समकालीन चिंतन|विविध).*$/u, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .toLowerCase();
+      }
+
+      /* लोकल पब्लिश/सेव टाइमस्टैम्प (ब्राउज़र में तुरंत नया लेख टॉप पर रखने हेतु) */
+      function getLocalTimestamps() {
+        try {
+          return JSON.parse(localStorage.getItem("mmArticleTs_v1") || "{}") || {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function recordLocalArticleTimestamp() {
+        try {
+          var map = getLocalTimestamps();
+          var now = Date.now();
+          var titleBox = findFieldContainer("title");
+          var slugBox = findFieldContainer("slug");
+          var tVal = titleBox && titleBox.querySelector("input") ? titleBox.querySelector("input").value.trim() : "";
+          var sVal = slugBox && slugBox.querySelector("input") ? slugBox.querySelector("input").value.trim().toLowerCase() : "";
+          if (tVal) map["t:" + normalizeKey(tVal)] = now;
+          if (sVal) map["s:" + sVal] = now;
+          localStorage.setItem("mmArticleTs_v1", JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      /* प्रकाशित लेखों का सटीक नवीनतम क्रम साइट के JSON डेटा से पढ़ना */
+      function loadPublishedArticlesOrder() {
+        if (mmSiteOrderLoaded) return;
+        mmSiteOrderLoaded = true;
+        var urls = ["/data/articles.json", "/articles.json", "/articles/articles.json"];
+        (async function () {
+          for (var u = 0; u < urls.length; u++) {
+            try {
+              var res = await fetch(urls[u] + "?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+              if (!res.ok) continue;
+              var data = await res.json();
+              var list = Array.isArray(data) ? data : (data && Array.isArray(data.articles) ? data.articles : null);
+              if (!list || !list.length) continue;
+
+              for (var i = 0; i < list.length; i++) {
+                var item = list[i];
+                if (!item || typeof item !== "object") continue;
+                var parsedTime = 0;
+                if (item.date) {
+                  var dt = Date.parse(item.date);
+                  if (!isNaN(dt)) parsedTime = dt;
+                }
+                var info = { time: parsedTime, rank: list.length - i };
+                if (item.slug) {
+                  mmSiteOrderMap["s:" + String(item.slug).toLowerCase().replace(/\.html$/i, "")] = info;
+                }
+                if (item.title) {
+                  mmSiteOrderMap["t:" + normalizeKey(item.title)] = info;
+                }
+              }
+              scheduleCustomize();
+              return;
+            } catch (e) {}
+          }
+        })();
+      }
+
+      function extractDateMsFromString(str) {
+        var m = String(str || "").match(/(\d{4})-(\d{2})-(\d{2})(?:[-_T](\d{2})[-_:]?(\d{2}))?/);
+        if (!m) return 0;
+        var y = parseInt(m[1], 10);
+        var mo = parseInt(m[2], 10) - 1;
+        var d = parseInt(m[3], 10);
+        var h = m[4] ? parseInt(m[4], 10) : 0;
+        var mi = m[5] ? parseInt(m[5], 10) : 0;
+        return Date.UTC(y, mo, d, h, mi);
+      }
+
+      function computeItemNewestScore(entrySlug, titleText, origIdx) {
+        var localMap = getLocalTimestamps();
+        var normTitle = normalizeKey(titleText);
+        var cleanSlug = String(entrySlug || "").toLowerCase().replace(/^\d{4}-\d{2}-\d{2}-/, "");
+
+        /* 1. इसी डिवाइस से हाल ही में सेव/पब्लिश किया समय */
+        var localTs =
+          localMap["s:" + String(entrySlug || "").toLowerCase()] ||
+          localMap["s:" + cleanSlug] ||
+          localMap["t:" + normTitle] ||
+          0;
+        if (localTs > 0) {
+          return { tier: 3, primary: localTs, secondary: origIdx };
+        }
+
+        /* 2. वेबसाइट के JSON डेटा से सटीक तारीख़ व क्रम */
+        var siteHit =
+          mmSiteOrderMap["s:" + String(entrySlug || "").toLowerCase()] ||
+          mmSiteOrderMap["s:" + cleanSlug] ||
+          mmSiteOrderMap["t:" + normTitle] ||
+          null;
+        if (siteHit) {
+          return { tier: 2, primary: siteHit.time || siteHit.rank, secondary: siteHit.rank };
+        }
+
+        /* 3. फ़ाइल नाम / URL में मौजूद तारीख़ (YYYY-MM-DD) */
+        var slugDate = extractDateMsFromString(entrySlug);
+        if (slugDate > 0) {
+          return { tier: 1, primary: slugDate, secondary: origIdx };
+        }
+
+        /* 4. डिफ़ॉल्ट क्रम (Decap CMS पुराने-से-नए क्रम में देता है, इसलिए उच्च इंडेक्स = नया) */
+        return { tier: 0, primary: origIdx, secondary: origIdx };
+      }
+
+      function compareNewestFirst(a, b) {
+        if (b.score.tier !== a.score.tier) return b.score.tier - a.score.tier;
+        if (b.score.primary !== a.score.primary) return b.score.primary - a.score.primary;
+        if (b.score.secondary !== a.score.secondary) return b.score.secondary - a.score.secondary;
+        return b.origIdx - a.origIdx;
       }
 
       function isArticlesListPage() {
@@ -1168,6 +1342,172 @@
         }
       }
 
+      function ensureSortToggleButton(cards) {
+        var existingBtn = document.getElementById("mmArticlesSortBtn");
+        if (!isArticlesListPage() || !cards.length) {
+          if (existingBtn) {
+            var fb = existingBtn.closest(".mm-sort-fallback-bar");
+            if (fb) fb.remove();
+            else existingBtn.remove();
+          }
+          return;
+        }
+
+        if (!existingBtn) {
+          existingBtn = document.createElement("button");
+          existingBtn.type = "button";
+          existingBtn.id = "mmArticlesSortBtn";
+          existingBtn.className = "mm-sort-toggle-btn";
+          existingBtn.addEventListener("click", function () {
+            setSortMode(mmSortMode === "newest" ? "oldest" : "newest");
+            scheduleCustomize();
+          });
+
+          /* 'Sort by' कंट्रोल बार के ठीक पास बटन लगाएँ */
+          var sortTrigger = null;
+          var mainCol = document.querySelector('[class*="CollectionMain"]') || document;
+          var candidates = mainCol.querySelectorAll('button, [role="button"], span');
+          for (var c = 0; c < candidates.length; c++) {
+            var t = (candidates[c].textContent || "").replace(/\s+/g, " ").trim();
+            if (/^sort\s*by$/i.test(t)) {
+              sortTrigger = candidates[c];
+              break;
+            }
+          }
+
+          var controlsBar = sortTrigger ? (sortTrigger.closest('[class*="ViewControls"]') || sortTrigger.parentElement) : null;
+          if (controlsBar && controlsBar.parentElement) {
+            controlsBar.insertBefore(existingBtn, controlsBar.firstChild);
+          } else {
+            var listParent = cards[0].parentElement;
+            if (listParent && listParent.parentElement) {
+              var bar = document.createElement("div");
+              bar.className = "mm-sort-fallback-bar";
+              bar.appendChild(existingBtn);
+              listParent.parentElement.insertBefore(bar, listParent);
+            }
+          }
+        }
+
+        var isNewest = mmSortMode === "newest";
+        var btnText = isNewest ? "↓ नया पहले" : "↑ पुराना पहले";
+        if (existingBtn.textContent !== btnText) existingBtn.textContent = btnText;
+        existingBtn.classList.toggle("mm-sort-newest", isNewest);
+      }
+
+      /* साहित्यिक लेख सूची को 'सबसे नया पहले' क्रम में सजाएँ */
+      function applyArticlesListSort(cards) {
+        if (!cards || !cards.length) return;
+        ensureSortToggleButton(cards);
+
+        var parent = cards[0].parentElement;
+        if (parent) {
+          var disp = window.getComputedStyle(parent).display;
+          if (disp !== "grid" && disp !== "inline-grid" && !parent.classList.contains("mm-sortable-list")) {
+            parent.classList.add("mm-sortable-list");
+          }
+        }
+
+        var items = [];
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          if (card.dataset.mmOrigIdx === undefined) {
+            card.dataset.mmOrigIdx = String(i);
+          }
+          var origIdx = parseInt(card.dataset.mmOrigIdx, 10) || i;
+          var linkEl = card.querySelector('a[href*="/entries/"]') || card.querySelector("a");
+          var href = linkEl ? (linkEl.getAttribute("href") || "") : "";
+          var slugMatch = href.match(/\/entries\/([^/?#]+)/);
+          var entrySlug = slugMatch ? decodeURIComponent(slugMatch[1]) : "";
+          var titleText = card.textContent || "";
+
+          items.push({
+            el: card,
+            origIdx: origIdx,
+            score: computeItemNewestScore(entrySlug, titleText, origIdx)
+          });
+        }
+
+        items.sort(compareNewestFirst);
+        if (mmSortMode === "oldest") items.reverse();
+
+        for (var k = 0; k < items.length; k++) {
+          var ord = String(k + 1);
+          if (items[k].el.style.order !== ord) {
+            items[k].el.style.order = ord;
+          }
+        }
+      }
+
+      /* 'पिछला भाग चुनें' ड्रॉपडाउन में सबसे नया लेख सबसे ऊपर दिखाएँ */
+      function sortPrevArticleDropdown() {
+        var prevBox = findFieldContainer("prev_article");
+        if (!prevBox) {
+          var labels = document.querySelectorAll('[class*="FieldLabel"], label');
+          for (var l = 0; l < labels.length; l++) {
+            if ((labels[l].textContent || "").indexOf("पिछला भाग") !== -1) {
+              prevBox = labels[l].closest('[class*="ControlContainer"]') || labels[l].parentElement;
+              break;
+            }
+          }
+        }
+        if (!prevBox) return;
+
+        var options = [];
+        var comboInput = prevBox.querySelector('input[id^="react-select-"], input[role="combobox"]');
+        if (comboInput && comboInput.id) {
+          var m = comboInput.id.match(/^(react-select-\d+)-input$/);
+          if (m) {
+            options = Array.prototype.slice.call(document.querySelectorAll('[id^="' + m[1] + '-option-"]'));
+          }
+        }
+        if (!options.length) {
+          options = Array.prototype.slice.call(prevBox.querySelectorAll('[id*="-option-"], [role="option"]'));
+        }
+        if (options.length < 2) return;
+
+        var menuList = options[0].parentElement;
+        if (!menuList) return;
+
+        var firstPos = window.getComputedStyle(options[0]).position;
+        if (firstPos === "absolute") return;
+
+        if (menuList.style.display !== "flex") {
+          menuList.style.setProperty("display", "flex", "important");
+          menuList.style.setProperty("flex-direction", "column", "important");
+        }
+
+        var scored = [];
+        for (var i = 0; i < options.length; i++) {
+          var opt = options[i];
+          var optText = (opt.textContent || "").trim();
+          var idMatch = (opt.id || "").match(/-option-(\d+)$/);
+          var origIdx = idMatch ? parseInt(idMatch[1], 10) : i;
+          scored.push({
+            el: opt,
+            origIdx: origIdx,
+            score: computeItemNewestScore("", optText, origIdx)
+          });
+        }
+
+        scored.sort(compareNewestFirst);
+
+        for (var k = 0; k < scored.length; k++) {
+          var ord = String(k + 1);
+          if (scored[k].el.style.order !== ord) {
+            scored[k].el.style.setProperty("order", ord, "important");
+          }
+          if (scored[k].el.style.flexShrink !== "0") {
+            scored[k].el.style.setProperty("flex-shrink", "0", "important");
+          }
+        }
+
+        if (!menuList.dataset.mmScrolledTop) {
+          menuList.dataset.mmScrolledTop = "1";
+          menuList.scrollTop = 0;
+        }
+      }
+
       function applyArticlesListFilter() {
         var existingBanner = document.getElementById("mmDraftsBanner");
         var existingEmpty = document.getElementById("mmEmptyFilterNotice");
@@ -1175,6 +1515,7 @@
         if (!isArticlesListPage()) {
           if (existingBanner) existingBanner.remove();
           if (existingEmpty) existingEmpty.remove();
+          ensureSortToggleButton([]);
           syncDraftsHeaderButton(null);
           return;
         }
@@ -1217,6 +1558,7 @@
           }
         }
 
+        applyArticlesListSort(cards);
         syncDraftsHeaderButton(draftCount);
 
         var colMain = document.querySelector('[class*="CollectionMain"]') || document.querySelector('[class*="CollectionTopContainer"]');
@@ -1426,6 +1768,7 @@
 
             if (publishNowEl) {
               clearInterval(poll);
+              recordLocalArticleTimestamp();
               publishNowEl.click();
               setTimeout(function () {
                 finishUi(targetDraft ? "✅ ड्राफ्ट में सेव हो गया!" : "✅ पब्लिश / अपडेट हो गया!");
@@ -1900,10 +2243,6 @@
         var seriesPartBox = findFieldContainer("series_part");
         var prevArticleBox = findFieldContainer("prev_article");
 
-        if (prevArticleBox && !prevArticleBox.classList.contains("mm-reverse-dropdown")) {
-          prevArticleBox.classList.add("mm-reverse-dropdown");
-        }
-
         if (!isSeriesBox) return;
 
         var seriesOn = null;
@@ -2299,6 +2638,8 @@
         scheduled = false;
         if (isSyncingTools) return;
 
+        loadPublishedArticlesOrder();
+
         var headerActions = document.querySelector('[class*="AppHeaderActions"]');
         if (headerActions && !document.getElementById("mmStudioHeaderActions")) {
           headerActions.insertBefore(createHeaderActionsGroup(), headerActions.firstChild);
@@ -2307,6 +2648,7 @@
         applyArticlesListFilter();
         setupArticleDirectButtons();
         syncSeriesFields();
+        sortPrevArticleDropdown();
         syncActiveToolbarButtons();
 
         var headerRoot = document.querySelector('[class*="AppHeader-"]') || document.querySelector("header");
@@ -2367,6 +2709,7 @@
 
       var observer = new MutationObserver(function () {
         positionFloatingToolbarMenus();
+        sortPrevArticleDropdown();
         scheduleCustomize();
       });
       observer.observe(document.body, { childList: true, subtree: true });
@@ -2375,7 +2718,10 @@
         if (e.target && e.target.closest && e.target.closest('[class*="SidebarNavLink"]')) {
           setDraftsMode(false);
         }
-        setTimeout(positionFloatingToolbarMenus, 15);
+        setTimeout(function () {
+          positionFloatingToolbarMenus();
+          sortPrevArticleDropdown();
+        }, 15);
         scheduleCustomize();
         scheduleToolSync();
       }, true);
