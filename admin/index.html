@@ -83,7 +83,7 @@
       display: none !important;
     }
 
-    /* आंतरिक फ़्लैग और मूल Publish बटन DOM में क्लिकेबल रहें, स्क्रीन पर न दिखें */
+    /* आंतरिक फ़्लैग और मूल Publish बटन DOM में सक्रिय रहें, स्क्रीन पर न दिखें */
     .mm-sr-only-field,
     .mm-native-publish-wrap {
       position: fixed !important;
@@ -93,6 +93,7 @@
       height: 1px !important;
       overflow: hidden !important;
       opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     [class*="AppHeaderActions"] {
@@ -373,6 +374,81 @@
       margin-top: 10px;
     }
 
+    /* --- ऑफलाइन ऑटो-बैकअप स्टेटस एवं रीस्टोर पट्टी (कॉम्पैक्ट व सुरक्षित) --- */
+    .mm-autosave-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: #F4F9F4;
+      border: 1px solid #C6DFC8;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1B5E20;
+    }
+
+    .mm-autosave-strip.mm-is-offline {
+      background: #FFF3E0;
+      border-color: #E6A23C;
+      color: #8A3A00;
+    }
+
+    .mm-autosave-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mm-mini-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--mm-gold);
+      background: #FFFFFF;
+      color: var(--mm-maroon);
+    }
+
+    .mm-mini-btn-primary {
+      background: var(--mm-maroon);
+      color: #FFFFFF;
+      border-color: var(--mm-maroon);
+    }
+
+    .mm-restore-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FFF8E6, #FFFFFF);
+      border: 1.5px solid var(--mm-saffron);
+      border-left: 5px solid var(--mm-maroon);
+      box-shadow: var(--mm-shadow-sm);
+    }
+
+    .mm-restore-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--mm-maroon);
+    }
+
+    .mm-restore-sub {
+      font-size: 0.78rem;
+      color: var(--mm-muted);
+      margin-top: 2px;
+    }
+
     /* --- एडिटर, ऊपरी 'प्रीव्यू', 'ड्राफ्ट सेव' व 'पब्लिश' बटन (बिल्कुल पुराना लेआउट) --- */
     [class*="EditorContainer"],
     [class*="Editor-"] {
@@ -501,7 +577,7 @@
       color: #166534;
       background: #EAF7EE;
       border: 1px solid #B7DFC2;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       display: none;
     }
@@ -1130,6 +1206,13 @@
       var mmSiteOrderMap = {};
       var mmSiteOrderLoaded = false;
 
+      /* --- ऑफलाइन ऑटो-बैकअप कॉन्फ़िग (हर 30 सेकंड + बिना इंटरनेट भी सुरक्षित) --- */
+      var BACKUP_KEY = "mmOfflineArticleBackup_v1";
+      var mmSessionId = "mm_sess_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      var mmLastSavedHash = "";
+      var mmLastSavedTimeStr = "";
+      var mmRestoreDismissed = false;
+
       /* --- Android Chrome + SlateJS टेक्स्ट सिलेक्शन फ्लक्चुएशन सुरक्षा --- */
       var mmLastEditTs = 0;
       var mmGuardNativeSel = false;
@@ -1296,16 +1379,496 @@
 
       function setDraftsMode(on) {
         mmDraftsMode = Boolean(on);
-        try {
-          sessionStorage.setItem("mmDraftsMode", mmDraftsMode ? "1" : "0");
-        } catch (e) {}
+        try { sessionStorage.setItem("mmDraftsMode", mmDraftsMode ? "1" : "0"); } catch (e) {}
       }
 
       function setSortMode(mode) {
         mmSortMode = mode === "oldest" ? "oldest" : "newest";
+        try { sessionStorage.setItem("mmArticlesSortMode", mmSortMode); } catch (e) {}
+      }
+
+      function formatClockNow() {
+        var d = new Date();
+        var hh = String(d.getHours()).padStart(2, "0");
+        var mm = String(d.getMinutes()).padStart(2, "0");
+        return hh + ":" + mm;
+      }
+
+      function copyToClipboardSafe(text, cb) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { if (cb) cb(true); }).catch(function () {
+            fallbackCopyText(text, cb);
+          });
+        } else {
+          fallbackCopyText(text, cb);
+        }
+      }
+
+      function fallbackCopyText(text, cb) {
         try {
-          sessionStorage.setItem("mmArticlesSortMode", mmSortMode);
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (cb) cb(true);
+        } catch (e) {
+          if (cb) cb(false);
+        }
+      }
+
+      /* असली इंटरनेट व GitHub कनेक्शन की जाँच (Service Worker कैश से बचाकर) */
+      function checkRealInternet() {
+        if (navigator.onLine === false) return Promise.resolve(false);
+        return new Promise(function (resolve) {
+          var settled = false;
+          var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+          var timer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            try { if (ctrl) ctrl.abort(); } catch (e) {}
+            resolve(false);
+          }, 3800);
+
+          fetch("https://api.github.com/zen?ping=" + Date.now(), {
+            method: "GET",
+            mode: "no-cors",
+            cache: "no-store",
+            signal: ctrl ? ctrl.signal : undefined
+          }).then(function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(true);
+          }).catch(function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(false);
+          });
+        });
+      }
+
+      /* एडिटर से पूरा लेख (श्लोक व हाईलाइट सहित) साफ़ Markdown में निकालना */
+      function serializeInlineToMd(node) {
+        if (!node) return "";
+        if (node.nodeType === 3) return node.nodeValue || "";
+        if (node.nodeType !== 1) return "";
+        var tag = node.tagName.toLowerCase();
+        var inner = "";
+        for (var i = 0; i < node.childNodes.length; i++) {
+          inner += serializeInlineToMd(node.childNodes[i]);
+        }
+        if (tag === "br") return "\n";
+        if (tag === "strong" || tag === "b") return inner.trim() ? "**" + inner + "**" : inner;
+        if (tag === "em" || tag === "i") return inner.trim() ? "*" + inner + "*" : inner;
+        if (tag === "a") {
+          var href = node.getAttribute("href") || "";
+          return href ? "[" + inner + "](" + href + ")" : inner;
+        }
+        return inner;
+      }
+
+      function extractEditorBodyMarkdown(bodyBox) {
+        if (!bodyBox) return "";
+        var cmEl = bodyBox.querySelector(".CodeMirror");
+        if (cmEl && cmEl.CodeMirror) {
+          return String(cmEl.CodeMirror.getValue() || "").trim();
+        }
+        var slate = bodyBox.querySelector('[data-slate-editor="true"]');
+        if (!slate) return "";
+
+        var blocks = [];
+        var children = slate.children;
+        for (var i = 0; i < children.length; i++) {
+          var child = children[i];
+          var txt = (child.textContent || "").trim();
+          if (!txt && !child.querySelector("img, textarea")) continue;
+
+          if (txt.indexOf("श्लोक / छंद / संदर्भ") !== -1) {
+            var vTa = child.querySelector("textarea, input[type='text']");
+            if (vTa && vTa.value && vTa.value.trim()) {
+              blocks.push(":::verse\n" + vTa.value.trim() + "\n:::");
+            }
+            continue;
+          }
+
+          if (txt.indexOf("विशेष हाईलाइट / मुख्य बिंदु") !== -1) {
+            var hIn = child.querySelector("input[type='text']");
+            var hTa = child.querySelector("textarea");
+            var hTitle = hIn && hIn.value ? hIn.value.trim() : "";
+            var hBody = hTa && hTa.value ? hTa.value.trim() : "";
+            if (hTitle || hBody) {
+              blocks.push(":::highlight" + (hTitle ? " " + hTitle : "") + "\n" + hBody + "\n:::");
+            }
+            continue;
+          }
+
+          var img = child.querySelector("img");
+          if (img && img.getAttribute("src")) {
+            var src = img.getAttribute("src");
+            var altIn = child.querySelector('input[id*="alt"], input[type="text"]');
+            var altTxt = altIn && altIn.value ? altIn.value.trim() : (img.alt || "");
+            if (src.indexOf("blob:") !== 0) {
+              blocks.push("![" + altTxt + "](" + src + ")");
+            }
+            continue;
+          }
+
+          var tag = child.tagName.toLowerCase();
+          if (tag === "h1" || tag === "h2") {
+            blocks.push("## " + serializeInlineToMd(child).trim());
+          } else if (tag === "h3") {
+            blocks.push("### " + serializeInlineToMd(child).trim());
+          } else if (tag === "ul") {
+            var ulLines = [];
+            var lis = child.querySelectorAll("li");
+            for (var u = 0; u < lis.length; u++) ulLines.push("- " + serializeInlineToMd(lis[u]).trim());
+            if (ulLines.length) blocks.push(ulLines.join("\n"));
+          } else if (tag === "ol") {
+            var olLines = [];
+            var olis = child.querySelectorAll("li");
+            for (var o = 0; o < olis.length; o++) olLines.push((o + 1) + ". " + serializeInlineToMd(olis[o]).trim());
+            if (olLines.length) blocks.push(olLines.join("\n"));
+          } else if (tag === "blockquote") {
+            blocks.push("> " + serializeInlineToMd(child).trim().replace(/\n/g, "\n> "));
+          } else {
+            var pTxt = serializeInlineToMd(child).trim();
+            if (pTxt) blocks.push(pTxt);
+          }
+        }
+        return blocks.join("\n\n").trim();
+      }
+
+      function readStoredBackup() {
+        try {
+          var raw = localStorage.getItem(BACKUP_KEY);
+          if (!raw) return null;
+          var obj = JSON.parse(raw);
+          return obj && typeof obj === "object" ? obj : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function clearStoredBackup() {
+        try { localStorage.removeItem(BACKUP_KEY); } catch (e) {}
+        mmLastSavedHash = "";
+        mmLastSavedTimeStr = "";
+        var rb = document.getElementById("mmRestoreBanner");
+        if (rb) rb.remove();
+        var lb = document.getElementById("mmListBackupBanner");
+        if (lb) lb.remove();
+      }
+
+      function markStoredBackupSynced() {
+        try {
+          var b = readStoredBackup();
+          if (b) {
+            b.synced = true;
+            localStorage.setItem(BACKUP_KEY, JSON.stringify(b));
+          }
         } catch (e) {}
+        var rb = document.getElementById("mmRestoreBanner");
+        if (rb) rb.remove();
+      }
+
+      function readCurrentEditorFields() {
+        var titleBox = findFieldContainer("title");
+        var slugBox = findFieldContainer("slug");
+        var excerptBox = findFieldContainer("excerpt");
+        var bodyBox = findFieldContainer("body");
+        if (!titleBox || !bodyBox) return null;
+
+        var title = titleBox.querySelector("input") ? titleBox.querySelector("input").value.trim() : "";
+        var slug = slugBox && slugBox.querySelector("input") ? slugBox.querySelector("input").value.trim() : "";
+        var excerptEl = excerptBox ? excerptBox.querySelector("textarea, input") : null;
+        var excerpt = excerptEl ? excerptEl.value.trim() : "";
+        var body = extractEditorBodyMarkdown(bodyBox);
+
+        return { title: title, slug: slug, excerpt: excerpt, body: body };
+      }
+
+      function saveOfflineBackupNow(forceSave) {
+        if (!forceSave && (mmPendingSelSync || isActiveSlateRangeSelection())) return false;
+        var data = readCurrentEditorFields();
+        if (!data) return false;
+
+        var filledFields =
+          (data.title ? 1 : 0) +
+          (data.slug ? 1 : 0) +
+          (data.excerpt ? 1 : 0) +
+          (data.body.length > 15 ? 1 : 0);
+
+        /* कम से कम 2 फ़ील्ड या लेख में पर्याप्त टेक्स्ट होने पर ही ऑटो-बैकअप शुरू हो */
+        if (!forceSave && filledFields < 2 && data.body.length < 40) {
+          updateAutosaveStrip();
+          return false;
+        }
+        if (filledFields === 0 && !data.body) return false;
+
+        var contentHash = data.title + "||" + data.slug + "||" + data.excerpt + "||" + data.body;
+        if (!forceSave && contentHash === mmLastSavedHash) {
+          updateAutosaveStrip();
+          return false;
+        }
+
+        mmLastSavedHash = contentHash;
+        mmLastSavedTimeStr = formatClockNow();
+
+        var payload = {
+          title: data.title,
+          slug: data.slug,
+          excerpt: data.excerpt,
+          body: data.body,
+          savedAt: Date.now(),
+          savedTimeStr: mmLastSavedTimeStr,
+          routeHash: window.location.hash || "",
+          sessionId: mmSessionId,
+          synced: false
+        };
+
+        try {
+          localStorage.setItem(BACKUP_KEY, JSON.stringify(payload));
+        } catch (e) {}
+
+        updateAutosaveStrip();
+        return true;
+      }
+
+      function setReactControlValue(el, val) {
+        if (!el) return;
+        var proto = el.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+        var desc = Object.getOwnPropertyDescriptor(proto, "value");
+        if (desc && typeof desc.set === "function") desc.set.call(el, val);
+        else el.value = val;
+        if (el._valueTracker) el._valueTracker.setValue("");
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      function buildPlainCopyTextFromBackup(b) {
+        var parts = [];
+        if (b.title) parts.push("शीर्षक: " + b.title);
+        if (b.slug) parts.push("SEO Slug: " + b.slug);
+        if (b.excerpt) parts.push("सारांश:\n" + b.excerpt);
+        if (b.body) parts.push("लेख:\n" + b.body);
+        return parts.join("\n\n");
+      }
+
+      function restoreBackupIntoEditor(backup) {
+        if (!backup) return;
+        var titleBox = findFieldContainer("title");
+        var slugBox = findFieldContainer("slug");
+        var excerptBox = findFieldContainer("excerpt");
+        var bodyBox = findFieldContainer("body");
+
+        if (backup.title && titleBox && titleBox.querySelector("input")) {
+          setReactControlValue(titleBox.querySelector("input"), backup.title);
+        }
+        if (backup.slug && slugBox && slugBox.querySelector("input")) {
+          setReactControlValue(slugBox.querySelector("input"), backup.slug);
+        }
+        if (backup.excerpt && excerptBox) {
+          var exEl = excerptBox.querySelector("textarea, input");
+          if (exEl) setReactControlValue(exEl, backup.excerpt);
+        }
+
+        if (backup.body && bodyBox) {
+          var cmEl = bodyBox.querySelector(".CodeMirror");
+          if (cmEl && cmEl.CodeMirror) {
+            cmEl.CodeMirror.setValue(backup.body);
+            showActionStatus("✅ पूरा ऑफलाइन बैकअप फ़ॉर्म में भर दिया गया!", false);
+          } else {
+            /* Rich Text से अस्थायी रूप से Markdown स्विच करके पूरा लेख व श्लोक सटीक भरें */
+            var modeSwitch = bodyBox.querySelector('[class*="EditorControlBar"] [role="switch"], [class*="EditorControlBar"] input[type="checkbox"]');
+            if (modeSwitch) {
+              modeSwitch.click();
+              setTimeout(function () {
+                var cmAfter = bodyBox.querySelector(".CodeMirror");
+                if (cmAfter && cmAfter.CodeMirror) {
+                  cmAfter.CodeMirror.setValue(backup.body);
+                  showActionStatus("✅ ऑफलाइन बैकअप भर दिया गया! (Rich Text के लिए ऊपर स्विच बदल सकते हैं)", false);
+                } else {
+                  copyToClipboardSafe(backup.body, function () {
+                    showActionStatus("📋 मुख्य लेख क्लिपबोर्ड में कॉपी हो गया—बॉक्स में पेस्ट कर दें", false);
+                  });
+                }
+              }, 260);
+            } else {
+              copyToClipboardSafe(backup.body, function () {
+                showActionStatus("📋 मुख्य लेख क्लिपबोर्ड में कॉपी हो गया—बॉक्स में पेस्ट कर दें", false);
+              });
+            }
+          }
+        } else {
+          showActionStatus("✅ ऑफलाइन बैकअप वापस आ गया!", false);
+        }
+
+        mmRestoreDismissed = true;
+        var rb = document.getElementById("mmRestoreBanner");
+        if (rb) rb.remove();
+      }
+
+      function updateAutosaveStrip() {
+        var pane = document.querySelector('[class*="ControlPaneContainer"]');
+        var titleBox = findFieldContainer("title");
+        var bodyBox = findFieldContainer("body");
+        var existingStrip = document.getElementById("mmAutosaveStrip");
+
+        if (!pane || !titleBox || !bodyBox) {
+          if (existingStrip) existingStrip.remove();
+          return;
+        }
+
+        if (!existingStrip) {
+          existingStrip = document.createElement("div");
+          existingStrip.id = "mmAutosaveStrip";
+          existingStrip.className = "mm-autosave-strip";
+          existingStrip.innerHTML =
+            '<span id="mmAutosaveText"></span>' +
+            '<div class="mm-autosave-actions">' +
+              '<button type="button" id="mmManualBackupBtn" class="mm-mini-btn">💾 अभी बैकअप लें</button>' +
+              '<button type="button" id="mmCopyBackupBtn" class="mm-mini-btn">📋 कॉपी</button>' +
+            '</div>';
+          pane.insertBefore(existingStrip, pane.firstChild);
+
+          var manBtn = document.getElementById("mmManualBackupBtn");
+          var copyBtn = document.getElementById("mmCopyBackupBtn");
+          if (manBtn) {
+            manBtn.addEventListener("click", function () {
+              var ok = saveOfflineBackupNow(true);
+              showActionStatus(ok ? "💾 फ़ोन में ऑफलाइन बैकअप सेव हो गया!" : "पहले शीर्षक या लेख में कुछ लिखें", !ok);
+            });
+          }
+          if (copyBtn) {
+            copyBtn.addEventListener("click", function () {
+              saveOfflineBackupNow(true);
+              var b = readStoredBackup() || readCurrentEditorFields();
+              if (!b || (!b.title && !b.body)) {
+                showActionStatus("कॉपी करने के लिए अभी कुछ लिखा नहीं है", true);
+                return;
+              }
+              copyToClipboardSafe(buildPlainCopyTextFromBackup(b), function () {
+                showActionStatus("📋 पूरा लेख क्लिपबोर्ड में कॉपी हो गया!", false);
+              });
+            });
+          }
+        }
+
+        var isOffline = navigator.onLine === false;
+        existingStrip.classList.toggle("mm-is-offline", isOffline);
+        var txtEl = document.getElementById("mmAutosaveText");
+        if (txtEl) {
+          var msg = isOffline
+            ? ("📡 इंटरनेट बंद है — लेख फ़ोन में ऑफलाइन सुरक्षित" + (mmLastSavedTimeStr ? " (" + mmLastSavedTimeStr + ")" : ""))
+            : (mmLastSavedTimeStr
+                ? "🟢 ऑफलाइन ऑटो-बैकअप सुरक्षित • " + mmLastSavedTimeStr
+                : "🟢 ऑटो ऑफलाइन बैकअप चालू (2 फ़ील्ड भरते ही हर 30 सेकंड में सेव)");
+          if (txtEl.textContent !== msg) txtEl.textContent = msg;
+        }
+
+        /* यदि पिछले बंद हुए या ऑफलाइन सेशन का अनपब्लिश्ड बैकअप है, तो रीस्टोर पट्टी दिखाएँ */
+        var backup = readStoredBackup();
+        var existingRestore = document.getElementById("mmRestoreBanner");
+        var shouldShowRestore =
+          !mmRestoreDismissed &&
+          backup &&
+          !backup.synced &&
+          backup.sessionId !== mmSessionId &&
+          (backup.title || (backup.body && backup.body.length > 10));
+
+        if (shouldShowRestore && !existingRestore) {
+          var rb = document.createElement("div");
+          rb.id = "mmRestoreBanner";
+          rb.className = "mm-restore-banner";
+          rb.innerHTML =
+            '<div>' +
+              '<div class="mm-restore-title">💾 पिछला ऑफलाइन बैकअप मिला: ' + escPrev(backup.title || "बिना शीर्षक लेख") + '</div>' +
+              '<div class="mm-restore-sub">समय: ' + escPrev(backup.savedTimeStr || "") + ' • नेट बंद होने या पेज बंद होने से पहले सुरक्षित किया गया।</div>' +
+            '</div>' +
+            '<div class="mm-autosave-actions">' +
+              '<button type="button" id="mmDoRestoreBtn" class="mm-mini-btn mm-mini-btn-primary">↩️ फ़ॉर्म में भरें</button>' +
+              '<button type="button" id="mmCopyOldBackupBtn" class="mm-mini-btn">📋 कॉपी करें</button>' +
+              '<button type="button" id="mmDismissRestoreBtn" class="mm-mini-btn">✕ हटाएँ</button>' +
+            '</div>';
+          existingStrip.parentElement.insertBefore(rb, existingStrip.nextSibling);
+
+          document.getElementById("mmDoRestoreBtn").addEventListener("click", function () {
+            restoreBackupIntoEditor(readStoredBackup());
+          });
+          document.getElementById("mmCopyOldBackupBtn").addEventListener("click", function () {
+            var curB = readStoredBackup();
+            if (curB) {
+              copyToClipboardSafe(buildPlainCopyTextFromBackup(curB), function () {
+                showActionStatus("📋 ऑफलाइन बैकअप कॉपी हो गया!", false);
+              });
+            }
+          });
+          document.getElementById("mmDismissRestoreBtn").addEventListener("click", function () {
+            mmRestoreDismissed = true;
+            clearStoredBackup();
+          });
+        }
+      }
+
+      function renderListOfflineBackupNotice() {
+        var existing = document.getElementById("mmListBackupBanner");
+        if (!isArticlesListPage()) {
+          if (existing) existing.remove();
+          return;
+        }
+        var backup = readStoredBackup();
+        var showIt = backup && !backup.synced && (backup.title || (backup.body && backup.body.length > 10));
+        if (!showIt) {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        var colTop = document.querySelector('[class*="CollectionTopContainer"]');
+        if (!colTop || !colTop.parentElement) return;
+
+        var box = document.createElement("div");
+        box.id = "mmListBackupBanner";
+        box.className = "mm-restore-banner";
+        box.innerHTML =
+          '<div>' +
+            '<div class="mm-restore-title">💾 1 अनपब्लिश्ड ऑफलाइन बैकअप फ़ोन में सुरक्षित है</div>' +
+            '<div class="mm-restore-sub">' + escPrev(backup.title || "बिना शीर्षक लेख") + ' • ' + escPrev(backup.savedTimeStr || "") + '</div>' +
+          '</div>' +
+          '<div class="mm-autosave-actions">' +
+            '<button type="button" id="mmListOpenBackupBtn" class="mm-mini-btn mm-mini-btn-primary">✍️ खोलें व रीस्टोर करें</button>' +
+            '<button type="button" id="mmListCopyBackupBtn" class="mm-mini-btn">📋 कॉपी करें</button>' +
+            '<button type="button" id="mmListDelBackupBtn" class="mm-mini-btn">✕ हटाएँ</button>' +
+          '</div>';
+        colTop.parentElement.insertBefore(box, colTop.nextSibling);
+
+        document.getElementById("mmListOpenBackupBtn").addEventListener("click", function () {
+          mmRestoreDismissed = false;
+          var curB = readStoredBackup();
+          if (curB && curB.sessionId === mmSessionId) {
+            curB.sessionId = "prev_" + Date.now();
+            try { localStorage.setItem(BACKUP_KEY, JSON.stringify(curB)); } catch (e) {}
+          }
+          window.location.hash = (curB && curB.routeHash && curB.routeHash.indexOf("#/collections/articles/") === 0)
+            ? curB.routeHash
+            : "#/collections/articles/new";
+        });
+        document.getElementById("mmListCopyBackupBtn").addEventListener("click", function () {
+          var curB = readStoredBackup();
+          if (curB) {
+            copyToClipboardSafe(buildPlainCopyTextFromBackup(curB), function () {
+              alert("✅ ऑफलाइन बैकअप कॉपी हो गया! अब आप इसे '+ लेख' में पेस्ट कर सकते हैं।");
+            });
+          }
+        });
+        document.getElementById("mmListDelBackupBtn").addEventListener("click", function () {
+          clearStoredBackup();
+        });
       }
 
       function normalizeKey(str) {
@@ -1319,21 +1882,17 @@
       }
 
       function getLocalTimestamps() {
-        try {
-          return JSON.parse(localStorage.getItem("mmArticleTs_v1") || "{}") || {};
-        } catch (e) {
-          return {};
-        }
+        try { return JSON.parse(localStorage.getItem("mmArticleTs_v1") || "{}") || {}; } catch (e) { return {}; }
       }
 
       function recordLocalArticleTimestamp() {
         try {
           var map = getLocalTimestamps();
           var now = Date.now();
-          var titleIn = findFieldInput("title");
-          var slugIn = findFieldInput("slug");
-          var tVal = titleIn ? titleIn.value.trim() : "";
-          var sVal = slugIn ? slugIn.value.trim().toLowerCase() : "";
+          var titleBox = findFieldContainer("title");
+          var slugBox = findFieldContainer("slug");
+          var tVal = titleBox && titleBox.querySelector("input") ? titleBox.querySelector("input").value.trim() : "";
+          var sVal = slugBox && slugBox.querySelector("input") ? slugBox.querySelector("input").value.trim().toLowerCase() : "";
           if (tVal) map["t:" + normalizeKey(tVal)] = now;
           if (sVal) map["s:" + sVal] = now;
           localStorage.setItem("mmArticleTs_v1", JSON.stringify(map));
@@ -1362,12 +1921,8 @@
                   if (!isNaN(dt)) parsedTime = dt;
                 }
                 var info = { time: parsedTime, rank: list.length - i };
-                if (item.slug) {
-                  mmSiteOrderMap["s:" + String(item.slug).toLowerCase().replace(/\.html$/i, "")] = info;
-                }
-                if (item.title) {
-                  mmSiteOrderMap["t:" + normalizeKey(item.title)] = info;
-                }
+                if (item.slug) mmSiteOrderMap["s:" + String(item.slug).toLowerCase().replace(/\.html$/i, "")] = info;
+                if (item.title) mmSiteOrderMap["t:" + normalizeKey(item.title)] = info;
               }
               scheduleCustomize();
               return;
@@ -1379,12 +1934,7 @@
       function extractDateMsFromString(str) {
         var m = String(str || "").match(/(\d{4})-(\d{2})-(\d{2})(?:[-_T](\d{2})[-_:]?(\d{2}))?/);
         if (!m) return 0;
-        var y = parseInt(m[1], 10);
-        var mo = parseInt(m[2], 10) - 1;
-        var d = parseInt(m[3], 10);
-        var h = m[4] ? parseInt(m[4], 10) : 0;
-        var mi = m[5] ? parseInt(m[5], 10) : 0;
-        return Date.UTC(y, mo, d, h, mi);
+        return Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), m[4] ? parseInt(m[4], 10) : 0, m[5] ? parseInt(m[5], 10) : 0);
       }
 
       function computeItemNewestScore(entrySlug, titleText, origIdx) {
@@ -1392,18 +1942,10 @@
         var normTitle = normalizeKey(titleText);
         var cleanSlug = String(entrySlug || "").toLowerCase().replace(/^\d{4}-\d{2}-\d{2}-/, "");
 
-        var localTs =
-          localMap["s:" + String(entrySlug || "").toLowerCase()] ||
-          localMap["s:" + cleanSlug] ||
-          localMap["t:" + normTitle] ||
-          0;
+        var localTs = localMap["s:" + String(entrySlug || "").toLowerCase()] || localMap["s:" + cleanSlug] || localMap["t:" + normTitle] || 0;
         if (localTs > 0) return { tier: 3, primary: localTs, secondary: origIdx };
 
-        var siteHit =
-          mmSiteOrderMap["s:" + String(entrySlug || "").toLowerCase()] ||
-          mmSiteOrderMap["s:" + cleanSlug] ||
-          mmSiteOrderMap["t:" + normTitle] ||
-          null;
+        var siteHit = mmSiteOrderMap["s:" + String(entrySlug || "").toLowerCase()] || mmSiteOrderMap["s:" + cleanSlug] || mmSiteOrderMap["t:" + normTitle] || null;
         if (siteHit) return { tier: 2, primary: siteHit.time || siteHit.rank, secondary: siteHit.rank };
 
         var slugDate = extractDateMsFromString(entrySlug);
@@ -1447,9 +1989,8 @@
         draftsBtn.className = "mm-header-btn mm-header-btn-ghost";
         draftsBtn.textContent = "📝 ड्राफ्ट्स";
         draftsBtn.addEventListener("click", function () {
-          if (isArticlesListPage() && mmDraftsMode) {
-            setDraftsMode(false);
-          } else {
+          if (isArticlesListPage() && mmDraftsMode) setDraftsMode(false);
+          else {
             setDraftsMode(true);
             if (!isArticlesListPage()) window.location.hash = "#/collections/articles";
           }
@@ -1559,11 +2100,7 @@
           var entrySlug = slugMatch ? decodeURIComponent(slugMatch[1]) : "";
           var titleText = card.textContent || "";
 
-          items.push({
-            el: card,
-            origIdx: origIdx,
-            score: computeItemNewestScore(entrySlug, titleText, origIdx)
-          });
+          items.push({ el: card, origIdx: origIdx, score: computeItemNewestScore(entrySlug, titleText, origIdx) });
         }
 
         items.sort(compareNewestFirst);
@@ -1614,11 +2151,7 @@
           var optText = (opt.textContent || "").trim();
           var idMatch = (opt.id || "").match(/-option-(\d+)$/);
           var origIdx = idMatch ? parseInt(idMatch[1], 10) : i;
-          scored.push({
-            el: opt,
-            origIdx: origIdx,
-            score: computeItemNewestScore("", optText, origIdx)
-          });
+          scored.push({ el: opt, origIdx: origIdx, score: computeItemNewestScore("", optText, origIdx) });
         }
 
         scored.sort(compareNewestFirst);
@@ -1644,6 +2177,7 @@
           if (existingEmpty) existingEmpty.remove();
           ensureSortToggleButton([]);
           syncDraftsHeaderButton(null);
+          renderListOfflineBackupNotice();
           return;
         }
 
@@ -1654,15 +2188,10 @@
 
         for (var i = 0; i < cards.length; i++) {
           var card = cards[i];
-          var rawTxt = card.textContent || "";
-          if (rawTxt.indexOf("[[draft:true]]") !== -1) {
-            card.dataset.mmStatus = "draft";
+          if (!card.dataset.mmStatus) {
+            var rawTxt = card.textContent || "";
+            card.dataset.mmStatus = rawTxt.indexOf("[[draft:true]]") !== -1 ? "draft" : "published";
             cleanCardSummaryText(card);
-          } else if (rawTxt.indexOf("[[draft:false]]") !== -1) {
-            card.dataset.mmStatus = "published";
-            cleanCardSummaryText(card);
-          } else if (!card.dataset.mmStatus) {
-            card.dataset.mmStatus = "published";
           }
 
           var isDraftCard = card.dataset.mmStatus === "draft";
@@ -1688,6 +2217,7 @@
 
         applyArticlesListSort(cards);
         syncDraftsHeaderButton(draftCount);
+        renderListOfflineBackupNotice();
 
         var colMain = document.querySelector('[class*="CollectionMain"]') || document.querySelector('[class*="CollectionTopContainer"]');
         var colTop = document.querySelector('[class*="CollectionTopContainer"]');
@@ -1738,47 +2268,6 @@
         return el.closest('[class*="ControlContainer"]') || el.parentElement;
       }
 
-      function findFieldInput(fieldName) {
-        var box = findFieldContainer(fieldName);
-        if (!box) return null;
-        return box.querySelector('input[type="text"], input[type="url"], input:not([type="checkbox"]):not([type="file"]):not([type="hidden"])');
-      }
-
-      function setReactInputValue(el, value) {
-        if (!el) return;
-        var proto = el.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
-        var desc = Object.getOwnPropertyDescriptor(proto, "value");
-        if (desc && desc.set) {
-          desc.set.call(el, value);
-        } else {
-          el.value = value;
-        }
-        if (el._valueTracker) el._valueTracker.setValue("");
-        el.dispatchEvent(new Event("input", { bubbles: true }));
-        el.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-
-      function ensureDraftRequiredFields() {
-        var changed = false;
-        var now = new Date();
-        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-        var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" + pad(now.getHours()) + pad(now.getMinutes());
-
-        var titleIn = findFieldInput("title");
-        if (titleIn && !String(titleIn.value || "").trim()) {
-          var labelDate = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
-          setReactInputValue(titleIn, "अधूरा ड्राफ्ट (" + labelDate + ")");
-          changed = true;
-        }
-
-        var slugIn = findFieldInput("slug");
-        if (slugIn && !String(slugIn.value || "").trim()) {
-          setReactInputValue(slugIn, "draft-" + stamp);
-          changed = true;
-        }
-        return changed;
-      }
-
       function setFieldHidden(container, shouldHide) {
         if (!container) return;
         var isHidden = container.classList.contains("mm-field-hidden");
@@ -1814,10 +2303,10 @@
 
         var after = getDraftFieldState();
         if (after.isDraft !== Boolean(targetDraft)) {
-          var fallback = (st.sw && st.sw !== primary) ? st.sw : st.box.querySelector("label");
+          var fallback = primary === st.cb ? st.sw : st.cb;
           if (fallback) fallback.click();
         }
-        return getDraftFieldState().isDraft === Boolean(targetDraft);
+        return true;
       }
 
       function findTopEditorToolbar() {
@@ -1843,41 +2332,6 @@
         return null;
       }
 
-      function findPublishNowItem() {
-        var lists = document.querySelectorAll('[class*="DropdownList"], [role="menu"]');
-        var fallback = null;
-        for (var i = 0; i < lists.length; i++) {
-          var items = lists[i].querySelectorAll('button, [role="menuitem"], [class*="DropdownItem"], li');
-          for (var j = 0; j < items.length; j++) {
-            var el = items[j];
-            var mTxt = (el.textContent || "").replace(/\s+/g, " ").trim();
-            if (/^publish\s*now$/i.test(mTxt)) {
-              var innerBtn = el.querySelector("button");
-              if (innerBtn) return innerBtn;
-              if (el.tagName === "BUTTON") return el;
-              if (!fallback) fallback = el;
-            }
-          }
-        }
-        return fallback;
-      }
-
-      function getToolbarSaveState(toolbar) {
-        var txt = toolbar ? (toolbar.textContent || "") : "";
-        if (/unsaved\s*changes/i.test(txt)) return "unsaved";
-        if (/changes\s*saved/i.test(txt)) return "saved";
-        return "unknown";
-      }
-
-      function findValidationError() {
-        var errs = document.querySelectorAll('[class*="ControlErrorsList"] li, [class*="ErrorMessage"]');
-        for (var i = 0; i < errs.length; i++) {
-          var t = (errs[i].textContent || "").trim();
-          if (t) return { el: errs[i], text: t };
-        }
-        return null;
-      }
-
       function hideBrokenPreviewButton(toolbar) {
         if (!toolbar) return;
         var nodes = toolbar.querySelectorAll('button, a, [role="button"]');
@@ -1889,14 +2343,28 @@
         }
       }
 
+      var statusHideTimer = null;
       function showActionStatus(msg, isError) {
         var el = document.getElementById("mmActionStatusMsg");
         if (!el) return;
         el.textContent = msg;
         el.classList.toggle("mm-status-error", Boolean(isError));
         el.classList.add("show");
-        if (el._hideTimer) clearTimeout(el._hideTimer);
-        el._hideTimer = setTimeout(function () { el.classList.remove("show"); }, isError ? 5200 : 3800);
+        if (statusHideTimer) clearTimeout(statusHideTimer);
+        statusHideTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, isError ? 6000 : 3800);
+      }
+
+      function findDecapToastMessage() {
+        var toasts = document.querySelectorAll('.notif__container, [class*="Toast"], [role="alert"]');
+        var combined = "";
+        for (var i = 0; i < toasts.length; i++) {
+          if (toasts[i].closest("#mmArticleActionGroup, #mmAutosaveStrip, #mmRestoreBanner")) continue;
+          var t = (toasts[i].textContent || "").trim();
+          if (t) combined += " " + t;
+        }
+        return combined.trim();
       }
 
       function triggerDirectArticleSave(targetDraft) {
@@ -1904,56 +2372,21 @@
         var toolbar = findTopEditorToolbar();
         if (!toolbar) return;
 
-        /* पब्लिश करते समय Title और SEO Slug अनिवार्य रूप से जाँचें */
-        if (!targetDraft) {
-          var pubTitleIn = findFieldInput("title");
-          var pubSlugIn = findFieldInput("slug");
-          if (pubTitleIn && !String(pubTitleIn.value || "").trim()) {
-            pubTitleIn.scrollIntoView({ behavior: "smooth", block: "center" });
-            pubTitleIn.focus();
-            showActionStatus("⚠️ पब्लिश करने से पहले लेख का शीर्षक (TITLE) लिखें", true);
-            return;
-          }
-          if (pubSlugIn && !String(pubSlugIn.value || "").trim()) {
-            pubSlugIn.scrollIntoView({ behavior: "smooth", block: "center" });
-            pubSlugIn.focus();
-            showActionStatus("⚠️ पब्लिश करने से पहले SEO Slug लिखें", true);
-            return;
-          }
-        }
+        /* सेव/पब्लिश दबाते ही सबसे पहले फ़ोन में ऑफलाइन बैकअप सुरक्षित करें */
+        saveOfflineBackupNow(true);
 
         var draftBtn = document.getElementById("mmSaveDraftBtn");
         var pubBtn = document.getElementById("mmPublishLiveBtn");
-        var stBefore = getDraftFieldState();
-        var saveStateBefore = getToolbarSaveState(toolbar);
-        var nativeBtnBefore = findNativePublishButton(toolbar);
-        var nativeTxtBefore = nativeBtnBefore ? (nativeBtnBefore.textContent || "").replace(/\s+/g, " ").trim() : "";
-
-        if (
-          stBefore.isDraft === Boolean(targetDraft) &&
-          saveStateBefore === "saved" &&
-          nativeBtnBefore &&
-          (nativeBtnBefore.disabled || /^published$/i.test(nativeTxtBefore))
-        ) {
-          showActionStatus(targetDraft ? "✅ ड्राफ्ट पहले से सुरक्षित है" : "✅ लेख पहले से प्रकाशित है", false);
-          return;
-        }
 
         isSavingAction = true;
         if (draftBtn) {
           draftBtn.disabled = true;
-          if (targetDraft) draftBtn.textContent = "सेव हो रहा है...";
+          if (targetDraft) draftBtn.textContent = "नेट जाँच रहे...";
         }
         if (pubBtn) {
           pubBtn.disabled = true;
-          if (!targetDraft) pubBtn.textContent = "पब्लिश हो रहा है...";
+          if (!targetDraft) pubBtn.textContent = "नेट जाँच रहे...";
         }
-
-        /* ड्राफ्ट सेव करते समय खाली Title या SEO Slug को स्वतः अस्थायी मान दें */
-        if (targetDraft) {
-          ensureDraftRequiredFields();
-        }
-        setDraftFlagValue(targetDraft);
 
         function finishUi(msg, isError) {
           isSavingAction = false;
@@ -1968,82 +2401,102 @@
           if (msg) showActionStatus(msg, isError);
         }
 
-        var startHash = window.location.hash || "";
-
-        setTimeout(function () {
-          var tbNow = findTopEditorToolbar();
-          var nativeBtn = findNativePublishButton(tbNow);
-          if (!nativeBtn || nativeBtn.disabled) {
-            if (getToolbarSaveState(tbNow) === "saved") {
-              finishUi(targetDraft ? "✅ ड्राफ्ट पहले से सुरक्षित है" : "✅ लेख पहले से प्रकाशित है", false);
-            } else {
-              finishUi("⚠️ सेव बटन सक्रिय नहीं है — कृपया ऊपर के फ़ील्ड जाँचें", true);
-            }
+        /* असली इंटरनेट व GitHub कनेक्शन की पुष्टि के बिना पब्लिश न चलाएँ */
+        checkRealInternet().then(function (isOnline) {
+          if (!isOnline) {
+            finishUi("⚠️ इंटरनेट / Wi-Fi बंद है! लेख फ़ोन में ऑफलाइन सुरक्षित है—नेट चालू करके फिर दबाएँ।", true);
             return;
           }
 
-          nativeBtn.click();
+          var curToolbar = findTopEditorToolbar();
+          var stBefore = getDraftFieldState();
+          var nativeBtnBefore = findNativePublishButton(curToolbar);
+          var nativeTxtBefore = nativeBtnBefore ? (nativeBtnBefore.textContent || "").replace(/\s+/g, " ").trim() : "";
 
-          var attempts = 0;
-          var poll = setInterval(function () {
-            attempts++;
-            var publishNowEl = findPublishNowItem();
+          if (
+            stBefore.isDraft === Boolean(targetDraft) &&
+            nativeBtnBefore &&
+            (nativeBtnBefore.disabled || /^published$/i.test(nativeTxtBefore))
+          ) {
+            markStoredBackupSynced();
+            finishUi(targetDraft ? "✅ ड्राफ्ट पहले से सुरक्षित है" : "✅ लेख पहले से प्रकाशित है", false);
+            return;
+          }
 
-            if (publishNowEl) {
-              clearInterval(poll);
-              publishNowEl.click();
+          if (draftBtn && targetDraft) draftBtn.textContent = "सेव हो रहा है...";
+          if (pubBtn && !targetDraft) pubBtn.textContent = "पब्लिश हो रहा है...";
 
-              /* यदि Dropdown अभी भी खुला हो तो parent menuitem पर भी क्लिक आज़माएँ */
-              setTimeout(function () {
-                var stillOpen = findPublishNowItem();
-                if (stillOpen) {
-                  var parentItem = stillOpen.closest('[role="menuitem"], li');
-                  if (parentItem && parentItem !== stillOpen) parentItem.click();
-                  else stillOpen.click();
-                }
-              }, 140);
+          setDraftFlagValue(targetDraft);
 
-              /* असली GitHub सेव (CHANGES SAVED) या वैलिडेशन एरर की प्रतीक्षा करें */
-              var waitTicks = 0;
-              var verifyTimer = setInterval(function () {
-                waitTicks++;
-
-                var vErr = findValidationError();
-                if (vErr) {
-                  clearInterval(verifyTimer);
-                  try { vErr.el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
-                  finishUi("⚠️ सेव नहीं हुआ: कृपया ऊपर लाल त्रुटि वाले फ़ील्ड भरें", true);
-                  return;
-                }
-
-                var curTb = findTopEditorToolbar();
-                var curState = getToolbarSaveState(curTb);
-                var curNative = findNativePublishButton(curTb);
-                var curNativeTxt = curNative ? (curNative.textContent || "").replace(/\s+/g, " ").trim() : "";
-                var hashMoved = startHash.indexOf("/new") !== -1 && (window.location.hash || "").indexOf("/entries/") !== -1;
-                var isActuallySaved =
-                  curState === "saved" ||
-                  hashMoved ||
-                  (curState !== "unsaved" && curNative && /^published$/i.test(curNativeTxt) && curNative.disabled);
-
-                if (isActuallySaved) {
-                  clearInterval(verifyTimer);
-                  recordLocalArticleTimestamp();
-                  finishUi(targetDraft ? "✅ ड्राफ्ट सफलतापूर्वक सेव हो गया!" : "✅ लेख सफलतापूर्वक पब्लिश हो गया!", false);
-                  return;
-                }
-
-                if (waitTicks >= 60) {
-                  clearInterval(verifyTimer);
-                  finishUi("⚠️ सेव पूरा नहीं हो पाया — कृपया शीर्षक/Slug और इंटरनेट जाँचें", true);
-                }
-              }, 250);
-            } else if (attempts >= 25) {
-              clearInterval(poll);
-              finishUi("⚠️ सेव मेनू नहीं खुल सका — कृपया दोबारा टैप करें", true);
+          setTimeout(function () {
+            var nativeBtn = findNativePublishButton(findTopEditorToolbar());
+            if (!nativeBtn || nativeBtn.disabled) {
+              finishUi("कोई नया बदलाव नहीं है", false);
+              return;
             }
-          }, 80);
-        }, 300);
+
+            nativeBtn.click();
+
+            var attempts = 0;
+            var poll = setInterval(function () {
+              attempts++;
+              var menuItems = document.querySelectorAll('[role="menuitem"], [class*="DropdownList"] button, [class*="DropdownList"] li, [class*="DropdownItem"]');
+              var publishNowEl = null;
+              for (var k = 0; k < menuItems.length; k++) {
+                var mTxt = (menuItems[k].textContent || "").replace(/\s+/g, " ").trim();
+                if (/^publish\s*now$/i.test(mTxt)) {
+                  publishNowEl = menuItems[k];
+                  break;
+                }
+              }
+
+              if (publishNowEl) {
+                clearInterval(poll);
+                publishNowEl.click();
+
+                /* Decap CMS की असली सफलता या त्रुटि की प्रतीक्षा करें (नकली मैसेज नहीं) */
+                var verifyTicks = 0;
+                var verifyPoll = setInterval(function () {
+                  verifyTicks++;
+                  if (navigator.onLine === false) {
+                    clearInterval(verifyPoll);
+                    finishUi("⚠️ इंटरनेट कट गया! लेख फ़ोन में ऑफलाइन सुरक्षित है—नेट आने पर फिर दबाएँ।", true);
+                    return;
+                  }
+
+                  var toastTxt = findDecapToastMessage();
+                  if (/failed|error|unable|network|offline|denied|unauthorized|not\s*found/i.test(toastTxt)) {
+                    clearInterval(verifyPoll);
+                    finishUi("❌ पब्लिश/सेव विफल! इंटरनेट जाँचें (लेख ऑफलाइन बैकअप में सुरक्षित है)", true);
+                    return;
+                  }
+
+                  var btnNow = findNativePublishButton(findTopEditorToolbar());
+                  var btnTxtNow = btnNow ? (btnNow.textContent || "").replace(/\s+/g, " ").trim() : "";
+                  var confirmedPublished =
+                    (/entry\s*saved|published/i.test(toastTxt)) ||
+                    (verifyTicks >= 4 && btnNow && (btnNow.disabled || /^published$/i.test(btnTxtNow)));
+
+                  if (confirmedPublished) {
+                    clearInterval(verifyPoll);
+                    recordLocalArticleTimestamp();
+                    markStoredBackupSynced();
+                    finishUi(targetDraft ? "✅ ड्राफ्ट में सेव हो गया!" : "✅ पब्लिश / अपडेट हो गया!", false);
+                    return;
+                  }
+
+                  if (verifyTicks >= 60) {
+                    clearInterval(verifyPoll);
+                    finishUi("⏳ सर्वर पुष्टि नहीं मिली—कृपया इंटरनेट जाँचें (बैकअप फ़ोन में सुरक्षित है)", true);
+                  }
+                }, 250);
+              } else if (attempts >= 18) {
+                clearInterval(poll);
+                finishUi("कृपया शीर्षक और SEO Slug जाँच लें", true);
+              }
+            }, 80);
+          }, 240);
+        });
       }
 
       /* --- देवनागरी से रोमन उच्चारण (प्रीव्यू में श्लोक के लिए) --- */
@@ -2284,9 +2737,7 @@
         if (lang === "hi") {
           if (statusBar) statusBar.classList.remove("show");
           var restored = modal.querySelectorAll("[data-mm-prev-orig]");
-          for (var r = 0; r < restored.length; r++) {
-            restored[r].innerHTML = restored[r].getAttribute("data-mm-prev-orig");
-          }
+          for (var r = 0; r < restored.length; r++) restored[r].innerHTML = restored[r].getAttribute("data-mm-prev-orig");
           return;
         }
 
@@ -2337,16 +2788,16 @@
       }
 
       function openArticlePreviewModal() {
-        var titleIn = findFieldInput("title");
-        var slugIn = findFieldInput("slug");
+        var titleBox = findFieldContainer("title");
+        var slugBox = findFieldContainer("slug");
         var catBox = findFieldContainer("category");
         var coverBox = findFieldContainer("cover_image");
         var bodyBox = findFieldContainer("body");
         var fontBox = findFieldContainer("font_style");
         var isPoetry = getBoolFieldChecked("is_poetry");
 
-        var titleVal = titleIn ? titleIn.value.trim() : "शीर्षक";
-        var rawSlug = slugIn ? slugIn.value.trim() : "";
+        var titleVal = titleBox && titleBox.querySelector("input") ? titleBox.querySelector("input").value.trim() : "शीर्षक";
+        var rawSlug = slugBox && slugBox.querySelector("input") ? slugBox.querySelector("input").value.trim() : "";
         var cleanSlug = rawSlug.toLowerCase().replace(/\.html$/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
         var catVal = catBox && catBox.querySelector('[class*="-singleValue"]') ? catBox.querySelector('[class*="-singleValue"]').textContent.trim() : "साहित्यिक चिंतन";
         var fontVal = fontBox && fontBox.querySelector('[class*="-singleValue"]') ? fontBox.querySelector('[class*="-singleValue"]').textContent.trim() : "";
@@ -2657,9 +3108,7 @@
           var candidates = cur.querySelectorAll('button, [role="button"]');
           for (var k = 0; k < candidates.length; k++) {
             var c = candidates[k];
-            if (!menu.contains(c) && !c.classList.contains("mm-history-btn") && c.getAttribute("role") !== "switch") {
-              return c;
-            }
+            if (!menu.contains(c) && !c.classList.contains("mm-history-btn") && c.getAttribute("role") !== "switch") return c;
           }
           cur = cur.parentElement;
           depth++;
@@ -2672,12 +3121,8 @@
         var cur = menu.parentElement;
         var depth = 0;
         while (cur && cur !== document.body && depth < 10) {
-          if (!cur.classList.contains("mm-scroll-editor-area")) {
-            cur.style.setProperty("overflow", "visible", "important");
-          }
-          if (window.getComputedStyle(cur).position === "static") {
-            cur.style.setProperty("position", "relative", "important");
-          }
+          if (!cur.classList.contains("mm-scroll-editor-area")) cur.style.setProperty("overflow", "visible", "important");
+          if (window.getComputedStyle(cur).position === "static") cur.style.setProperty("position", "relative", "important");
           if (cur === fieldBox) {
             cur.style.setProperty("z-index", "280", "important");
             break;
@@ -2752,10 +3197,7 @@
       }
 
       function matchSlateFormat(btn, formats) {
-        var label = (
-          (btn.getAttribute("title") || "") + " " +
-          (btn.getAttribute("aria-label") || "")
-        ).toLowerCase();
+        var label = ((btn.getAttribute("title") || "") + " " + (btn.getAttribute("aria-label") || "")).toLowerCase();
         if (!label.trim()) return false;
         if (label.indexOf("bold") !== -1) return formats.bold;
         if (label.indexOf("italic") !== -1) return formats.italic;
@@ -2819,7 +3261,7 @@
           var el = t && t.nodeType === 1 ? t : (t && t.parentElement ? t.parentElement : null);
           if (!el) return false;
           if (el.closest('[class*="DropdownList"]')) return false;
-          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area, [class*="EditorControlBar"], textarea, input')) {
+          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area, [class*="EditorControlBar"], #mmAutosaveStrip, textarea, input')) {
             return false;
           }
         }
@@ -2843,6 +3285,7 @@
         sortPrevArticleDropdown();
         setupScrollableEditorArea();
         injectUndoRedoButtons();
+        updateAutosaveStrip();
         positionFloatingToolbarMenus();
 
         var headerRoot = document.querySelector('[class*="AppHeader-"]') || document.querySelector("header");
@@ -2896,6 +3339,26 @@
         setTimeout(customizeStudio, 150);
       }
 
+      /* हर 30 सेकंड में शांत ऑटो ऑफलाइन बैकअप */
+      setInterval(function () {
+        saveOfflineBackupNow(false);
+      }, 30000);
+
+      /* पेज बंद होने, ऐप बदलने या इंटरनेट कटने पर तुरंत बैकअप सेव */
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") saveOfflineBackupNow(true);
+      });
+      window.addEventListener("pagehide", function () { saveOfflineBackupNow(true); });
+      window.addEventListener("offline", function () {
+        saveOfflineBackupNow(true);
+        updateAutosaveStrip();
+        showActionStatus("📡 इंटरनेट कट गया — आपका लेख फ़ोन में ऑफलाइन सुरक्षित है", true);
+      });
+      window.addEventListener("online", function () {
+        updateAutosaveStrip();
+        showActionStatus("🌐 इंटरनेट वापस आ गया — अब आप ड्राफ्ट सेव या पब्लिश कर सकते हैं", false);
+      });
+
       document.addEventListener("touchstart", function (e) {
         if (e.target && e.target.closest && e.target.closest('[class*="EditorControlBar"]')) {
           if (mmPendingSelSync) flushSelectionToSlate(0);
@@ -2910,6 +3373,7 @@
       document.addEventListener("paste", function () {
         markRealSlateEdit();
         pauseUntil = Date.now() + 800;
+        setTimeout(function () { saveOfflineBackupNow(false); }, 1500);
       }, true);
 
       document.addEventListener("input", function (e) {
@@ -2953,7 +3417,10 @@
       }, true);
 
       window.addEventListener("resize", positionFloatingToolbarMenus);
-      window.addEventListener("hashchange", scheduleCustomize);
+      window.addEventListener("hashchange", function () {
+        mmRestoreDismissed = false;
+        scheduleCustomize();
+      });
       window.addEventListener("load", scheduleCustomize);
     })();
   </script>
