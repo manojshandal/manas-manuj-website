@@ -939,6 +939,7 @@
 
     [data-slate-editor="true"] {
       min-height: 240px !important;
+      padding-bottom: 100px !important;
       outline: none !important;
       overflow-anchor: none !important;
     }
@@ -1123,6 +1124,163 @@
       var previewTrRunId = 0;
       var mmSiteOrderMap = {};
       var mmSiteOrderLoaded = false;
+
+      /* --- Android Chrome + SlateJS टेक्स्ट सिलेक्शन फ्लक्चुएशन सुरक्षा --- */
+      var mmLastEditTs = 0;
+      var mmGuardNativeSel = false;
+      var mmGuardTimer = null;
+      var mmSelSyncTimer = null;
+      var mmPendingSelSync = false;
+
+      function isInsideSlateText(node) {
+        if (!node) return false;
+        var el = node.nodeType === 1 ? node : node.parentElement;
+        if (!el || !el.closest) return false;
+        if (el.closest("textarea, input")) return false;
+        return Boolean(el.closest('[data-slate-editor="true"]'));
+      }
+
+      function isActiveSlateRangeSelection() {
+        var sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
+        return isInsideSlateText(sel.anchorNode) || isInsideSlateText(sel.focusNode);
+      }
+
+      function markRealSlateEdit() {
+        mmLastEditTs = Date.now();
+        mmGuardNativeSel = false;
+        if (mmGuardTimer) {
+          clearTimeout(mmGuardTimer);
+          mmGuardTimer = null;
+        }
+      }
+
+      /* Slate के selection-only re-render के दौरान Android के नीले हैंडल और सिलेक्शन को टूटने से रोकना */
+      if (window.Selection && window.Selection.prototype) {
+        var selProto = window.Selection.prototype;
+        ["removeAllRanges", "addRange", "setBaseAndExtent", "collapse", "extend", "selectAllChildren"].forEach(function (fnName) {
+          var orig = selProto[fnName];
+          if (typeof orig !== "function" || orig.__mmGuarded) return;
+          var wrapped = function () {
+            if (mmGuardNativeSel && isActiveSlateRangeSelection()) {
+              return;
+            }
+            return orig.apply(this, arguments);
+          };
+          wrapped.__mmGuarded = true;
+          selProto[fnName] = wrapped;
+        });
+      }
+
+      /* सिलेक्शन के समय Slate द्वारा होने वाला अनचाहा scrollIntoView जंप रोकना */
+      if (window.Element && window.Element.prototype && typeof window.Element.prototype.scrollIntoView === "function") {
+        var origScrollIntoView = window.Element.prototype.scrollIntoView;
+        if (!origScrollIntoView.__mmGuarded) {
+          var wrappedScroll = function () {
+            if (mmGuardNativeSel && isActiveSlateRangeSelection()) {
+              return;
+            }
+            return origScrollIntoView.apply(this, arguments);
+          };
+          wrappedScroll.__mmGuarded = true;
+          window.Element.prototype.scrollIntoView = wrappedScroll;
+        }
+      }
+
+      function flushSelectionToSlate(keepGuardMs) {
+        if (mmSelSyncTimer) {
+          clearTimeout(mmSelSyncTimer);
+          mmSelSyncTimer = null;
+        }
+        if (!mmPendingSelSync) return;
+        mmPendingSelSync = false;
+
+        var scrollBox = document.querySelector(".mm-scroll-editor-area");
+        var savedScrollTop = scrollBox ? scrollBox.scrollTop : 0;
+        var savedWinY = window.scrollY;
+
+        mmGuardNativeSel = true;
+        if (mmGuardTimer) clearTimeout(mmGuardTimer);
+
+        try {
+          var ev = new Event("selectionchange");
+          ev._mmBypass = true;
+          document.dispatchEvent(ev);
+        } catch (e) {}
+
+        if (keepGuardMs > 0) {
+          mmGuardTimer = setTimeout(function () {
+            mmGuardNativeSel = false;
+          }, keepGuardMs);
+        } else {
+          mmGuardNativeSel = false;
+        }
+
+        if (scrollBox) {
+          if (Math.abs(scrollBox.scrollTop - savedScrollTop) > 4) {
+            scrollBox.scrollTop = savedScrollTop;
+          }
+          requestAnimationFrame(function () {
+            if (scrollBox && Math.abs(scrollBox.scrollTop - savedScrollTop) > 4) {
+              scrollBox.scrollTop = savedScrollTop;
+            }
+            if (Math.abs(window.scrollY - savedWinY) > 4) {
+              window.scrollTo(window.scrollX, savedWinY);
+            }
+          });
+        }
+      }
+
+      document.addEventListener("selectionchange", function (e) {
+        if (e && e._mmBypass) return;
+        var sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || !sel.anchorNode || !isInsideSlateText(sel.anchorNode)) return;
+
+        if (sel.isCollapsed) {
+          if (mmSelSyncTimer) {
+            clearTimeout(mmSelSyncTimer);
+            mmSelSyncTimer = null;
+          }
+          mmPendingSelSync = false;
+          return;
+        }
+
+        if (Date.now() - mmLastEditTs < 350) return;
+
+        /* नीले हैंडल खींचते समय Slate को हर पिक्सेल पर री-रेंडर होने से रोकें */
+        e.stopImmediatePropagation();
+        mmPendingSelSync = true;
+        pauseUntil = Date.now() + 700;
+
+        if (mmSelSyncTimer) clearTimeout(mmSelSyncTimer);
+        mmSelSyncTimer = setTimeout(function () {
+          flushSelectionToSlate(180);
+        }, 220);
+      }, true);
+
+      document.addEventListener("copy", function () {
+        if (mmPendingSelSync) flushSelectionToSlate(120);
+      }, true);
+
+      document.addEventListener("cut", function () {
+        if (mmPendingSelSync) flushSelectionToSlate(0);
+        markRealSlateEdit();
+      }, true);
+
+      document.addEventListener("keydown", function (e) {
+        if (isInsideSlateText(e.target)) markRealSlateEdit();
+      }, true);
+
+      document.addEventListener("beforeinput", function (e) {
+        if (isInsideSlateText(e.target)) markRealSlateEdit();
+      }, true);
+
+      document.addEventListener("mousedown", function (e) {
+        if (e.target && e.target.closest && e.target.closest('[class*="EditorControlBar"]')) {
+          if (mmPendingSelSync) flushSelectionToSlate(0);
+          markRealSlateEdit();
+        }
+      }, true);
 
       var PREV_CAT_EN = {
         "सनातन दर्शन": "Sanatan Philosophy",
@@ -2249,6 +2407,7 @@
       }
 
       function triggerEditorHistory(bar, action, btn) {
+        markRealSlateEdit();
         if (btn) {
           btn.classList.add("mm-history-flash");
           setTimeout(function () { btn.classList.remove("mm-history-flash"); }, 180);
@@ -2464,10 +2623,10 @@
         return false;
       }
 
-      /* हल्का टूलबार सिंक: बिना getComputedStyle व बिना रिफ़्लो के */
+      /* हल्का टूलबार सिंक: सिलेक्शन के दौरान शांत रहेगा */
       function syncActiveToolbarButtons() {
         toolSyncTimer = null;
-        if (isSyncingTools || Date.now() < pauseUntil) return;
+        if (isSyncingTools || Date.now() < pauseUntil || mmPendingSelSync || isActiveSlateRangeSelection()) return;
 
         var ae = document.activeElement;
         if (ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT")) return;
@@ -2503,12 +2662,12 @@
       }
 
       function scheduleToolSync() {
-        if (isSyncingTools || Date.now() < pauseUntil) return;
+        if (isSyncingTools || Date.now() < pauseUntil || mmPendingSelSync || isActiveSlateRangeSelection()) return;
         if (toolSyncTimer) clearTimeout(toolSyncTimer);
-        toolSyncTimer = setTimeout(syncActiveToolbarButtons, 220);
+        toolSyncTimer = setTimeout(syncActiveToolbarButtons, 260);
       }
 
-      /* लेख बॉक्स या श्लोक बॉक्स के भीतर टाइप/पेस्ट बदलावों पर ऑब्ज़र्वर को शांत रखें */
+      /* लेख बॉक्स, श्लोक बॉक्स या टूलबार के अंदरूनी बदलावों पर ऑब्ज़र्वर को शांत रखें */
       function isEditorInternalMutation(mutations) {
         if (!mutations || !mutations.length) return false;
         for (var i = 0; i < mutations.length; i++) {
@@ -2516,7 +2675,7 @@
           var el = t && t.nodeType === 1 ? t : (t && t.parentElement ? t.parentElement : null);
           if (!el) return false;
           if (el.closest('[class*="DropdownList"]')) return false;
-          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area, textarea, input')) {
+          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area, [class*="EditorControlBar"], textarea, input')) {
             return false;
           }
         }
@@ -2525,7 +2684,7 @@
 
       function customizeStudio() {
         scheduled = false;
-        if (isSyncingTools || Date.now() < pauseUntil) return;
+        if (isSyncingTools || Date.now() < pauseUntil || mmPendingSelSync || isActiveSlateRangeSelection()) return;
 
         loadPublishedArticlesOrder();
 
@@ -2588,31 +2747,38 @@
       }
 
       function scheduleCustomize() {
-        if (isSyncingTools || scheduled || Date.now() < pauseUntil) return;
+        if (isSyncingTools || scheduled || Date.now() < pauseUntil || mmPendingSelSync || isActiveSlateRangeSelection()) return;
         scheduled = true;
         setTimeout(customizeStudio, 150);
       }
 
-      /* टेक्स्ट सेलेक्ट, पेस्ट और टाइपिंग के दौरान बैकग्राउंड स्क्रिप्ट को पूरी तरह रोकें */
+      /* टेक्स्ट सेलेक्ट, पेस्ट और टाइपिंग के दौरान बैकग्राउंड स्क्रिप्ट को शांत रखें */
       document.addEventListener("touchstart", function (e) {
+        if (e.target && e.target.closest && e.target.closest('[class*="EditorControlBar"]')) {
+          if (mmPendingSelSync) flushSelectionToSlate(0);
+          markRealSlateEdit();
+          return;
+        }
         if (e.target && e.target.closest && e.target.closest('[data-slate-editor="true"], textarea, input')) {
           pauseUntil = Date.now() + 800;
         }
       }, { passive: true, capture: true });
 
       document.addEventListener("paste", function () {
+        markRealSlateEdit();
         pauseUntil = Date.now() + 800;
       }, true);
 
       document.addEventListener("input", function (e) {
         if (e.target && e.target.closest && e.target.closest('[data-slate-editor="true"], textarea, input')) {
+          markRealSlateEdit();
           pauseUntil = Date.now() + 600;
         }
       }, true);
 
       var observer = new MutationObserver(function (mutations) {
         if (isEditorInternalMutation(mutations)) return;
-        if (Date.now() < pauseUntil) return;
+        if (Date.now() < pauseUntil || mmPendingSelSync || isActiveSlateRangeSelection()) return;
         if (document.querySelector('[class*="EditorControlBar"] [class*="DropdownList"]')) {
           positionFloatingToolbarMenus();
         }
