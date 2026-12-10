@@ -32,6 +32,7 @@
       --mm-input-border: #D6CEBF;
       --mm-shadow-sm: 0 2px 6px rgba(31, 25, 22, 0.04);
       --mm-shadow-md: 0 10px 28px rgba(31, 25, 22, 0.07);
+      --mm-toolbar-h: 56px;
     }
 
     * { box-sizing: border-box; }
@@ -44,6 +45,7 @@
       font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif !important;
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
+      overflow-anchor: none !important;
     }
 
     /* --- एक-पंक्ति साफ़ स्टूडियो हेडर --- */
@@ -282,9 +284,7 @@
       transition: all 0.16s ease;
     }
 
-    .mm-sort-toggle-btn:hover {
-      background: #FCEFD2;
-    }
+    .mm-sort-toggle-btn:hover { background: #FCEFD2; }
 
     .mm-sort-toggle-btn.mm-sort-newest {
       background: var(--mm-maroon);
@@ -382,6 +382,8 @@
       width: 100% !important;
       padding-top: 0 !important;
       background-color: var(--mm-bg) !important;
+      overflow: visible !important;
+      overflow-anchor: none !important;
     }
 
     [class*="ToolbarContainer"] {
@@ -713,7 +715,7 @@
       margin: 1.25rem 0 0.55rem;
     }
 
-    .mm-preview-body p { margin: 0 0 0.95rem; }
+    .mm-preview-body p { margin: 0 0 0.95rem; text-align: justify; }
 
     .mm-preview-body img {
       max-width: 100%;
@@ -745,9 +747,7 @@
       border-top: 1px dashed var(--mm-gold);
     }
 
-    .mm-preview-modal[data-prev-lang="en"] .mm-prev-verse-roman {
-      display: block;
-    }
+    .mm-preview-modal[data-prev-lang="en"] .mm-prev-verse-roman { display: block; }
 
     .mm-prev-verse-label {
       display: block;
@@ -804,17 +804,23 @@
       padding: 0 16px 14px;
     }
 
-    /* ControlPaneContainer का बाहरी पेज स्क्रॉल पूरी तरह सुरक्षित */
+    /* एकल पेज स्क्रॉल (बिना अंदरूनी स्क्रॉल टकराव के) */
     [class*="ControlPaneContainer"] {
       width: 100% !important;
       max-width: 860px !important;
-      margin: 14px auto 100px !important;
-      padding: 20px 22px 36px !important;
+      margin: 14px auto 120px !important;
+      padding: 20px 22px 40px !important;
       background: var(--mm-surface) !important;
       border: 1px solid var(--mm-border) !important;
       border-radius: 16px !important;
       box-shadow: var(--mm-shadow-md) !important;
-      -webkit-overflow-scrolling: touch !important;
+      overflow: visible !important;
+      overflow-anchor: none !important;
+    }
+
+    [class*="ControlContainer"] {
+      overflow: visible !important;
+      overflow-anchor: none !important;
     }
 
     [class*="FieldLabel"] {
@@ -836,15 +842,26 @@
       font-family: inherit !important;
       font-size: 0.96rem !important;
       padding: 11px 13px !important;
+      overflow-anchor: none !important;
+    }
+
+    /* श्लोक / छंद / हाईलाइट बॉक्स के टेक्स्टएरिया को स्थिर रखें */
+    [data-slate-editor="true"] textarea {
+      min-height: 115px !important;
+      line-height: 1.75 !important;
+      resize: vertical !important;
+      overflow-anchor: none !important;
+      scroll-margin-top: 90px !important;
     }
 
     /* CodeMirror सुरक्षित रखें */
     .CodeMirror {
       border: 1px solid var(--mm-input-border) !important;
       border-radius: 8px !important;
-      min-height: 110px !important;
+      min-height: 220px !important;
       height: auto !important;
-      font-size: 0.9rem !important;
+      font-size: 0.94rem !important;
+      line-height: 1.75 !important;
     }
 
     .CodeMirror textarea,
@@ -886,10 +903,10 @@
       box-shadow: none !important;
     }
 
-    /* --- मार्कडाउन टूलबार (हमेशा लेखन बॉक्स के ठीक ऊपर स्थिर) --- */
+    /* --- मार्कडाउन टूलबार (लिखते समय ऊपर स्थिर, बिना स्क्रीन उछाले) --- */
     [class*="EditorControlBar"] {
-      position: relative !important;
-      top: auto !important;
+      position: sticky !important;
+      top: var(--mm-toolbar-h, 56px) !important;
       z-index: 250 !important;
       overflow: visible !important;
       background: #FAF6EC !important;
@@ -902,33 +919,32 @@
       flex-wrap: wrap !important;
       align-items: center !important;
       gap: 4px !important;
+      box-shadow: 0 3px 10px rgba(31, 25, 22, 0.06) !important;
     }
 
-    /* टूलबार के ठीक नीचे वाला लेखन बॉक्स (56–60% स्क्रीन ऊँचाई + अंदरूनी स्क्रॉल) */
+    /* लेखन बॉक्स: स्वाभाविक विस्तार (कोई 55vh डबल-स्क्रॉल नहीं) */
     [class*="EditorControlBar"] + div,
     .mm-scroll-editor-area {
       position: relative !important;
       z-index: 1 !important;
-      height: 56vh !important;
-      min-height: 280px !important;
-      max-height: 60vh !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      -webkit-overflow-scrolling: touch !important;
-      overscroll-behavior-y: auto !important;
+      height: auto !important;
+      min-height: 320px !important;
+      max-height: none !important;
+      overflow: visible !important;
+      overflow-anchor: none !important;
       background: #FCFBF8 !important;
       border: 1.5px solid var(--mm-input-border) !important;
       border-top: none !important;
       border-radius: 0 0 10px 10px !important;
       padding: 14px !important;
-      line-height: 1.8 !important;
+      line-height: 1.85 !important;
     }
 
     [class*="EditorControlBar"] + div > div,
     .mm-scroll-editor-area > div {
       height: auto !important;
       max-height: none !important;
-      min-height: 240px !important;
+      min-height: 280px !important;
       overflow: visible !important;
       border: none !important;
       padding: 0 !important;
@@ -936,8 +952,10 @@
     }
 
     [data-slate-editor="true"] {
-      min-height: 240px !important;
+      min-height: 280px !important;
       outline: none !important;
+      overflow-anchor: none !important;
+      padding-bottom: 40px !important;
     }
 
     /* बाहरी [role="menu"] रैपर पारदर्शी रहे */
@@ -1007,7 +1025,6 @@
       align-items: center !important;
       justify-content: center !important;
       opacity: 1 !important;
-      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
     }
 
     [class*="EditorControlBar"] button:not([role="switch"]):not([class*="DropdownItem"]) svg {
@@ -1096,11 +1113,24 @@
       [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
       [class*="SidebarContainer"] { position: relative !important; top: auto !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
-      [class*="ControlPaneContainer"] { margin: 10px 10px 80px !important; width: calc(100% - 20px) !important; padding: 16px 14px 26px !important; }
+      [class*="ControlPaneContainer"] { margin: 10px 10px 100px !important; width: calc(100% - 20px) !important; padding: 16px 14px 32px !important; }
       [class*="ToolbarSectionMeta"] { display: none !important; }
       .mm-preview-live-btn, .mm-save-draft-btn, .mm-publish-live-btn { padding: 7px 10px; font-size: 0.79rem; }
-      [class*="EditorControlBar"] + div,
-      .mm-scroll-editor-area { height: 55vh !important; max-height: 58vh !important; }
+
+      /* मोबाइल पर ऊपरी पब्लिश बार को non-sticky रखें ताकि कीबोर्ड के ऊपर पूरी जगह मिले */
+      [class*="EditorContainer"] > [class*="ToolbarContainer"],
+      [class*="Editor-"] > [class*="ToolbarContainer"] {
+        position: relative !important;
+        top: auto !important;
+        z-index: 20 !important;
+      }
+
+      /* मोबाइल पर केवल फ़ॉर्मेटिंग टूलबार शीर्ष पर टिके */
+      [class*="EditorControlBar"] {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 250 !important;
+      }
     }
   </style>
 </head>
@@ -1108,11 +1138,12 @@
   <script>
     (function () {
       var scheduled = false;
-      var toolSyncScheduled = false;
+      var toolSyncTimer = null;
       var isSyncingTools = false;
       var isSavingAction = false;
+      var pauseUntil = 0;
       var mmDraftsMode = false;
-      var mmSortMode = "newest"; /* "newest" या "oldest" */
+      var mmSortMode = "newest";
       var previewTrRunId = 0;
       var mmSiteOrderMap = {};
       var mmSiteOrderLoaded = false;
@@ -1155,7 +1186,6 @@
           .toLowerCase();
       }
 
-      /* लोकल पब्लिश/सेव टाइमस्टैम्प (ब्राउज़र में तुरंत नया लेख टॉप पर रखने हेतु) */
       function getLocalTimestamps() {
         try {
           return JSON.parse(localStorage.getItem("mmArticleTs_v1") || "{}") || {};
@@ -1178,7 +1208,6 @@
         } catch (e) {}
       }
 
-      /* प्रकाशित लेखों का सटीक नवीनतम क्रम साइट के JSON डेटा से पढ़ना */
       function loadPublishedArticlesOrder() {
         if (mmSiteOrderLoaded) return;
         mmSiteOrderLoaded = true;
@@ -1189,7 +1218,7 @@
               var res = await fetch(urls[u] + "?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
               if (!res.ok) continue;
               var data = await res.json();
-              var list = Array.isArray(data) ? data : (data && Array.isArray(data.articles) ? data.articles : null);
+              var list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : (data && Array.isArray(data.articles) ? data.articles : null));
               if (!list || !list.length) continue;
 
               for (var i = 0; i < list.length; i++) {
@@ -1231,7 +1260,6 @@
         var normTitle = normalizeKey(titleText);
         var cleanSlug = String(entrySlug || "").toLowerCase().replace(/^\d{4}-\d{2}-\d{2}-/, "");
 
-        /* 1. इसी डिवाइस से हाल ही में सेव/पब्लिश किया समय */
         var localTs =
           localMap["s:" + String(entrySlug || "").toLowerCase()] ||
           localMap["s:" + cleanSlug] ||
@@ -1241,7 +1269,6 @@
           return { tier: 3, primary: localTs, secondary: origIdx };
         }
 
-        /* 2. वेबसाइट के JSON डेटा से सटीक तारीख़ व क्रम */
         var siteHit =
           mmSiteOrderMap["s:" + String(entrySlug || "").toLowerCase()] ||
           mmSiteOrderMap["s:" + cleanSlug] ||
@@ -1251,13 +1278,11 @@
           return { tier: 2, primary: siteHit.time || siteHit.rank, secondary: siteHit.rank };
         }
 
-        /* 3. फ़ाइल नाम / URL में मौजूद तारीख़ (YYYY-MM-DD) */
         var slugDate = extractDateMsFromString(entrySlug);
         if (slugDate > 0) {
           return { tier: 1, primary: slugDate, secondary: origIdx };
         }
 
-        /* 4. डिफ़ॉल्ट क्रम (Decap CMS पुराने-से-नए क्रम में देता है, इसलिए उच्च इंडेक्स = नया) */
         return { tier: 0, primary: origIdx, secondary: origIdx };
       }
 
@@ -1274,6 +1299,20 @@
           h === "#/collections/articles" ||
           h.indexOf("#/collections/articles?") === 0
         );
+      }
+
+      function updateStickyToolbarOffset() {
+        if (window.innerWidth <= 850) {
+          document.documentElement.style.setProperty("--mm-toolbar-h", "0px");
+          return;
+        }
+        var tb = findTopEditorToolbar();
+        if (tb) {
+          var h = Math.round(tb.getBoundingClientRect().height);
+          if (h >= 40 && h <= 140) {
+            document.documentElement.style.setProperty("--mm-toolbar-h", h + "px");
+          }
+        }
       }
 
       function createHeaderActionsGroup() {
@@ -1363,7 +1402,6 @@
             scheduleCustomize();
           });
 
-          /* 'Sort by' कंट्रोल बार के ठीक पास बटन लगाएँ */
           var sortTrigger = null;
           var mainCol = document.querySelector('[class*="CollectionMain"]') || document;
           var candidates = mainCol.querySelectorAll('button, [role="button"], span');
@@ -1395,7 +1433,6 @@
         existingBtn.classList.toggle("mm-sort-newest", isNewest);
       }
 
-      /* साहित्यिक लेख सूची को 'सबसे नया पहले' क्रम में सजाएँ */
       function applyArticlesListSort(cards) {
         if (!cards || !cards.length) return;
         ensureSortToggleButton(cards);
@@ -1439,7 +1476,6 @@
         }
       }
 
-      /* 'पिछला भाग चुनें' ड्रॉपडाउन में सबसे नया लेख सबसे ऊपर दिखाएँ */
       function sortPrevArticleDropdown() {
         var prevBox = findFieldContainer("prev_article");
         if (!prevBox) {
@@ -2236,6 +2272,8 @@
           group.appendChild(statusMsg);
           toolbar.appendChild(group);
         }
+
+        updateStickyToolbarOffset();
       }
 
       function syncSeriesFields() {
@@ -2274,7 +2312,7 @@
         setFieldHidden(prevArticleBox, isFirstPart);
       }
 
-      function setupScrollableEditorArea() {
+      function setupStableEditorArea() {
         var bars = document.querySelectorAll('[class*="EditorControlBar"]');
         for (var i = 0; i < bars.length; i++) {
           var editorBox = bars[i].nextElementSibling;
@@ -2441,46 +2479,12 @@
         return null;
       }
 
-      function boostMenuBranchZIndex(menu) {
-        var fieldBox = menu.closest('[class*="ControlContainer"]');
-        var cur = menu.parentElement;
-        var depth = 0;
-        while (cur && cur !== document.body && depth < 10) {
-          if (!cur.classList.contains("mm-scroll-editor-area")) {
-            cur.style.setProperty("overflow", "visible", "important");
-          }
-          if (window.getComputedStyle(cur).position === "static") {
-            cur.style.setProperty("position", "relative", "important");
-          }
-          if (cur === fieldBox) {
-            cur.style.setProperty("z-index", "280", "important");
-            break;
-          }
-          cur.style.setProperty("z-index", "9000", "important");
-
-          var parent = cur.parentElement;
-          if (parent) {
-            var siblings = parent.children;
-            for (var s = 0; s < siblings.length; s++) {
-              var sib = siblings[s];
-              if (sib === cur || sib.contains(menu)) continue;
-              if (window.getComputedStyle(sib).position === "static") {
-                sib.style.setProperty("position", "relative", "important");
-              }
-              sib.style.setProperty("z-index", "1", "important");
-            }
-          }
-          cur = parent;
-          depth++;
-        }
-      }
-
       function positionFloatingToolbarMenus() {
         var menus = document.querySelectorAll('[class*="EditorControlBar"] [class*="DropdownList"]');
+        if (!menus.length) return;
+
         for (var i = 0; i < menus.length; i++) {
           var menu = menus[i];
-          boostMenuBranchZIndex(menu);
-
           var trigger = findTriggerButton(menu);
           if (!trigger) continue;
 
@@ -2506,33 +2510,7 @@
           menu.style.setProperty("height", "auto", "important");
           menu.style.setProperty("max-height", Math.round(maxH) + "px", "important");
           menu.style.setProperty("z-index", "999999", "important");
-
-          var placed = menu.getBoundingClientRect();
-          var dy = placed.top - desiredTop;
-          var dx = placed.left - desiredLeft;
-          if (Math.abs(dy) > 2 || Math.abs(dx) > 2) {
-            menu.style.setProperty("top", Math.round(desiredTop - dy) + "px", "important");
-            menu.style.setProperty("left", Math.round(desiredLeft - dx) + "px", "important");
-          }
         }
-      }
-
-      function isNativeActiveStyle(colorStr, bgStr) {
-        var cm = String(colorStr || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-        if (cm) {
-          var cr = parseInt(cm[1], 10);
-          var cb = parseInt(cm[3], 10);
-          if (cb > 130 && (cb - cr) > 35) return true;
-        }
-        var bm = String(bgStr || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
-        if (bm) {
-          var br = parseInt(bm[1], 10);
-          var bg = parseInt(bm[2], 10);
-          var bb = parseInt(bm[3], 10);
-          var ba = bm[4] !== undefined ? parseFloat(bm[4]) : 1;
-          if (ba > 0.05 && (br < 245 || bg < 245 || bb < 245)) return true;
-        }
-        return false;
       }
 
       function getSlateActiveFormats() {
@@ -2580,12 +2558,18 @@
         return false;
       }
 
+      /* बिना forced-reflow (getComputedStyle) के हल्का टूलबार सिंक */
       function syncActiveToolbarButtons() {
-        toolSyncScheduled = false;
-        if (isSyncingTools) return;
+        toolSyncTimer = null;
+        if (isSyncingTools || Date.now() < pauseUntil) return;
+
+        /* श्लोक/चौपाई के textarea या input में लिखते समय टूलबार को न छेड़ें */
+        var ae = document.activeElement;
+        if (ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT")) return;
+
         isSyncingTools = true;
         try {
-          setupScrollableEditorArea();
+          setupStableEditorArea();
           injectUndoRedoButtons();
           positionFloatingToolbarMenus();
 
@@ -2602,24 +2586,14 @@
               ) {
                 continue;
               }
-              var hadActive = btn.classList.contains("mm-tool-active");
-              if (hadActive) btn.classList.remove("mm-tool-active");
-
-              var cs = window.getComputedStyle(btn);
-              var iconSpan = btn.querySelector("span");
-              var spanCs = iconSpan ? window.getComputedStyle(iconSpan) : null;
-
-              var nativeActive =
-                isNativeActiveStyle(cs.color, cs.backgroundColor) ||
-                (spanCs && isNativeActiveStyle(spanCs.color, spanCs.backgroundColor));
               var ariaActive =
                 btn.getAttribute("aria-pressed") === "true" ||
                 btn.getAttribute("aria-expanded") === "true" ||
                 Boolean(btn.closest('[aria-expanded="true"]'));
-              var slateActive = matchSlateFormat(btn, slateFormats);
-
-              if (nativeActive || ariaActive || slateActive) {
-                btn.classList.add("mm-tool-active");
+              var shouldBeActive = ariaActive || matchSlateFormat(btn, slateFormats);
+              var isCurrentlyActive = btn.classList.contains("mm-tool-active");
+              if (shouldBeActive !== isCurrentlyActive) {
+                btn.classList.toggle("mm-tool-active", shouldBeActive);
               }
             }
           }
@@ -2629,14 +2603,28 @@
       }
 
       function scheduleToolSync() {
-        if (isSyncingTools || toolSyncScheduled) return;
-        toolSyncScheduled = true;
-        setTimeout(syncActiveToolbarButtons, 30);
+        if (isSyncingTools || Date.now() < pauseUntil) return;
+        if (toolSyncTimer) clearTimeout(toolSyncTimer);
+        toolSyncTimer = setTimeout(syncActiveToolbarButtons, 180);
+      }
+
+      function isEditorInternalMutation(mutations) {
+        if (!mutations || !mutations.length) return false;
+        for (var i = 0; i < mutations.length; i++) {
+          var t = mutations[i].target;
+          var el = t && t.nodeType === 1 ? t : (t && t.parentElement ? t.parentElement : null);
+          if (!el) return false;
+          if (el.closest('[class*="DropdownList"]')) return false;
+          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area')) {
+            return false;
+          }
+        }
+        return true;
       }
 
       function customizeStudio() {
         scheduled = false;
-        if (isSyncingTools) return;
+        if (isSyncingTools || Date.now() < pauseUntil) return;
 
         loadPublishedArticlesOrder();
 
@@ -2649,7 +2637,9 @@
         setupArticleDirectButtons();
         syncSeriesFields();
         sortPrevArticleDropdown();
-        syncActiveToolbarButtons();
+        setupStableEditorArea();
+        injectUndoRedoButtons();
+        positionFloatingToolbarMenus();
 
         var headerRoot = document.querySelector('[class*="AppHeader-"]') || document.querySelector("header");
         if (headerRoot) {
@@ -2702,37 +2692,64 @@
       }
 
       function scheduleCustomize() {
-        if (isSyncingTools || scheduled) return;
+        if (isSyncingTools || scheduled || Date.now() < pauseUntil) return;
         scheduled = true;
-        setTimeout(customizeStudio, 100);
+        setTimeout(customizeStudio, 140);
       }
 
-      var observer = new MutationObserver(function () {
+      /* पेस्ट और टाइपिंग के समय बैकग्राउंड स्क्रिप्ट को पूरी तरह शांत रखें */
+      document.addEventListener("paste", function () {
+        pauseUntil = Date.now() + 500;
+      }, true);
+
+      document.addEventListener("input", function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-slate-editor="true"], textarea, input')) {
+          pauseUntil = Date.now() + 350;
+        }
+      }, true);
+
+      var observer = new MutationObserver(function (mutations) {
+        if (isEditorInternalMutation(mutations)) return;
         positionFloatingToolbarMenus();
         sortPrevArticleDropdown();
         scheduleCustomize();
       });
       observer.observe(document.body, { childList: true, subtree: true });
-      document.addEventListener("change", scheduleCustomize, true);
+
+      document.addEventListener("change", function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-slate-editor="true"]')) return;
+        scheduleCustomize();
+      }, true);
+
       document.addEventListener("click", function (e) {
         if (e.target && e.target.closest && e.target.closest('[class*="SidebarNavLink"]')) {
           setDraftsMode(false);
         }
+        if (e.target && e.target.closest && e.target.closest('[data-slate-editor="true"] textarea')) {
+          return;
+        }
         setTimeout(function () {
           positionFloatingToolbarMenus();
           sortPrevArticleDropdown();
-        }, 15);
+        }, 20);
         scheduleCustomize();
         scheduleToolSync();
       }, true);
+
       document.addEventListener("scroll", positionFloatingToolbarMenus, true);
-      window.addEventListener("resize", positionFloatingToolbarMenus);
+      window.addEventListener("resize", function () {
+        updateStickyToolbarOffset();
+        positionFloatingToolbarMenus();
+      });
       document.addEventListener("mouseup", scheduleToolSync, true);
       document.addEventListener("touchend", scheduleToolSync, true);
       document.addEventListener("keyup", scheduleToolSync, true);
       document.addEventListener("selectionchange", scheduleToolSync);
       window.addEventListener("hashchange", scheduleCustomize);
-      window.addEventListener("load", scheduleCustomize);
+      window.addEventListener("load", function () {
+        updateStickyToolbarOffset();
+        scheduleCustomize();
+      });
     })();
   </script>
 
