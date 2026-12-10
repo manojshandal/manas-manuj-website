@@ -32,7 +32,6 @@
       --mm-input-border: #D6CEBF;
       --mm-shadow-sm: 0 2px 6px rgba(31, 25, 22, 0.04);
       --mm-shadow-md: 0 10px 28px rgba(31, 25, 22, 0.07);
-      --mm-top-bar-h: 52px;
     }
 
     * { box-sizing: border-box; }
@@ -40,24 +39,15 @@
     html, body {
       margin: 0;
       padding: 0;
-      height: auto !important;
-      min-height: 100% !important;
       background-color: var(--mm-bg) !important;
       color: var(--mm-text) !important;
       font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif !important;
       -webkit-font-smoothing: antialiased;
-      overflow-x: clip !important;
-      overflow-y: auto !important;
+      overflow-x: clip;
       overflow-anchor: none !important;
     }
 
-    #nc-root {
-      height: auto !important;
-      min-height: 100vh !important;
-      overflow: visible !important;
-    }
-
-    /* --- एक-पंक्ति साफ़ स्टूडियो हेडर (डैशबोर्ड के लिए) --- */
+    /* --- एक-पंक्ति साफ़ स्टूडियो हेडर --- */
     [class*="AppHeader-"] {
       background: linear-gradient(90deg, var(--mm-maroon-dark), var(--mm-maroon)) !important;
       border-bottom: 2px solid var(--mm-gold) !important;
@@ -273,6 +263,7 @@
       flex-shrink: 0 !important;
     }
 
+    /* 'नया पहले / पुराना पहले' टॉगल बटन */
     .mm-sort-toggle-btn {
       display: inline-flex;
       align-items: center;
@@ -289,7 +280,10 @@
       cursor: pointer;
       white-space: nowrap;
       box-shadow: var(--mm-shadow-sm);
+      transition: all 0.16s ease;
     }
+
+    .mm-sort-toggle-btn:hover { background: #FCEFD2; }
 
     .mm-sort-toggle-btn.mm-sort-newest {
       background: var(--mm-maroon);
@@ -380,64 +374,32 @@
       margin-top: 10px;
     }
 
-    /* ============================================================
-       एडिटर: अंदरूनी डबल-स्क्रॉल (SplitPane) हटाकर एकल स्मूद स्क्रॉल
-       ============================================================ */
+    /* --- एडिटर, ऊपरी 'प्रीव्यू', 'ड्राफ्ट सेव' व 'पब्लिश' बटन (बिल्कुल पुराना लेआउट) --- */
     [class*="EditorContainer"],
-    [class*="Editor-"],
-    [class*="EditorInterface"],
-    .SplitPane,
-    .SplitPane > .Pane,
-    .SplitPane > .Pane1 {
-      position: relative !important;
-      top: auto !important;
-      left: auto !important;
-      right: auto !important;
-      bottom: auto !important;
+    [class*="Editor-"] {
       min-width: 0 !important;
       width: 100% !important;
-      height: auto !important;
-      max-height: none !important;
-      overflow: visible !important;
-      overflow-anchor: none !important;
+      padding-top: 0 !important;
       background-color: var(--mm-bg) !important;
+      overflow-anchor: none !important;
     }
 
-    .SplitPane {
-      display: block !important;
-    }
-
-    /* डिफ़ॉल्ट दाएँ प्रीव्यू पैन व रीसाइज़र को छिपाएँ (हमारा लाइव प्रीव्यू मॉडल सक्रिय है) */
-    .SplitPane > .Pane2,
-    .SplitPane > .Resizer,
-    [class*="PreviewPaneContainer"] {
-      display: none !important;
-    }
-
-    [class*="EditorContainer"] {
-      padding-top: calc(var(--mm-top-bar-h, 52px) + 8px) !important;
-    }
-
-    /* --- ऊपरी एक्शन बार (←, प्रीव्यू, ड्राफ्ट, पब्लिश): हमेशा शीर्ष पर फ़िक्स --- */
-    .mm-editor-top-bar {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      width: 100% !important;
+    [class*="ToolbarContainer"] {
+      background: rgba(255, 255, 255, 0.98) !important;
+      border-bottom: 1px solid var(--mm-border) !important;
       min-width: 0 !important;
+      width: 100% !important;
       height: auto !important;
-      min-height: 48px !important;
-      z-index: 900 !important;
-      background: linear-gradient(90deg, var(--mm-maroon-dark), var(--mm-maroon)) !important;
-      border-bottom: 2px solid var(--mm-gold) !important;
-      box-shadow: 0 4px 14px rgba(31, 25, 22, 0.22) !important;
-      padding: 6px 12px !important;
+      min-height: 54px !important;
+      padding: 8px 12px !important;
       display: flex !important;
-      flex-wrap: nowrap !important;
+      flex-wrap: wrap !important;
       align-items: center !important;
       justify-content: space-between !important;
-      gap: 6px !important;
+      gap: 8px !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 320 !important;
     }
 
     [class*="ControlContainer"] [class*="ToolbarContainer"],
@@ -447,90 +409,86 @@
       z-index: auto !important;
       background: transparent !important;
       border: none !important;
-      box-shadow: none !important;
       min-height: 0 !important;
       padding: 0 !important;
       gap: 4px !important;
       overflow: visible !important;
     }
 
-    .mm-editor-top-bar [class*="ToolbarSectionBackLink"] {
+    [class*="ToolbarSectionBackLink"] {
       border-right: none !important;
-      padding: 5px 10px !important;
-      color: var(--mm-gold-soft) !important;
-      background: rgba(255, 255, 255, 0.12) !important;
-      border-radius: 8px !important;
-      border: 1px solid rgba(201, 162, 75, 0.45) !important;
-      font-weight: 700 !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 6px !important;
-      flex-shrink: 0 !important;
-      min-height: 34px !important;
-    }
-
-    .mm-editor-top-bar [class*="ToolbarSectionBackLink"] svg,
-    .mm-editor-top-bar [class*="ToolbarSectionBackArrow"] {
-      color: var(--mm-gold-soft) !important;
-      fill: var(--mm-gold-soft) !important;
+      padding: 6px 11px !important;
+      color: var(--mm-text) !important;
+      background: var(--mm-subtle) !important;
+      border-radius: 9px !important;
+      border: 1px solid var(--mm-border) !important;
+      font-weight: 600 !important;
     }
 
     .mm-article-action-group {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: nowrap;
-      margin-left: auto;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
     .mm-preview-live-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 7px 11px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--mm-maroon);
+      border: 1.5px solid var(--mm-maroon);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.16s ease;
     }
+
+    .mm-preview-live-btn:hover { background: var(--mm-subtle); }
 
     .mm-save-draft-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 7px 11px;
-      border-radius: 8px;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 9px;
       background: #FFF8EA;
       color: var(--mm-maroon);
       border: 1.5px solid var(--mm-gold);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.16s ease;
     }
+
+    .mm-save-draft-btn:hover { background: #FCEFD2; }
 
     .mm-publish-live-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 7px 12px;
-      border-radius: 8px;
+      gap: 5px;
+      padding: 8px 15px;
+      border-radius: 9px;
       background: linear-gradient(135deg, var(--mm-saffron), #B24B0E);
       color: #FFFFFF;
-      border: 1px solid rgba(246, 230, 188, 0.55);
+      border: 1.5px solid rgba(201, 162, 75, 0.55);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 3px 10px rgba(200, 90, 23, 0.25);
+      transition: all 0.16s ease;
     }
+
+    .mm-publish-live-btn:hover { filter: brightness(1.06); }
 
     .mm-save-draft-btn:disabled,
     .mm-publish-live-btn:disabled {
@@ -539,20 +497,13 @@
     }
 
     .mm-action-status-msg {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 1000010;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      color: #F6E6BC;
-      background: #430C10;
-      border: 1.5px solid #C9A24B;
-      padding: 8px 16px;
+      color: #166534;
+      background: #EAF7EE;
+      border: 1px solid #B7DFC2;
+      padding: 4px 10px;
       border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-      white-space: nowrap;
       display: none;
     }
 
@@ -851,26 +802,17 @@
       padding: 0 16px 14px;
     }
 
-    /* एकल पेज फ़ॉर्म कार्ड */
+    /* ControlPaneContainer का बाहरी पेज स्क्रॉल पूरी तरह सुरक्षित */
     [class*="ControlPaneContainer"] {
-      position: relative !important;
       width: 100% !important;
       max-width: 860px !important;
-      height: auto !important;
-      max-height: none !important;
-      margin: 12px auto 120px !important;
-      padding: 18px 20px 40px !important;
+      margin: 14px auto 100px !important;
+      padding: 20px 22px 36px !important;
       background: var(--mm-surface) !important;
       border: 1px solid var(--mm-border) !important;
       border-radius: 16px !important;
       box-shadow: var(--mm-shadow-md) !important;
-      overflow: visible !important;
-      overflow-anchor: none !important;
-    }
-
-    [class*="ControlContainer"],
-    [class*="ControlContainer"] > div {
-      overflow: visible !important;
+      -webkit-overflow-scrolling: touch !important;
       overflow-anchor: none !important;
     }
 
@@ -896,23 +838,13 @@
       overflow-anchor: none !important;
     }
 
-    /* श्लोक / छंद / हाईलाइट बॉक्स के टेक्स्टएरिया को स्थिर रखें */
-    [data-slate-editor="true"] textarea {
-      min-height: 115px !important;
-      line-height: 1.75 !important;
-      resize: vertical !important;
-      overflow-anchor: none !important;
-      scroll-margin-top: 130px !important;
-    }
-
     /* CodeMirror सुरक्षित रखें */
     .CodeMirror {
       border: 1px solid var(--mm-input-border) !important;
       border-radius: 8px !important;
-      min-height: 220px !important;
+      min-height: 110px !important;
       height: auto !important;
-      font-size: 0.94rem !important;
-      line-height: 1.75 !important;
+      font-size: 0.9rem !important;
     }
 
     .CodeMirror textarea,
@@ -954,56 +886,50 @@
       box-shadow: none !important;
     }
 
-    /* --- मार्कडाउन फ़ॉर्मेटिंग टूलबार: हमेशा ऊपरी बार के ठीक नीचे फ़िक्स --- */
+    /* --- मार्कडाउन टूलबार (हमेशा लेखन बॉक्स के ठीक ऊपर स्थिर) --- */
     [class*="EditorControlBar"] {
-      position: sticky !important;
-      top: var(--mm-top-bar-h, 52px) !important;
-      z-index: 800 !important;
+      position: relative !important;
+      top: auto !important;
+      z-index: 250 !important;
       overflow: visible !important;
       background: #FAF6EC !important;
       color: #2C1E18;
-      border: 1.5px solid var(--mm-gold) !important;
+      border: 1.5px solid var(--mm-input-border) !important;
+      border-bottom: 1px solid var(--mm-border) !important;
       border-radius: 10px 10px 0 0 !important;
-      padding: 7px 8px !important;
+      padding: 8px !important;
       display: flex !important;
       flex-wrap: wrap !important;
       align-items: center !important;
       gap: 4px !important;
-      box-shadow: 0 4px 12px rgba(31, 25, 22, 0.1) !important;
     }
 
-    /* यदि किसी ब्राउज़र में sticky काम न करे तो JS पिन मोड इसे तुरंत fixed रखेगा */
-    [class*="EditorControlBar"].mm-bar-pinned {
-      position: fixed !important;
-      top: var(--mm-top-bar-h, 52px) !important;
-      z-index: 820 !important;
-      border-radius: 0 0 10px 10px !important;
-      box-shadow: 0 6px 16px rgba(31, 25, 22, 0.16) !important;
-    }
-
-    /* लेखन बॉक्स: स्वाभाविक विस्तार, कोई अंदरूनी डबल-स्क्रॉल नहीं */
+    /* टूलबार के ठीक नीचे वाला लेखन बॉक्स: स्थिर px ऊँचाई ताकि कीबोर्ड खुलने पर न हिले */
     [class*="EditorControlBar"] + div,
     .mm-scroll-editor-area {
       position: relative !important;
       z-index: 1 !important;
-      height: auto !important;
-      min-height: 340px !important;
-      max-height: none !important;
-      overflow: visible !important;
+      height: 460px !important;
+      min-height: 280px !important;
+      max-height: 480px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior-y: contain !important;
       overflow-anchor: none !important;
       background: #FCFBF8 !important;
       border: 1.5px solid var(--mm-input-border) !important;
       border-top: none !important;
       border-radius: 0 0 10px 10px !important;
       padding: 14px !important;
-      line-height: 1.85 !important;
+      line-height: 1.8 !important;
     }
 
     [class*="EditorControlBar"] + div > div,
     .mm-scroll-editor-area > div {
       height: auto !important;
       max-height: none !important;
-      min-height: 280px !important;
+      min-height: 240px !important;
       overflow: visible !important;
       overflow-anchor: none !important;
       border: none !important;
@@ -1012,11 +938,9 @@
     }
 
     [data-slate-editor="true"] {
-      min-height: 280px !important;
+      min-height: 240px !important;
       outline: none !important;
       overflow-anchor: none !important;
-      padding-bottom: 60px !important;
-      scroll-margin-top: 135px !important;
     }
 
     [data-slate-editor="true"] * {
@@ -1084,8 +1008,8 @@
     [class*="EditorControlBar"] button:not([role="switch"]):not([class*="DropdownItem"]) {
       border: 1px solid #D6CEBF !important;
       border-radius: 6px !important;
-      min-width: 31px !important;
-      height: 31px !important;
+      min-width: 32px !important;
+      height: 32px !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -1102,9 +1026,9 @@
     .mm-history-group {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 3px !important;
-      margin-right: 3px !important;
-      padding-right: 5px !important;
+      gap: 4px !important;
+      margin-right: 4px !important;
+      padding-right: 6px !important;
       border-right: 1px solid var(--mm-input-border) !important;
     }
 
@@ -1124,13 +1048,26 @@
     }
 
     button.mm-history-btn svg {
-      width: 16px !important;
-      height: 16px !important;
+      width: 17px !important;
+      height: 17px !important;
       fill: none !important;
       stroke: currentColor !important;
       stroke-width: 2.2 !important;
       stroke-linecap: round !important;
       stroke-linejoin: round !important;
+    }
+
+    /* सक्रिय (ON) बटन का गहरा महरून हाईलाइट */
+    [class*="EditorControlBar"] button.mm-tool-active {
+      background-color: var(--mm-maroon) !important;
+      border-color: var(--mm-saffron) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 0 2px rgba(200, 90, 23, 0.25) !important;
+    }
+
+    [class*="EditorControlBar"] button.mm-tool-active svg {
+      color: #FFFFFF !important;
+      fill: #FFFFFF !important;
     }
 
     /* कवर और लेख के भीतर फ़ोटो का साफ़ प्रीव्यू */
@@ -1165,38 +1102,11 @@
       [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
       [class*="SidebarContainer"] { position: relative !important; top: auto !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
-      [class*="ControlPaneContainer"] { margin: 8px 8px 110px !important; width: calc(100% - 16px) !important; padding: 14px 12px 32px !important; }
-      [class*="ToolbarSectionMeta"],
-      .mm-compact-hide-mobile { display: none !important; }
-
-      .mm-editor-top-bar {
-        padding: 6px 8px !important;
-        min-height: 46px !important;
-      }
-
-      .mm-editor-top-bar [class*="ToolbarSectionBackLink"] {
-        padding: 5px 8px !important;
-        min-width: 34px !important;
-        justify-content: center !important;
-      }
-
-      .mm-preview-live-btn,
-      .mm-save-draft-btn,
-      .mm-publish-live-btn {
-        padding: 6px 9px;
-        font-size: 0.76rem;
-      }
-
-      /* मोबाइल पर राइटिंग टूलबार कॉम्पैक्ट रहे ताकि कीबोर्ड के ऊपर पर्याप्त जगह मिले */
-      [class*="EditorControlBar"] {
-        padding: 5px 6px !important;
-        gap: 3px !important;
-      }
-
-      [class*="EditorControlBar"] button:not([role="switch"]):not([class*="DropdownItem"]) {
-        min-width: 28px !important;
-        height: 28px !important;
-      }
+      [class*="ControlPaneContainer"] { margin: 10px 10px 80px !important; width: calc(100% - 20px) !important; padding: 16px 14px 26px !important; }
+      [class*="ToolbarSectionMeta"] { display: none !important; }
+      .mm-preview-live-btn, .mm-save-draft-btn, .mm-publish-live-btn { padding: 7px 10px; font-size: 0.79rem; }
+      [class*="EditorControlBar"] + div,
+      .mm-scroll-editor-area { height: 400px !important; max-height: 420px !important; }
     }
   </style>
 </head>
@@ -1204,6 +1114,8 @@
   <script>
     (function () {
       var scheduled = false;
+      var toolSyncTimer = null;
+      var isSyncingTools = false;
       var isSavingAction = false;
       var pauseUntil = 0;
       var mmDraftsMode = false;
@@ -1354,117 +1266,6 @@
       function isArticlesListPage() {
         var h = window.location.hash || "";
         return h === "#/collections/articles" || h.indexOf("#/collections/articles?") === 0;
-      }
-
-      /* ऊपरी एडिटर बार को हमेशा फ़िक्स रखें और उसकी ऊँचाई मापें */
-      function setupFixedTopEditorBar() {
-        var tb = findTopEditorToolbar();
-        if (!tb) return;
-
-        if (!tb.classList.contains("mm-editor-top-bar")) {
-          tb.classList.add("mm-editor-top-bar");
-        }
-
-        /* मोबाइल पर लंबा 'Writing in...' और 'UNSAVED CHANGES' टेक्स्ट छिपाकर एक-लाइन बार बनाएँ */
-        var backLink = tb.querySelector('[class*="ToolbarSectionBackLink"]');
-        if (backLink) {
-          var backChildren = backLink.children;
-          for (var i = 0; i < backChildren.length; i++) {
-            var ch = backChildren[i];
-            var txt = (ch.textContent || "").trim();
-            if (txt && (/writing\s*in/i.test(txt) || /unsaved/i.test(txt) || /collection/i.test(txt) || txt.length > 6)) {
-              if (!ch.classList.contains("mm-compact-hide-mobile")) {
-                ch.classList.add("mm-compact-hide-mobile");
-              }
-            }
-          }
-        }
-
-        var h = Math.round(tb.getBoundingClientRect().height);
-        if (h >= 38 && h <= 110) {
-          document.documentElement.style.setProperty("--mm-top-bar-h", h + "px");
-        }
-      }
-
-      /* राइटिंग बॉक्स के ऊपर के सभी पैरेंट्स का overflow:visible सुनिश्चित करें ताकि sticky 100% काम करे */
-      function ensureStickyAncestors(bar) {
-        var cur = bar.parentElement;
-        while (cur && cur !== document.body && cur !== document.documentElement) {
-          if (cur.dataset.mmStickySafe !== "1") {
-            cur.dataset.mmStickySafe = "1";
-            var cs = window.getComputedStyle(cur);
-            if (cs.overflow !== "visible" || cs.overflowY !== "visible" || cs.overflowX !== "visible") {
-              cur.style.setProperty("overflow", "visible", "important");
-            }
-          }
-          cur = cur.parentElement;
-        }
-      }
-
-      /* IntersectionObserver से बैकअप पिनिंग (बिना scroll लिसनर और बिना झटके के) */
-      function setupToolbarStickySentinel(bar) {
-        if (!bar || bar.dataset.mmSentinelReady === "1") return;
-        var parent = bar.parentElement;
-        if (!parent) return;
-        bar.dataset.mmSentinelReady = "1";
-        ensureStickyAncestors(bar);
-
-        if (typeof IntersectionObserver !== "function") return;
-
-        var topSentinel = document.createElement("div");
-        topSentinel.className = "mm-bar-sentinel";
-        topSentinel.style.cssText = "height:1px;width:100%;pointer-events:none;margin:0;padding:0;";
-
-        var spacer = document.createElement("div");
-        spacer.className = "mm-bar-spacer";
-        spacer.style.cssText = "display:none;width:100%;pointer-events:none;";
-
-        parent.insertBefore(topSentinel, bar);
-        parent.insertBefore(spacer, bar);
-
-        var isPinned = false;
-        function applyPin(shouldPin) {
-          if (shouldPin === isPinned) return;
-          if (shouldPin) {
-            var rect = parent.getBoundingClientRect();
-            var barH = Math.round(bar.getBoundingClientRect().height);
-            spacer.style.height = barH + "px";
-            spacer.style.display = "block";
-            bar.style.left = Math.round(rect.left) + "px";
-            bar.style.width = Math.round(rect.width) + "px";
-            bar.classList.add("mm-bar-pinned");
-            isPinned = true;
-          } else {
-            bar.classList.remove("mm-bar-pinned");
-            bar.style.left = "";
-            bar.style.width = "";
-            spacer.style.display = "none";
-            isPinned = false;
-          }
-        }
-
-        function refreshPinGeometry() {
-          if (!isPinned) return;
-          var rect = parent.getBoundingClientRect();
-          bar.style.left = Math.round(rect.left) + "px";
-          bar.style.width = Math.round(rect.width) + "px";
-        }
-
-        var topOffset = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--mm-top-bar-h"), 10) || 48;
-        var io = new IntersectionObserver(function (entries) {
-          var entry = entries[0];
-          if (!entry) return;
-          var parentRect = parent.getBoundingClientRect();
-          var passedTop = !entry.isIntersecting && entry.boundingClientRect.top < topOffset + 4;
-          var stillInEditor = parentRect.bottom > topOffset + 120;
-          applyPin(passedTop && stillInEditor);
-        }, {
-          rootMargin: "-" + topOffset + "px 0px 0px 0px",
-          threshold: 0
-        });
-        io.observe(topSentinel);
-
-        window.addEventListener("resize", refreshPinGeometry);
       }
 
       function createHeaderActionsGroup() {
@@ -1763,7 +1564,7 @@
             colMain.appendChild(existingEmpty);
           }
           existingEmpty.textContent = mmDraftsMode
-            ? "📝 अभी कोई ड्राफ्ट नहीं है। लेख लिखते समय काम रोकना हो तो ऊपर '💾 ड्राफ्ट' दबाएँ।"
+            ? "📝 अभी कोई ड्राफ्ट नहीं है। लेख लिखते समय काम रोकना हो तो ऊपर '💾 ड्राफ्ट सेव करें' दबाएँ।"
             : "✍️ अभी कोई प्रकाशित लेख नहीं है। आपके ड्राफ्ट ऊपर '📝 ड्राफ्ट्स' बटन में सुरक्षित हैं।";
         } else if (existingEmpty) {
           existingEmpty.remove();
@@ -1895,11 +1696,11 @@
           isSavingAction = false;
           if (draftBtn) {
             draftBtn.disabled = false;
-            draftBtn.textContent = "💾 ड्राफ्ट";
+            draftBtn.textContent = "💾 ड्राफ्ट सेव करें";
           }
           if (pubBtn) {
             pubBtn.disabled = false;
-            pubBtn.textContent = "🚀 पब्लिश";
+            pubBtn.textContent = "🚀 पब्लिश करें";
           }
           if (msg) showActionStatus(msg);
         }
@@ -2122,7 +1923,7 @@
             if (vTa && vTa.value && vTa.value.trim()) {
               out.push(buildVersePreviewBlock(vTa.value.trim()));
             } else {
-              out.push('<div class="mm-prev-collapsed-note mm-prev-skip-tr">📜 श्लोक / छंद / संदर्भ बॉक्स जुड़ा हुआ है</div>');
+              out.push('<div class="mm-prev-collapsed-note mm-prev-skip-tr">📜 श्लोक / छंद / संदर्भ बॉक्स जुड़ा हुआ है (अंदर का पाठ व रोमन उच्चारण देखने के लिए एडिटर में इस बॉक्स पर टैप करके खोलें)</div>');
             }
             continue;
           }
@@ -2320,8 +2121,6 @@
       }
 
       function setupArticleDirectButtons() {
-        setupFixedTopEditorBar();
-
         var st = getDraftFieldState();
         if (!st.box) return;
 
@@ -2365,30 +2164,26 @@
           draftBtn.type = "button";
           draftBtn.id = "mmSaveDraftBtn";
           draftBtn.className = "mm-save-draft-btn";
-          draftBtn.textContent = "💾 ड्राफ्ट";
+          draftBtn.textContent = "💾 ड्राफ्ट सेव करें";
           draftBtn.addEventListener("click", function () { triggerDirectArticleSave(true); });
 
           var pubBtn = document.createElement("button");
           pubBtn.type = "button";
           pubBtn.id = "mmPublishLiveBtn";
           pubBtn.className = "mm-publish-live-btn";
-          pubBtn.textContent = "🚀 पब्लिश";
+          pubBtn.textContent = "🚀 पब्लिश करें";
           pubBtn.addEventListener("click", function () { triggerDirectArticleSave(false); });
+
+          var statusMsg = document.createElement("span");
+          statusMsg.id = "mmActionStatusMsg";
+          statusMsg.className = "mm-action-status-msg";
 
           group.appendChild(prevBtn);
           group.appendChild(draftBtn);
           group.appendChild(pubBtn);
+          group.appendChild(statusMsg);
           toolbar.appendChild(group);
         }
-
-        if (!document.getElementById("mmActionStatusMsg")) {
-          var statusMsg = document.createElement("span");
-          statusMsg.id = "mmActionStatusMsg";
-          statusMsg.className = "mm-action-status-msg";
-          document.body.appendChild(statusMsg);
-        }
-
-        setupFixedTopEditorBar();
       }
 
       function syncSeriesFields() {
@@ -2424,12 +2219,10 @@
         setFieldHidden(prevArticleBox, isFirstPart);
       }
 
-      function setupStableEditorArea() {
+      function setupScrollableEditorArea() {
         var bars = document.querySelectorAll('[class*="EditorControlBar"]');
         for (var i = 0; i < bars.length; i++) {
-          var bar = bars[i];
-          setupToolbarStickySentinel(bar);
-          var editorBox = bar.nextElementSibling;
+          var editorBox = bars[i].nextElementSibling;
           if (editorBox && !editorBox.classList.contains("mm-scroll-editor-area")) {
             editorBox.classList.add("mm-scroll-editor-area");
           }
@@ -2519,14 +2312,14 @@
           var undoBtn = document.createElement("button");
           undoBtn.type = "button";
           undoBtn.className = "mm-history-btn";
-          undoBtn.setAttribute("title", "Undo");
+          undoBtn.setAttribute("title", "Undo (पिछला बदलाव वापस लें)");
           undoBtn.setAttribute("aria-label", "Undo");
           undoBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
 
           var redoBtn = document.createElement("button");
           redoBtn.type = "button";
           redoBtn.className = "mm-history-btn";
-          redoBtn.setAttribute("title", "Redo");
+          redoBtn.setAttribute("title", "Redo (वापस लिया बदलाव फिर लाएँ)");
           redoBtn.setAttribute("aria-label", "Redo");
           redoBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>';
 
@@ -2569,12 +2362,35 @@
         return null;
       }
 
+      function boostMenuBranchZIndex(menu) {
+        var fieldBox = menu.closest('[class*="ControlContainer"]');
+        var cur = menu.parentElement;
+        var depth = 0;
+        while (cur && cur !== document.body && depth < 10) {
+          if (!cur.classList.contains("mm-scroll-editor-area")) {
+            cur.style.setProperty("overflow", "visible", "important");
+          }
+          if (window.getComputedStyle(cur).position === "static") {
+            cur.style.setProperty("position", "relative", "important");
+          }
+          if (cur === fieldBox) {
+            cur.style.setProperty("z-index", "280", "important");
+            break;
+          }
+          cur.style.setProperty("z-index", "9000", "important");
+          cur = cur.parentElement;
+          depth++;
+        }
+      }
+
       function positionFloatingToolbarMenus() {
         var menus = document.querySelectorAll('[class*="EditorControlBar"] [class*="DropdownList"]');
         if (!menus.length) return;
 
         for (var i = 0; i < menus.length; i++) {
           var menu = menus[i];
+          boostMenuBranchZIndex(menu);
+
           var trigger = findTriggerButton(menu);
           if (!trigger) continue;
 
@@ -2584,7 +2400,7 @@
           var menuWidth = Math.min(235, window.innerWidth - 32);
           var desiredLeft = Math.max(16, Math.min(rect.left, window.innerWidth - menuWidth - 16));
           var spaceBelow = window.innerHeight - rect.bottom - 14;
-          var openAbove = spaceBelow < 140 && rect.top > 220;
+          var openAbove = spaceBelow < 150 && rect.top > 200;
           var estHeight = Math.min(260, Math.max(135, menu.scrollHeight || 150));
           var desiredTop = openAbove ? Math.max(60, rect.top - estHeight - 6) : (rect.bottom + 6);
           var maxH = openAbove ? Math.min(260, rect.top - 70) : Math.max(160, Math.min(280, spaceBelow));
@@ -2603,6 +2419,96 @@
         }
       }
 
+      function getSlateActiveFormats() {
+        var res = {
+          bold: false, italic: false, strikethrough: false, code: false,
+          link: false, heading: false, quote: false, ul: false, ol: false
+        };
+        var sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || !sel.rangeCount || !sel.anchorNode) return res;
+        var node = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+        if (!node || !node.closest || !node.closest('[data-slate-editor="true"]')) return res;
+
+        var cur = node;
+        while (cur && cur.nodeType === 1 && !cur.hasAttribute("data-slate-editor")) {
+          var tag = cur.tagName.toLowerCase();
+          if (tag === "strong" || tag === "b") res.bold = true;
+          else if (tag === "em" || tag === "i") res.italic = true;
+          else if (tag === "del" || tag === "s" || tag === "strike") res.strikethrough = true;
+          else if (tag === "code") res.code = true;
+          else if (tag === "a") res.link = true;
+          else if (/^h[1-6]$/.test(tag)) res.heading = true;
+          else if (tag === "blockquote") res.quote = true;
+          else if (tag === "ul") res.ul = true;
+          else if (tag === "ol") res.ol = true;
+          cur = cur.parentElement;
+        }
+        return res;
+      }
+
+      function matchSlateFormat(btn, formats) {
+        var label = (
+          (btn.getAttribute("title") || "") + " " +
+          (btn.getAttribute("aria-label") || "")
+        ).toLowerCase();
+        if (!label.trim()) return false;
+        if (label.indexOf("bold") !== -1) return formats.bold;
+        if (label.indexOf("italic") !== -1) return formats.italic;
+        if (label.indexOf("strike") !== -1) return formats.strikethrough;
+        if (label.indexOf("code") !== -1) return formats.code;
+        if (label.indexOf("link") !== -1) return formats.link;
+        if (label.indexOf("heading") !== -1) return formats.heading;
+        if (label.indexOf("quote") !== -1) return formats.quote;
+        if (label.indexOf("bullet") !== -1) return formats.ul;
+        if (label.indexOf("number") !== -1) return formats.ol;
+        return false;
+      }
+
+      /* हल्का टूलबार सिंक: बिना getComputedStyle व बिना रिफ़्लो के */
+      function syncActiveToolbarButtons() {
+        toolSyncTimer = null;
+        if (isSyncingTools || Date.now() < pauseUntil) return;
+
+        var ae = document.activeElement;
+        if (ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT")) return;
+
+        isSyncingTools = true;
+        try {
+          var slateFormats = getSlateActiveFormats();
+          var bars = document.querySelectorAll('[class*="EditorControlBar"]');
+          for (var i = 0; i < bars.length; i++) {
+            var btns = bars[i].querySelectorAll("button");
+            for (var j = 0; j < btns.length; j++) {
+              var btn = btns[j];
+              if (
+                btn.classList.contains("mm-history-btn") ||
+                btn.getAttribute("role") === "switch" ||
+                btn.closest('[class*="DropdownList"], [role="menu"], [class*="Toggle"]')
+              ) {
+                continue;
+              }
+              var ariaActive =
+                btn.getAttribute("aria-pressed") === "true" ||
+                btn.getAttribute("aria-expanded") === "true" ||
+                Boolean(btn.closest('[aria-expanded="true"]'));
+              var shouldBeActive = ariaActive || matchSlateFormat(btn, slateFormats);
+              if (btn.classList.contains("mm-tool-active") !== shouldBeActive) {
+                btn.classList.toggle("mm-tool-active", shouldBeActive);
+              }
+            }
+          }
+        } finally {
+          isSyncingTools = false;
+        }
+      }
+
+      function scheduleToolSync() {
+        if (isSyncingTools || Date.now() < pauseUntil) return;
+        if (toolSyncTimer) clearTimeout(toolSyncTimer);
+        toolSyncTimer = setTimeout(syncActiveToolbarButtons, 220);
+      }
+
+      /* लेख बॉक्स या श्लोक बॉक्स के भीतर टाइप/पेस्ट बदलावों पर ऑब्ज़र्वर को शांत रखें */
       function isEditorInternalMutation(mutations) {
         if (!mutations || !mutations.length) return false;
         for (var i = 0; i < mutations.length; i++) {
@@ -2610,14 +2516,16 @@
           var el = t && t.nodeType === 1 ? t : (t && t.parentElement ? t.parentElement : null);
           if (!el) return false;
           if (el.closest('[class*="DropdownList"]')) return false;
-          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area')) return false;
+          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area, textarea, input')) {
+            return false;
+          }
         }
         return true;
       }
 
       function customizeStudio() {
         scheduled = false;
-        if (Date.now() < pauseUntil) return;
+        if (isSyncingTools || Date.now() < pauseUntil) return;
 
         loadPublishedArticlesOrder();
 
@@ -2630,7 +2538,7 @@
         setupArticleDirectButtons();
         syncSeriesFields();
         sortPrevArticleDropdown();
-        setupStableEditorArea();
+        setupScrollableEditorArea();
         injectUndoRedoButtons();
         positionFloatingToolbarMenus();
 
@@ -2680,12 +2588,12 @@
       }
 
       function scheduleCustomize() {
-        if (scheduled || Date.now() < pauseUntil) return;
+        if (isSyncingTools || scheduled || Date.now() < pauseUntil) return;
         scheduled = true;
-        setTimeout(customizeStudio, 160);
+        setTimeout(customizeStudio, 150);
       }
 
-      /* टेक्स्ट छूने, सेलेक्ट करने, पेस्ट करने या टाइप करने पर बैकग्राउंड स्क्रिप्ट को पूरी तरह शांत रखें */
+      /* टेक्स्ट सेलेक्ट, पेस्ट और टाइपिंग के दौरान बैकग्राउंड स्क्रिप्ट को पूरी तरह रोकें */
       document.addEventListener("touchstart", function (e) {
         if (e.target && e.target.closest && e.target.closest('[data-slate-editor="true"], textarea, input')) {
           pauseUntil = Date.now() + 800;
@@ -2693,12 +2601,12 @@
       }, { passive: true, capture: true });
 
       document.addEventListener("paste", function () {
-        pauseUntil = Date.now() + 700;
+        pauseUntil = Date.now() + 800;
       }, true);
 
       document.addEventListener("input", function (e) {
         if (e.target && e.target.closest && e.target.closest('[data-slate-editor="true"], textarea, input')) {
-          pauseUntil = Date.now() + 500;
+          pauseUntil = Date.now() + 600;
         }
       }, true);
 
@@ -2722,19 +2630,20 @@
         var t = e.target;
         if (!t || !t.closest) return;
         if (t.closest('[class*="SidebarNavLink"]')) setDraftsMode(false);
-        if (t.closest('[data-slate-editor="true"]')) return;
+        if (t.closest('[data-slate-editor="true"]')) {
+          scheduleToolSync();
+          return;
+        }
         if (t.closest('[class*="EditorControlBar"]')) {
           setTimeout(positionFloatingToolbarMenus, 25);
+          scheduleToolSync();
           return;
         }
         setTimeout(sortPrevArticleDropdown, 25);
         scheduleCustomize();
       }, true);
 
-      window.addEventListener("resize", function () {
-        setupFixedTopEditorBar();
-        positionFloatingToolbarMenus();
-      });
+      window.addEventListener("resize", positionFloatingToolbarMenus);
       window.addEventListener("hashchange", scheduleCustomize);
       window.addEventListener("load", scheduleCustomize);
     })();
