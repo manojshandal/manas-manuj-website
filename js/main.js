@@ -308,7 +308,9 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
 /* =========================================================
+   दो-पंक्ति लेख शीर्षक ऑटो-स्प्लिट एवं
    ऑटो हिंदी → अंग्रेज़ी अनुवाद (लेख पेज, होम पेज एवं लेख सूची)
    ========================================================= */
 (function () {
@@ -326,6 +328,64 @@ window.addEventListener("DOMContentLoaded", () => {
   function hasDevanagari(str) {
     return /[\u0900-\u097F]/.test(String(str || ""));
   }
+
+  /* कोलन (:) वाले लेख शीर्षकों को मुख्य हेडिंग + उप-शीर्षक में बाँटना */
+  function splitTitleNode(el) {
+    if (!el || el.querySelector(".title-main") || el.dataset.mmTitleChecked === "1") return;
+    if (el.hasAttribute("data-hi") || el.hasAttribute("data-en")) return;
+    if (el.closest(".article-book-cta, .about-bio, .quick-profile, .article-body, header, footer")) return;
+
+    var target = el;
+    if (el.children.length === 1 && el.firstElementChild.tagName === "A") {
+      target = el.firstElementChild;
+    } else if (el.children.length > 0) {
+      return;
+    }
+
+    var raw = (target.textContent || "").trim();
+    if (!raw) return;
+    el.dataset.mmTitleChecked = "1";
+
+    var match = raw.match(/^([^:：]+)[:：]\s*(.+)$/);
+    if (!match) return;
+    var mainPart = match[1].trim();
+    var subPart = match[2].trim();
+    if (!mainPart || !subPart) return;
+
+    target.textContent = "";
+    var mainSpan = document.createElement("span");
+    mainSpan.className = "title-main";
+    mainSpan.textContent = mainPart;
+
+    var subSpan = document.createElement("span");
+    subSpan.className = "title-sub";
+    subSpan.textContent = subPart;
+
+    target.appendChild(mainSpan);
+    target.appendChild(subSpan);
+  }
+
+  function formatSplitArticleTitles() {
+    var directNodes = document.querySelectorAll(
+      ".article-detail-title, .series-nav-title, .home-article-card h2, .home-article-card h3, .article-card h2, .article-card h3"
+    );
+    for (var i = 0; i < directNodes.length; i++) {
+      splitTitleNode(directNodes[i]);
+    }
+
+    var isArticlesDir = window.location.pathname.indexOf("/articles") !== -1;
+    var cardHeadings = document.querySelectorAll(".card h2, .card h3");
+    for (var j = 0; j < cardHeadings.length; j++) {
+      var h = cardHeadings[j];
+      var card = h.closest(".card");
+      if (!card) continue;
+      if (isArticlesDir || card.querySelector('.home-article-read-link, a[href*="articles/"]')) {
+        splitTitleNode(h);
+      }
+    }
+  }
+
+  window.formatSplitArticleTitles = formatSplitArticleTitles;
 
   function injectTranslateStyles() {
     if (document.getElementById("mmAutoTranslateStyles")) return;
@@ -462,16 +522,19 @@ window.addEventListener("DOMContentLoaded", () => {
   function isSkippedNode(el) {
     if (!el || el.nodeType !== 1) return true;
     if (el.hasAttribute("data-en") || el.hasAttribute("data-hi")) return true;
-    if (el.closest(".notranslate, [translate='no'], [data-en], [data-hi], header, footer, nav, form, script, style, .article-verse-box, .article-poetry-body, .article-share-bar, .article-book-cta")) {
+    if (el.closest(".notranslate, [translate='no'], [data-en], [data-hi], header, footer, header nav, form, script, style, .article-verse-box, .article-poetry-body, .article-share-bar, .article-book-cta")) {
       return true;
     }
     return false;
   }
 
   function collectTranslatableTargets() {
+    formatSplitArticleTitles();
     var list = [];
     var seen = new Set();
     var selector = [
+      ".title-main",
+      ".title-sub",
       ".article-detail-title",
       ".article-detail-card .book-badge",
       ".article-body h2",
@@ -497,7 +560,7 @@ window.addEventListener("DOMContentLoaded", () => {
       var el = nodes[i];
       if (seen.has(el) || isSkippedNode(el)) continue;
       if (el.dataset.mmTranslated === "en") continue;
-      if (el.querySelector("[data-en], [data-hi]")) continue;
+      if (el.querySelector("[data-en], [data-hi], .title-main, .title-sub")) continue;
       var txt = getCleanHindiText(el);
       if (!txt || !hasDevanagari(txt)) continue;
       seen.add(el);
@@ -679,6 +742,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
   window.addEventListener("DOMContentLoaded", function () {
     hookSetLanguage();
+    formatSplitArticleTitles();
+    setTimeout(formatSplitArticleTitles, 300);
+
     var btnEn = document.getElementById("btn-en");
     var btnHi = document.getElementById("btn-hi");
     if (btnEn) btnEn.addEventListener("click", function () { setTimeout(function () { syncDynamicTranslation("en"); }, 60); });
@@ -688,8 +754,9 @@ window.addEventListener("DOMContentLoaded", () => {
       setTimeout(translatePageToEnglish, 150);
     }
 
-    /* होम पेज और /articles/ पर JSON से देर से लोड होने वाले कार्ड्स का भी स्वतः अनुवाद हो */
+    /* होम पेज और /articles/ पर JSON से लोड होने वाले कार्ड्स का शीर्षक स्प्लिट व अनुवाद */
     var mo = new MutationObserver(function () {
+      formatSplitArticleTitles();
       if (detectActiveLang() !== "en") return;
       if (dynamicWatchTimer) clearTimeout(dynamicWatchTimer);
       dynamicWatchTimer = setTimeout(function () {
@@ -701,4 +768,3 @@ window.addEventListener("DOMContentLoaded", () => {
     if (document.body) mo.observe(document.body, { childList: true, subtree: true });
   });
 })();
- 

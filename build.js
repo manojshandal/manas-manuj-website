@@ -26,6 +26,22 @@ function escapeXml(str) {
     .replace(/'/g, "&apos;");
 }
 
+function formatSplitTitleHtml(rawTitle) {
+  const full = String(rawTitle || "").trim();
+  const match = full.match(/^([^:：]+)[:：]\s*(.+)$/);
+  if (match) {
+    const mainPart = match[1].trim();
+    const subPart = match[2].trim();
+    if (mainPart && subPart) {
+      return (
+        `<span class="title-main">${escapeHtml(mainPart)}</span>` +
+        `<span class="title-sub">${escapeHtml(subPart)}</span>`
+      );
+    }
+  }
+  return escapeHtml(full);
+}
+
 function cleanSlugBase(rawSlug) {
   return String(rawSlug || "")
     .toLowerCase()
@@ -524,14 +540,14 @@ function renderSeriesNavHtml(seriesLink) {
   const prevHtml = seriesLink.prev
     ? `<a href="${escapeHtml(seriesLink.prev.fileName)}" class="series-nav-card series-nav-prev">
          <span class="series-nav-label" data-hi="← पिछला भाग पढ़ें" data-en="← Read Previous Part">← पिछला भाग पढ़ें</span>
-         <strong class="series-nav-title">${escapeHtml(seriesLink.prev.title)}</strong>
+         <strong class="series-nav-title">${formatSplitTitleHtml(seriesLink.prev.title)}</strong>
        </a>`
     : `<div class="series-nav-spacer"></div>`;
 
   const nextHtml = seriesLink.next
     ? `<a href="${escapeHtml(seriesLink.next.fileName)}" class="series-nav-card series-nav-next">
          <span class="series-nav-label" data-hi="अगला भाग पढ़ें →" data-en="Read Next Part →">अगला भाग पढ़ें →</span>
-         <strong class="series-nav-title">${escapeHtml(seriesLink.next.title)}</strong>
+         <strong class="series-nav-title">${formatSplitTitleHtml(seriesLink.next.title)}</strong>
        </a>`
     : `<div class="series-nav-spacer"></div>`;
 
@@ -720,7 +736,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
         <span class="book-badge" style="margin:0;">${escapeHtml(category)}</span>
         ${partLabel ? `<span class="book-badge article-part-badge" style="margin:0;">${escapeHtml(partLabel)}</span>` : ""}
       </div>
-      <h1 class="article-detail-title">${escapeHtml(title)}</h1>
+      <h1 class="article-detail-title">${formatSplitTitleHtml(title)}</h1>
       <p class="article-author-meta">
         <span data-hi="लेखक:" data-en="Author:">लेखक:</span> <strong data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</strong> • <span data-hi="श्रेणी:" data-en="Category:">श्रेणी:</span> ${escapeHtml(category)}
       </p>

@@ -1752,3 +1752,57 @@ footer p {
     padding: 0.42rem 1rem !important;
   }
 }
+/* =========================================
+   दो-पंक्ति लेख शीर्षक (मुख्य हेडिंग + उप-शीर्षक)
+   ========================================= */
+.title-main {
+  display: block;
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: var(--maroon);
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+
+.title-sub {
+  display: block;
+  font-family: 'Noto Sans Devanagari', sans-serif;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #7A3B2E;
+  line-height: 1.48;
+  margin-top: 0.28rem;
+}
+
+/* लेख के भीतर मुख्य शीर्षक (H1) का बड़ा और प्रभावशाली रूप */
+.article-detail-title .title-main {
+  font-size: clamp(1.85rem, 4.4vw, 2.55rem);
+  font-weight: 800;
+  color: #5E1419;
+  line-height: 1.28;
+}
+
+.article-detail-title .title-sub {
+  font-size: clamp(1.02rem, 2.3vw, 1.22rem);
+  font-weight: 600;
+  color: #7A3B2E;
+  line-height: 1.5;
+  margin-top: 0.42rem;
+}
+
+/* श्रृंखला (पिछला / अगला भाग) कार्ड का दो-पंक्ति शीर्षक */
+.series-nav-title .title-main {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--maroon);
+  line-height: 1.35;
+}
+
+.series-nav-title .title-sub {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-top: 0.18rem;
+}
