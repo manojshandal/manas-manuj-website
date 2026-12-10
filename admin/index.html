@@ -83,7 +83,7 @@
       display: none !important;
     }
 
-    /* आंतरिक फ़्लैग और मूल Publish बटन DOM में सक्रिय रहें, स्क्रीन पर न दिखें */
+    /* आंतरिक फ़्लैग और मूल Publish बटन DOM में क्लिकेबल रहें, स्क्रीन पर न दिखें */
     .mm-sr-only-field,
     .mm-native-publish-wrap {
       position: fixed !important;
@@ -93,7 +93,6 @@
       height: 1px !important;
       overflow: hidden !important;
       opacity: 0 !important;
-      pointer-events: none !important;
     }
 
     [class*="AppHeaderActions"] {
@@ -505,6 +504,12 @@
       padding: 4px 10px;
       border-radius: 999px;
       display: none;
+    }
+
+    .mm-action-status-msg.mm-status-error {
+      color: #9E1B1B;
+      background: #FDECEC;
+      border-color: #F3B8B8;
     }
 
     .mm-action-status-msg.show { display: inline-flex; }
@@ -1155,16 +1160,13 @@
         }
       }
 
-      /* Slate के selection-only re-render के दौरान Android के नीले हैंडल और सिलेक्शन को टूटने से रोकना */
       if (window.Selection && window.Selection.prototype) {
         var selProto = window.Selection.prototype;
         ["removeAllRanges", "addRange", "setBaseAndExtent", "collapse", "extend", "selectAllChildren"].forEach(function (fnName) {
           var orig = selProto[fnName];
           if (typeof orig !== "function" || orig.__mmGuarded) return;
           var wrapped = function () {
-            if (mmGuardNativeSel && isActiveSlateRangeSelection()) {
-              return;
-            }
+            if (mmGuardNativeSel && isActiveSlateRangeSelection()) return;
             return orig.apply(this, arguments);
           };
           wrapped.__mmGuarded = true;
@@ -1172,14 +1174,11 @@
         });
       }
 
-      /* सिलेक्शन के समय Slate द्वारा होने वाला अनचाहा scrollIntoView जंप रोकना */
       if (window.Element && window.Element.prototype && typeof window.Element.prototype.scrollIntoView === "function") {
         var origScrollIntoView = window.Element.prototype.scrollIntoView;
         if (!origScrollIntoView.__mmGuarded) {
           var wrappedScroll = function () {
-            if (mmGuardNativeSel && isActiveSlateRangeSelection()) {
-              return;
-            }
+            if (mmGuardNativeSel && isActiveSlateRangeSelection()) return;
             return origScrollIntoView.apply(this, arguments);
           };
           wrappedScroll.__mmGuarded = true;
@@ -1247,7 +1246,6 @@
 
         if (Date.now() - mmLastEditTs < 350) return;
 
-        /* नीले हैंडल खींचते समय Slate को हर पिक्सेल पर री-रेंडर होने से रोकें */
         e.stopImmediatePropagation();
         mmPendingSelSync = true;
         pauseUntil = Date.now() + 700;
@@ -1332,10 +1330,10 @@
         try {
           var map = getLocalTimestamps();
           var now = Date.now();
-          var titleBox = findFieldContainer("title");
-          var slugBox = findFieldContainer("slug");
-          var tVal = titleBox && titleBox.querySelector("input") ? titleBox.querySelector("input").value.trim() : "";
-          var sVal = slugBox && slugBox.querySelector("input") ? slugBox.querySelector("input").value.trim().toLowerCase() : "";
+          var titleIn = findFieldInput("title");
+          var slugIn = findFieldInput("slug");
+          var tVal = titleIn ? titleIn.value.trim() : "";
+          var sVal = slugIn ? slugIn.value.trim().toLowerCase() : "";
           if (tVal) map["t:" + normalizeKey(tVal)] = now;
           if (sVal) map["s:" + sVal] = now;
           localStorage.setItem("mmArticleTs_v1", JSON.stringify(map));
@@ -1656,10 +1654,15 @@
 
         for (var i = 0; i < cards.length; i++) {
           var card = cards[i];
-          if (!card.dataset.mmStatus) {
-            var rawTxt = card.textContent || "";
-            card.dataset.mmStatus = rawTxt.indexOf("[[draft:true]]") !== -1 ? "draft" : "published";
+          var rawTxt = card.textContent || "";
+          if (rawTxt.indexOf("[[draft:true]]") !== -1) {
+            card.dataset.mmStatus = "draft";
             cleanCardSummaryText(card);
+          } else if (rawTxt.indexOf("[[draft:false]]") !== -1) {
+            card.dataset.mmStatus = "published";
+            cleanCardSummaryText(card);
+          } else if (!card.dataset.mmStatus) {
+            card.dataset.mmStatus = "published";
           }
 
           var isDraftCard = card.dataset.mmStatus === "draft";
@@ -1735,6 +1738,47 @@
         return el.closest('[class*="ControlContainer"]') || el.parentElement;
       }
 
+      function findFieldInput(fieldName) {
+        var box = findFieldContainer(fieldName);
+        if (!box) return null;
+        return box.querySelector('input[type="text"], input[type="url"], input:not([type="checkbox"]):not([type="file"]):not([type="hidden"])');
+      }
+
+      function setReactInputValue(el, value) {
+        if (!el) return;
+        var proto = el.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+        var desc = Object.getOwnPropertyDescriptor(proto, "value");
+        if (desc && desc.set) {
+          desc.set.call(el, value);
+        } else {
+          el.value = value;
+        }
+        if (el._valueTracker) el._valueTracker.setValue("");
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      function ensureDraftRequiredFields() {
+        var changed = false;
+        var now = new Date();
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" + pad(now.getHours()) + pad(now.getMinutes());
+
+        var titleIn = findFieldInput("title");
+        if (titleIn && !String(titleIn.value || "").trim()) {
+          var labelDate = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+          setReactInputValue(titleIn, "अधूरा ड्राफ्ट (" + labelDate + ")");
+          changed = true;
+        }
+
+        var slugIn = findFieldInput("slug");
+        if (slugIn && !String(slugIn.value || "").trim()) {
+          setReactInputValue(slugIn, "draft-" + stamp);
+          changed = true;
+        }
+        return changed;
+      }
+
       function setFieldHidden(container, shouldHide) {
         if (!container) return;
         var isHidden = container.classList.contains("mm-field-hidden");
@@ -1770,10 +1814,10 @@
 
         var after = getDraftFieldState();
         if (after.isDraft !== Boolean(targetDraft)) {
-          var fallback = primary === st.cb ? st.sw : st.cb;
+          var fallback = (st.sw && st.sw !== primary) ? st.sw : st.box.querySelector("label");
           if (fallback) fallback.click();
         }
-        return true;
+        return getDraftFieldState().isDraft === Boolean(targetDraft);
       }
 
       function findTopEditorToolbar() {
@@ -1799,6 +1843,41 @@
         return null;
       }
 
+      function findPublishNowItem() {
+        var lists = document.querySelectorAll('[class*="DropdownList"], [role="menu"]');
+        var fallback = null;
+        for (var i = 0; i < lists.length; i++) {
+          var items = lists[i].querySelectorAll('button, [role="menuitem"], [class*="DropdownItem"], li');
+          for (var j = 0; j < items.length; j++) {
+            var el = items[j];
+            var mTxt = (el.textContent || "").replace(/\s+/g, " ").trim();
+            if (/^publish\s*now$/i.test(mTxt)) {
+              var innerBtn = el.querySelector("button");
+              if (innerBtn) return innerBtn;
+              if (el.tagName === "BUTTON") return el;
+              if (!fallback) fallback = el;
+            }
+          }
+        }
+        return fallback;
+      }
+
+      function getToolbarSaveState(toolbar) {
+        var txt = toolbar ? (toolbar.textContent || "") : "";
+        if (/unsaved\s*changes/i.test(txt)) return "unsaved";
+        if (/changes\s*saved/i.test(txt)) return "saved";
+        return "unknown";
+      }
+
+      function findValidationError() {
+        var errs = document.querySelectorAll('[class*="ControlErrorsList"] li, [class*="ErrorMessage"]');
+        for (var i = 0; i < errs.length; i++) {
+          var t = (errs[i].textContent || "").trim();
+          if (t) return { el: errs[i], text: t };
+        }
+        return null;
+      }
+
       function hideBrokenPreviewButton(toolbar) {
         if (!toolbar) return;
         var nodes = toolbar.querySelectorAll('button, a, [role="button"]');
@@ -1810,12 +1889,14 @@
         }
       }
 
-      function showActionStatus(msg) {
+      function showActionStatus(msg, isError) {
         var el = document.getElementById("mmActionStatusMsg");
         if (!el) return;
         el.textContent = msg;
+        el.classList.toggle("mm-status-error", Boolean(isError));
         el.classList.add("show");
-        setTimeout(function () { el.classList.remove("show"); }, 3400);
+        if (el._hideTimer) clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(function () { el.classList.remove("show"); }, isError ? 5200 : 3800);
       }
 
       function triggerDirectArticleSave(targetDraft) {
@@ -1823,18 +1904,38 @@
         var toolbar = findTopEditorToolbar();
         if (!toolbar) return;
 
+        /* पब्लिश करते समय Title और SEO Slug अनिवार्य रूप से जाँचें */
+        if (!targetDraft) {
+          var pubTitleIn = findFieldInput("title");
+          var pubSlugIn = findFieldInput("slug");
+          if (pubTitleIn && !String(pubTitleIn.value || "").trim()) {
+            pubTitleIn.scrollIntoView({ behavior: "smooth", block: "center" });
+            pubTitleIn.focus();
+            showActionStatus("⚠️ पब्लिश करने से पहले लेख का शीर्षक (TITLE) लिखें", true);
+            return;
+          }
+          if (pubSlugIn && !String(pubSlugIn.value || "").trim()) {
+            pubSlugIn.scrollIntoView({ behavior: "smooth", block: "center" });
+            pubSlugIn.focus();
+            showActionStatus("⚠️ पब्लिश करने से पहले SEO Slug लिखें", true);
+            return;
+          }
+        }
+
         var draftBtn = document.getElementById("mmSaveDraftBtn");
         var pubBtn = document.getElementById("mmPublishLiveBtn");
         var stBefore = getDraftFieldState();
+        var saveStateBefore = getToolbarSaveState(toolbar);
         var nativeBtnBefore = findNativePublishButton(toolbar);
         var nativeTxtBefore = nativeBtnBefore ? (nativeBtnBefore.textContent || "").replace(/\s+/g, " ").trim() : "";
 
         if (
           stBefore.isDraft === Boolean(targetDraft) &&
+          saveStateBefore === "saved" &&
           nativeBtnBefore &&
           (nativeBtnBefore.disabled || /^published$/i.test(nativeTxtBefore))
         ) {
-          showActionStatus(targetDraft ? "✅ ड्राफ्ट पहले से सुरक्षित है" : "✅ लेख पहले से प्रकाशित है");
+          showActionStatus(targetDraft ? "✅ ड्राफ्ट पहले से सुरक्षित है" : "✅ लेख पहले से प्रकाशित है", false);
           return;
         }
 
@@ -1848,9 +1949,13 @@
           if (!targetDraft) pubBtn.textContent = "पब्लिश हो रहा है...";
         }
 
+        /* ड्राफ्ट सेव करते समय खाली Title या SEO Slug को स्वतः अस्थायी मान दें */
+        if (targetDraft) {
+          ensureDraftRequiredFields();
+        }
         setDraftFlagValue(targetDraft);
 
-        function finishUi(msg) {
+        function finishUi(msg, isError) {
           isSavingAction = false;
           if (draftBtn) {
             draftBtn.disabled = false;
@@ -1860,13 +1965,20 @@
             pubBtn.disabled = false;
             pubBtn.textContent = "🚀 पब्लिश करें";
           }
-          if (msg) showActionStatus(msg);
+          if (msg) showActionStatus(msg, isError);
         }
 
+        var startHash = window.location.hash || "";
+
         setTimeout(function () {
-          var nativeBtn = findNativePublishButton(findTopEditorToolbar());
+          var tbNow = findTopEditorToolbar();
+          var nativeBtn = findNativePublishButton(tbNow);
           if (!nativeBtn || nativeBtn.disabled) {
-            finishUi("कोई नया बदलाव नहीं है");
+            if (getToolbarSaveState(tbNow) === "saved") {
+              finishUi(targetDraft ? "✅ ड्राफ्ट पहले से सुरक्षित है" : "✅ लेख पहले से प्रकाशित है", false);
+            } else {
+              finishUi("⚠️ सेव बटन सक्रिय नहीं है — कृपया ऊपर के फ़ील्ड जाँचें", true);
+            }
             return;
           }
 
@@ -1875,29 +1987,63 @@
           var attempts = 0;
           var poll = setInterval(function () {
             attempts++;
-            var menuItems = document.querySelectorAll('[role="menuitem"], [class*="DropdownList"] button, [class*="DropdownList"] li, [class*="DropdownItem"]');
-            var publishNowEl = null;
-            for (var k = 0; k < menuItems.length; k++) {
-              var mTxt = (menuItems[k].textContent || "").replace(/\s+/g, " ").trim();
-              if (/^publish\s*now$/i.test(mTxt)) {
-                publishNowEl = menuItems[k];
-                break;
-              }
-            }
+            var publishNowEl = findPublishNowItem();
 
             if (publishNowEl) {
               clearInterval(poll);
-              recordLocalArticleTimestamp();
               publishNowEl.click();
+
+              /* यदि Dropdown अभी भी खुला हो तो parent menuitem पर भी क्लिक आज़माएँ */
               setTimeout(function () {
-                finishUi(targetDraft ? "✅ ड्राफ्ट में सेव हो गया!" : "✅ पब्लिश / अपडेट हो गया!");
-              }, 1600);
-            } else if (attempts >= 18) {
+                var stillOpen = findPublishNowItem();
+                if (stillOpen) {
+                  var parentItem = stillOpen.closest('[role="menuitem"], li');
+                  if (parentItem && parentItem !== stillOpen) parentItem.click();
+                  else stillOpen.click();
+                }
+              }, 140);
+
+              /* असली GitHub सेव (CHANGES SAVED) या वैलिडेशन एरर की प्रतीक्षा करें */
+              var waitTicks = 0;
+              var verifyTimer = setInterval(function () {
+                waitTicks++;
+
+                var vErr = findValidationError();
+                if (vErr) {
+                  clearInterval(verifyTimer);
+                  try { vErr.el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+                  finishUi("⚠️ सेव नहीं हुआ: कृपया ऊपर लाल त्रुटि वाले फ़ील्ड भरें", true);
+                  return;
+                }
+
+                var curTb = findTopEditorToolbar();
+                var curState = getToolbarSaveState(curTb);
+                var curNative = findNativePublishButton(curTb);
+                var curNativeTxt = curNative ? (curNative.textContent || "").replace(/\s+/g, " ").trim() : "";
+                var hashMoved = startHash.indexOf("/new") !== -1 && (window.location.hash || "").indexOf("/entries/") !== -1;
+                var isActuallySaved =
+                  curState === "saved" ||
+                  hashMoved ||
+                  (curState !== "unsaved" && curNative && /^published$/i.test(curNativeTxt) && curNative.disabled);
+
+                if (isActuallySaved) {
+                  clearInterval(verifyTimer);
+                  recordLocalArticleTimestamp();
+                  finishUi(targetDraft ? "✅ ड्राफ्ट सफलतापूर्वक सेव हो गया!" : "✅ लेख सफलतापूर्वक पब्लिश हो गया!", false);
+                  return;
+                }
+
+                if (waitTicks >= 60) {
+                  clearInterval(verifyTimer);
+                  finishUi("⚠️ सेव पूरा नहीं हो पाया — कृपया शीर्षक/Slug और इंटरनेट जाँचें", true);
+                }
+              }, 250);
+            } else if (attempts >= 25) {
               clearInterval(poll);
-              finishUi("कृपया शीर्षक और SEO Slug जाँच लें");
+              finishUi("⚠️ सेव मेनू नहीं खुल सका — कृपया दोबारा टैप करें", true);
             }
           }, 80);
-        }, 240);
+        }, 300);
       }
 
       /* --- देवनागरी से रोमन उच्चारण (प्रीव्यू में श्लोक के लिए) --- */
@@ -2191,16 +2337,16 @@
       }
 
       function openArticlePreviewModal() {
-        var titleBox = findFieldContainer("title");
-        var slugBox = findFieldContainer("slug");
+        var titleIn = findFieldInput("title");
+        var slugIn = findFieldInput("slug");
         var catBox = findFieldContainer("category");
         var coverBox = findFieldContainer("cover_image");
         var bodyBox = findFieldContainer("body");
         var fontBox = findFieldContainer("font_style");
         var isPoetry = getBoolFieldChecked("is_poetry");
 
-        var titleVal = titleBox && titleBox.querySelector("input") ? titleBox.querySelector("input").value.trim() : "शीर्षक";
-        var rawSlug = slugBox && slugBox.querySelector("input") ? slugBox.querySelector("input").value.trim() : "";
+        var titleVal = titleIn ? titleIn.value.trim() : "शीर्षक";
+        var rawSlug = slugIn ? slugIn.value.trim() : "";
         var cleanSlug = rawSlug.toLowerCase().replace(/\.html$/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
         var catVal = catBox && catBox.querySelector('[class*="-singleValue"]') ? catBox.querySelector('[class*="-singleValue"]').textContent.trim() : "साहित्यिक चिंतन";
         var fontVal = fontBox && fontBox.querySelector('[class*="-singleValue"]') ? fontBox.querySelector('[class*="-singleValue"]').textContent.trim() : "";
@@ -2623,7 +2769,6 @@
         return false;
       }
 
-      /* हल्का टूलबार सिंक: सिलेक्शन के दौरान शांत रहेगा */
       function syncActiveToolbarButtons() {
         toolSyncTimer = null;
         if (isSyncingTools || Date.now() < pauseUntil || mmPendingSelSync || isActiveSlateRangeSelection()) return;
@@ -2667,7 +2812,6 @@
         toolSyncTimer = setTimeout(syncActiveToolbarButtons, 260);
       }
 
-      /* लेख बॉक्स, श्लोक बॉक्स या टूलबार के अंदरूनी बदलावों पर ऑब्ज़र्वर को शांत रखें */
       function isEditorInternalMutation(mutations) {
         if (!mutations || !mutations.length) return false;
         for (var i = 0; i < mutations.length; i++) {
@@ -2752,7 +2896,6 @@
         setTimeout(customizeStudio, 150);
       }
 
-      /* टेक्स्ट सेलेक्ट, पेस्ट और टाइपिंग के दौरान बैकग्राउंड स्क्रिप्ट को शांत रखें */
       document.addEventListener("touchstart", function (e) {
         if (e.target && e.target.closest && e.target.closest('[class*="EditorControlBar"]')) {
           if (mmPendingSelSync) flushSelectionToSlate(0);
