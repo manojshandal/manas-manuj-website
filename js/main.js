@@ -148,7 +148,6 @@ function sendDirectBookOrder(mode = "whatsapp") {
     return;
   }
 
-  // बैकग्राउंड में booking@manasmanuj.in पर रिकॉर्ड भेजें (बिना WhatsApp को रोके)
   sendViaFormSubmit(EMAILS.booking, emailPayload).catch(() => {});
 
   const orderText =
@@ -194,7 +193,6 @@ function sendContactMessage(mode) {
   };
 
   if (mode === "whatsapp") {
-    // बैकग्राउंड में संबंधित कस्टम ईमेल (contact@/guidance@/booking@) पर भी कॉपी भेजें
     sendViaFormSubmit(targetEmail, emailPayload).catch(() => {});
 
     const fullText =
@@ -288,7 +286,6 @@ window.addEventListener("DOMContentLoaded", () => {
     syncBrowserTranslationState();
   }
 
-  // ब्राउज़र अनुवाद चालू या बंद होने पर तुरंत ब्रैकेट स्टेट अपडेट करें
   const htmlObserver = new MutationObserver(() => {
     syncBrowserTranslationState();
   });
@@ -297,7 +294,6 @@ window.addEventListener("DOMContentLoaded", () => {
     attributeFilter: ["class"]
   });
 
-  // मोबाइल पर किसी भी मेनू लिंक पर टैप करते ही मेनू अपने आप बंद हो जाए
   const navLinks = document.querySelectorAll("#navList a");
   const navList = document.getElementById("navList");
   if (navList) {
@@ -327,6 +323,35 @@ window.addEventListener("DOMContentLoaded", () => {
 
   function hasDevanagari(str) {
     return /[\u0900-\u097F]/.test(String(str || ""));
+  }
+
+  /* अंग्रेज़ी मुख्य हेडिंग के लिए स्मार्ट Title Case (जैसे: Glory of Navadurga) */
+  function toSmartTitleCase(str) {
+    var minor = {
+      a: 1, an: 1, the: 1, and: 1, or: 1, but: 1, nor: 1,
+      of: 1, in: 1, on: 1, at: 1, to: 1, for: 1, from: 1,
+      by: 1, with: 1, as: 1, into: 1, through: 1, over: 1, per: 1
+    };
+    var words = String(str || "").trim().split(/\s+/);
+    return words.map(function (word, idx) {
+      if (!word) return word;
+      var lower = word.toLowerCase();
+      var isEdge = idx === 0 || idx === words.length - 1;
+      var prevEndsPunct = idx > 0 && /[:\-–—?!.]$/.test(words[idx - 1]);
+      if (!isEdge && !prevEndsPunct && minor[lower]) {
+        return lower;
+      }
+      return word.replace(/^([^A-Za-z]*)([A-Za-z])/, function (_, pre, ch) {
+        return pre + ch.toUpperCase();
+      });
+    }).join(" ");
+  }
+
+  /* उप-शीर्षक और उप-हेडिंग का पहला अक्षर हमेशा बड़ा रखना */
+  function ensureFirstCapital(str) {
+    return String(str || "").replace(/^([^A-Za-z]*)([A-Za-z])/, function (_, pre, ch) {
+      return pre + ch.toUpperCase();
+    });
   }
 
   /* कोलन (:) वाले लेख शीर्षकों को मुख्य हेडिंग + उप-शीर्षक में बाँटना */
@@ -606,6 +631,9 @@ window.addEventListener("DOMContentLoaded", () => {
         if (!rawPart) continue;
         var trPart = await translateLongHiToEn(rawPart);
         if (myRunId !== runId) return;
+        if (el.tagName === "H2" || el.tagName === "H3") {
+          trPart = toSmartTitleCase(trPart);
+        }
         textNodes[t].nodeValue = textNodes[t].nodeValue.replace(rawPart, trPart);
       }
       el.dataset.mmTranslated = "en";
@@ -623,7 +651,7 @@ window.addEventListener("DOMContentLoaded", () => {
       var cloneLi = el.cloneNode(true);
       if (cloneLi.firstElementChild) cloneLi.firstElementChild.remove();
       var restTxt = getCleanHindiText(cloneLi);
-      var trLead = leadTxt ? await translateLongHiToEn(leadTxt) : "";
+      var trLead = leadTxt ? ensureFirstCapital(await translateLongHiToEn(leadTxt)) : "";
       var trRest = restTxt ? await translateLongHiToEn(restTxt) : "";
       if (myRunId !== runId) return;
       el.innerHTML = "";
@@ -643,6 +671,22 @@ window.addEventListener("DOMContentLoaded", () => {
     if (!cleanHi) return;
     var enText = await translateLongHiToEn(cleanHi);
     if (myRunId !== runId) return;
+
+    /* मुख्य शीर्षक को स्मार्ट Title Case और उप-शीर्षक का पहला अक्षर बड़ा रखें */
+    if (
+      el.classList.contains("title-main") ||
+      el.classList.contains("article-detail-title") ||
+      el.classList.contains("series-nav-title")
+    ) {
+      enText = toSmartTitleCase(enText);
+    } else if (
+      el.classList.contains("title-sub") ||
+      el.classList.contains("article-highlight-title") ||
+      /^H[1-4]$/.test(el.tagName)
+    ) {
+      enText = ensureFirstCapital(enText);
+    }
+
     el.textContent = enText;
     el.dataset.mmTranslated = "en";
   }
