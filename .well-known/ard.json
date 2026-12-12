@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "name": "Manas Manuj (मानस मनुज)",
+  "description": "Official literary and research website of author Manas Manuj (Manoj Kumar), focused on Sanatan philosophy, Pauranik literature, Vedic cosmology, and Indian Knowledge Systems.",
+  "url": "https://manasmanuj.in/",
+  "resources": [
+    {
+      "name": "LLMs Summary",
+      "type": "llms-txt",
+      "url": "https://manasmanuj.in/llms.txt",
+      "description": "Structured Markdown overview of the website, books, articles, and media for AI agents."
+    },
+    {
+      "name": "XML Sitemap",
+      "type": "sitemap",
+      "url": "https://manasmanuj.in/sitemap.xml",
+      "description": "Complete list of all indexable pages on manasmanuj.in."
+    },
+    {
+      "name": "Literary Articles",
+      "type": "documentation",
+      "url": "https://manasmanuj.in/articles/",
+      "description": "Original essays and series on Sanatan philosophy, Pauranik literature, and Vedic science."
+    },
+    {
+      "name": "ShivShakti Tridev Gatha",
+      "type": "catalog",
+      "url": "https://manasmanuj.in/books/shivshakti-tridev-gatha.html",
+      "description": "Details and index of the 6-volume (109-chapter) poetic work ShivShakti Tridev Gatha."
+    },
+    {
+      "name": "Sanatan Gaurav Gatha",
+      "type": "catalog",
+      "url": "https://manasmanuj.in/books/sanatan-gaurav-gatha.html",
+      "description": "Blueprint of the upcoming 3-volume (18 Khands, 108 Chapters) research trilogy."
+    },
+    {
+      "name": "Videos & Podcast",
+      "type": "catalog",
+      "url": "https://manasmanuj.in/videos/",
+      "description": "Lectures, book introductions, and Manas Vaani literary dialogues."
+    },
+    {
+      "name": "Reader Reviews",
+      "type": "catalog",
+      "url": "https://manasmanuj.in/reviews/",
+      "description": "Verified reader testimonials and book reviews."
+    }
+  ]
+}
