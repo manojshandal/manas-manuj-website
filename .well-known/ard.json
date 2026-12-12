@@ -3,7 +3,7 @@
   "name": "Manas Manuj (मानस मनुज)",
   "description": "Official literary and research website of author Manas Manuj (Manoj Kumar), focused on Sanatan philosophy, Pauranik literature, Vedic cosmology, and Indian Knowledge Systems.",
   "url": "https://manasmanuj.in/",
-  "resources": [
+  "entries": [
     {
       "name": "LLMs Summary",
       "type": "llms-txt",
