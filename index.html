@@ -23,9 +23,14 @@
   <meta property="og:url" content="https://manasmanuj.in/" />
   <meta property="og:image" content="https://manasmanuj.in/images/author.jpg" />
 
+  <!-- LCP मुख्य इमेज प्रीलोड -->
+  <link rel="preload" as="image" href="images/author.jpg" fetchpriority="high" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/style.css" />
 
   <style>
@@ -530,7 +535,7 @@
   <header>
     <div class="nav-container">
       <a href="#home" class="brand-title brand-with-logo">
-        <img src="images/logo.png" alt="मानस मनुज लोगो" class="brand-logo-img" />
+        <img src="images/logo.png" alt="मानस मनुज लोगो" class="brand-logo-img" width="46" height="46" decoding="async" />
         <span class="brand-text-wrap">
           <span class="brand-name-row">
             <span data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</span>
@@ -600,7 +605,7 @@
     <div class="card about-layout">
       <div class="about-sidebar">
         <div class="author-photo-frame">
-          <img src="images/author.jpg" alt="मानस मनुज - लेखक एवं सनातन शोधकर्ता (Manas Manuj)" loading="lazy" />
+          <img src="images/author.jpg" alt="मानस मनुज - लेखक एवं सनातन शोधकर्ता (Manas Manuj)" fetchpriority="high" width="480" height="648" decoding="async" />
         </div>
 
         <div class="quick-profile">
@@ -695,7 +700,7 @@
         <a href="books/shivshakti-tridev-gatha.html" style="display:block; text-decoration:none;">
           <div class="book-3d-stage">
             <div class="book-3d">
-              <img src="images/shivshakti-front.jpg" alt="शिवशक्ति त्रिदेव गाथा - लेखक मानस मनुज" loading="lazy" />
+              <img src="images/shivshakti-front.jpg" alt="शिवशक्ति त्रिदेव गाथा - लेखक मानस मनुज" loading="lazy" width="394" height="613" decoding="async" />
             </div>
           </div>
         </a>
@@ -726,9 +731,9 @@
         <span class="book-badge" data-hi="आगामी त्रयी • 3 भाग | 18 खंड | 108 अध्याय" data-en="Upcoming Trilogy • 3 Volumes | 18 Khands | 108 Chapters">आगामी त्रयी • 3 भाग | 18 खंड | 108 अध्याय</span>
         <a href="books/sanatan-gaurav-gatha.html" style="display:block; text-decoration:none; margin: 1rem 0;">
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.6rem; align-items:center;">
-            <img src="images/sanatan-gaurav-gatha-part-1.png" alt="सनातन गौरव गाथा - भाग 1" loading="lazy" style="width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.22);" />
-            <img src="images/sanatan-gaurav-gatha-part-2.png" alt="सनातन गौरव गाथा - भाग 2" loading="lazy" style="width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.22);" />
-            <img src="images/sanatan-gaurav-gatha-part-3.png" alt="सनातन गौरव गाथा - भाग 3" loading="lazy" style="width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.22);" />
+            <img src="images/sanatan-gaurav-gatha-part-1.png" alt="सनातन गौरव गाथा - भाग 1" loading="lazy" width="200" height="300" decoding="async" style="width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.22);" />
+            <img src="images/sanatan-gaurav-gatha-part-2.png" alt="सनातन गौरव गाथा - भाग 2" loading="lazy" width="200" height="300" decoding="async" style="width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.22);" />
+            <img src="images/sanatan-gaurav-gatha-part-3.png" alt="सनातन गौरव गाथा - भाग 3" loading="lazy" width="200" height="300" decoding="async" style="width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.22);" />
           </div>
         </a>
         <h3>
