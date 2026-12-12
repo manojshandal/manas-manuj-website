@@ -1105,7 +1105,24 @@ function buildRssFeed(records) {
     const pubDate = new Date(rec.pubMeta.isoDate).toUTCString();
     const cat = rec.art.category || "साहित्यिक चिंतन";
     const imgUrl = rec.art.cover_image ? normalizeAssetAbsUrl(rec.art.cover_image) : "";
-    const mediaTag = imgUrl ? `\n      <enclosure url="${escapeXml(imgUrl)}" type="image/jpeg" />` : "";
+    let mediaTag = "";
+
+    if (imgUrl) {
+      let byteLen = 0;
+      const mimeType = /\.png$/i.test(imgUrl)
+        ? "image/png"
+        : /\.webp$/i.test(imgUrl)
+        ? "image/webp"
+        : "image/jpeg";
+      const relImg = String(rec.art.cover_image || "").replace(/^(\.\.\/|\.\/|\/)+/, "");
+      const localImgPath = path.join(ROOT_DIR, relImg);
+      try {
+        if (relImg && fs.existsSync(localImgPath)) {
+          byteLen = fs.statSync(localImgPath).size;
+        }
+      } catch (e) {}
+      mediaTag = `\n      <enclosure url="${escapeXml(imgUrl)}" length="${byteLen}" type="${mimeType}" />`;
+    }
 
     return `    <item>
       <title>${escapeXml(title)}</title>
