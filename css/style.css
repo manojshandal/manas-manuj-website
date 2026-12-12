@@ -9,8 +9,8 @@
   --cream-soft: #F4E9D2;
   --maroon: #6B141A;
   --maroon-dark: #480C10;
-  --saffron: #D96B16;
-  --saffron-hover: #B8550C;
+  --saffron: #A64506;
+  --saffron-hover: #873604;
   --gold: #C89B3C;
   --gold-light: #F8DF9C;
   --text-dark: #2C1E18;
@@ -162,7 +162,7 @@ nav a:hover, nav a.active {
 .btn-primary {
   background-color: var(--saffron);
   color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(217, 107, 22, 0.32);
+  box-shadow: 0 4px 14px rgba(166, 69, 6, 0.32);
 }
 
 .btn-primary:hover {
@@ -202,7 +202,7 @@ nav a:hover, nav a.active {
 
 .sacred-badge {
   display: inline-block;
-  background-color: rgba(217, 107, 22, 0.12);
+  background-color: rgba(166, 69, 6, 0.12);
   color: var(--saffron);
   border: 1px solid var(--gold);
   padding: 0.35rem 1.1rem;
@@ -1082,7 +1082,7 @@ footer {
 }
 
 .poetry-lang-note {
-  background: rgba(217, 107, 22, 0.08);
+  background: rgba(166, 69, 6, 0.08);
   border: 1px solid var(--border-gold);
   border-left: 4px solid var(--saffron);
   border-radius: 8px;
@@ -1247,9 +1247,9 @@ html.translated-rtl .en-bracket-term {
 }
 
 .article-part-badge {
-  background: rgba(217, 107, 22, 0.14);
+  background: rgba(166, 69, 6, 0.14);
   color: var(--saffron-hover);
-  border: 1px solid rgba(217, 107, 22, 0.35);
+  border: 1px solid rgba(166, 69, 6, 0.35);
 }
 
 .article-detail-title {
@@ -1358,10 +1358,10 @@ html.translated-rtl .article-verse-box.has-roman .verse-roman {
   margin: 1.55rem 0;
   padding: 1.15rem 1.35rem;
   background: linear-gradient(135deg, #FDF4E3, #FFFDF8);
-  border: 1.5px solid rgba(217, 107, 22, 0.45);
+  border: 1.5px solid rgba(166, 69, 6, 0.45);
   border-left: 5px solid var(--saffron);
   border-radius: 10px;
-  box-shadow: 0 5px 16px rgba(217, 107, 22, 0.08);
+  box-shadow: 0 5px 16px rgba(166, 69, 6, 0.08);
 }
 
 .article-highlight-title {
@@ -2063,7 +2063,7 @@ footer p {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--saffron-hover);
-  background: rgba(217, 107, 22, 0.12);
+  background: rgba(166, 69, 6, 0.12);
   padding: 0.12rem 0.55rem;
   border-radius: 999px;
   margin-bottom: 0.25rem;
