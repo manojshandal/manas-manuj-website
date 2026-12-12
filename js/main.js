@@ -812,3 +812,390 @@ window.addEventListener("DOMContentLoaded", () => {
     if (document.body) mo.observe(document.body, { childList: true, subtree: true });
   });
 })();
+/* =========================================================
+   पूरी वेबसाइट के लिए लाइव सर्च इंजन (हिंदी + अंग्रेज़ी + हिंग्लिश)
+   ========================================================= */
+(function initGlobalSiteSearch() {
+  var searchIndexCache = null;
+  var activeFilter = "all";
+
+  var TYPE_LABELS = {
+    article: { hi: "लेख", en: "Article" },
+    book: { hi: "पुस्तक", en: "Book" },
+    video: { hi: "वीडियो", en: "Video" },
+    podcast: { hi: "पॉडकास्ट", en: "Podcast" },
+    page: { hi: "पृष्ठ", en: "Page" }
+  };
+
+  var SUGGESTED_TAGS = [
+    { hi: "शिवशक्ति", en: "Shivshakti", q: "शिवशक्ति" },
+    { hi: "नवदुर्गा", en: "Navadurga", q: "नवदुर्गा" },
+    { hi: "महाशून्य", en: "Mahashunya", q: "महाशून्य" },
+    { hi: "त्रिदेव", en: "Tridev", q: "त्रिदेव" },
+    { hi: "विज्ञान", en: "Vedic Science", q: "विज्ञान" },
+    { hi: "पुस्तक", en: "Books", q: "पुस्तक" }
+  ];
+
+  function getLang() {
+    return document.documentElement.getAttribute("data-site-lang") === "en" ? "en" : "hi";
+  }
+
+  function escapeHtmlSafe(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeRegExp(str) {
+    return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function highlightTokens(text, tokens) {
+    var safe = escapeHtmlSafe(text);
+    if (!tokens.length) return safe;
+    tokens.forEach(function (tok) {
+      if (tok.length < 2) return;
+      try {
+        var re = new RegExp("(" + escapeRegExp(tok) + ")", "gi");
+        safe = safe.replace(re, "<mark>$1</mark>");
+      } catch (e) {}
+    });
+    return safe;
+  }
+
+  function buildSnippet(item, tokens) {
+    var src = item.excerpt || item.body || "";
+    if (!tokens.length || !item.body) return src.slice(0, 155);
+
+    var lowerBody = item.body.toLowerCase();
+    var matchPos = -1;
+    for (var i = 0; i < tokens.length; i++) {
+      var idx = lowerBody.indexOf(tokens[i]);
+      if (idx !== -1) {
+        matchPos = idx;
+        break;
+      }
+    }
+    if (matchPos === -1) return src.slice(0, 155);
+
+    var start = Math.max(0, matchPos - 45);
+    var end = Math.min(item.body.length, matchPos + 120);
+    return (start > 0 ? "…" : "") + item.body.slice(start, end).trim() + (end < item.body.length ? "…" : "");
+  }
+
+  function loadSearchIndex() {
+    if (searchIndexCache) return Promise.resolve(searchIndexCache);
+    return fetch("/data/search-index.json?v=" + Math.floor(Date.now() / 300000))
+      .then(function (res) {
+        if (!res.ok) throw new Error("Index not found");
+        return res.json();
+      })
+      .then(function (data) {
+        searchIndexCache = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
+        return searchIndexCache;
+      })
+      .catch(function () {
+        return fetch("/data/articles.json")
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var arr = (d && Array.isArray(d.items)) ? d.items : [];
+            searchIndexCache = arr.map(function (a) {
+              return {
+                type: "article",
+                title: a.title || "",
+                titleEn: "",
+                url: "/articles/" + (a.slug || "") + ".html",
+                category: a.category || "लेख",
+                excerpt: a.excerpt || "",
+                body: a.excerpt || "",
+                roman: (a.slug || "").replace(/-/g, " "),
+                image: a.cover_image ? "/" + String(a.cover_image).replace(/^\/+/, "") : ""
+              };
+            });
+            return searchIndexCache;
+          })
+          .catch(function () { return []; });
+      });
+  }
+
+  function scoreItems(items, rawQuery, filterType) {
+    var q = String(rawQuery || "").trim().toLowerCase();
+    var tokens = q.split(/\s+/).filter(Boolean);
+
+    var filtered = items.filter(function (it) {
+      if (filterType === "all") return true;
+      if (filterType === "media") return it.type === "video" || it.type === "podcast";
+      return it.type === filterType;
+    });
+
+    if (!tokens.length) return filtered.slice(0, 8);
+
+    var scored = [];
+    for (var i = 0; i < filtered.length; i++) {
+      var item = filtered[i];
+      var titleL = (item.title || "").toLowerCase();
+      var titleEnL = (item.titleEn || "").toLowerCase();
+      var catL = (item.category || "").toLowerCase();
+      var excL = (item.excerpt || "").toLowerCase();
+      var bodyL = (item.body || "").toLowerCase();
+      var romL = (item.roman || "").toLowerCase();
+      var combined = titleL + " " + titleEnL + " " + catL + " " + excL + " " + bodyL + " " + romL;
+
+      var matchedCount = 0;
+      var score = 0;
+      for (var t = 0; t < tokens.length; t++) {
+        var tok = tokens[t];
+        if (combined.indexOf(tok) === -1) continue;
+        matchedCount++;
+        if (titleL.indexOf(tok) !== -1 || titleEnL.indexOf(tok) !== -1) score += 12;
+        if (romL.indexOf(tok) !== -1) score += 8;
+        if (catL.indexOf(tok) !== -1) score += 6;
+        if (excL.indexOf(tok) !== -1) score += 5;
+        if (bodyL.indexOf(tok) !== -1) score += 2;
+      }
+
+      if (matchedCount > 0) {
+        if (matchedCount === tokens.length) score += 20;
+        if (titleL.indexOf(q) !== -1 || romL.indexOf(q) !== -1) score += 15;
+        scored.push({ item: item, score: score, allMatched: matchedCount === tokens.length });
+      }
+    }
+
+    var exactAll = scored.filter(function (s) { return s.allMatched; });
+    var finalPool = exactAll.length ? exactAll : scored;
+    finalPool.sort(function (a, b) { return b.score - a.score; });
+    return finalPool.slice(0, 20).map(function (s) { return s.item; });
+  }
+
+  function renderSearchResults(query) {
+    var listEl = document.getElementById("mmSearchResults");
+    var countEl = document.getElementById("mmSearchCount");
+    var chipsWrap = document.getElementById("mmSearchSuggestions");
+    if (!listEl) return;
+
+    var lang = getLang();
+    var trimmed = String(query || "").trim();
+    var tokens = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
+
+    if (chipsWrap) chipsWrap.style.display = trimmed ? "none" : "flex";
+
+    loadSearchIndex().then(function (items) {
+      var results = scoreItems(items, trimmed, activeFilter);
+
+      if (countEl) {
+        if (!trimmed) {
+          countEl.textContent = lang === "en" ? "Latest & Popular Content" : "नवीनतम एवं प्रमुख सामग्री";
+        } else {
+          countEl.textContent = lang === "en"
+            ? (results.length + " result(s) found")
+            : (results.length + " परिणाम मिले");
+        }
+      }
+
+      if (!results.length) {
+        listEl.innerHTML =
+          '<div class="mm-search-empty">' +
+            (lang === "en"
+              ? 'No matching content found. Try searching in Hindi or simpler keywords like <strong>Navadurga</strong>, <strong>Tridev</strong>, or <strong>Science</strong>.'
+              : 'इस शब्द से मिलता कोई लेख या पृष्ठ नहीं मिला। कृपया सरल शब्द लिखें—जैसे <strong>शिवशक्ति</strong>, <strong>नवदुर्गा</strong>, <strong>महाशून्य</strong> या <strong>पुस्तक</strong>।') +
+          '</div>';
+        return;
+      }
+
+      listEl.innerHTML = results.map(function (item) {
+        var typeInfo = TYPE_LABELS[item.type] || TYPE_LABELS.article;
+        var badgeTxt = lang === "en" ? typeInfo.en : (item.category || typeInfo.hi);
+        var displayTitle = (lang === "en" && item.titleEn) ? item.titleEn : item.title;
+        var snippet = buildSnippet(item, tokens);
+        var thumb = item.image
+          ? '<img src="' + escapeHtmlSafe(item.image) + '" alt="' + escapeHtmlSafe(displayTitle) + '" class="mm-search-thumb" loading="lazy" />'
+          : '';
+
+        return (
+          '<a href="' + escapeHtmlSafe(item.url) + '" class="mm-search-result-item">' +
+            thumb +
+            '<div class="mm-search-result-text">' +
+              '<span class="mm-search-type-pill">' + escapeHtmlSafe(badgeTxt) + '</span>' +
+              '<div class="mm-search-result-title">' + highlightTokens(displayTitle, tokens) + '</div>' +
+              (snippet ? '<p class="mm-search-result-snippet">' + highlightTokens(snippet, tokens) + '</p>' : '') +
+            '</div>' +
+          '</a>'
+        );
+      }).join("");
+    });
+  }
+
+  function ensureSearchModal() {
+    var overlay = document.getElementById("mmSearchOverlay");
+    if (overlay) return overlay;
+
+    var lang = getLang();
+    overlay = document.createElement("div");
+    overlay.id = "mmSearchOverlay";
+    overlay.className = "mm-search-overlay notranslate";
+    overlay.setAttribute("translate", "no");
+
+    var chipsHtml = SUGGESTED_TAGS.map(function (t) {
+      return '<button type="button" class="mm-search-chip" data-q="' + escapeHtmlSafe(t.q) + '">' + escapeHtmlSafe(lang === "en" ? t.en : t.hi) + '</button>';
+    }).join("");
+
+    overlay.innerHTML =
+      '<div class="mm-search-modal" role="dialog" aria-modal="true" aria-label="वेबसाइट में खोजें">' +
+        '<div class="mm-search-head">' +
+          '<div class="mm-search-input-wrap">' +
+            '<span class="mm-search-icon" aria-hidden="true">🔍</span>' +
+            '<input type="search" id="mmSearchInput" class="mm-search-input" autocomplete="off" />' +
+            '<button type="button" id="mmSearchClearBtn" class="mm-search-clear" aria-label="Clear">✕</button>' +
+          '</div>' +
+          '<button type="button" id="mmSearchCloseBtn" class="mm-search-close">बंद करें</button>' +
+        '</div>' +
+        '<div class="mm-search-tabs" id="mmSearchTabs">' +
+          '<button type="button" class="mm-search-tab active" data-filter="all" data-hi="सभी" data-en="All">सभी</button>' +
+          '<button type="button" class="mm-search-tab" data-filter="article" data-hi="लेख" data-en="Articles">लेख</button>' +
+          '<button type="button" class="mm-search-tab" data-filter="book" data-hi="पुस्तकें" data-en="Books">पुस्तकें</button>' +
+          '<button type="button" class="mm-search-tab" data-filter="media" data-hi="वीडियो/पॉडकास्ट" data-en="Videos/Podcast">वीडियो/पॉडकास्ट</button>' +
+        '</div>' +
+        '<div class="mm-search-suggestions" id="mmSearchSuggestions">' + chipsHtml + '</div>' +
+        '<div class="mm-search-count" id="mmSearchCount"></div>' +
+        '<div class="mm-search-results" id="mmSearchResults"></div>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    var input = document.getElementById("mmSearchInput");
+    var closeBtn = document.getElementById("mmSearchCloseBtn");
+    var clearBtn = document.getElementById("mmSearchClearBtn");
+    var tabs = document.getElementById("mmSearchTabs");
+    var suggestions = document.getElementById("mmSearchSuggestions");
+
+    function closeModal() {
+      overlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) closeModal();
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        input.value = "";
+        clearBtn.style.display = "none";
+        renderSearchResults("");
+        input.focus();
+      });
+    }
+
+    var debounceTimer = null;
+    input.addEventListener("input", function () {
+      clearBtn.style.display = input.value ? "inline-flex" : "none";
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () {
+        renderSearchResults(input.value);
+      }, 120);
+    });
+
+    tabs.addEventListener("click", function (e) {
+      var btn = e.target.closest(".mm-search-tab");
+      if (!btn) return;
+      activeFilter = btn.getAttribute("data-filter") || "all";
+      tabs.querySelectorAll(".mm-search-tab").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+      renderSearchResults(input.value);
+    });
+
+    suggestions.addEventListener("click", function (e) {
+      var chip = e.target.closest(".mm-search-chip");
+      if (!chip) return;
+      input.value = chip.getAttribute("data-q") || "";
+      clearBtn.style.display = "inline-flex";
+      renderSearchResults(input.value);
+      input.focus();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    return overlay;
+  }
+
+  function openSiteSearch(initialQuery) {
+    var overlay = ensureSearchModal();
+    var lang = getLang();
+    var input = document.getElementById("mmSearchInput");
+    var closeBtn = document.getElementById("mmSearchCloseBtn");
+    var clearBtn = document.getElementById("mmSearchClearBtn");
+
+    input.placeholder = lang === "en"
+      ? "Search articles, books, Shlokas, or topics..."
+      : "लेख, पुस्तक, श्लोक या विषय खोजें (हिंदी / English)...";
+    if (closeBtn) closeBtn.textContent = lang === "en" ? "Close" : "बंद करें";
+
+    overlay.querySelectorAll(".mm-search-tab").forEach(function (b) {
+      b.textContent = lang === "en" ? b.getAttribute("data-en") : b.getAttribute("data-hi");
+    });
+
+    overlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+
+    if (typeof initialQuery === "string") {
+      input.value = initialQuery;
+    }
+    if (clearBtn) clearBtn.style.display = input.value ? "inline-flex" : "none";
+
+    renderSearchResults(input.value);
+    setTimeout(function () { input.focus(); }, 40);
+  }
+
+  window.openSiteSearch = openSiteSearch;
+
+  function injectHeaderSearchButton() {
+    var navContainer = document.querySelector("header .nav-container");
+    if (!navContainer || document.getElementById("mmSiteSearchBtn")) return;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "mmSiteSearchBtn";
+    btn.className = "mm-search-open-btn";
+    btn.setAttribute("aria-label", "वेबसाइट में खोजें");
+    btn.setAttribute("data-hi", "🔍 खोजें");
+    btn.setAttribute("data-en", "🔍 Search");
+    btn.textContent = getLang() === "en" ? "🔍 Search" : "🔍 खोजें";
+    btn.addEventListener("click", function () { openSiteSearch(); });
+
+    var langSwitch = navContainer.querySelector(".lang-switch");
+    if (langSwitch && langSwitch.parentElement === navContainer) {
+      langSwitch.insertAdjacentElement("afterend", btn);
+    } else {
+      navContainer.appendChild(btn);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function () {
+    injectHeaderSearchButton();
+
+    /* कीबोर्ड शॉर्टकट '/' से सीधे खोज खोलें */
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      var tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      e.preventDefault();
+      openSiteSearch();
+    });
+
+    /* Google Sitelinks SearchBox (?q=...) से आने पर सीधे परिणाम दिखाएँ */
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var qParam = (params.get("q") || "").trim();
+      if (qParam) {
+        setTimeout(function () { openSiteSearch(qParam); }, 180);
+      }
+    } catch (e) {}
+  });
+})();

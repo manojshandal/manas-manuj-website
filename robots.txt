@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /content/
+Disallow: /functions/
 
 Sitemap: https://manasmanuj.in/sitemap.xml

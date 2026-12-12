@@ -5,7 +5,9 @@ const SITE_URL = "https://manasmanuj.in";
 const ROOT_DIR = __dirname;
 const CONTENT_ARTICLES_DIR = path.join(ROOT_DIR, "content", "articles");
 const CONTENT_BOOKS_DIR = path.join(ROOT_DIR, "content", "books");
-const ARTICLES_JSON = path.join(ROOT_DIR, "data", "articles.json");
+const DATA_DIR = path.join(ROOT_DIR, "data");
+const ARTICLES_JSON = path.join(DATA_DIR, "articles.json");
+const SEARCH_INDEX_JSON = path.join(DATA_DIR, "search-index.json");
 const ARTICLES_DIR = path.join(ROOT_DIR, "articles");
 
 function escapeHtml(str) {
@@ -64,11 +66,31 @@ function normalizeAssetRelPath(rawPath) {
   return `../${p.replace(/^\/+/, "").replace(/^\.\//, "")}`;
 }
 
+function normalizeWebRootPath(rawPath) {
+  const p = String(rawPath || "").trim();
+  if (!p) return "";
+  if (/^https?:\/\//i.test(p)) return p;
+  return `/${p.replace(/^(\.\.\/|\.\/|\/)+/, "")}`;
+}
+
 function normalizeAssetAbsUrl(rawPath) {
   const p = String(rawPath || "").trim();
   if (!p) return `${SITE_URL}/images/logo.png`;
   if (/^https?:\/\//i.test(p)) return p;
-  return `${SITE_URL}/${p.replace(/^\/+/, "").replace(/^\.\//, "")}`;
+  return `${SITE_URL}/${p.replace(/^(\.\.\/|\.\/|\/)+/, "")}`;
+}
+
+function stripMarkdownToPlain(md) {
+  return String(md || "")
+    .replace(/\r\n/g, "\n")
+    .replace(/^:::verse[^\n]*$/gim, " ")
+    .replace(/^:::highlight[ \t]*/gim, " ")
+    .replace(/^:::$/gim, " ")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, " $1 ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, " $1 ")
+    .replace(/[#>*_`~|-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function isArticleDraft(art) {
@@ -561,6 +583,42 @@ function renderSeriesNavHtml(seriesLink) {
       </nav>`;
 }
 
+/* SEO व पाठक जुड़ाव के लिए हर लेख के नीचे स्वतः 3 संबंधित लेख */
+function renderRelatedArticlesHtml(currentRec, allRecords) {
+  const others = allRecords.filter((r) => r.fileName !== currentRec.fileName);
+  if (!others.length) return "";
+
+  const sameCat = others.filter((r) => (r.art.category || "") === (currentRec.art.category || ""));
+  const diffCat = others.filter((r) => (r.art.category || "") !== (currentRec.art.category || ""));
+  const picks = [...sameCat, ...diffCat].slice(0, 3);
+
+  const cardsHtml = picks
+    .map((item) => {
+      const cat = item.art.category || "साहित्यिक चिंतन";
+      const cover = normalizeAssetRelPath(item.art.cover_image);
+      const coverTag = cover
+        ? `<div class="related-card-thumb"><img src="${escapeHtml(cover)}" alt="${escapeHtml(item.art.title)}" loading="lazy" /></div>`
+        : "";
+      return `
+          <a href="${escapeHtml(item.fileName)}" class="related-article-card">
+            ${coverTag}
+            <div class="related-card-body">
+              <span class="book-badge" style="margin:0 0 0.45rem; font-size:0.74rem;">${escapeHtml(cat)}</span>
+              <h4 class="related-card-title">${formatSplitTitleHtml(item.art.title)}</h4>
+            </div>
+          </a>`;
+    })
+    .join("");
+
+  return `
+      <aside class="article-related-section" aria-label="अन्य पठनीय लेख">
+        <div class="related-section-heading" data-hi="✦ अन्य पठनीय साहित्यिक लेख ✦" data-en="✦ More Articles to Explore ✦">✦ अन्य पठनीय साहित्यिक लेख ✦</div>
+        <div class="related-articles-grid">
+          ${cardsHtml}
+        </div>
+      </aside>`;
+}
+
 function renderShareBarHtml(title, canonicalUrl) {
   const shareText = `${title} — मानस मनुज`;
   const waHref = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${canonicalUrl}`)}`;
@@ -584,7 +642,7 @@ function renderShareBarHtml(title, canonicalUrl) {
       </div>`;
 }
 
-function renderArticlePage(rec, seriesLink, booksCatalog) {
+function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   const art = rec.art;
   const title = art.title || "साहित्यिक लेख";
   const category = art.category || "साहित्यिक चिंतन";
@@ -599,10 +657,13 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
   const coverRel = normalizeAssetRelPath(art.cover_image);
   const ogImageUrl = normalizeAssetAbsUrl(art.cover_image);
   const bodyHtml = markdownToHtml(art.body || art.excerpt || "", isPoetry);
+  const plainBody = stripMarkdownToPlain(art.body || art.excerpt || "");
+  const wordCount = plainBody ? plainBody.split(/\s+/).filter(Boolean).length : 0;
   const canonicalUrl = `${SITE_URL}/articles/${rec.fileName}`;
   const shareBarHtml = renderShareBarHtml(title, canonicalUrl);
   const seriesNavHtml = renderSeriesNavHtml(seriesLink);
   const bookCtaHtml = renderBookCtaHtml(art.related_book, booksCatalog);
+  const relatedHtml = renderRelatedArticlesHtml(rec, allRecords);
 
   const coverHtml = coverRel
     ? `
@@ -628,28 +689,77 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
   const safeTitleJs = JSON.stringify(`${title} — मानस मनुज`).replace(/<\//g, "<\\/");
   const safeUrlJs = JSON.stringify(canonicalUrl).replace(/<\//g, "<\\/");
 
-  const schemaData = JSON.stringify({
+  const seoKeywords = [
+    category,
+    "मानस मनुज",
+    "Manas Manuj",
+    "सनातन दर्शन",
+    rec.slugKey.replace(/-/g, " ")
+  ].filter(Boolean).join(", ");
+
+  const schemaGraph = JSON.stringify({
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: title,
-    description: excerpt,
-    image: [ogImageUrl],
-    datePublished: rec.pubMeta.isoDate,
-    inLanguage: "hi",
-    author: {
-      "@type": "Person",
-      name: "मानस मनुज (Manas Manuj)",
-      url: SITE_URL
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "मानस मनुज",
-      logo: {
-        "@type": "ImageObject",
-        url: `${SITE_URL}/images/logo.png`
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: title,
+        description: excerpt,
+        image: [ogImageUrl],
+        datePublished: rec.pubMeta.isoDate,
+        dateModified: rec.pubMeta.isoDate,
+        articleSection: category,
+        keywords: seoKeywords,
+        wordCount: wordCount,
+        inLanguage: "hi",
+        author: {
+          "@type": "Person",
+          name: "मानस मनुज (Manas Manuj)",
+          url: SITE_URL,
+          sameAs: [
+            "https://www.youtube.com/@ManasManuj",
+            "https://www.facebook.com/manasmanuj",
+            "https://www.instagram.com/manasmanuj/",
+            "https://www.threads.com/@manasmanuj"
+          ]
+        },
+        publisher: {
+          "@type": "Organization",
+          name: "मानस मनुज",
+          url: SITE_URL,
+          logo: {
+            "@type": "ImageObject",
+            url: `${SITE_URL}/images/logo.png`
+          }
+        },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": canonicalUrl
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "मुख्य पृष्ठ",
+            item: `${SITE_URL}/`
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "साहित्यिक लेख",
+            item: `${SITE_URL}/articles/`
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: title,
+            item: canonicalUrl
+          }
+        ]
       }
-    },
-    mainEntityOfPage: canonicalUrl
+    ]
   }).replace(/<\//g, "<\\/");
 
   return `<!DOCTYPE html>
@@ -664,10 +774,13 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
   <meta name="theme-color" content="#5E1419" />
 
   <meta name="description" content="${escapeHtml(excerpt)}" />
-  <meta name="robots" content="index, follow" />
+  <meta name="keywords" content="${escapeHtml(seoKeywords)}" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+  <link rel="alternate" type="application/rss+xml" title="मानस मनुज — साहित्यिक लेख (RSS)" href="${SITE_URL}/rss.xml" />
 
   <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="मानस मनुज" />
   <meta property="og:title" content="${escapeHtml(title)} | मानस मनुज" />
   <meta property="og:description" content="${escapeHtml(excerpt)}" />
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
@@ -687,7 +800,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
     .brand-text-wrap { display:flex; flex-direction:column; line-height:1.25; }
     @media (max-width:640px) { .brand-logo-img { width:38px; height:38px; border-radius:8px; } }
   </style>
-  <script type="application/ld+json">${schemaData}</script>
+  <script type="application/ld+json">${schemaGraph}</script>
 </head>
 <body>
 
@@ -749,6 +862,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
       ${shareBarHtml}
       ${seriesNavHtml}
       ${bookCtaHtml}
+      ${relatedHtml}
     </article>
   </section>
 
@@ -841,12 +955,295 @@ function renderArticlePage(rec, seriesLink, booksCatalog) {
 </html>`;
 }
 
+function readJsonListSafe(filePath) {
+  if (!fs.existsSync(filePath)) return [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.items)) return raw.items;
+    if (raw && Array.isArray(raw.videos)) return raw.videos;
+    if (raw && Array.isArray(raw.podcasts)) return raw.podcasts;
+    return [];
+  } catch (e) {
+    return [];
+  }
+}
+
+/* पूरी वेबसाइट के लिए त्वरित सर्च इंडेक्स (हिंदी + अंग्रेज़ी + हिंग्लिश) */
+function buildSearchIndex(records, booksCatalog) {
+  const index = [];
+
+  for (const rec of records) {
+    const art = rec.art;
+    const title = String(art.title || "").trim();
+    const category = String(art.category || "साहित्यिक चिंतन").trim();
+    const excerpt = String(art.excerpt || "").trim();
+    const plainBody = stripMarkdownToPlain(art.body || "");
+    const roman = [
+      devanagariToRoman(title),
+      devanagariToRoman(category),
+      devanagariToRoman(excerpt.slice(0, 260)),
+      rec.slugKey.replace(/-/g, " ")
+    ].filter(Boolean).join(" ");
+
+    index.push({
+      type: "article",
+      title,
+      titleEn: "",
+      url: `/articles/${rec.fileName}`,
+      category,
+      excerpt: excerpt || plainBody.slice(0, 180),
+      body: plainBody.slice(0, 1800),
+      roman,
+      image: normalizeWebRootPath(art.cover_image),
+      date: rec.pubMeta.shortDate
+    });
+  }
+
+  for (const key of Object.keys(booksCatalog)) {
+    const b = booksCatalog[key];
+    index.push({
+      type: "book",
+      title: b.titleHi,
+      titleEn: b.titleEn || "",
+      url: normalizeWebRootPath(b.detailUrl),
+      category: "पुस्तक",
+      excerpt: b.descHi,
+      body: `${b.descHi} ${b.descEn || ""} ${b.badgeHi || ""} ${b.badgeEn || ""}`,
+      roman: `${devanagariToRoman(b.titleHi)} ${b.titleEn || ""} ${b.descEn || ""} book pustak order`,
+      image: normalizeWebRootPath(b.img),
+      date: ""
+    });
+  }
+
+  const videos = readJsonListSafe(path.join(DATA_DIR, "videos.json"));
+  for (const v of videos) {
+    if (!v || !v.title) continue;
+    const desc = v.description || v.excerpt || "";
+    index.push({
+      type: "video",
+      title: String(v.title).trim(),
+      titleEn: String(v.title_en || "").trim(),
+      url: "/videos/",
+      category: v.category || "वीडियो",
+      excerpt: String(desc).trim(),
+      body: String(desc).trim(),
+      roman: `${devanagariToRoman(v.title)} ${devanagariToRoman(desc)} video youtube`,
+      image: normalizeWebRootPath(v.thumbnail || v.cover_image || ""),
+      date: String(v.date || "")
+    });
+  }
+
+  const podcasts = readJsonListSafe(path.join(DATA_DIR, "podcasts.json"));
+  for (const p of podcasts) {
+    if (!p || !p.title) continue;
+    const desc = p.description || p.excerpt || "";
+    index.push({
+      type: "podcast",
+      title: String(p.title).trim(),
+      titleEn: String(p.title_en || "").trim(),
+      url: "/podcast/",
+      category: p.category || "पॉडकास्ट",
+      excerpt: String(desc).trim(),
+      body: String(desc).trim(),
+      roman: `${devanagariToRoman(p.title)} ${devanagariToRoman(desc)} podcast audio samvad`,
+      image: normalizeWebRootPath(p.cover_image || ""),
+      date: String(p.date || "")
+    });
+  }
+
+  index.push(
+    {
+      type: "page",
+      title: "मानस मनुज — लेखक एवं शोधकर्ता परिचय",
+      titleEn: "Manas Manuj — Author & Researcher Biography",
+      url: "/#about",
+      category: "परिचय",
+      excerpt: "सनातन दर्शन, पौराणिक साहित्य, वैदिक ब्रह्मांड-विज्ञान, काल-गणना, मंदिर वास्तुकला और भारतीय ज्ञान परंपरा के स्वतंत्र शोधकर्ता।",
+      body: "मानस मनुज मनोज कुमार कांगड़ा हिमाचल प्रदेश चंडीगढ़ शिवशक्ति त्रिदेव गाथा सनातन गौरव गाथा महाशून्य बहु-ब्रह्मांड आयुर्वेद योग",
+      roman: "manas manuj manoj kumar author researcher biography about himachal chandigarh vedic cosmology science",
+      image: "/images/author.jpg",
+      date: ""
+    },
+    {
+      type: "page",
+      title: "पाठक समीक्षाएँ (Reader Reviews)",
+      titleEn: "Reader Reviews & Testimonials",
+      url: "/reviews/",
+      category: "समीक्षाएँ",
+      excerpt: "पाठकों के विचार, पुस्तक समीक्षाएँ और अपने अनुभव साझा करने का मंच।",
+      body: "पाठक समीक्षाएँ reader reviews feedback shivshakti tridev gatha",
+      roman: "pathak samiksha reader reviews feedback",
+      image: "",
+      date: ""
+    },
+    {
+      type: "page",
+      title: "संपर्क करें एवं पुस्तक ऑर्डर (Contact Us)",
+      titleEn: "Contact Manas Manuj & Direct Book Order",
+      url: "/contact/",
+      category: "संपर्क",
+      excerpt: "पुस्तक ऑर्डर, साहित्यिक संवाद, मीडिया संपर्क या मार्गदर्शन के लिए सीधे जुड़ें।",
+      body: "संपर्क करें contact whatsapp email booking guidance order book",
+      roman: "sampark contact us whatsapp email book order guidance consultation",
+      image: "",
+      date: ""
+    }
+  );
+
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(SEARCH_INDEX_JSON, JSON.stringify({ updatedAt: new Date().toISOString(), items: index }, null, 2), "utf8");
+}
+
+/* Google व फ़ीड पाठकों के लिए ऑटो RSS फ़ीड */
+function buildRssFeed(records) {
+  const nowRfc = new Date().toUTCString();
+  const itemsXml = records.slice(0, 30).map((rec) => {
+    const title = rec.art.title || "साहित्यिक लेख";
+    const desc = rec.art.excerpt || stripMarkdownToPlain(rec.art.body || "").slice(0, 260);
+    const link = `${SITE_URL}/articles/${rec.fileName}`;
+    const pubDate = new Date(rec.pubMeta.isoDate).toUTCString();
+    const cat = rec.art.category || "साहित्यिक चिंतन";
+    const imgUrl = rec.art.cover_image ? normalizeAssetAbsUrl(rec.art.cover_image) : "";
+    const mediaTag = imgUrl ? `\n      <enclosure url="${escapeXml(imgUrl)}" type="image/jpeg" />` : "";
+
+    return `    <item>
+      <title>${escapeXml(title)}</title>
+      <link>${escapeXml(link)}</link>
+      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      <pubDate>${escapeXml(pubDate)}</pubDate>
+      <category>${escapeXml(cat)}</category>
+      <description>${escapeXml(desc)}</description>${mediaTag}
+    </item>`;
+  }).join("\n");
+
+  const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>मानस मनुज — सनातन दर्शन, पौराणिक साहित्य एवं वैदिक विज्ञान</title>
+    <link>${SITE_URL}/</link>
+    <description>लेखक एवं शोधकर्ता मानस मनुज के नवीनतम साहित्यिक, दार्शनिक एवं वैदिक विज्ञान संबंधी शोध लेख।</description>
+    <language>hi</language>
+    <lastBuildDate>${escapeXml(nowRfc)}</lastBuildDate>
+    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
+${itemsXml}
+  </channel>
+</rss>`;
+
+  fs.writeFileSync(path.join(ROOT_DIR, "rss.xml"), rss, "utf8");
+}
+
+/* मुख्य पृष्ठ एवं पुस्तक पेजों में WebSite SearchBox, Author व Book Schema का सुरक्षित इंजेक्शन */
+function upsertSeoBlockInHtml(filePath, blockHtml) {
+  if (!fs.existsSync(filePath)) return;
+  let html = fs.readFileSync(filePath, "utf8");
+  const wrapped = `<!-- MM_SEO_START -->\n${blockHtml}\n<!-- MM_SEO_END -->`;
+  const markerRe = /<!-- MM_SEO_START -->[\s\S]*?<!-- MM_SEO_END -->/m;
+
+  if (markerRe.test(html)) {
+    html = html.replace(markerRe, wrapped);
+  } else if (/<\/head>/i.test(html)) {
+    html = html.replace(/<\/head>/i, `  ${wrapped}\n</head>`);
+  } else {
+    return;
+  }
+  fs.writeFileSync(filePath, html, "utf8");
+}
+
+function injectSeoIntoStaticPages() {
+  const homeSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: `${SITE_URL}/`,
+        name: "मानस मनुज — आधिकारिक साहित्यिक मंच",
+        alternateName: "Manas Manuj",
+        inLanguage: ["hi", "en"],
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE_URL}/?q={search_term_string}`
+          },
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#author`,
+        name: "मानस मनुज",
+        alternateName: ["Manas Manuj", "Manoj Kumar"],
+        url: `${SITE_URL}/`,
+        image: `${SITE_URL}/images/author.jpg`,
+        jobTitle: "Author & Independent Researcher",
+        knowsAbout: [
+          "Sanatan Philosophy",
+          "Pauranik Literature",
+          "Vedic Cosmology",
+          "Indian Knowledge Systems",
+          "Shivshakti Tridev Gatha"
+        ],
+        sameAs: [
+          "https://www.youtube.com/@ManasManuj",
+          "https://www.facebook.com/manasmanuj",
+          "https://www.instagram.com/manasmanuj/",
+          "https://www.threads.com/@manasmanuj"
+        ]
+      }
+    ]
+  }).replace(/<\//g, "<\\/");
+
+  upsertSeoBlockInHtml(
+    path.join(ROOT_DIR, "index.html"),
+    `  <link rel="alternate" type="application/rss+xml" title="मानस मनुज — साहित्यिक लेख (RSS)" href="${SITE_URL}/rss.xml" />\n  <script type="application/ld+json">${homeSchema}</script>`
+  );
+
+  const shivBookSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Book",
+    name: "शिवशक्ति त्रिदेव गाथा (ShivShakti Tridev Gatha)",
+    author: { "@type": "Person", name: "मानस मनुज (Manas Manuj)", url: `${SITE_URL}/` },
+    publisher: { "@type": "Organization", name: "भारतीय साहित्य संग्रह (Bhartiya Sahitya Sangrah)" },
+    inLanguage: "hi",
+    bookFormat: "https://schema.org/Hardcover",
+    image: `${SITE_URL}/images/shivshakti-front.jpg`,
+    url: `${SITE_URL}/books/shivshakti-tridev-gatha.html`,
+    description: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ—श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता।"
+  }).replace(/<\//g, "<\\/");
+
+  upsertSeoBlockInHtml(
+    path.join(ROOT_DIR, "books", "shivshakti-tridev-gatha.html"),
+    `  <script type="application/ld+json">${shivBookSchema}</script>`
+  );
+
+  const gauravBookSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BookSeries",
+    name: "सनातन गौरव गाथा (Sanatan Gaurav Gatha — 18 खंड, 108 अध्याय)",
+    author: { "@type": "Person", name: "मानस मनुज (Manas Manuj)", url: `${SITE_URL}/` },
+    inLanguage: "hi",
+    image: `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`,
+    url: `${SITE_URL}/books/sanatan-gaurav-gatha.html`,
+    description: "तीन भागों की महाशृंखला—प्राचीन भारतीय ऋषि-परंपरा, वैदिक ब्रह्मांड-विज्ञान, आयुर्वेद, वास्तुकला और आधुनिक विज्ञान का तार्किक समन्वय।"
+  }).replace(/<\//g, "<\\/");
+
+  upsertSeoBlockInHtml(
+    path.join(ROOT_DIR, "books", "sanatan-gaurav-gatha.html"),
+    `  <script type="application/ld+json">${gauravBookSchema}</script>`
+  );
+}
+
 function buildArticles() {
   if (!fs.existsSync(CONTENT_ARTICLES_DIR)) {
     fs.mkdirSync(CONTENT_ARTICLES_DIR, { recursive: true });
   }
   if (!fs.existsSync(ARTICLES_DIR)) {
     fs.mkdirSync(ARTICLES_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
   }
 
   const files = fs
@@ -924,7 +1321,7 @@ function buildArticles() {
 
   records.forEach((rec, i) => {
     const outPath = path.join(ARTICLES_DIR, rec.fileName);
-    fs.writeFileSync(outPath, renderArticlePage(rec, seriesLinks[i], booksCatalog), "utf8");
+    fs.writeFileSync(outPath, renderArticlePage(rec, seriesLinks[i], booksCatalog, records), "utf8");
   });
 
   const publicItems = records.map((rec) => ({
@@ -940,6 +1337,7 @@ function buildArticles() {
   }));
 
   fs.writeFileSync(ARTICLES_JSON, JSON.stringify({ items: publicItems }, null, 2), "utf8");
+  return { records, booksCatalog };
 }
 
 function collectHtmlFiles(dir, list = []) {
@@ -964,14 +1362,21 @@ function collectHtmlFiles(dir, list = []) {
   return list;
 }
 
-function buildSitemap() {
+function buildSitemap(records) {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const today = new Date().toISOString().split("T")[0];
+  const articleMap = new Map();
+  for (const r of records) {
+    articleMap.set(`articles/${r.fileName}`, r);
+  }
 
   const entries = htmlFiles.map((fullPath) => {
     const rel = path.relative(ROOT_DIR, fullPath).split(path.sep).join("/");
     let loc = `${SITE_URL}/${rel}`;
     let priority = "0.7";
+    let lastmod = today;
+    let imageLoc = "";
+    let imageTitle = "";
 
     if (rel === "index.html") {
       loc = `${SITE_URL}/`;
@@ -983,28 +1388,41 @@ function buildSitemap() {
       priority = "0.9";
     } else if (rel.startsWith("articles/")) {
       priority = "0.85";
+      const rec = articleMap.get(rel);
+      if (rec) {
+        lastmod = rec.pubMeta.shortDate || today;
+        if (rec.art.cover_image) {
+          imageLoc = normalizeAssetAbsUrl(rec.art.cover_image);
+          imageTitle = rec.art.title || "";
+        }
+      }
     } else if (rel.startsWith("legal/")) {
       priority = "0.4";
     }
 
-    return { loc: encodeURI(loc), lastmod: today, priority };
+    return { loc: encodeURI(loc), lastmod, priority, imageLoc, imageTitle };
   });
 
   entries.sort((a, b) => Number(b.priority) - Number(a.priority) || a.loc.localeCompare(b.loc));
 
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...entries.map(
-      (e) =>
-        `  <url>\n    <loc>${escapeXml(e.loc)}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <priority>${e.priority}</priority>\n  </url>`
-    ),
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...entries.map((e) => {
+      const imgBlock = e.imageLoc
+        ? `\n    <image:image>\n      <image:loc>${escapeXml(encodeURI(e.imageLoc))}</image:loc>\n      <image:title>${escapeXml(e.imageTitle)}</image:title>\n    </image:image>`
+        : "";
+      return `  <url>\n    <loc>${escapeXml(e.loc)}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <priority>${e.priority}</priority>${imgBlock}\n  </url>`;
+    }),
     "</urlset>"
   ].join("\n");
 
   fs.writeFileSync(path.join(ROOT_DIR, "sitemap.xml"), xml, "utf8");
 }
 
-buildArticles();
-buildSitemap();
-console.log("Build complete: articles, data/articles.json, and sitemap.xml updated.");
+const { records, booksCatalog } = buildArticles();
+buildSearchIndex(records, booksCatalog);
+buildRssFeed(records);
+injectSeoIntoStaticPages();
+buildSitemap(records);
+console.log("Build complete: articles, search-index.json, rss.xml, SEO schemas, and sitemap.xml updated.");
