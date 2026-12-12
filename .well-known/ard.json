@@ -5,46 +5,81 @@
   "url": "https://manasmanuj.in/",
   "entries": [
     {
-      "name": "LLMs Summary",
-      "type": "llms-txt",
+      "identifier": "in.manasmanuj.llms-txt",
+      "displayName": "LLMs Summary",
+      "type": "text/markdown",
       "url": "https://manasmanuj.in/llms.txt",
-      "description": "Structured Markdown overview of the website, books, articles, and media for AI agents."
+      "description": "Structured Markdown overview of the website, books, articles, and media for AI agents.",
+      "representativeQueries": [
+        "Overview of Manas Manuj website and books",
+        "मानस मनुज वेबसाइट और पुस्तकों का परिचय"
+      ]
     },
     {
-      "name": "XML Sitemap",
-      "type": "sitemap",
+      "identifier": "in.manasmanuj.sitemap",
+      "displayName": "XML Sitemap",
+      "type": "application/xml",
       "url": "https://manasmanuj.in/sitemap.xml",
-      "description": "Complete list of all indexable pages on manasmanuj.in."
+      "description": "Complete list of all indexable pages on manasmanuj.in.",
+      "representativeQueries": [
+        "All pages and sitemap of manasmanuj.in",
+        "मानस मनुज वेबसाइट के सभी पृष्ठों की सूची"
+      ]
     },
     {
-      "name": "Literary Articles",
-      "type": "documentation",
+      "identifier": "in.manasmanuj.articles",
+      "displayName": "Literary Articles",
+      "type": "text/html",
       "url": "https://manasmanuj.in/articles/",
-      "description": "Original essays and series on Sanatan philosophy, Pauranik literature, and Vedic science."
+      "description": "Original essays and series on Sanatan philosophy, Pauranik literature, and Vedic science.",
+      "representativeQueries": [
+        "Sanatan philosophy and Vedic science articles by Manas Manuj",
+        "मानस मनुज के सनातन दर्शन और पौराणिक लेख"
+      ]
     },
     {
-      "name": "ShivShakti Tridev Gatha",
-      "type": "catalog",
+      "identifier": "in.manasmanuj.book.shivshakti-tridev-gatha",
+      "displayName": "ShivShakti Tridev Gatha",
+      "type": "text/html",
       "url": "https://manasmanuj.in/books/shivshakti-tridev-gatha.html",
-      "description": "Details and index of the 6-volume (109-chapter) poetic work ShivShakti Tridev Gatha."
+      "description": "Details and index of the 6-volume (109-chapter) poetic work ShivShakti Tridev Gatha.",
+      "representativeQueries": [
+        "ShivShakti Tridev Gatha book details and chapters",
+        "शिवशक्ति त्रिदेव गाथा पुस्तक जानकारी और अनुक्रम"
+      ]
     },
     {
-      "name": "Sanatan Gaurav Gatha",
-      "type": "catalog",
+      "identifier": "in.manasmanuj.book.sanatan-gaurav-gatha",
+      "displayName": "Sanatan Gaurav Gatha",
+      "type": "text/html",
       "url": "https://manasmanuj.in/books/sanatan-gaurav-gatha.html",
-      "description": "Blueprint of the upcoming 3-volume (18 Khands, 108 Chapters) research trilogy."
+      "description": "Blueprint of the upcoming 3-volume (18 Khands, 108 Chapters) research trilogy.",
+      "representativeQueries": [
+        "Sanatan Gaurav Gatha trilogy overview and volumes",
+        "सनातन गौरव गाथा त्रयी के भाग और विषय"
+      ]
     },
     {
-      "name": "Videos & Podcast",
-      "type": "catalog",
+      "identifier": "in.manasmanuj.videos",
+      "displayName": "Videos & Podcast",
+      "type": "text/html",
       "url": "https://manasmanuj.in/videos/",
-      "description": "Lectures, book introductions, and Manas Vaani literary dialogues."
+      "description": "Lectures, book introductions, and Manas Vaani literary dialogues.",
+      "representativeQueries": [
+        "Manas Manuj videos lectures and Manas Vaani podcast",
+        "मानस मनुज वीडियो व्याख्यान और मानस वाणी पॉडकास्ट"
+      ]
     },
     {
-      "name": "Reader Reviews",
-      "type": "catalog",
+      "identifier": "in.manasmanuj.reviews",
+      "displayName": "Reader Reviews",
+      "type": "text/html",
       "url": "https://manasmanuj.in/reviews/",
-      "description": "Verified reader testimonials and book reviews."
+      "description": "Verified reader testimonials and book reviews.",
+      "representativeQueries": [
+        "Reader reviews for ShivShakti Tridev Gatha by Manas Manuj",
+        "शिवशक्ति त्रिदेव गाथा पाठक समीक्षाएँ"
+      ]
     }
   ]
 }
