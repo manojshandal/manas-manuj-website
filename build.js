@@ -110,22 +110,22 @@ function stripFaqMarkdown(md) {
     .trim();
 }
 
-const FAQ_Q_PREFIX_RE = /^(?:[-*]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]|(?:प्र\.\s*\d*\s*[:：\-–—\.\)]?)|(?:Q\d*\s*[:：\-–—\.\)]))\s*(?:\*{1,2})?/i;
-const FAQ_A_PREFIX_RE = /^(?:[-*]\s+)?(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]|(?:उ\.\s*\d*\s*[:：\-–—\.\)]?)|(?:A\d*\s*[:：\-–—\.\)]))\s*(?:\*{1,2})?/i;
-const FAQ_INLINE_ANSWER_SPLIT_RE = /\s+(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*[:：\-–—]|उ\.\s*[:：\-–—]?|A\s*[:：])\s*(?:\*{1,2})?/i;
+const FAQ_Q_PREFIX_RE = /^(?:[-*•]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]?|(?:प्र\.?\s*\d*\s*[:：\-–—\.\)]?)|(?:Q\.?\s*\d*\s*[:：\-–—\.\)]?))\s*(?:\*{1,2})?/i;
+const FAQ_A_PREFIX_RE = /^(?:[-*•]\s+)?(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]?|(?:उ\.?\s*\d*\s*[:：\-–—\.\)]?)|(?:A\.?\s*\d*\s*[:：\-–—\.\)]?))\s*(?:\*{1,2})?/i;
+const FAQ_INLINE_ANSWER_SPLIT_RE = /\s+(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*[:：\-–—]|उ\.?\s*[:：\-–—]|A\s*[:：])\s*(?:\*{1,2})?/i;
 
 function cleanFaqQuestion(str) {
   return stripFaqMarkdown(str)
-    .replace(/^(?:[-*]\s+|\d+[\.\)\-–—]\s+)+/, "")
-    .replace(/^(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]|(?:प्र\.\s*\d*\s*[:：\-–—\.\)]?)|(?:Q\d*\s*[:：\-–—\.\)]))\s*/i, "")
+    .replace(/^(?:[-*•]\s+|\d+[\.\)\-–—:]\s+)+/, "")
+    .replace(/^(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]?|(?:प्र\.?\s*\d*\s*[:：\-–—\.\)]?)|(?:Q\.?\s*\d*\s*[:：\-–—\.\)]?))\s*/i, "")
     .replace(/^(?:\d+[\.\)\-–—:]\s*)+/, "")
     .trim();
 }
 
 function cleanFaqAnswer(str) {
   return stripFaqMarkdown(str)
-    .replace(/^(?:[-*]\s+)+/, "")
-    .replace(/^(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]|(?:उ\.\s*\d*\s*[:：\-–—\.\)]?)|(?:A\d*\s*[:：\-–—\.\)]))\s*/i, "")
+    .replace(/^(?:[-*•]\s+)+/, "")
+    .replace(/^(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]?|(?:उ\.?\s*\d*\s*[:：\-–—\.\)]?)|(?:A\.?\s*\d*\s*[:：\-–—\.\)]?))\s*/i, "")
     .trim();
 }
 
@@ -503,6 +503,7 @@ function renderHighlightBoxHtml(heading, lines, isPoetry) {
   );
 }
 
+/* सभी प्रश्नोत्तर एक ही प्रीमियम बॉक्स में, सदा खुले हुए और बीच में हल्की सेपरेटर लाइन सहित */
 function renderFaqBoxHtml(heading, lines, isPoetry) {
   const cleanHeading = String(heading || "").trim() || "पाठकों द्वारा पूछे गए प्रश्न";
   const pairs = parseFaqBlockLines(lines);
@@ -514,7 +515,7 @@ function renderFaqBoxHtml(heading, lines, isPoetry) {
       .map((l) => `<p>${formatInline(l, { skipBracketWrap: isPoetry })}</p>`)
       .join("");
     return (
-      `<section class="article-faq-section" aria-label="${escapeHtml(cleanHeading)}">` +
+      `<section class="article-faq-box" aria-label="${escapeHtml(cleanHeading)}">` +
         `<h2 class="article-faq-heading">✦ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })} ✦</h2>` +
         `<div class="article-faq-answer">${fallbackHtml}</div>` +
       `</section>`
@@ -523,21 +524,23 @@ function renderFaqBoxHtml(heading, lines, isPoetry) {
 
   const itemsHtml = pairs
     .map((pair, idx) => {
-      const openAttr = idx === 0 ? " open" : "";
       const ansHtml = pair.answerLines
         .map((a) => `<p>${formatInline(a, { skipBracketWrap: isPoetry })}</p>`)
         .join("");
       return (
-        `<details class="article-faq-item"${openAttr}>` +
-          `<summary class="article-faq-question">${formatInline(pair.question, { skipBracketWrap: isPoetry })}</summary>` +
+        `<div class="article-faq-item">` +
+          `<div class="article-faq-question">` +
+            `<span class="article-faq-num">प्र. ${idx + 1}</span>` +
+            `<span class="article-faq-qtext">${formatInline(pair.question, { skipBracketWrap: isPoetry })}</span>` +
+          `</div>` +
           `<div class="article-faq-answer">${ansHtml}</div>` +
-        `</details>`
+        `</div>`
       );
     })
     .join("");
 
   return (
-    `<section class="article-faq-section" aria-label="${escapeHtml(cleanHeading)}">` +
+    `<section class="article-faq-box" aria-label="${escapeHtml(cleanHeading)}">` +
       `<h2 class="article-faq-heading">✦ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })} ✦</h2>` +
       `<div class="article-faq-list">${itemsHtml}</div>` +
     `</section>`
