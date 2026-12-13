@@ -28,6 +28,10 @@ function escapeXml(str) {
     .replace(/'/g, "&apos;");
 }
 
+function stripInvisible(str) {
+  return String(str || "").replace(/[\u200B-\u200D\uFEFF]/g, "");
+}
+
 function formatSplitTitleHtml(rawTitle) {
   const full = String(rawTitle || "").trim();
   const match = full.match(/^([^:：]+)[:：]\s*(.+)$/);
@@ -81,7 +85,7 @@ function normalizeAssetAbsUrl(rawPath) {
 }
 
 function stripMarkdownToPlain(md) {
-  return String(md || "")
+  return stripInvisible(md)
     .replace(/\r\n/g, "\n")
     .replace(/^:::verse[^\n]*$/gim, " ")
     .replace(/^:::highlight[ \t]*/gim, " ")
@@ -95,7 +99,7 @@ function stripMarkdownToPlain(md) {
 }
 
 function stripFaqMarkdown(md) {
-  return String(md || "")
+  return stripInvisible(md)
     .replace(/\r\n/g, "\n")
     .replace(/^:::verse[^\n]*$/gim, " ")
     .replace(/^:::highlight[ \t]*/gim, " ")
@@ -110,27 +114,53 @@ function stripFaqMarkdown(md) {
     .trim();
 }
 
-const FAQ_Q_PREFIX_RE = /^(?:[-*•]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]?|(?:प्र\.?\s*\d*\s*[:：\-–—\.\)]?)|(?:Q\.?\s*\d*\s*[:：\-–—\.\)]?))\s*(?:\*{1,2})?/i;
-const FAQ_A_PREFIX_RE = /^(?:[-*•]\s+)?(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]?|(?:उ\.?\s*\d*\s*[:：\-–—\.\)]?)|(?:A\.?\s*\d*\s*[:：\-–—\.\)]?))\s*(?:\*{1,2})?/i;
-const FAQ_INLINE_ANSWER_SPLIT_RE = /\s+(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*[:：\-–—]|उ\.?\s*[:：\-–—]|A\s*[:：])\s*(?:\*{1,2})?/i;
+const FAQ_Q_PREFIX_RE = /^(?:[-*•]\s+|[\d०-९]+[\.\)]\s+)?(?:\*{1,2}\s*)?(?:❓\s*)?(?:(?:प्रश्न|सवाल|Question)(?:\s*[\d०-९]+)?\s*[:：\-–—\.\)]|(?:प्रश्न|सवाल|Question)\s+[\d०-९]+(?=\s)|प्र\.(?:\s*[\d०-९]+)?(?:\s*[:：\-–—\.\)])?(?=\s|$)|प्र\s+[\d०-९]+\s*[:：\-–—\.\)]|प्र\s*[:：]|Q(?:\.|\s*[\d०-९]+)?\s*[:：\-–—\.\)]|Q[\d०-९]+(?=\s))\s*(?:\*{1,2}\s*)?/i;
+const FAQ_A_PREFIX_RE = /^(?:[-*•]\s+)?(?:\*{1,2}\s*)?(?:(?:उत्तर|जवाब|Answer|Ans\.?)(?:\s*[\d०-९]+)?\s*[:：\-–—\.\)]|उ\.(?:\s*[\d०-९]+)?(?:\s*[:：\-–—\.\)])?(?=\s|$)|उ\s*[:：]|A(?:\.|\s*[\d०-९]+)?\s*[:：\-–—\.\)])\s*(?:\*{1,2}\s*)?/i;
+const FAQ_INLINE_ANSWER_SPLIT_RE = /\s+(?:\*{1,2}\s*)?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*[:：\-–—]|उ\.\s*[:：\-–—]?|A\s*[:：])\s*(?:\*{1,2}\s*)?/i;
+
+function formatDisplayFaqQuestion(str) {
+  let s = stripInvisible(str).trim().replace(/^#{1,6}\s+/, "").trim();
+  if (/^\*\*[^*]+\*\*$/.test(s)) {
+    s = s.slice(2, -2).trim();
+  }
+  for (let i = 0; i < 3; i++) {
+    const prev = s;
+    s = s
+      .replace(/^❓\s*/, "")
+      .replace(FAQ_Q_PREFIX_RE, "")
+      .replace(/^(?:[-*•]\s+|[\d०-९]+[\.\)\-–—:]\s+)/, "")
+      .trim();
+    if (/^\*\*[^*]+\*\*$/.test(s)) {
+      s = s.slice(2, -2).trim();
+    }
+    if (s === prev) break;
+  }
+  return s;
+}
 
 function cleanFaqQuestion(str) {
-  return stripFaqMarkdown(str)
-    .replace(/^(?:[-*•]\s+|\d+[\.\)\-–—:]\s+)+/, "")
-    .replace(/^(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]?|(?:प्र\.?\s*\d*\s*[:：\-–—\.\)]?)|(?:Q\.?\s*\d*\s*[:：\-–—\.\)]?))\s*/i, "")
-    .replace(/^(?:\d+[\.\)\-–—:]\s*)+/, "")
-    .trim();
+  let s = stripFaqMarkdown(str);
+  for (let i = 0; i < 3; i++) {
+    const prev = s;
+    s = s
+      .replace(/^❓\s*/, "")
+      .replace(FAQ_Q_PREFIX_RE, "")
+      .replace(/^(?:[-*•]\s+|[\d०-९]+[\.\)\-–—:]\s+)/, "")
+      .trim();
+    if (s === prev) break;
+  }
+  return s;
 }
 
 function cleanFaqAnswer(str) {
   return stripFaqMarkdown(str)
     .replace(/^(?:[-*•]\s+)+/, "")
-    .replace(/^(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]?|(?:उ\.?\s*\d*\s*[:：\-–—\.\)]?)|(?:A\.?\s*\d*\s*[:：\-–—\.\)]?))\s*/i, "")
+    .replace(FAQ_A_PREFIX_RE, "")
     .trim();
 }
 
 function stripRawAnswerPrefix(line) {
-  return String(line || "")
+  return stripInvisible(line)
     .trim()
     .replace(FAQ_A_PREFIX_RE, "")
     .replace(/^\*{1,2}\s*/, "")
@@ -143,17 +173,22 @@ function parseFaqBlockLines(lines) {
   let curALines = [];
 
   const flush = () => {
-    const cleanQ = cleanFaqQuestion(curQ);
+    const displayQ = formatDisplayFaqQuestion(curQ);
+    const schemaQ = cleanFaqQuestion(curQ) || displayQ;
     const cleanALines = curALines.map((l) => l.trim()).filter(Boolean);
-    if (cleanQ && cleanALines.length > 0) {
-      pairs.push({ question: cleanQ, answerLines: cleanALines });
+    if (displayQ && cleanALines.length > 0) {
+      pairs.push({
+        displayQuestion: displayQ,
+        question: schemaQ,
+        answerLines: cleanALines
+      });
     }
     curQ = "";
     curALines = [];
   };
 
   for (const rawLine of lines) {
-    const line = String(rawLine || "").trim();
+    const line = stripInvisible(rawLine).trim();
     if (!line || /^[-*_]{3,}$/.test(line)) continue;
 
     if (/^#{1,6}\s+/.test(line)) {
@@ -220,7 +255,7 @@ function extractFaqItems(art) {
     if (results.length > 0) return results.slice(0, 15);
   }
 
-  const body = String((art && art.body) || "").replace(/\r\n/g, "\n");
+  const body = stripInvisible((art && art.body) || "").replace(/\r\n/g, "\n");
   if (!body.trim()) return [];
 
   /* 1. प्राथमिकता: एडमिन पैनल के :::faq ... ::: बॉक्स से प्रश्नोत्तर निकालें */
@@ -503,22 +538,22 @@ function renderHighlightBoxHtml(heading, lines, isPoetry) {
   );
 }
 
-/* सभी प्रश्नोत्तर एक ही प्रीमियम बॉक्स में, सदा खुले हुए और बीच में हल्की सेपरेटर लाइन सहित */
+/* एडमिन प्रीव्यू जैसा ही प्रीमियम FAQ बॉक्स — 'प्रमुख प्रश्नोत्तर (FAQ)' हेडिंग और 'प्रश्न 1:', 'प्रश्न 2:' प्रीफ़िक्स सहित हमेशा खुला हुआ */
 function renderFaqBoxHtml(heading, lines, isPoetry) {
-  const cleanHeading = String(heading || "").trim() || "पाठकों द्वारा पूछे गए प्रश्न";
+  const cleanHeading = stripInvisible(heading).trim() || "प्रमुख प्रश्नोत्तर (FAQ)";
   const pairs = parseFaqBlockLines(lines);
 
   if (pairs.length === 0) {
-    const nonEmpty = lines.map((l) => String(l || "").trim()).filter(Boolean);
+    const nonEmpty = lines.map((l) => stripInvisible(l).trim()).filter(Boolean);
     if (nonEmpty.length === 0) return "";
     const fallbackHtml = nonEmpty
       .map((l) => `<p>${formatInline(l, { skipBracketWrap: isPoetry })}</p>`)
       .join("");
     return (
-      `<section class="article-faq-box" aria-label="${escapeHtml(cleanHeading)}">` +
-        `<h2 class="article-faq-heading">✦ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })} ✦</h2>` +
-        `<div class="article-faq-answer">${fallbackHtml}</div>` +
-      `</section>`
+      `<div class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
+        `<h2 class="article-faq-heading">❓ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })}</h2>` +
+        `<div class="article-faq-item"><div class="article-faq-answer">${fallbackHtml}</div></div>` +
+      `</div>`
     );
   }
 
@@ -529,10 +564,7 @@ function renderFaqBoxHtml(heading, lines, isPoetry) {
         .join("");
       return (
         `<div class="article-faq-item">` +
-          `<div class="article-faq-question">` +
-            `<span class="article-faq-num">प्र. ${idx + 1}</span>` +
-            `<span class="article-faq-qtext">${formatInline(pair.question, { skipBracketWrap: isPoetry })}</span>` +
-          `</div>` +
+          `<div class="article-faq-question">❓ प्रश्न ${idx + 1}: ${formatInline(pair.displayQuestion, { skipBracketWrap: isPoetry })}</div>` +
           `<div class="article-faq-answer">${ansHtml}</div>` +
         `</div>`
       );
@@ -540,10 +572,10 @@ function renderFaqBoxHtml(heading, lines, isPoetry) {
     .join("");
 
   return (
-    `<section class="article-faq-box" aria-label="${escapeHtml(cleanHeading)}">` +
-      `<h2 class="article-faq-heading">✦ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })} ✦</h2>` +
+    `<div class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
+      `<h2 class="article-faq-heading">❓ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })}</h2>` +
       `<div class="article-faq-list">${itemsHtml}</div>` +
-    `</section>`
+    `</div>`
   );
 }
 
@@ -1108,7 +1140,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/style.css?v=20261213-3" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }

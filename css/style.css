@@ -2181,111 +2181,76 @@ footer p {
 }
 
 /* =========================================
-   पाठकों द्वारा पूछे गए प्रश्न (सदा खुला प्रीमियम बॉक्स)
+   प्रमुख प्रश्नोत्तर (FAQ) — एडमिन प्रीव्यू जैसा कार्ड बॉक्स
    ========================================= */
 .article-faq-box {
-  margin: 2.2rem 0 1.6rem;
-  padding: 1.55rem 1.45rem;
-  background: linear-gradient(135deg, #FFF8EA, var(--cream-soft));
+  margin: 2rem 0 1.6rem;
+  padding: 1.25rem 1.2rem;
+  background: #FFFDF8;
   border: 1.5px solid var(--gold);
-  border-left: 5px solid var(--maroon);
+  border-top: 4px solid var(--maroon);
   border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(107, 20, 26, 0.08);
+  box-shadow: 0 6px 18px rgba(107, 20, 26, 0.06);
 }
 
-.article-faq-heading {
+.article-body .article-faq-heading {
   font-family: 'Noto Serif Devanagari', serif;
-  font-size: clamp(1.24rem, 2.6vw, 1.48rem) !important;
+  font-size: clamp(1.12rem, 2.5vw, 1.32rem);
   font-weight: 800;
   color: var(--maroon);
-  text-align: center !important;
-  margin: 0 0 1.25rem !important;
-  padding-bottom: 0.6rem;
-  border-bottom: 1.5px solid var(--border-gold);
+  margin: 0 0 1rem;
+  padding: 0;
+  border-bottom: none;
+  text-align: left;
+  line-height: 1.45;
 }
 
 .article-faq-list {
   display: flex;
   flex-direction: column;
+  gap: 0.85rem;
 }
 
 .article-faq-item {
-  padding-bottom: 1.15rem;
-  margin-bottom: 1.15rem;
-  border-bottom: 1px dashed rgba(200, 155, 60, 0.7);
-}
-
-.article-faq-item:last-child {
-  padding-bottom: 0;
-  margin-bottom: 0;
-  border-bottom: none;
+  padding: 0.95rem 1.05rem;
+  background: #FAF6EC;
+  border: 1px solid #E5DFD3;
+  border-radius: 10px;
 }
 
 .article-faq-question {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  margin-bottom: 0.55rem;
-  text-align: left;
-}
-
-.article-faq-num {
-  flex-shrink: 0;
-  background: var(--maroon);
-  color: var(--gold-light);
-  border: 1px solid var(--gold);
-  font-family: 'Noto Sans Devanagari', sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.16rem 0.58rem;
-  border-radius: 999px;
-  line-height: 1.35;
-  margin-top: 0.18rem;
-}
-
-.article-faq-qtext {
   font-family: 'Noto Serif Devanagari', serif;
-  font-size: 1.07rem;
+  font-size: 1.03rem;
   font-weight: 700;
-  color: var(--maroon-dark);
+  color: var(--maroon);
   line-height: 1.55;
+  margin-bottom: 0.45rem;
   text-align: left;
 }
 
-.article-faq-answer {
-  padding-left: 0.75rem;
-  margin-left: 0.2rem;
-  border-left: 2.5px solid rgba(166, 69, 6, 0.35);
-}
-
-.article-faq-answer p {
+.article-body .article-faq-answer p {
   margin: 0 0 0.55rem;
-  font-size: 0.98rem;
-  line-height: 1.85;
+  font-size: 0.97rem;
+  line-height: 1.82;
   color: var(--text-dark);
   text-align: justify;
   text-justify: inter-word;
 }
 
-.article-faq-answer p:last-child {
+.article-body .article-faq-answer p:last-child {
   margin-bottom: 0;
 }
 
 @media (max-width: 680px) {
   .article-faq-box {
-    padding: 1.2rem 1rem;
+    padding: 1rem 0.85rem;
   }
 
   .article-faq-item {
-    padding-bottom: 1rem;
-    margin-bottom: 1rem;
+    padding: 0.85rem 0.9rem;
   }
 
-  .article-faq-qtext {
-    font-size: 1.01rem;
-  }
-
-  .article-faq-answer {
-    padding-left: 0.65rem;
+  .article-faq-question {
+    font-size: 0.98rem;
   }
 }
