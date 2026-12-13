@@ -116,7 +116,7 @@ function stripFaqMarkdown(md) {
 
 const FAQ_Q_PREFIX_RE = /^(?:[-*•]\s+|[\d०-९]+[\.\)]\s+)?(?:\*{1,2}\s*)?(?:❓\s*)?(?:(?:प्रश्न|सवाल|Question)(?:\s*[\d०-९]+)?\s*[:：\-–—\.\)]|(?:प्रश्न|सवाल|Question)\s+[\d०-९]+(?=\s)|प्र\.(?:\s*[\d०-९]+)?(?:\s*[:：\-–—\.\)])?(?=\s|$)|प्र\s+[\d०-९]+\s*[:：\-–—\.\)]|प्र\s*[:：]|Q(?:\.|\s*[\d०-९]+)?\s*[:：\-–—\.\)]|Q[\d०-९]+(?=\s))\s*(?:\*{1,2}\s*)?/i;
 const FAQ_A_PREFIX_RE = /^(?:[-*•]\s+)?(?:\*{1,2}\s*)?(?:(?:उत्तर|जवाब|Answer|Ans\.?)(?:\s*[\d०-९]+)?\s*[:：\-–—\.\)]|उ\.(?:\s*[\d०-९]+)?(?:\s*[:：\-–—\.\)])?(?=\s|$)|उ\s*[:：]|A(?:\.|\s*[\d०-९]+)?\s*[:：\-–—\.\)])\s*(?:\*{1,2}\s*)?/i;
-const FAQ_INLINE_ANSWER_SPLIT_RE = /\s+(?:\*{1,2}\s*)?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*[:：\-–—]|उ\.\s*[:：\-–—]?|A\s*[:：])\s*(?:\*{1,2}\s*)?/i;
+const FAQ_INLINE_ANSWER_SPLIT_RE = /\s+(?:\*{1,2}\s*)?(?:(?:उत्तर|जवाब|Answer|Ans\.?)(?:\s*[\d०-९]+)?\s*[:：\-–—]|उ\.(?:\s*[\d०-९]+)?(?:\s*[:：\-–—])?|A\s*[:：])\s*(?:\*{1,2}\s*)?/i;
 
 function formatDisplayFaqQuestion(str) {
   let s = stripInvisible(str).trim().replace(/^#{1,6}\s+/, "").trim();
@@ -214,6 +214,18 @@ function parseFaqBlockLines(lines) {
         if (ans) curALines.push(ans);
       }
       continue;
+    }
+
+    /* एक ही लाइन में जुड़े '...क्या? उत्तर 1: ...' या '...क्यों? उ.: ...' को स्वतः अलग करें */
+    if (curQ && FAQ_INLINE_ANSWER_SPLIT_RE.test(line)) {
+      const splitParts = line.split(FAQ_INLINE_ANSWER_SPLIT_RE);
+      if (splitParts.length > 1) {
+        const qTail = formatDisplayFaqQuestion(splitParts[0]);
+        if (qTail) curQ = `${curQ} ${qTail}`.trim();
+        const ansPart = stripRawAnswerPrefix(splitParts.slice(1).join(" "));
+        if (ansPart) curALines.push(ansPart);
+        continue;
+      }
     }
 
     const looksLikeQuestion = /[?？]\s*(?:\*{1,2})?$/.test(line) && (!curQ || curALines.length > 0);
@@ -1144,7 +1156,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261213-4" />
+  <link rel="stylesheet" href="../css/style.css?v=20261214-1" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
