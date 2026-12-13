@@ -236,7 +236,7 @@ function extractFaqItems(art) {
 
   /* 2. सामान्य Markdown FAQ शीर्षक या प्र./उ. फ़ॉर्मेट से प्रश्नोत्तर निकालें */
   const lines = body.split("\n");
-  const faqHeadingRe = /^(#{1,3})\s+.*(?:faq|frequently\s+asked|प्रश्नोत्तर|प्रश्न[\s\-–—]*(?:एवं|और|व)[\s\-–—]*उत्तर|अक्सर\s+पूछे\s+जाने\s+वाले\s+प्रश्न|प्रमुख\s+प्रश्न|पाठकों\s+के\s+प्रश्न|सामान्य\s+प्रश्न)/i;
+  const faqHeadingRe = /^(#{1,3})\s+.*(?:faq|frequently\s+asked|प्रश्नोत्तर|प्रश्न[\s\-–—]*(?:एवं|और|व)[\s\-–—]*उत्तर|अक्सर\s+पूछे\s+जाने\s+वाले\s+प्रश्न|प्रमुख\s+प्रश्न|पाठकों\s+(?:के|द्वारा\s+पूछे\s+गए)\s+प्रश्न|सामान्य\s+प्रश्न)/i;
 
   let faqStartIdx = -1;
   let faqHeadingLevel = 2;
@@ -504,7 +504,7 @@ function renderHighlightBoxHtml(heading, lines, isPoetry) {
 }
 
 function renderFaqBoxHtml(heading, lines, isPoetry) {
-  const cleanHeading = String(heading || "").trim() || "प्रमुख प्रश्नोत्तर (FAQ)";
+  const cleanHeading = String(heading || "").trim() || "पाठकों द्वारा पूछे गए प्रश्न";
   const pairs = parseFaqBlockLines(lines);
 
   if (pairs.length === 0) {
