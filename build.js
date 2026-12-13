@@ -434,7 +434,7 @@ function loadBooksCatalog() {
       descHi: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित यह काव्य ग्रंथ श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता प्रस्तुत करता है।",
       descEn: "Structured across 6 Khands (109 Chapters), this poetic treatise presents cosmic creation, Adishakti, and the unity of the Tridev in Shlokas, Doha-Chaupai verses, and lucid Hindi commentary.",
       img: "../images/shivshakti-front.jpg",
-      detailUrl: "../books/shivshakti-tridev-gatha.html",
+      detailUrl: "/books/shivshakti-tridev-gatha",
       orderUrl: "/#direct-order",
       detailBtnHi: "पुस्तक का विवरण पढ़ें →",
       detailBtnEn: "Read Book Details →",
@@ -449,7 +449,7 @@ function loadBooksCatalog() {
       descHi: "महाशून्य, नाद-ब्रह्म, बहु-ब्रह्मांड (Multiverse), 14 लोकों और वैदिक काल-गणना का आधुनिक विज्ञान के साथ तार्किक समन्वय।",
       descEn: "A logical synthesis of Vedic cosmology, Nada-Brahma, Multiverse concepts, the 14 Lokas, and cyclical timekeeping with modern science.",
       img: "../images/sanatan-gaurav-gatha-part-1.png",
-      detailUrl: "../books/sanatan-gaurav-gatha.html",
+      detailUrl: "/books/sanatan-gaurav-gatha",
       orderUrl: "/#direct-order",
       detailBtnHi: "भाग 1 की विषय-संरचना देखें →",
       detailBtnEn: "View Volume 1 Blueprint →",
@@ -464,7 +464,7 @@ function loadBooksCatalog() {
       descHi: "मंदिर वास्तुकला, महर्षि कणाद का परमाणु दर्शन, प्राचीन चिकित्सा (चरक-सुश्रुत), वैदिक गणित और भारतीय तकनीक की प्रामाणिक खोज।",
       descEn: "An evidence-oriented exploration of temple engineering, Maharshi Kanada's atomic theory, Ayurveda and surgery, Vedic mathematics, and ancient Indian technology.",
       img: "../images/sanatan-gaurav-gatha-part-2.png",
-      detailUrl: "../books/sanatan-gaurav-gatha.html",
+      detailUrl: "/books/sanatan-gaurav-gatha",
       orderUrl: "/#direct-order",
       detailBtnHi: "भाग 2 की विषय-संरचना देखें →",
       detailBtnEn: "View Volume 2 Blueprint →",
@@ -479,7 +479,7 @@ function loadBooksCatalog() {
       descHi: "भारतीय ज्ञान परंपरा, योग-मनोविज्ञान, पर्यावरण-दर्शन और वैश्विक संस्कृति में सनातन भारत के कालजयी योगदान का विमर्श।",
       descEn: "Reflections on Indian Knowledge Systems, Yoga psychology, ecological philosophy, and India's timeless contribution to global civilization.",
       img: "../images/sanatan-gaurav-gatha-part-3.png",
-      detailUrl: "../books/sanatan-gaurav-gatha.html",
+      detailUrl: "/books/sanatan-gaurav-gatha",
       orderUrl: "/#direct-order",
       detailBtnHi: "भाग 3 की विषय-संरचना देखें →",
       detailBtnEn: "View Volume 3 Blueprint →",
@@ -505,7 +505,7 @@ function loadBooksCatalog() {
             descHi: b.description || "मानस मनुज द्वारा रचित साहित्यिक एवं शोधपरक कृति। पुस्तक के पूर्ण विवरण और प्राप्ति हेतु नीचे देखें।",
             descEn: "A literary and research work by Manas Manuj. Explore full details and ordering options below.",
             img: b.cover_image ? normalizeAssetRelPath(b.cover_image) : "../images/logo.png",
-            detailUrl: fs.existsSync(detailFile) ? `../books/${slug}.html` : "/#books",
+            detailUrl: fs.existsSync(detailFile) ? `/books/${slug}` : "/#books",
             orderUrl: "/#direct-order",
             detailBtnHi: "पुस्तक का विवरण पढ़ें →",
             detailBtnEn: "Read Book Details →",
@@ -560,14 +560,14 @@ function renderSeriesNavHtml(seriesLink) {
   if (!seriesLink || (!seriesLink.prev && !seriesLink.next)) return "";
 
   const prevHtml = seriesLink.prev
-    ? `<a href="${escapeHtml(seriesLink.prev.fileName)}" class="series-nav-card series-nav-prev">
+    ? `<a href="${escapeHtml(seriesLink.prev.url)}" class="series-nav-card series-nav-prev">
          <span class="series-nav-label" data-hi="← पिछला भाग पढ़ें" data-en="← Read Previous Part">← पिछला भाग पढ़ें</span>
          <strong class="series-nav-title">${formatSplitTitleHtml(seriesLink.prev.title)}</strong>
        </a>`
     : `<div class="series-nav-spacer"></div>`;
 
   const nextHtml = seriesLink.next
-    ? `<a href="${escapeHtml(seriesLink.next.fileName)}" class="series-nav-card series-nav-next">
+    ? `<a href="${escapeHtml(seriesLink.next.url)}" class="series-nav-card series-nav-next">
          <span class="series-nav-label" data-hi="अगला भाग पढ़ें →" data-en="Read Next Part →">अगला भाग पढ़ें →</span>
          <strong class="series-nav-title">${formatSplitTitleHtml(seriesLink.next.title)}</strong>
        </a>`
@@ -600,7 +600,7 @@ function renderRelatedArticlesHtml(currentRec, allRecords) {
         ? `<div class="related-card-thumb"><img src="${escapeHtml(cover)}" alt="${escapeHtml(item.art.title)}" loading="lazy" /></div>`
         : "";
       return `
-          <a href="${escapeHtml(item.fileName)}" class="related-article-card">
+          <a href="${escapeHtml(item.cleanPath)}" class="related-article-card">
             ${coverTag}
             <div class="related-card-body">
               <span class="book-badge" style="margin:0 0 0.45rem; font-size:0.74rem;">${escapeHtml(cat)}</span>
@@ -659,7 +659,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   const bodyHtml = markdownToHtml(art.body || art.excerpt || "", isPoetry);
   const plainBody = stripMarkdownToPlain(art.body || art.excerpt || "");
   const wordCount = plainBody ? plainBody.split(/\s+/).filter(Boolean).length : 0;
-  const canonicalUrl = `${SITE_URL}/articles/${rec.fileName}`;
+  const canonicalUrl = `${SITE_URL}${rec.cleanPath}`;
   const shareBarHtml = renderShareBarHtml(title, canonicalUrl);
   const seriesNavHtml = renderSeriesNavHtml(seriesLink);
   const bookCtaHtml = renderBookCtaHtml(art.related_book, booksCatalog);
@@ -713,8 +713,9 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
         inLanguage: "hi",
         author: {
           "@type": "Person",
+          "@id": `${SITE_URL}/#author`,
           name: "मानस मनुज (Manas Manuj)",
-          url: SITE_URL,
+          url: `${SITE_URL}/`,
           sameAs: [
             "https://www.youtube.com/@ManasManuj",
             "https://www.facebook.com/manasmanuj",
@@ -725,7 +726,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
         publisher: {
           "@type": "Organization",
           name: "मानस मनुज",
-          url: SITE_URL,
+          url: `${SITE_URL}/`,
           logo: {
             "@type": "ImageObject",
             url: `${SITE_URL}/images/logo.png`
@@ -879,9 +880,9 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       <a href="/contact/" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
     </div>
     <div class="footer-links" style="margin-top:0.4rem;">
-      <a href="/legal/privacy-policy.html" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
-      <a href="/legal/terms.html" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
-      <a href="/legal/disclaimer.html" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
+      <a href="/legal/privacy-policy" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
+      <a href="/legal/terms" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
+      <a href="/legal/disclaimer" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
     </div>
     <p style="font-size:0.88rem; margin-top:0.8rem;" data-hi="© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।" data-en="© 2026 Manas Manuj. All rights reserved.">© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।</p>
   </footer>
@@ -990,7 +991,7 @@ function buildSearchIndex(records, booksCatalog) {
       type: "article",
       title,
       titleEn: "",
-      url: `/articles/${rec.fileName}`,
+      url: rec.cleanPath,
       category,
       excerpt: excerpt || plainBody.slice(0, 180),
       body: plainBody.slice(0, 1800),
@@ -1101,7 +1102,7 @@ function buildRssFeed(records) {
   const itemsXml = records.slice(0, 30).map((rec) => {
     const title = rec.art.title || "साहित्यिक लेख";
     const desc = rec.art.excerpt || stripMarkdownToPlain(rec.art.body || "").slice(0, 260);
-    const link = `${SITE_URL}/articles/${rec.fileName}`;
+    const link = `${SITE_URL}${rec.cleanPath}`;
     const pubDate = new Date(rec.pubMeta.isoDate).toUTCString();
     const cat = rec.art.category || "साहित्यिक चिंतन";
     const imgUrl = rec.art.cover_image ? normalizeAssetAbsUrl(rec.art.cover_image) : "";
@@ -1168,6 +1169,9 @@ function upsertSeoBlockInHtml(filePath, blockHtml) {
 }
 
 function injectSeoIntoStaticPages() {
+  const shivBookUrl = `${SITE_URL}/books/shivshakti-tridev-gatha`;
+  const gauravBookUrl = `${SITE_URL}/books/sanatan-gaurav-gatha`;
+
   const homeSchema = JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
@@ -1178,6 +1182,7 @@ function injectSeoIntoStaticPages() {
         name: "मानस मनुज — आधिकारिक साहित्यिक मंच",
         alternateName: "Manas Manuj",
         inLanguage: ["hi", "en"],
+        author: { "@id": `${SITE_URL}/#author` },
         potentialAction: {
           "@type": "SearchAction",
           target: {
@@ -1200,7 +1205,8 @@ function injectSeoIntoStaticPages() {
           "Pauranik Literature",
           "Vedic Cosmology",
           "Indian Knowledge Systems",
-          "Shivshakti Tridev Gatha"
+          "Shivshakti Tridev Gatha",
+          "Sanatan Gaurav Gatha"
         ],
         sameAs: [
           "https://www.youtube.com/@ManasManuj",
@@ -1208,6 +1214,40 @@ function injectSeoIntoStaticPages() {
           "https://www.instagram.com/manasmanuj/",
           "https://www.threads.com/@manasmanuj"
         ]
+      },
+      {
+        "@type": "Book",
+        "@id": `${shivBookUrl}#book`,
+        name: "शिवशक्ति त्रिदेव गाथा",
+        alternateName: "ShivShakti Tridev Gatha",
+        author: { "@id": `${SITE_URL}/#author` },
+        publisher: {
+          "@type": "Organization",
+          name: "भारतीय साहित्य संग्रह (Bhartiya Sahitya Sangrah)"
+        },
+        inLanguage: "hi",
+        bookFormat: "https://schema.org/Hardcover",
+        image: `${SITE_URL}/images/shivshakti-front.jpg`,
+        url: shivBookUrl,
+        description: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ—श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता।",
+        offers: {
+          "@type": "Offer",
+          price: "720",
+          priceCurrency: "INR",
+          availability: "https://schema.org/InStock",
+          url: `${SITE_URL}/#direct-order`
+        }
+      },
+      {
+        "@type": "BookSeries",
+        "@id": `${gauravBookUrl}#bookseries`,
+        name: "सनातन गौरव गाथा",
+        alternateName: "Sanatan Gaurav Gatha",
+        author: { "@id": `${SITE_URL}/#author` },
+        inLanguage: "hi",
+        image: `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`,
+        url: gauravBookUrl,
+        description: "तीन भागों (18 खंड, 108 अध्याय) की महाशृंखला—प्राचीन भारतीय ऋषि-परंपरा, वैदिक ब्रह्मांड-विज्ञान, आयुर्वेद, वास्तुकला और आधुनिक विज्ञान का तार्किक समन्वय।"
       }
     ]
   }).replace(/<\//g, "<\\/");
@@ -1220,14 +1260,27 @@ function injectSeoIntoStaticPages() {
   const shivBookSchema = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Book",
+    "@id": `${shivBookUrl}#book`,
     name: "शिवशक्ति त्रिदेव गाथा (ShivShakti Tridev Gatha)",
-    author: { "@type": "Person", name: "मानस मनुज (Manas Manuj)", url: `${SITE_URL}/` },
+    author: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#author`,
+      name: "मानस मनुज (Manas Manuj)",
+      url: `${SITE_URL}/`
+    },
     publisher: { "@type": "Organization", name: "भारतीय साहित्य संग्रह (Bhartiya Sahitya Sangrah)" },
     inLanguage: "hi",
     bookFormat: "https://schema.org/Hardcover",
     image: `${SITE_URL}/images/shivshakti-front.jpg`,
-    url: `${SITE_URL}/books/shivshakti-tridev-gatha.html`,
-    description: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ—श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता।"
+    url: shivBookUrl,
+    description: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ—श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता।",
+    offers: {
+      "@type": "Offer",
+      price: "720",
+      priceCurrency: "INR",
+      availability: "https://schema.org/InStock",
+      url: `${SITE_URL}/#direct-order`
+    }
   }).replace(/<\//g, "<\\/");
 
   upsertSeoBlockInHtml(
@@ -1238,11 +1291,17 @@ function injectSeoIntoStaticPages() {
   const gauravBookSchema = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "BookSeries",
+    "@id": `${gauravBookUrl}#bookseries`,
     name: "सनातन गौरव गाथा (Sanatan Gaurav Gatha — 18 खंड, 108 अध्याय)",
-    author: { "@type": "Person", name: "मानस मनुज (Manas Manuj)", url: `${SITE_URL}/` },
+    author: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#author`,
+      name: "मानस मनुज (Manas Manuj)",
+      url: `${SITE_URL}/`
+    },
     inLanguage: "hi",
     image: `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`,
-    url: `${SITE_URL}/books/sanatan-gaurav-gatha.html`,
+    url: gauravBookUrl,
     description: "तीन भागों की महाशृंखला—प्राचीन भारतीय ऋषि-परंपरा, वैदिक ब्रह्मांड-विज्ञान, आयुर्वेद, वास्तुकला और आधुनिक विज्ञान का तार्किक समन्वय।"
   }).replace(/<\//g, "<\\/");
 
@@ -1285,9 +1344,11 @@ function buildArticles() {
 
   const records = loaded.map((item, idx) => {
     const fileName = makeSlug(item.art.slug, idx);
+    const cleanSlug = fileName.replace(/\.html$/i, "");
+    const cleanPath = `/articles/${cleanSlug}`;
     const slugKey = cleanSlugBase(item.art.slug || fileName);
     const titleKey = String(item.art.title || "").trim().toLowerCase();
-    return { ...item, idx, fileName, slugKey, titleKey };
+    return { ...item, idx, fileName, cleanSlug, cleanPath, slugKey, titleKey };
   });
 
   const activeHtmlSet = new Set(records.map((r) => r.fileName));
@@ -1323,11 +1384,13 @@ function buildArticles() {
       const prevRec = records[prevIndex];
       seriesLinks[i].prev = {
         fileName: prevRec.fileName,
+        url: prevRec.cleanPath,
         title: prevRec.art.title || "पिछला भाग"
       };
       if (!seriesLinks[prevIndex].next) {
         seriesLinks[prevIndex].next = {
           fileName: rec.fileName,
+          url: rec.cleanPath,
           title: rec.art.title || "अगला भाग"
         };
       }
@@ -1389,7 +1452,7 @@ function buildSitemap(records) {
 
   const entries = htmlFiles.map((fullPath) => {
     const rel = path.relative(ROOT_DIR, fullPath).split(path.sep).join("/");
-    let loc = `${SITE_URL}/${rel}`;
+    let loc = `${SITE_URL}/${rel.replace(/\.html$/i, "")}`;
     let priority = "0.7";
     let lastmod = today;
     let imageLoc = "";
@@ -1442,4 +1505,4 @@ buildSearchIndex(records, booksCatalog);
 buildRssFeed(records);
 injectSeoIntoStaticPages();
 buildSitemap(records);
-console.log("Build complete: articles, search-index.json, rss.xml, SEO schemas, and sitemap.xml updated.");
+console.log("Build complete: clean URLs, articles, search-index.json, rss.xml, SEO schemas, and sitemap.xml updated.");
