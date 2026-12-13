@@ -93,6 +93,190 @@ function stripMarkdownToPlain(md) {
     .trim();
 }
 
+function stripFaqMarkdown(md) {
+  return String(md || "")
+    .replace(/\r\n/g, "\n")
+    .replace(/^:::verse[^\n]*$/gim, " ")
+    .replace(/^:::highlight[ \t]*/gim, " ")
+    .replace(/^:::$/gim, " ")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^>\s?/gm, "")
+    .replace(/[*_`~]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function cleanFaqQuestion(str) {
+  return stripFaqMarkdown(str)
+    .replace(/^(?:[-*]\s+|\d+[\.\)\-–—]\s+)+/, "")
+    .replace(/^(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]|(?:प्र\.|Q\d*)\s*[:：\-–—\.\)])\s*/i, "")
+    .replace(/^(?:प्र\.\s*\d*\s*)+/, "")
+    .replace(/^(?:\d+[\.\)\-–—]\s+)+/, "")
+    .trim();
+}
+
+function cleanFaqAnswer(str) {
+  return stripFaqMarkdown(str)
+    .replace(/^(?:[-*]\s+)+/, "")
+    .replace(/^(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]|(?:उ\.|A\d*)\s*[:：\-–—\.\)])\s*/i, "")
+    .replace(/^उ\.\s*/, "")
+    .trim();
+}
+
+/* लेख के प्रश्नोत्तर / FAQ सेक्शन को स्वतः पढ़कर Google FAQPage Schema के योग्य बनाना */
+function extractFaqItems(art) {
+  const results = [];
+  const seen = new Set();
+
+  function addPair(rawQ, rawA) {
+    const q = cleanFaqQuestion(rawQ);
+    const a = cleanFaqAnswer(rawA);
+    if (q.length < 5 || a.length < 10) return;
+    const key = q.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    results.push({ question: q, answer: a });
+  }
+
+  if (art && Array.isArray(art.faqs)) {
+    for (const item of art.faqs) {
+      if (!item) continue;
+      addPair(item.question || item.q || "", item.answer || item.a || "");
+    }
+    if (results.length > 0) return results.slice(0, 15);
+  }
+
+  const body = String((art && art.body) || "").replace(/\r\n/g, "\n");
+  if (!body.trim()) return [];
+
+  const lines = body.split("\n");
+  const faqHeadingRe = /^(#{1,3})\s+.*(?:faq|frequently\s+asked|प्रश्नोत्तर|प्रश्न[\s\-–—]*(?:एवं|और|व)[\s\-–—]*उत्तर|अक्सर\s+पूछे\s+जाने\s+वाले\s+प्रश्न|प्रमुख\s+प्रश्न|पाठकों\s+के\s+प्रश्न|सामान्य\s+प्रश्न)/i;
+  const qPrefixRe = /^(?:[-*]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]|(?:प्र\.|Q\d*)\s*[:：\-–—\.\)])\s*/i;
+  const aPrefixRe = /^(?:[-*]\s+)?(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]|(?:उ\.|A\d*)\s*[:：\-–—\.\)])\s*/i;
+  const inlineAnswerSplitRe = /\s+(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*[:：\-–—]|(?:उ\.|A)\s*[:：])\s*(?:\*{1,2})?/i;
+
+  let faqStartIdx = -1;
+  let faqHeadingLevel = 2;
+
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].trim().match(faqHeadingRe);
+    if (m) {
+      faqStartIdx = i + 1;
+      faqHeadingLevel = m[1].length;
+    }
+  }
+
+  if (faqStartIdx !== -1) {
+    let curQ = "";
+    let curALines = [];
+
+    const flush = () => {
+      if (curQ && curALines.length > 0) {
+        addPair(curQ, curALines.join(" "));
+      }
+      curQ = "";
+      curALines = [];
+    };
+
+    for (const rawLine of lines.slice(faqStartIdx)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (/^[-*_]{3,}$/.test(line)) {
+        flush();
+        continue;
+      }
+      if (/^!\[/.test(line) || /^:::/.test(line)) continue;
+
+      const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+      if (headingMatch) {
+        if (headingMatch[1].length <= faqHeadingLevel) {
+          flush();
+          break;
+        }
+        flush();
+        curQ = headingMatch[2];
+        continue;
+      }
+
+      if (qPrefixRe.test(line)) {
+        flush();
+        const parts = line.split(inlineAnswerSplitRe);
+        curQ = parts[0];
+        if (parts.length > 1) {
+          curALines.push(parts.slice(1).join(" "));
+        }
+        continue;
+      }
+
+      if (aPrefixRe.test(line)) {
+        if (curQ) curALines.push(line);
+        continue;
+      }
+
+      if (/^(?:[-*]\s+|\d+[\.\)]\s+)?\*\*[^*]+[?？]\*\*$/.test(line)) {
+        flush();
+        curQ = line;
+        continue;
+      }
+
+      if (curQ) {
+        curALines.push(line);
+      }
+    }
+    flush();
+  } else {
+    const fallbackItems = [];
+    let curQ = "";
+    let curALines = [];
+    let hasExplicitAnswer = false;
+
+    const flushFallback = () => {
+      if (curQ && hasExplicitAnswer && curALines.length > 0) {
+        const q = cleanFaqQuestion(curQ);
+        const a = cleanFaqAnswer(curALines.join(" "));
+        if (q.length >= 5 && a.length >= 10) {
+          fallbackItems.push({ question: q, answer: a });
+        }
+      }
+      curQ = "";
+      curALines = [];
+      hasExplicitAnswer = false;
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (/^#{1,6}\s+/.test(line) || /^[-*_]{3,}$/.test(line)) {
+        flushFallback();
+        continue;
+      }
+      if (qPrefixRe.test(line)) {
+        flushFallback();
+        const parts = line.split(inlineAnswerSplitRe);
+        curQ = parts[0];
+        if (parts.length > 1) {
+          hasExplicitAnswer = true;
+          curALines.push(parts.slice(1).join(" "));
+        }
+      } else if (aPrefixRe.test(line) && curQ) {
+        hasExplicitAnswer = true;
+        curALines.push(line);
+      } else if (curQ && hasExplicitAnswer) {
+        curALines.push(line);
+      }
+    }
+    flushFallback();
+
+    if (fallbackItems.length >= 2) {
+      for (const item of fallbackItems) addPair(item.question, item.answer);
+    }
+  }
+
+  return results.slice(0, 15);
+}
+
 function isArticleDraft(art) {
   if (!art) return true;
   if (art.is_draft === true) return true;
@@ -697,70 +881,90 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
     rec.slugKey.replace(/-/g, " ")
   ].filter(Boolean).join(", ");
 
-  const schemaGraph = JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Article",
-        headline: title,
-        description: excerpt,
-        image: [ogImageUrl],
-        datePublished: rec.pubMeta.isoDate,
-        dateModified: rec.pubMeta.isoDate,
-        articleSection: category,
-        keywords: seoKeywords,
-        wordCount: wordCount,
-        inLanguage: "hi",
-        author: {
-          "@type": "Person",
-          "@id": `${SITE_URL}/#author`,
-          name: "मानस मनुज (Manas Manuj)",
-          url: `${SITE_URL}/`,
-          sameAs: [
-            "https://www.youtube.com/@ManasManuj",
-            "https://www.facebook.com/manasmanuj",
-            "https://www.instagram.com/manasmanuj/",
-            "https://www.threads.com/@manasmanuj"
-          ]
-        },
-        publisher: {
-          "@type": "Organization",
-          name: "मानस मनुज",
-          url: `${SITE_URL}/`,
-          logo: {
-            "@type": "ImageObject",
-            url: `${SITE_URL}/images/logo.png`
-          }
-        },
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": canonicalUrl
+  const faqItems = extractFaqItems(art);
+  rec.faqCount = faqItems.length;
+
+  const schemaNodes = [
+    {
+      "@type": "Article",
+      headline: title,
+      description: excerpt,
+      image: [ogImageUrl],
+      datePublished: rec.pubMeta.isoDate,
+      dateModified: rec.pubMeta.isoDate,
+      articleSection: category,
+      keywords: seoKeywords,
+      wordCount: wordCount,
+      inLanguage: "hi",
+      author: {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#author`,
+        name: "मानस मनुज (Manas Manuj)",
+        url: `${SITE_URL}/`,
+        sameAs: [
+          "https://www.youtube.com/@ManasManuj",
+          "https://www.facebook.com/manasmanuj",
+          "https://www.instagram.com/manasmanuj/",
+          "https://www.threads.com/@manasmanuj"
+        ]
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "मानस मनुज",
+        url: `${SITE_URL}/`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/images/logo.png`
         }
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "मुख्य पृष्ठ",
-            item: `${SITE_URL}/`
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "साहित्यिक लेख",
-            item: `${SITE_URL}/articles/`
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: title,
-            item: canonicalUrl
-          }
-        ]
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": canonicalUrl
       }
-    ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "मुख्य पृष्ठ",
+          item: `${SITE_URL}/`
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "साहित्यिक लेख",
+          item: `${SITE_URL}/articles/`
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: title,
+          item: canonicalUrl
+        }
+      ]
+    }
+  ];
+
+  if (faqItems.length > 0) {
+    schemaNodes.push({
+      "@type": "FAQPage",
+      "@id": `${canonicalUrl}#faq`,
+      mainEntity: faqItems.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer
+        }
+      }))
+    });
+  }
+
+  const schemaGraph = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": schemaNodes
   }).replace(/<\//g, "<\\/");
 
   return `<!DOCTYPE html>
@@ -1348,7 +1552,7 @@ function buildArticles() {
     const cleanPath = `/articles/${cleanSlug}`;
     const slugKey = cleanSlugBase(item.art.slug || fileName);
     const titleKey = String(item.art.title || "").trim().toLowerCase();
-    return { ...item, idx, fileName, cleanSlug, cleanPath, slugKey, titleKey };
+    return { ...item, idx, fileName, cleanSlug, cleanPath, slugKey, titleKey, faqCount: 0 };
   });
 
   const activeHtmlSet = new Set(records.map((r) => r.fileName));
@@ -1610,4 +1814,5 @@ buildRssFeed(records);
 injectSeoIntoStaticPages();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
-console.log("Build complete: clean URLs, articles, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.");
+const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
+console.log(`Build complete: clean URLs, articles (FAQPage schema on ${faqArticlesCount} articles), search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
