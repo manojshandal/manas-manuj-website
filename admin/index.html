@@ -864,6 +864,46 @@
       margin-bottom: 4px;
     }
 
+    .mm-prev-faq {
+      margin: 18px 0;
+      padding: 14px 16px;
+      background: #FFFDF8;
+      border: 1.5px solid var(--mm-gold);
+      border-top: 4px solid var(--mm-maroon);
+      border-radius: 10px;
+    }
+
+    .mm-prev-faq-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--mm-maroon);
+      margin-bottom: 10px;
+    }
+
+    .mm-prev-faq-item {
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      background: #FAF6EC;
+      border: 1px solid var(--mm-border);
+      border-radius: 8px;
+    }
+
+    .mm-prev-faq-item:last-child { margin-bottom: 0; }
+
+    .mm-prev-faq-q {
+      font-weight: 700;
+      color: var(--mm-maroon);
+      margin-bottom: 4px;
+      font-size: 0.94rem;
+    }
+
+    .mm-prev-faq-a {
+      color: var(--mm-text);
+      font-size: 0.91rem;
+      line-height: 1.7;
+    }
+
     .mm-prev-collapsed-note {
       margin: 12px 0;
       padding: 10px 14px;
@@ -1452,7 +1492,7 @@
         });
       }
 
-      /* एडिटर से पूरा लेख (श्लोक व हाईलाइट सहित) साफ़ Markdown में निकालना */
+      /* एडिटर से पूरा लेख (श्लोक, हाईलाइट व FAQ सहित) साफ़ Markdown में निकालना */
       function serializeInlineToMd(node) {
         if (!node) return "";
         if (node.nodeType === 3) return node.nodeValue || "";
@@ -1503,6 +1543,17 @@
             var hBody = hTa && hTa.value ? hTa.value.trim() : "";
             if (hTitle || hBody) {
               blocks.push(":::highlight" + (hTitle ? " " + hTitle : "") + "\n" + hBody + "\n:::");
+            }
+            continue;
+          }
+
+          if (txt.indexOf("प्रमुख प्रश्नोत्तर (FAQ)") !== -1) {
+            var fIn = child.querySelector("input[type='text']");
+            var fTa = child.querySelector("textarea");
+            var fTitle = fIn && fIn.value ? fIn.value.trim() : "";
+            var fBody = fTa && fTa.value ? fTa.value.trim() : "";
+            if (fTitle || fBody) {
+              blocks.push(":::faq" + (fTitle ? " " + fTitle : "") + "\n" + fBody + "\n:::");
             }
             continue;
           }
@@ -2615,11 +2666,50 @@
         return '<div class="mm-prev-verse mm-prev-skip-tr">' + origHtml + romanHtml + '</div>';
       }
 
+      function buildFaqPreviewBlock(title, rawText) {
+        var heading = String(title || "").trim() || "प्रमुख प्रश्नोत्तर (FAQ)";
+        var lines = String(rawText || "").replace(/\r\n/g, "\n").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+        if (!lines.length) return "";
+        var qPrefix = /^(?:[-*]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]|(?:प्र\.|Q\d*)\s*[:：\-–—\.\)])\s*(?:\*{1,2})?/i;
+        var aPrefix = /^(?:[-*]\s+)?(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]|(?:उ\.|A\d*)\s*[:：\-–—\.\)])\s*(?:\*{1,2})?/i;
+        var items = [], curQ = "", curA = [];
+        function pushCur() {
+          if (curQ && curA.length) items.push({ q: curQ.trim(), a: curA.join(" ").trim() });
+          curQ = ""; curA = [];
+        }
+        for (var i = 0; i < lines.length; i++) {
+          var ln = lines[i];
+          if (/^#{2,6}\s+/.test(ln)) {
+            pushCur();
+            curQ = ln.replace(/^#{2,6}\s+/, "");
+          } else if (qPrefix.test(ln)) {
+            pushCur();
+            curQ = ln.replace(qPrefix, "");
+          } else if (aPrefix.test(ln)) {
+            curA.push(ln.replace(aPrefix, ""));
+          } else if (/^(?:[-*]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?[^*]+[?？](?:\*{1,2})?$/.test(ln) && (!curQ || curA.length)) {
+            pushCur();
+            curQ = ln.replace(/^(?:[-*]\s+|\d+[\.\)]\s+)/, "");
+          } else if (curQ) {
+            curA.push(ln);
+          }
+        }
+        pushCur();
+        var bodyHtml = items.length
+          ? items.map(function (it) {
+              var cleanQ = it.q.replace(/^\*{1,2}|\*{1,2}$/g, "").trim();
+              return '<div class="mm-prev-faq-item"><div class="mm-prev-faq-q mm-prev-tr">❓ ' + formatPrevInline(cleanQ) + '</div><div class="mm-prev-faq-a mm-prev-tr">' + formatPrevInline(it.a) + '</div></div>';
+            }).join("")
+          : lines.map(function (l) { return '<p class="mm-prev-tr">' + formatPrevInline(l) + '</p>'; }).join("");
+        return '<div class="mm-prev-faq"><div class="mm-prev-faq-title mm-prev-tr">❓ ' + escPrev(heading) + '</div>' + bodyHtml + '</div>';
+      }
+
       function renderMarkdownPreview(md) {
         var lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
         var out = [];
         var inVerse = false, verseBuf = [];
         var inHl = false, hlTitle = "", hlBuf = [];
+        var inFaq = false, faqTitle = "", faqBuf = [];
 
         for (var i = 0; i < lines.length; i++) {
           var line = lines[i].trim();
@@ -2640,9 +2730,18 @@
             } else { hlBuf.push(line); }
             continue;
           }
+          if (inFaq) {
+            if (line === ":::") {
+              out.push(buildFaqPreviewBlock(faqTitle, faqBuf.join("\n")));
+              faqTitle = ""; faqBuf = []; inFaq = false;
+            } else { faqBuf.push(line); }
+            continue;
+          }
           if (/^:::verse\b/i.test(line)) { inVerse = true; verseBuf = []; continue; }
           var hlMatch = line.match(/^:::highlight(?:[ \t]+(.*))?$/i);
           if (hlMatch) { inHl = true; hlTitle = (hlMatch[1] || "").trim(); hlBuf = []; continue; }
+          var faqMatch = line.match(/^:::faq(?:[ \t]+(.*))?$/i);
+          if (faqMatch) { inFaq = true; faqTitle = (faqMatch[1] || "").trim(); faqBuf = []; continue; }
           if (!line) continue;
 
           var imgM = line.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
@@ -2694,6 +2793,17 @@
                 '<p class="mm-prev-tr">' + escPrev(hTa.value.trim()).replace(/\n/g, "<br/>") + '</p></div>');
             } else {
               out.push('<div class="mm-prev-collapsed-note mm-prev-skip-tr">✨ विशेष हाईलाइट / मुख्य बिंदु बॉक्स जुड़ा हुआ है</div>');
+            }
+            continue;
+          }
+
+          if (txt.indexOf("प्रमुख प्रश्नोत्तर (FAQ)") !== -1) {
+            var fIn = child.querySelector("input[type='text']");
+            var fTa = child.querySelector("textarea");
+            if (fTa && fTa.value && fTa.value.trim()) {
+              out.push(buildFaqPreviewBlock(fIn ? fIn.value.trim() : "", fTa.value.trim()));
+            } else {
+              out.push('<div class="mm-prev-collapsed-note mm-prev-skip-tr">❓ प्रमुख प्रश्नोत्तर (FAQ) बॉक्स जुड़ा हुआ है</div>');
             }
             continue;
           }
@@ -2752,7 +2862,7 @@
         if (!isPoetry) {
           var bodyContainer = document.getElementById("mmPrevBodyWrap");
           if (bodyContainer) {
-            var bodyEls = bodyContainer.querySelectorAll("h1, h2, h3, h4, p, li, figcaption, .mm-prev-highlight-title");
+            var bodyEls = bodyContainer.querySelectorAll("h1, h2, h3, h4, p, li, figcaption, .mm-prev-highlight-title, .mm-prev-faq-title, .mm-prev-faq-q, .mm-prev-faq-a");
             for (var b = 0; b < bodyEls.length; b++) {
               var be = bodyEls[b];
               if (be.closest(".mm-prev-skip-tr")) continue;
@@ -2821,7 +2931,7 @@
         }
 
         var liveLinkHtml = cleanSlug
-          ? '<a href="/articles/' + escPrev(cleanSlug) + '.html" target="_blank" rel="noopener noreferrer" class="mm-preview-ext-link">🌐 लाइव ↗</a>'
+          ? '<a href="/articles/' + escPrev(cleanSlug) + '" target="_blank" rel="noopener noreferrer" class="mm-preview-ext-link">🌐 लाइव ↗</a>'
           : "";
 
         var poetryNoteHtml = isPoetry
@@ -3502,6 +3612,50 @@
             .replace(/\n/g, "<br/>");
           return '<div style="padding:12px 16px;background:#FDF4E3;border:1px solid #D96B16;border-left:5px solid #D96B16;border-radius:8px;color:#2C1E18;line-height:1.75;">' +
             (h ? '<div style="font-weight:700;color:#5E1419;margin-bottom:4px;">✦ ' + h + '</div>' : '') +
+            '<div>' + c + '</div></div>';
+        }
+      });
+
+      window.CMS.registerEditorComponent({
+        id: "faq-qa-box",
+        label: "❓ प्रमुख प्रश्नोत्तर (FAQ)",
+        collapsed: false,
+        fields: [
+          {
+            name: "heading",
+            label: "शीर्षक (वैकल्पिक — खाली रखने पर 'प्रमुख प्रश्नोत्तर (FAQ)' दिखेगा)",
+            widget: "string",
+            required: false
+          },
+          {
+            name: "content",
+            label: "सभी प्रश्न-उत्तर रनिंग में पेस्ट करें (प्र. ... / उ. ... या ### प्रश्न? फ़ॉर्मेट में)",
+            widget: "text"
+          }
+        ],
+        pattern: /^:::faq(?:[ \t]+([^\n]*))?\r?\n([\s\S]*?)\r?\n:::$/m,
+        fromBlock: function (match) {
+          return {
+            heading: (match[1] || "").trim(),
+            content: (match[2] || "").trim()
+          };
+        },
+        toBlock: function (data) {
+          var h = (data && data.heading ? String(data.heading) : "").trim();
+          var c = (data && data.content ? String(data.content) : "").trim();
+          return ":::faq" + (h ? " " + h : "") + "\n" + c + "\n:::";
+        },
+        toPreview: function (data) {
+          var h = (data && data.heading ? String(data.heading) : "").trim() || "प्रमुख प्रश्नोत्तर (FAQ)";
+          h = h.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          var c = (data && data.content ? String(data.content) : "")
+            .trim()
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\n/g, "<br/>");
+          return '<div style="padding:12px 16px;background:#FFFDF8;border:1px solid #C9A24B;border-top:4px solid #5E1419;border-radius:8px;color:#2C1E18;line-height:1.75;">' +
+            '<div style="font-weight:700;color:#5E1419;margin-bottom:6px;">❓ ' + h + '</div>' +
             '<div>' + c + '</div></div>';
         }
       });

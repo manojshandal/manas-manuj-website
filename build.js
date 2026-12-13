@@ -85,6 +85,7 @@ function stripMarkdownToPlain(md) {
     .replace(/\r\n/g, "\n")
     .replace(/^:::verse[^\n]*$/gim, " ")
     .replace(/^:::highlight[ \t]*/gim, " ")
+    .replace(/^:::faq[ \t]*/gim, " ")
     .replace(/^:::$/gim, " ")
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, " $1 ")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, " $1 ")
@@ -98,6 +99,7 @@ function stripFaqMarkdown(md) {
     .replace(/\r\n/g, "\n")
     .replace(/^:::verse[^\n]*$/gim, " ")
     .replace(/^:::highlight[ \t]*/gim, " ")
+    .replace(/^:::faq[ \t]*/gim, " ")
     .replace(/^:::$/gim, " ")
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, " ")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
@@ -108,24 +110,94 @@ function stripFaqMarkdown(md) {
     .trim();
 }
 
+const FAQ_Q_PREFIX_RE = /^(?:[-*]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]|(?:प्र\.\s*\d*\s*[:：\-–—\.\)]?)|(?:Q\d*\s*[:：\-–—\.\)]))\s*(?:\*{1,2})?/i;
+const FAQ_A_PREFIX_RE = /^(?:[-*]\s+)?(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]|(?:उ\.\s*\d*\s*[:：\-–—\.\)]?)|(?:A\d*\s*[:：\-–—\.\)]))\s*(?:\*{1,2})?/i;
+const FAQ_INLINE_ANSWER_SPLIT_RE = /\s+(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*[:：\-–—]|उ\.\s*[:：\-–—]?|A\s*[:：])\s*(?:\*{1,2})?/i;
+
 function cleanFaqQuestion(str) {
   return stripFaqMarkdown(str)
     .replace(/^(?:[-*]\s+|\d+[\.\)\-–—]\s+)+/, "")
-    .replace(/^(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]|(?:प्र\.|Q\d*)\s*[:：\-–—\.\)])\s*/i, "")
-    .replace(/^(?:प्र\.\s*\d*\s*)+/, "")
-    .replace(/^(?:\d+[\.\)\-–—]\s+)+/, "")
+    .replace(/^(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]|(?:प्र\.\s*\d*\s*[:：\-–—\.\)]?)|(?:Q\d*\s*[:：\-–—\.\)]))\s*/i, "")
+    .replace(/^(?:\d+[\.\)\-–—:]\s*)+/, "")
     .trim();
 }
 
 function cleanFaqAnswer(str) {
   return stripFaqMarkdown(str)
     .replace(/^(?:[-*]\s+)+/, "")
-    .replace(/^(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]|(?:उ\.|A\d*)\s*[:：\-–—\.\)])\s*/i, "")
-    .replace(/^उ\.\s*/, "")
+    .replace(/^(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]|(?:उ\.\s*\d*\s*[:：\-–—\.\)]?)|(?:A\d*\s*[:：\-–—\.\)]))\s*/i, "")
     .trim();
 }
 
-/* लेख के प्रश्नोत्तर / FAQ सेक्शन को स्वतः पढ़कर Google FAQPage Schema के योग्य बनाना */
+function stripRawAnswerPrefix(line) {
+  return String(line || "")
+    .trim()
+    .replace(FAQ_A_PREFIX_RE, "")
+    .replace(/^\*{1,2}\s*/, "")
+    .trim();
+}
+
+function parseFaqBlockLines(lines) {
+  const pairs = [];
+  let curQ = "";
+  let curALines = [];
+
+  const flush = () => {
+    const cleanQ = cleanFaqQuestion(curQ);
+    const cleanALines = curALines.map((l) => l.trim()).filter(Boolean);
+    if (cleanQ && cleanALines.length > 0) {
+      pairs.push({ question: cleanQ, answerLines: cleanALines });
+    }
+    curQ = "";
+    curALines = [];
+  };
+
+  for (const rawLine of lines) {
+    const line = String(rawLine || "").trim();
+    if (!line || /^[-*_]{3,}$/.test(line)) continue;
+
+    if (/^#{1,6}\s+/.test(line)) {
+      flush();
+      curQ = line.replace(/^#{1,6}\s+/, "");
+      continue;
+    }
+
+    if (FAQ_Q_PREFIX_RE.test(line)) {
+      flush();
+      const parts = line.split(FAQ_INLINE_ANSWER_SPLIT_RE);
+      curQ = parts[0];
+      if (parts.length > 1) {
+        const ans = stripRawAnswerPrefix(parts.slice(1).join(" "));
+        if (ans) curALines.push(ans);
+      }
+      continue;
+    }
+
+    if (FAQ_A_PREFIX_RE.test(line)) {
+      if (curQ) {
+        const ans = stripRawAnswerPrefix(line);
+        if (ans) curALines.push(ans);
+      }
+      continue;
+    }
+
+    const looksLikeQuestion = /[?？]\s*(?:\*{1,2})?$/.test(line) && (!curQ || curALines.length > 0);
+    if (looksLikeQuestion) {
+      flush();
+      curQ = line;
+      continue;
+    }
+
+    if (curQ) {
+      curALines.push(line);
+    }
+  }
+
+  flush();
+  return pairs;
+}
+
+/* लेख के :::faq बॉक्स या FAQ सेक्शन को स्वतः पढ़कर Google FAQPage Schema के योग्य बनाना */
 function extractFaqItems(art) {
   const results = [];
   const seen = new Set();
@@ -151,11 +223,20 @@ function extractFaqItems(art) {
   const body = String((art && art.body) || "").replace(/\r\n/g, "\n");
   if (!body.trim()) return [];
 
+  /* 1. प्राथमिकता: एडमिन पैनल के :::faq ... ::: बॉक्स से प्रश्नोत्तर निकालें */
+  const faqBlockRe = /^:::faq(?:[ \t]+[^\n]*)?\n([\s\S]*?)\n:::$/gim;
+  let blockMatch;
+  while ((blockMatch = faqBlockRe.exec(body)) !== null) {
+    const pairs = parseFaqBlockLines(blockMatch[1].split("\n"));
+    for (const p of pairs) {
+      addPair(p.question, p.answerLines.join(" "));
+    }
+  }
+  if (results.length > 0) return results.slice(0, 15);
+
+  /* 2. सामान्य Markdown FAQ शीर्षक या प्र./उ. फ़ॉर्मेट से प्रश्नोत्तर निकालें */
   const lines = body.split("\n");
   const faqHeadingRe = /^(#{1,3})\s+.*(?:faq|frequently\s+asked|प्रश्नोत्तर|प्रश्न[\s\-–—]*(?:एवं|और|व)[\s\-–—]*उत्तर|अक्सर\s+पूछे\s+जाने\s+वाले\s+प्रश्न|प्रमुख\s+प्रश्न|पाठकों\s+के\s+प्रश्न|सामान्य\s+प्रश्न)/i;
-  const qPrefixRe = /^(?:[-*]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?(?:(?:प्रश्न|सवाल|Question)\s*\d*\s*[:：\-–—\.\)]|(?:प्र\.|Q\d*)\s*[:：\-–—\.\)])\s*/i;
-  const aPrefixRe = /^(?:[-*]\s+)?(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*\d*\s*[:：\-–—\.\)]|(?:उ\.|A\d*)\s*[:：\-–—\.\)])\s*/i;
-  const inlineAnswerSplitRe = /\s+(?:\*{1,2})?(?:(?:उत्तर|जवाब|Answer|Ans\.?)\s*[:：\-–—]|(?:उ\.|A)\s*[:：])\s*(?:\*{1,2})?/i;
 
   let faqStartIdx = -1;
   let faqHeadingLevel = 2;
@@ -169,63 +250,18 @@ function extractFaqItems(art) {
   }
 
   if (faqStartIdx !== -1) {
-    let curQ = "";
-    let curALines = [];
-
-    const flush = () => {
-      if (curQ && curALines.length > 0) {
-        addPair(curQ, curALines.join(" "));
-      }
-      curQ = "";
-      curALines = [];
-    };
-
+    const sectionLines = [];
     for (const rawLine of lines.slice(faqStartIdx)) {
       const line = rawLine.trim();
-      if (!line) continue;
-      if (/^[-*_]{3,}$/.test(line)) {
-        flush();
-        continue;
-      }
+      const hm = line.match(/^(#{1,6})\s+/);
+      if (hm && hm[1].length <= faqHeadingLevel) break;
       if (/^!\[/.test(line) || /^:::/.test(line)) continue;
-
-      const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
-      if (headingMatch) {
-        if (headingMatch[1].length <= faqHeadingLevel) {
-          flush();
-          break;
-        }
-        flush();
-        curQ = headingMatch[2];
-        continue;
-      }
-
-      if (qPrefixRe.test(line)) {
-        flush();
-        const parts = line.split(inlineAnswerSplitRe);
-        curQ = parts[0];
-        if (parts.length > 1) {
-          curALines.push(parts.slice(1).join(" "));
-        }
-        continue;
-      }
-
-      if (aPrefixRe.test(line)) {
-        if (curQ) curALines.push(line);
-        continue;
-      }
-
-      if (/^(?:[-*]\s+|\d+[\.\)]\s+)?\*\*[^*]+[?？]\*\*$/.test(line)) {
-        flush();
-        curQ = line;
-        continue;
-      }
-
-      if (curQ) {
-        curALines.push(line);
-      }
+      sectionLines.push(rawLine);
     }
-    flush();
+    const pairs = parseFaqBlockLines(sectionLines);
+    for (const p of pairs) {
+      addPair(p.question, p.answerLines.join(" "));
+    }
   } else {
     const fallbackItems = [];
     let curQ = "";
@@ -252,15 +288,15 @@ function extractFaqItems(art) {
         flushFallback();
         continue;
       }
-      if (qPrefixRe.test(line)) {
+      if (FAQ_Q_PREFIX_RE.test(line)) {
         flushFallback();
-        const parts = line.split(inlineAnswerSplitRe);
+        const parts = line.split(FAQ_INLINE_ANSWER_SPLIT_RE);
         curQ = parts[0];
         if (parts.length > 1) {
           hasExplicitAnswer = true;
           curALines.push(parts.slice(1).join(" "));
         }
-      } else if (aPrefixRe.test(line) && curQ) {
+      } else if (FAQ_A_PREFIX_RE.test(line) && curQ) {
         hasExplicitAnswer = true;
         curALines.push(line);
       } else if (curQ && hasExplicitAnswer) {
@@ -467,6 +503,47 @@ function renderHighlightBoxHtml(heading, lines, isPoetry) {
   );
 }
 
+function renderFaqBoxHtml(heading, lines, isPoetry) {
+  const cleanHeading = String(heading || "").trim() || "प्रमुख प्रश्नोत्तर (FAQ)";
+  const pairs = parseFaqBlockLines(lines);
+
+  if (pairs.length === 0) {
+    const nonEmpty = lines.map((l) => String(l || "").trim()).filter(Boolean);
+    if (nonEmpty.length === 0) return "";
+    const fallbackHtml = nonEmpty
+      .map((l) => `<p>${formatInline(l, { skipBracketWrap: isPoetry })}</p>`)
+      .join("");
+    return (
+      `<section class="article-faq-section" aria-label="${escapeHtml(cleanHeading)}">` +
+        `<h2 class="article-faq-heading">✦ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })} ✦</h2>` +
+        `<div class="article-faq-answer">${fallbackHtml}</div>` +
+      `</section>`
+    );
+  }
+
+  const itemsHtml = pairs
+    .map((pair, idx) => {
+      const openAttr = idx === 0 ? " open" : "";
+      const ansHtml = pair.answerLines
+        .map((a) => `<p>${formatInline(a, { skipBracketWrap: isPoetry })}</p>`)
+        .join("");
+      return (
+        `<details class="article-faq-item"${openAttr}>` +
+          `<summary class="article-faq-question">${formatInline(pair.question, { skipBracketWrap: isPoetry })}</summary>` +
+          `<div class="article-faq-answer">${ansHtml}</div>` +
+        `</details>`
+      );
+    })
+    .join("");
+
+  return (
+    `<section class="article-faq-section" aria-label="${escapeHtml(cleanHeading)}">` +
+      `<h2 class="article-faq-heading">✦ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })} ✦</h2>` +
+      `<div class="article-faq-list">${itemsHtml}</div>` +
+    `</section>`
+  );
+}
+
 function markdownToHtml(md, isPoetry = false) {
   const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
   const html = [];
@@ -477,6 +554,9 @@ function markdownToHtml(md, isPoetry = false) {
   let inHighlightBlock = false;
   let highlightHeading = "";
   let highlightLines = [];
+  let inFaqBlock = false;
+  let faqHeading = "";
+  let faqLines = [];
   let quoteLines = [];
 
   function closeLists() {
@@ -519,6 +599,19 @@ function markdownToHtml(md, isPoetry = false) {
       continue;
     }
 
+    if (inFaqBlock) {
+      if (line === ":::") {
+        const box = renderFaqBoxHtml(faqHeading, faqLines, isPoetry);
+        if (box) html.push(box);
+        faqHeading = "";
+        faqLines = [];
+        inFaqBlock = false;
+      } else {
+        faqLines.push(line);
+      }
+      continue;
+    }
+
     if (/^:::verse\b/i.test(line)) {
       flushQuote();
       closeLists();
@@ -534,6 +627,16 @@ function markdownToHtml(md, isPoetry = false) {
       inHighlightBlock = true;
       highlightHeading = (hlMatch[1] || "").trim();
       highlightLines = [];
+      continue;
+    }
+
+    const faqMatch = line.match(/^:::faq(?:[ \t]+(.*))?$/i);
+    if (faqMatch) {
+      flushQuote();
+      closeLists();
+      inFaqBlock = true;
+      faqHeading = (faqMatch[1] || "").trim();
+      faqLines = [];
       continue;
     }
 
@@ -601,6 +704,10 @@ function markdownToHtml(md, isPoetry = false) {
   }
   if (inHighlightBlock && (highlightHeading || highlightLines.length > 0)) {
     const box = renderHighlightBoxHtml(highlightHeading, highlightLines, isPoetry);
+    if (box) html.push(box);
+  }
+  if (inFaqBlock && faqLines.length > 0) {
+    const box = renderFaqBoxHtml(faqHeading, faqLines, isPoetry);
     if (box) html.push(box);
   }
   flushQuote();
