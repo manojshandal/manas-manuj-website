@@ -1500,9 +1500,114 @@ function buildSitemap(records) {
   fs.writeFileSync(path.join(ROOT_DIR, "sitemap.xml"), xml, "utf8");
 }
 
+/* ChatGPT, Perplexity, Claude और Gemini जैसे AI इंजनों के लिए ऑटो llms.txt */
+function buildLlmsTxt(records, booksCatalog) {
+  const updatedDate = new Date().toISOString().split("T")[0];
+  const cleanLine = (str) => String(str || "").replace(/\s+/g, " ").trim();
+
+  const bookLines = Object.keys(booksCatalog).map((key) => {
+    const b = booksCatalog[key];
+    const url = `${SITE_URL}${normalizeWebRootPath(b.detailUrl)}`;
+    const titleLabel = b.titleEn && b.titleEn !== b.titleHi
+      ? `${cleanLine(b.titleHi)} (${cleanLine(b.titleEn)})`
+      : cleanLine(b.titleHi);
+    const desc = cleanLine(b.descHi || b.descEn || "");
+    return `- [${titleLabel}](${url}): ${desc}`;
+  });
+
+  const articleLines = records.map((rec) => {
+    const title = cleanLine(rec.art.title || "साहित्यिक लेख");
+    const cat = cleanLine(rec.art.category || "साहित्यिक चिंतन");
+    const date = rec.pubMeta.shortDate || "";
+    const excerpt = cleanLine(
+      rec.art.excerpt || stripMarkdownToPlain(rec.art.body || "").slice(0, 200)
+    );
+    const url = `${SITE_URL}${rec.cleanPath}`;
+    const meta = [cat, date].filter(Boolean).join(" | ");
+    return `- [${title}](${url}) (${meta}): ${excerpt}`;
+  });
+
+  const videos = readJsonListSafe(path.join(DATA_DIR, "videos.json"))
+    .filter((v) => v && v.title && v.url)
+    .slice(0, 10);
+  const videoLines = videos.map((v) => {
+    const title = cleanLine(v.title);
+    const desc = cleanLine(v.desc || v.description || v.excerpt || "");
+    return desc
+      ? `- [${title}](${cleanLine(v.url)}): ${desc}`
+      : `- [${title}](${cleanLine(v.url)})`;
+  });
+
+  const podcasts = readJsonListSafe(path.join(DATA_DIR, "podcasts.json"))
+    .filter((p) => p && p.title)
+    .slice(0, 10);
+  const podcastLines = podcasts.map((p) => {
+    const title = cleanLine(p.title);
+    const desc = cleanLine(p.desc || p.description || p.excerpt || "");
+    const link = p.mediaUrl ? cleanLine(p.mediaUrl) : `${SITE_URL}/podcast/`;
+    return desc
+      ? `- [${title}](${link}): ${desc}`
+      : `- [${title}](${link})`;
+  });
+
+  const lines = [
+    "# मानस मनुज (Manas Manuj) — आधिकारिक साहित्यिक एवं शोध मंच",
+    "",
+    "> मानस मनुज (मूल नाम: मनोज कुमार) समकालीन हिंदी लेखक एवं सनातन ज्ञान परंपरा के स्वतंत्र शोधकर्ता हैं। manasmanuj.in उनकी आधिकारिक वेबसाइट है, जहाँ सनातन दर्शन, पौराणिक साहित्य, वैदिक ब्रह्मांड-विज्ञान (Vedic Cosmology), काल-गणना, भारतीय विज्ञान और उनकी प्रमुख पुस्तकों व शोध लेखों का प्रामाणिक संग्रह उपलब्ध है।",
+    "",
+    "## लेखक एवं पहचान (Author & Identity)",
+    "- **साहित्यिक नाम (Pen Name):** मानस मनुज (Manas Manuj)",
+    "- **मूल नाम (Official Name):** मनोज कुमार (Manoj Kumar)",
+    "- **मूल स्थान / निवास:** कांगड़ा (हिमाचल प्रदेश) / चंडीगढ़, भारत",
+    "- **मुख्य विषय:** सनातन दर्शन, पौराणिक समन्वय, वैदिक ब्रह्मांड-विज्ञान, काल-गणना, प्राचीन भारतीय विज्ञान, आयुर्वेद, मंदिर वास्तुकला और भारतीय ज्ञान प्रणाली (IKS)",
+    `- **अंतिम ऑटो-अपडेट:** ${updatedDate}`,
+    "",
+    "## मुख्य पृष्ठ (Core Pages)",
+    `- [मुख्य पृष्ठ (Home)](${SITE_URL}/): लेखक परिचय, प्रमुख पुस्तकें, डायरेक्ट बुक ऑर्डर, चुनिंदा लेख, वीडियो, पॉडकास्ट और पाठक समीक्षाएँ।`,
+    `- [सभी साहित्यिक लेख (All Articles)](${SITE_URL}/articles/): सनातन दर्शन, पौराणिक साहित्य और वैदिक विज्ञान पर प्रकाशित सभी शोध लेख।`,
+    `- [वीडियो एवं व्याख्यान (Videos)](${SITE_URL}/videos/): पुस्तक परिचय और सनातन विज्ञान व्याख्यान वीडियो गैलरी।`,
+    `- [पॉडकास्ट एवं साहित्यिक संवाद (Podcast)](${SITE_URL}/podcast/): मानस वाणी — ग्रंथ, दर्शन और आध्यात्मिक संवाद।`,
+    `- [पाठक समीक्षाएँ (Reader Reviews)](${SITE_URL}/reviews/): पुस्तकों और साहित्य पर पाठकों के अनुभव एवं समीक्षाएँ।`,
+    `- [संपर्क करें एवं पुस्तक ऑर्डर (Contact)](${SITE_URL}/contact/): पुस्तक ऑर्डर (booking@manasmanuj.in), मार्गदर्शन (guidance@manasmanuj.in) और साहित्यिक संपर्क।`,
+    "",
+    "## प्रमुख पुस्तकें (Books)",
+    ...bookLines,
+    "",
+    `## प्रकाशित साहित्यिक एवं शोध लेख (Published Articles — ${records.length})`,
+    ...(articleLines.length ? articleLines : [`- [लेख संग्रह देखें](${SITE_URL}/articles/)`]),
+    ""
+  ];
+
+  if (videoLines.length) {
+    lines.push("## नवीनतम वीडियो (Latest Videos)", ...videoLines, "");
+  }
+
+  if (podcastLines.length) {
+    lines.push("## नवीनतम पॉडकास्ट (Latest Podcasts)", ...podcastLines, "");
+  }
+
+  lines.push(
+    "## आधिकारिक सोशल मीडिया (Official Social Profiles)",
+    "- [YouTube (@ManasManuj)](https://www.youtube.com/@ManasManuj)",
+    "- [Facebook (manasmanuj)](https://www.facebook.com/manasmanuj)",
+    "- [Instagram (@manasmanuj)](https://www.instagram.com/manasmanuj/)",
+    "- [Threads (@manasmanuj)](https://www.threads.com/@manasmanuj)",
+    "",
+    "## फ़ीड, साइटमैप एवं नीतियाँ (Feeds, Sitemap & Legal)",
+    `- [XML Sitemap](${SITE_URL}/sitemap.xml): वेबसाइट के सभी अनुक्रमित पृष्ठों की सूची।`,
+    `- [RSS Feed](${SITE_URL}/rss.xml): नवीनतम साहित्यिक लेखों का स्वचालित फ़ीड।`,
+    `- [Search Index JSON](${SITE_URL}/data/search-index.json): हिंदी, अंग्रेज़ी और हिंग्लिश खोज सूचकांक।`,
+    `- [Privacy Policy](${SITE_URL}/legal/privacy-policy) | [Terms](${SITE_URL}/legal/terms) | [Disclaimer](${SITE_URL}/legal/disclaimer)`,
+    ""
+  );
+
+  fs.writeFileSync(path.join(ROOT_DIR, "llms.txt"), lines.join("\n"), "utf8");
+}
+
 const { records, booksCatalog } = buildArticles();
 buildSearchIndex(records, booksCatalog);
 buildRssFeed(records);
 injectSeoIntoStaticPages();
 buildSitemap(records);
-console.log("Build complete: clean URLs, articles, search-index.json, rss.xml, SEO schemas, and sitemap.xml updated.");
+buildLlmsTxt(records, booksCatalog);
+console.log("Build complete: clean URLs, articles, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.");
