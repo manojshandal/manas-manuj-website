@@ -538,9 +538,13 @@ function renderHighlightBoxHtml(heading, lines, isPoetry) {
   );
 }
 
-/* एडमिन प्रीव्यू जैसा ही प्रीमियम FAQ बॉक्स — 'प्रमुख प्रश्नोत्तर (FAQ)' हेडिंग और 'प्रश्न 1:', 'प्रश्न 2:' प्रीफ़िक्स सहित हमेशा खुला हुआ */
+/* एडमिन प्रीव्यू जैसा ही प्रीमियम FAQ बॉक्स — हिंदी व अंग्रेज़ी अनुवाद दोनों के लिए पूर्णतः अनुकूल */
 function renderFaqBoxHtml(heading, lines, isPoetry) {
   const cleanHeading = stripInvisible(heading).trim() || "प्रमुख प्रश्नोत्तर (FAQ)";
+  const isDefaultHeading = cleanHeading === "प्रमुख प्रश्नोत्तर (FAQ)";
+  const headingAttrs = isDefaultHeading
+    ? ` data-hi="❓ प्रमुख प्रश्नोत्तर (FAQ)" data-en="❓ Frequently Asked Questions (FAQ)"`
+    : "";
   const pairs = parseFaqBlockLines(lines);
 
   if (pairs.length === 0) {
@@ -551,7 +555,7 @@ function renderFaqBoxHtml(heading, lines, isPoetry) {
       .join("");
     return (
       `<div class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
-        `<h2 class="article-faq-heading">❓ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })}</h2>` +
+        `<h2 class="article-faq-heading"${headingAttrs}>❓ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })}</h2>` +
         `<div class="article-faq-item"><div class="article-faq-answer">${fallbackHtml}</div></div>` +
       `</div>`
     );
@@ -564,7 +568,7 @@ function renderFaqBoxHtml(heading, lines, isPoetry) {
         .join("");
       return (
         `<div class="article-faq-item">` +
-          `<div class="article-faq-question">❓ प्रश्न ${idx + 1}: ${formatInline(pair.displayQuestion, { skipBracketWrap: isPoetry })}</div>` +
+          `<h3 class="article-faq-question">❓ प्रश्न ${idx + 1}: ${formatInline(pair.displayQuestion, { skipBracketWrap: isPoetry })}</h3>` +
           `<div class="article-faq-answer">${ansHtml}</div>` +
         `</div>`
       );
@@ -573,7 +577,7 @@ function renderFaqBoxHtml(heading, lines, isPoetry) {
 
   return (
     `<div class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
-      `<h2 class="article-faq-heading">❓ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })}</h2>` +
+      `<h2 class="article-faq-heading"${headingAttrs}>❓ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })}</h2>` +
       `<div class="article-faq-list">${itemsHtml}</div>` +
     `</div>`
   );
@@ -1140,7 +1144,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261213-3" />
+  <link rel="stylesheet" href="../css/style.css?v=20261213-4" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }

@@ -2218,13 +2218,15 @@ footer p {
   border-radius: 10px;
 }
 
-.article-faq-question {
+.article-body .article-faq-question {
   font-family: 'Noto Serif Devanagari', serif;
   font-size: 1.03rem;
   font-weight: 700;
   color: var(--maroon);
   line-height: 1.55;
-  margin-bottom: 0.45rem;
+  margin: 0 0 0.45rem;
+  padding: 0;
+  border-bottom: none;
   text-align: left;
 }
 
@@ -2250,7 +2252,7 @@ footer p {
     padding: 0.85rem 0.9rem;
   }
 
-  .article-faq-question {
+  .article-body .article-faq-question {
     font-size: 0.98rem;
   }
 }
