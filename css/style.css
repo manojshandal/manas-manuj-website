@@ -2501,3 +2501,193 @@ footer p {
     width: 100%;
   }
 }
+/* =========================================
+   हेडर स्थायी सब्सक्राइब बटन एवं पॉप-अप मॉडल
+   ========================================= */
+.mm-sub-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  background: var(--saffron);
+  color: #FFFFFF;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 0.34rem 0.72rem;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.mm-sub-open-btn:hover {
+  background: var(--saffron-hover);
+  transform: translateY(-1px);
+}
+
+@media (min-width: 821px) {
+  .nav-container {
+    grid-template-columns: auto 1fr auto auto auto;
+  }
+
+  .nav-container .mm-sub-open-btn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .nav-container .mm-search-open-btn {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .nav-container .lang-switch {
+    grid-column: 5;
+    grid-row: 1;
+  }
+
+  .nav-container nav {
+    grid-column: 2 / 6;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 820px) {
+  .nav-container .mm-sub-open-btn {
+    order: 3;
+    margin-left: auto;
+    margin-right: 0.38rem;
+    padding: 0.3rem 0.62rem;
+    font-size: 0.8rem;
+  }
+
+  .nav-container .mm-search-open-btn {
+    order: 4;
+    margin-left: 0;
+    margin-right: 0.38rem;
+    padding: 0.3rem 0.58rem;
+    font-size: 0.8rem;
+  }
+
+  .nav-container .menu-toggle {
+    order: 5;
+  }
+
+  .nav-container nav {
+    order: 6;
+  }
+}
+
+@media (max-width: 400px) {
+  .nav-container {
+    padding: 0.6rem 0.7rem;
+  }
+
+  .nav-container .lang-btn {
+    padding: 0.28rem 0.5rem;
+    font-size: 0.78rem;
+  }
+
+  .nav-container .mm-sub-open-btn,
+  .nav-container .mm-search-open-btn {
+    padding: 0.28rem 0.48rem;
+    font-size: 0.76rem;
+    margin-right: 0.28rem;
+  }
+
+  .nav-container .menu-toggle {
+    padding: 0.24rem 0.52rem;
+    font-size: 1.2rem;
+  }
+}
+
+/* सब्सक्राइब पॉप-अप मॉडल */
+.mm-sub-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(34, 16, 12, 0.76);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.mm-sub-overlay.open {
+  display: flex;
+}
+
+.mm-sub-modal {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: linear-gradient(145deg, #FFFDF8 0%, #F7ECD8 100%);
+  border: 2px solid var(--gold);
+  border-top: 5px solid var(--maroon);
+  border-radius: 16px;
+  padding: 1.75rem 1.45rem 1.5rem;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+.mm-sub-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold);
+  background: #FFFFFF;
+  color: var(--maroon);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.mm-sub-close:hover {
+  background: var(--maroon);
+  color: #FFFFFF;
+}
+
+.mm-sub-modal h3 {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 1.32rem;
+  color: var(--maroon);
+  margin: 0.25rem 0 0.55rem;
+  line-height: 1.38;
+}
+
+.mm-sub-modal p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  margin: 0 auto 1.15rem;
+  text-align: center !important;
+}
+
+.mm-sub-modal .mm-subscribe-form {
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.mm-sub-modal .mm-subscribe-form button {
+  width: 100%;
+}
+
+.mm-sub-trust {
+  margin-top: 0.85rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}

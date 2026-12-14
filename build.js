@@ -3,7 +3,6 @@ const path = require("path");
 
 const SITE_URL = "https://manasmanuj.in";
 const FOLLOW_IT_FORM_ACTION = "https://api.follow.it/subscription-form/aWYxeTJKbmltSERBN3FzaGZ1RkF0Rmt2aGRsRDJFZ2VCWW5YVS9IQmJ2bzJCTDE4S2g2NUYwVDJOM1EwZ0V3Ui8raG02cDQ5dEhMMWpubnNiZUVMbzFHaHFOZkpjTnV0VnJEMzlEQnM5QjFlM3VWSlI3U3c0NEVET2w5T0l0QTR8eFl6ZUVMWmFnVjZUNk1UT1dIcWlRWG5kZVNvRG9iNTNzVkdkUWlQcWd5QT0=/8";
-const FOLLOW_IT_DIRECT_URL = "https://follow.it/manasa-manaja-sanatana-tharashana-paranaeka-sahataya-eva-vathaka-vajaniana?leanpub";
 
 const ROOT_DIR = __dirname;
 const CONTENT_ARTICLES_DIR = path.join(ROOT_DIR, "content", "articles");
@@ -636,7 +635,7 @@ function renderTocHtml(tocItems, isPoetry = false) {
       </nav>`;
 }
 
-/* कार्य 11: मुफ़्त ईमेल अलर्ट (Follow.it) एवं मोबाइल ऐप इंस्टॉल बॉक्स */
+/* स्वच्छ Email Subscribe बॉक्स (बिना Follow.it / RSS लिंक क्लटर के) */
 function renderEmailSubscribeBoxHtml(isHomeSection = false) {
   const headingTag = isHomeSection ? "h2" : "h3";
   return `
@@ -651,9 +650,7 @@ function renderEmailSubscribeBoxHtml(isHomeSection = false) {
           <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
         </form>
         <div class="mm-subscribe-meta">
-          <a href="${escapeHtml(FOLLOW_IT_DIRECT_URL)}" target="_blank" rel="noopener noreferrer" class="mm-subscribe-alt-link" data-hi="Follow.it पर फॉलो करें ↗" data-en="Follow via Follow.it ↗">Follow.it पर फॉलो करें ↗</a>
-          <span>•</span>
-          <a href="/rss.xml" target="_blank" rel="noopener noreferrer" class="mm-subscribe-alt-link" data-hi="RSS फ़ीड" data-en="RSS Feed">RSS फ़ीड</a>
+          <span data-hi="✦ पूरी तरह मुफ़्त • कभी भी बंद करें" data-en="✦ 100% Free • Unsubscribe Anytime">✦ पूरी तरह मुफ़्त • कभी भी बंद करें</span>
           <button type="button" class="mm-pwa-install-btn" data-hi="📱 मोबाइल ऐप इंस्टॉल करें" data-en="📱 Install Mobile App">📱 मोबाइल ऐप इंस्टॉल करें</button>
         </div>
       </div>`;
@@ -1238,7 +1235,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261214-4" />
+  <link rel="stylesheet" href="../css/style.css?v=20261214-5" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
@@ -2098,17 +2095,51 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* कार्य 11: पूरी वेबसाइट पर PWA manifest.json लिंक और Service Worker स्वतः जोड़ना */
-function ensurePwaOnAllPages() {
+/* कार्य 11: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' बटन और ईमेल पॉप-अप मॉडल स्वतः जोड़ना */
+function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
   if (fs.existsSync(notFoundPath)) {
     htmlFiles.push(notFoundPath);
   }
 
-  const pwaScriptBlock = `<!-- MM_PWA_START -->
+  const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><!-- MM_SUB_BTN_END -->`;
+
+  const pwaAndModalBlock = `<!-- MM_PWA_START -->
+  <div id="mmSubscribeModal" class="mm-sub-overlay" role="dialog" aria-modal="true" aria-labelledby="mmSubModalTitle" onclick="if(event.target.id==='mmSubscribeModal') closeMmSubscribeModal()">
+    <div class="mm-sub-modal">
+      <button type="button" class="mm-sub-close" onclick="closeMmSubscribeModal()" aria-label="बंद करें">✕</button>
+      <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ मुफ़्त ईमेल सूचना ✦" data-en="✦ Free Email Updates ✦">✦ मुफ़्त ईमेल सूचना ✦</div>
+      <h3 id="mmSubModalTitle" data-hi="नए साहित्यिक लेख सीधे ईमेल पर पाएँ" data-en="Get New Articles in Your Inbox">नए साहित्यिक लेख सीधे ईमेल पर पाएँ</h3>
+      <p data-hi="जैसे ही कोई नया शोध-लेख या पुस्तक अपडेट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी।" data-en="Receive a free email notification whenever a new research article or book update is published.">
+        जैसे ही कोई नया शोध-लेख या पुस्तक अपडेट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी।
+      </p>
+      <form action="${escapeHtml(FOLLOW_IT_FORM_ACTION)}" method="post" target="_blank" class="mm-subscribe-form" onsubmit="setTimeout(closeMmSubscribeModal, 500)">
+        <input type="email" id="mmSubModalEmail" name="email" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
+        <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
+      </form>
+      <div class="mm-sub-trust" data-hi="✦ पूरी तरह मुफ़्त • कोई स्पैम नहीं • कभी भी बंद करें" data-en="✦ 100% Free • Zero Spam • Unsubscribe Anytime">✦ पूरी तरह मुफ़्त • कोई स्पैम नहीं • कभी भी बंद करें</div>
+    </div>
+  </div>
   <script>
     (function () {
+      window.openMmSubscribeModal = function () {
+        var modal = document.getElementById("mmSubscribeModal");
+        if (!modal) return;
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+        var input = document.getElementById("mmSubModalEmail");
+        if (input) setTimeout(function () { input.focus(); }, 120);
+      };
+      window.closeMmSubscribeModal = function () {
+        var modal = document.getElementById("mmSubscribeModal");
+        if (!modal) return;
+        modal.classList.remove("open");
+        document.body.style.overflow = "";
+      };
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") window.closeMmSubscribeModal();
+      });
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("/sw.js").catch(function () {});
@@ -2138,8 +2169,9 @@ function ensurePwaOnAllPages() {
   </script>
   <!-- MM_PWA_END -->`;
 
+  const subBtnMarkerRe = /<!-- MM_SUB_BTN_START -->[\s\S]*?<!-- MM_SUB_BTN_END -->/m;
   const pwaMarkerRe = /<!-- MM_PWA_START -->[\s\S]*?<!-- MM_PWA_END -->/m;
-  let pwaUpdated = 0;
+  let updated = 0;
 
   for (const fullPath of htmlFiles) {
     let html = fs.readFileSync(fullPath, "utf8");
@@ -2154,19 +2186,28 @@ function ensurePwaOnAllPages() {
       html = html.replace(headMatch[0], () => updatedHead);
     }
 
+    if (subBtnMarkerRe.test(html)) {
+      html = html.replace(subBtnMarkerRe, () => subBtnBlock);
+    } else if (/<div\s+class="lang-switch"[^>]*>[\s\S]*?<\/div>/i.test(html)) {
+      html = html.replace(
+        /(<div\s+class="lang-switch"[^>]*>[\s\S]*?<\/div>)/i,
+        (m) => `${m}\n      ${subBtnBlock}`
+      );
+    }
+
     if (pwaMarkerRe.test(html)) {
-      html = html.replace(pwaMarkerRe, () => pwaScriptBlock);
+      html = html.replace(pwaMarkerRe, () => pwaAndModalBlock);
     } else if (/<\/body>/i.test(html)) {
-      html = html.replace(/<\/body>/i, () => `  ${pwaScriptBlock}\n</body>`);
+      html = html.replace(/<\/body>/i, () => `  ${pwaAndModalBlock}\n</body>`);
     }
 
     if (html !== origHtml) {
       fs.writeFileSync(fullPath, html, "utf8");
-      pwaUpdated++;
+      updated++;
     }
   }
 
-  return pwaUpdated;
+  return updated;
 }
 
 function buildSitemap(records) {
@@ -2334,9 +2375,9 @@ buildRssFeed(records);
 injectSeoIntoStaticPages();
 injectHomeSubscribeBox();
 const { totalPages, updatedCount } = ensureCanonicalOnAllPages();
-const pwaUpdated = ensurePwaOnAllPages();
+const uiUpdated = ensurePwaAndSubscribeUiOnAllPages();
 const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + Email Subscribe + FAQPage schema on ${faqArticlesCount} articles), PWA enabled on ${pwaUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + clean Email Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
