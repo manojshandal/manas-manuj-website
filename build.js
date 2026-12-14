@@ -2,6 +2,9 @@ const fs = require("fs");
 const path = require("path");
 
 const SITE_URL = "https://manasmanuj.in";
+const FOLLOW_IT_FORM_ACTION = "https://api.follow.it/subscription-form/aWYxeTJKbmltSERBN3FzaGZ1RkF0Rmt2aGRsRDJFZ2VCWW5YVS9IQmJ2bzJCTDE4S2g2NUYwVDJOM1EwZ0V3Ui8raG02cDQ5dEhMMWpubnNiZUVMbzFHaHFOZkpjTnV0VnJEMzlEQnM5QjFlM3VWSlI3U3c0NEVET2w5T0l0QTR8eFl6ZUVMWmFnVjZUNk1UT1dIcWlRWG5kZVNvRG9iNTNzVkdkUWlQcWd5QT0=/8";
+const FOLLOW_IT_DIRECT_URL = "https://follow.it/manasa-manaja-sanatana-tharashana-paranaeka-sahataya-eva-vathaka-vajaniana?leanpub";
+
 const ROOT_DIR = __dirname;
 const CONTENT_ARTICLES_DIR = path.join(ROOT_DIR, "content", "articles");
 const CONTENT_BOOKS_DIR = path.join(ROOT_DIR, "content", "books");
@@ -216,7 +219,6 @@ function parseFaqBlockLines(lines) {
       continue;
     }
 
-    /* एक ही लाइन में जुड़े '...क्या? उत्तर 1: ...' या '...क्यों? उ.: ...' को स्वतः अलग करें */
     if (curQ && FAQ_INLINE_ANSWER_SPLIT_RE.test(line)) {
       const splitParts = line.split(FAQ_INLINE_ANSWER_SPLIT_RE);
       if (splitParts.length > 1) {
@@ -244,7 +246,6 @@ function parseFaqBlockLines(lines) {
   return pairs;
 }
 
-/* लेख के :::faq बॉक्स या FAQ सेक्शन को स्वतः पढ़कर Google FAQPage Schema के योग्य बनाना */
 function extractFaqItems(art) {
   const results = [];
   const seen = new Set();
@@ -270,7 +271,6 @@ function extractFaqItems(art) {
   const body = stripInvisible((art && art.body) || "").replace(/\r\n/g, "\n");
   if (!body.trim()) return [];
 
-  /* 1. प्राथमिकता: एडमिन पैनल के :::faq ... ::: बॉक्स से प्रश्नोत्तर निकालें */
   const faqBlockRe = /^:::faq(?:[ \t]+[^\n]*)?\n([\s\S]*?)\n:::$/gim;
   let blockMatch;
   while ((blockMatch = faqBlockRe.exec(body)) !== null) {
@@ -281,7 +281,6 @@ function extractFaqItems(art) {
   }
   if (results.length > 0) return results.slice(0, 15);
 
-  /* 2. सामान्य Markdown FAQ शीर्षक या प्र./उ. फ़ॉर्मेट से प्रश्नोत्तर निकालें */
   const lines = body.split("\n");
   const faqHeadingRe = /^(#{1,3})\s+.*(?:faq|frequently\s+asked|प्रश्नोत्तर|प्रश्न[\s\-–—]*(?:एवं|और|व)[\s\-–—]*उत्तर|अक्सर\s+पूछे\s+जाने\s+वाले\s+प्रश्न|प्रमुख\s+प्रश्न|पाठकों\s+(?:के|द्वारा\s+पूछे\s+गए)\s+प्रश्न|सामान्य\s+प्रश्न)/i;
 
@@ -560,7 +559,6 @@ function renderHighlightBoxHtml(heading, lines, isPoetry) {
   );
 }
 
-/* एडमिन प्रीव्यू जैसा ही प्रीमियम FAQ बॉक्स — हिंदी व अंग्रेज़ी अनुवाद एवं विषय-सूची एंकर सहित */
 function renderFaqBoxHtml(heading, lines, isPoetry, tocItems = null, faqId = "sec-faq") {
   const cleanHeading = stripInvisible(heading).trim() || "प्रमुख प्रश्नोत्तर (FAQ)";
   const isDefaultHeading = cleanHeading === "प्रमुख प्रश्नोत्तर (FAQ)";
@@ -612,7 +610,6 @@ function renderFaqBoxHtml(heading, lines, isPoetry, tocItems = null, faqId = "se
   );
 }
 
-/* क्लिकेबल विषय-सूची (Table of Contents) — 2 या अधिक शीर्षकों पर स्वतः दिखेगी */
 function renderTocHtml(tocItems, isPoetry = false) {
   if (isPoetry || !Array.isArray(tocItems) || tocItems.length < 2) return "";
 
@@ -637,6 +634,29 @@ function renderTocHtml(tocItems, isPoetry = false) {
           </ol>
         </details>
       </nav>`;
+}
+
+/* कार्य 11: मुफ़्त ईमेल अलर्ट (Follow.it) एवं मोबाइल ऐप इंस्टॉल बॉक्स */
+function renderEmailSubscribeBoxHtml(isHomeSection = false) {
+  const headingTag = isHomeSection ? "h2" : "h3";
+  return `
+      <div class="mm-subscribe-box">
+        <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ मुफ़्त ईमेल सूचना (Email Updates) ✦" data-en="✦ Free Email Updates ✦">✦ मुफ़्त ईमेल सूचना (Email Updates) ✦</div>
+        <${headingTag} data-hi="नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ" data-en="Get New Literary Articles Directly in Your Inbox">नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ</${headingTag}>
+        <p class="mm-subscribe-desc" data-hi="जैसे ही कोई नया शोध-लेख या पुस्तक अपडेट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी। कोई स्पैम नहीं।" data-en="Receive a free email alert whenever a new research article or book update is published. Zero spam.">
+          जैसे ही कोई नया शोध-लेख या पुस्तक अपडेट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी। कोई स्पैम नहीं।
+        </p>
+        <form action="${escapeHtml(FOLLOW_IT_FORM_ACTION)}" method="post" target="_blank" class="mm-subscribe-form">
+          <input type="email" name="email" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
+          <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
+        </form>
+        <div class="mm-subscribe-meta">
+          <a href="${escapeHtml(FOLLOW_IT_DIRECT_URL)}" target="_blank" rel="noopener noreferrer" class="mm-subscribe-alt-link" data-hi="Follow.it पर फॉलो करें ↗" data-en="Follow via Follow.it ↗">Follow.it पर फॉलो करें ↗</a>
+          <span>•</span>
+          <a href="/rss.xml" target="_blank" rel="noopener noreferrer" class="mm-subscribe-alt-link" data-hi="RSS फ़ीड" data-en="RSS Feed">RSS फ़ीड</a>
+          <button type="button" class="mm-pwa-install-btn" data-hi="📱 मोबाइल ऐप इंस्टॉल करें" data-en="📱 Install Mobile App">📱 मोबाइल ऐप इंस्टॉल करें</button>
+        </div>
+      </div>`;
 }
 
 function markdownToHtml(md, isPoetry = false, tocItems = null) {
@@ -984,7 +1004,6 @@ function renderSeriesNavHtml(seriesLink) {
       </nav>`;
 }
 
-/* SEO व पाठक जुड़ाव के लिए हर लेख के नीचे स्वतः 3 संबंधित लेख */
 function renderRelatedArticlesHtml(currentRec, allRecords) {
   const others = allRecords.filter((r) => r.fileName !== currentRec.fileName);
   if (!others.length) return "";
@@ -1064,6 +1083,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   const wordCount = plainBody ? plainBody.split(/\s+/).filter(Boolean).length : 0;
   const canonicalUrl = `${SITE_URL}${rec.cleanPath}`;
   const shareBarHtml = renderShareBarHtml(title, canonicalUrl);
+  const subscribeBoxHtml = renderEmailSubscribeBoxHtml(false);
   const seriesNavHtml = renderSeriesNavHtml(seriesLink);
   const bookCtaHtml = renderBookCtaHtml(art.related_book, booksCatalog);
   const relatedHtml = renderRelatedArticlesHtml(rec, allRecords);
@@ -1195,6 +1215,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
 
   <link rel="icon" type="image/png" href="../images/logo.png" />
   <link rel="apple-touch-icon" href="../images/logo.png" />
+  <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#5E1419" />
 
   <meta name="description" content="${escapeHtml(excerpt)}" />
@@ -1217,7 +1238,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261214-3" />
+  <link rel="stylesheet" href="../css/style.css?v=20261214-4" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
@@ -1289,6 +1310,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       ${bodyHtml}
       </div>
       ${shareBarHtml}
+      ${subscribeBoxHtml}
       ${seriesNavHtml}
       ${bookCtaHtml}
       ${relatedHtml}
@@ -1379,7 +1401,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
         if (nativeBtn) nativeBtn.style.display = "inline-flex";
       }
 
-      /* स्क्रॉल प्रोग्रेस बार — हल्का, सुचारु और 100/100 स्पीड के अनुकूल */
+      /* स्क्रॉल प्रोग्रेस बार */
       var progBar = document.getElementById("articleReadProgress");
       var articleEl = document.querySelector(".article-body") || document.querySelector(".article-detail-card");
       if (progBar && articleEl) {
@@ -1422,7 +1444,6 @@ function readJsonListSafe(filePath) {
   }
 }
 
-/* पूरी वेबसाइट के लिए त्वरित सर्च इंडेक्स (हिंदी + अंग्रेज़ी + हिंग्लिश) */
 function buildSearchIndex(records, booksCatalog) {
   const index = [];
 
@@ -1548,7 +1569,6 @@ function buildSearchIndex(records, booksCatalog) {
   fs.writeFileSync(SEARCH_INDEX_JSON, JSON.stringify({ updatedAt: new Date().toISOString(), items: index }, null, 2), "utf8");
 }
 
-/* Google व फ़ीड पाठकों के लिए ऑटो RSS फ़ीड */
 function buildRssFeed(records) {
   const nowRfc = new Date().toUTCString();
   const itemsXml = records.slice(0, 30).map((rec) => {
@@ -1603,7 +1623,6 @@ ${itemsXml}
   fs.writeFileSync(path.join(ROOT_DIR, "rss.xml"), rss, "utf8");
 }
 
-/* मुख्य पृष्ठ एवं पुस्तक पेजों में WebSite SearchBox, Author व Book Schema का सुरक्षित इंजेक्शन */
 function upsertSeoBlockInHtml(filePath, blockHtml) {
   if (!fs.existsSync(filePath)) return;
   let html = fs.readFileSync(filePath, "utf8");
@@ -1763,6 +1782,33 @@ function injectSeoIntoStaticPages() {
   );
 }
 
+/* होम पेज पर स्वतः मुफ़्त ईमेल सब्सक्रिप्शन सेक्शन जोड़ना */
+function injectHomeSubscribeBox() {
+  const homePath = path.join(ROOT_DIR, "index.html");
+  if (!fs.existsSync(homePath)) return;
+
+  let html = fs.readFileSync(homePath, "utf8");
+  const sectionHtml =
+    `<!-- MM_SUBSCRIBE_START -->\n` +
+    `    <section id="email-subscribe" style="padding-top:1.2rem; padding-bottom:2rem;">\n` +
+    `${renderEmailSubscribeBoxHtml(true)}\n` +
+    `    </section>\n` +
+    `    <!-- MM_SUBSCRIBE_END -->`;
+
+  const markerRe = /<!-- MM_SUBSCRIBE_START -->[\s\S]*?<!-- MM_SUBSCRIBE_END -->/m;
+  if (markerRe.test(html)) {
+    html = html.replace(markerRe, () => sectionHtml);
+  } else if (/<\/main>/i.test(html)) {
+    html = html.replace(/<\/main>/i, () => `    ${sectionHtml}\n  </main>`);
+  } else if (/<footer\b/i.test(html)) {
+    html = html.replace(/<footer\b/i, (m) => `  ${sectionHtml}\n\n  ${m}`);
+  } else {
+    return;
+  }
+
+  fs.writeFileSync(homePath, html, "utf8");
+}
+
 function buildArticles() {
   if (!fs.existsSync(CONTENT_ARTICLES_DIR)) {
     fs.mkdirSync(CONTENT_ARTICLES_DIR, { recursive: true });
@@ -1894,7 +1940,6 @@ function collectHtmlFiles(dir, list = []) {
   return list;
 }
 
-/* हर HTML फ़ाइल का सटीक Clean Canonical URL (Cloudflare Pages और sitemap.xml के अनुरूप) */
 function getCanonicalUrlForHtmlFile(fullPath) {
   const rel = path.relative(ROOT_DIR, fullPath).split(path.sep).join("/");
   if (rel === "index.html") {
@@ -1943,7 +1988,6 @@ function normalizeInternalHref(rawHref, webDir) {
 
   if (!resolved.startsWith("/")) resolved = "/" + resolved;
 
-  /* यदि किसी सब-पेज या 404 में बिना '/' के रूट-पाथ लिखा था (जैसे books/sanatan-gaurav-gatha.html), तो उसे सही रूट पर सुधारें */
   if (!pathPart.startsWith("/") && !pathPart.startsWith("./") && !pathPart.startsWith("../")) {
     const fromRoot = path.posix.resolve("/", pathPart);
     if (!sitePathExistsOnDisk(resolved) && sitePathExistsOnDisk(fromRoot)) {
@@ -1980,7 +2024,6 @@ function normalizeInternalHref(rawHref, webDir) {
   return (isSameOriginAbs ? `${SITE_URL}${cleanPath}` : cleanPath) + suffix;
 }
 
-/* पूरी वेबसाइट (404.html सहित) से सभी पुराने .html और बिना '/' वाले इंटरनल लिंक हटाना */
 function cleanInternalHtmlLinks() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2018,7 +2061,6 @@ function cleanInternalHtmlLinks() {
   return { cleanedFiles, cleanedLinks };
 }
 
-/* सभी स्टैटिक एवं जनरेटेड पेजों में सटीक Clean URL वाला <link rel="canonical"> और og:url सुनिश्चित करना */
 function ensureCanonicalOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   let updatedCount = 0;
@@ -2053,6 +2095,77 @@ function ensureCanonicalOnAllPages() {
   }
 
   return { totalPages: htmlFiles.length, updatedCount };
+}
+
+/* कार्य 11: पूरी वेबसाइट पर PWA manifest.json लिंक और Service Worker स्वतः जोड़ना */
+function ensurePwaOnAllPages() {
+  const htmlFiles = collectHtmlFiles(ROOT_DIR);
+  const notFoundPath = path.join(ROOT_DIR, "404.html");
+  if (fs.existsSync(notFoundPath)) {
+    htmlFiles.push(notFoundPath);
+  }
+
+  const pwaScriptBlock = `<!-- MM_PWA_START -->
+  <script>
+    (function () {
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("/sw.js").catch(function () {});
+        });
+      }
+      var deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.querySelectorAll(".mm-pwa-install-btn").forEach(function (btn) {
+          btn.classList.add("show");
+          if (btn.dataset.pwaBound) return;
+          btn.dataset.pwaBound = "1";
+          btn.addEventListener("click", function () {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function () {
+              deferredPrompt = null;
+              document.querySelectorAll(".mm-pwa-install-btn").forEach(function (b) {
+                b.classList.remove("show");
+              });
+            }).catch(function () {});
+          });
+        });
+      });
+    })();
+  </script>
+  <!-- MM_PWA_END -->`;
+
+  const pwaMarkerRe = /<!-- MM_PWA_START -->[\s\S]*?<!-- MM_PWA_END -->/m;
+  let pwaUpdated = 0;
+
+  for (const fullPath of htmlFiles) {
+    let html = fs.readFileSync(fullPath, "utf8");
+    const origHtml = html;
+
+    const headMatch = html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i);
+    if (headMatch && !/<link\b[^>]*\brel\s*=\s*["']manifest["'][^>]*>/i.test(headMatch[0])) {
+      const updatedHead = headMatch[0].replace(
+        /<\/head>/i,
+        () => `  <link rel="manifest" href="/manifest.json" />\n</head>`
+      );
+      html = html.replace(headMatch[0], () => updatedHead);
+    }
+
+    if (pwaMarkerRe.test(html)) {
+      html = html.replace(pwaMarkerRe, () => pwaScriptBlock);
+    } else if (/<\/body>/i.test(html)) {
+      html = html.replace(/<\/body>/i, () => `  ${pwaScriptBlock}\n</body>`);
+    }
+
+    if (html !== origHtml) {
+      fs.writeFileSync(fullPath, html, "utf8");
+      pwaUpdated++;
+    }
+  }
+
+  return pwaUpdated;
 }
 
 function buildSitemap(records) {
@@ -2111,7 +2224,6 @@ function buildSitemap(records) {
   fs.writeFileSync(path.join(ROOT_DIR, "sitemap.xml"), xml, "utf8");
 }
 
-/* ChatGPT, Perplexity, Claude और Gemini जैसे AI इंजनों के लिए ऑटो llms.txt */
 function buildLlmsTxt(records, booksCatalog) {
   const updatedDate = new Date().toISOString().split("T")[0];
   const cleanLine = (str) => String(str || "").replace(/\s+/g, " ").trim();
@@ -2219,9 +2331,11 @@ const { records, booksCatalog } = buildArticles();
 buildSearchIndex(records, booksCatalog);
 buildRssFeed(records);
 injectSeoIntoStaticPages();
+injectHomeSubscribeBox();
 const { totalPages, updatedCount } = ensureCanonicalOnAllPages();
+const pwaUpdated = ensurePwaOnAllPages();
 const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + FAQPage schema on ${faqArticlesCount} articles), canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + Email Subscribe + FAQPage schema on ${faqArticlesCount} articles), PWA enabled on ${pwaUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
