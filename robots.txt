@@ -3,5 +3,8 @@ Allow: /
 Disallow: /admin/
 Disallow: /content/
 Disallow: /functions/
+Disallow: /.netlify/
+Disallow: /netlify/
+Disallow: /api/
 
 Sitemap: https://manasmanuj.in/sitemap.xml
