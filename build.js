@@ -640,7 +640,7 @@ function renderTocHtml(tocItems, isPoetry = false) {
       </nav>`;
 }
 
-/* Zoho Campaigns के आवश्यक छिपे हुए फ़ील्ड्स (बिना बाहर रीडायरेक्ट किए 1-क्लिक सब्सक्रिप्शन के लिए) */
+/* Zoho Campaigns के आवश्यक छिपे हुए फ़ील्ड्स */
 function renderZohoHiddenInputsHtml() {
   return [
     '<input type="hidden" name="LASTNAME" value="" />',
@@ -661,15 +661,15 @@ function renderZohoHiddenInputsHtml() {
   ].join("\n          ");
 }
 
-/* स्वच्छ 1-क्लिक Zoho Email Subscribe बॉक्स (होम पेज व हर लेख के नीचे) */
+/* स्वच्छ साप्ताहिक संकलन (Weekly Digest) Email Subscribe बॉक्स */
 function renderEmailSubscribeBoxHtml(isHomeSection = false) {
   const headingTag = isHomeSection ? "h2" : "h3";
   return `
       <div class="mm-subscribe-box">
-        <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ मुफ़्त ईमेल सूचना (Email Updates) ✦" data-en="✦ Free Email Updates ✦">✦ मुफ़्त ईमेल सूचना (Email Updates) ✦</div>
-        <${headingTag} data-hi="नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ" data-en="Get New Literary Articles Directly in Your Inbox">नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ</${headingTag}>
-        <p class="mm-subscribe-desc" data-hi="जैसे ही कोई नया शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी। कोई स्पैम नहीं।" data-en="Receive a free email alert whenever a new research article, book, video, or podcast is published. Zero spam.">
-          जैसे ही कोई नया शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी। कोई स्पैम नहीं।
+        <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ साप्ताहिक ईमेल संकलन (Weekly Digest) ✦" data-en="✦ Weekly Email Digest ✦">✦ साप्ताहिक ईमेल संकलन (Weekly Digest) ✦</div>
+        <${headingTag} data-hi="नए साहित्यिक लेखों का साप्ताहिक संकलन ईमेल पर पाएँ" data-en="Receive the Weekly Digest of New Articles in Your Inbox">नए साहित्यिक लेखों का साप्ताहिक संकलन ईमेल पर पाएँ</${headingTag}>
+        <p class="mm-subscribe-desc" data-hi="सप्ताह में एक बार नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।" data-en="Get a clean weekly summary of newly published research articles, books, videos, and podcasts in your inbox.">
+          सप्ताह में एक बार नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।
         </p>
         <form action="${escapeHtml(ZOHO_FORM_ACTION)}" method="POST" target="mmZohoSubTarget" class="mm-subscribe-form" onsubmit="return handleMmZohoSubmit(this)">
           <input type="email" name="CONTACT_EMAIL" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
@@ -678,7 +678,6 @@ function renderEmailSubscribeBoxHtml(isHomeSection = false) {
         </form>
         <div class="mm-sub-status" aria-live="polite"></div>
         <div class="mm-subscribe-meta">
-          <span data-hi="✦ पूरी तरह मुफ़्त • कभी भी बंद करें" data-en="✦ 100% Free • Unsubscribe Anytime">✦ पूरी तरह मुफ़्त • कभी भी बंद करें</span>
           <button type="button" class="mm-pwa-install-btn" data-hi="📱 मोबाइल ऐप इंस्टॉल करें" data-en="📱 Install Mobile App">📱 मोबाइल ऐप इंस्टॉल करें</button>
         </div>
       </div>`;
@@ -1263,7 +1262,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261214-6" />
+  <link rel="stylesheet" href="../css/style.css?v=20261214-7" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
@@ -1807,7 +1806,7 @@ function injectSeoIntoStaticPages() {
   );
 }
 
-/* होम पेज पर स्वतः मुफ़्त ईमेल सब्सक्रिप्शन सेक्शन जोड़ना */
+/* होम पेज पर स्वतः साप्ताहिक संकलन ईमेल सब्सक्रिप्शन सेक्शन जोड़ना */
 function injectHomeSubscribeBox() {
   const homePath = path.join(ROOT_DIR, "index.html");
   if (!fs.existsSync(homePath)) return;
@@ -2138,10 +2137,10 @@ function ensurePwaAndSubscribeUiOnAllPages() {
   <div id="mmSubscribeModal" class="mm-sub-overlay" role="dialog" aria-modal="true" aria-labelledby="mmSubModalTitle" onclick="if(event.target.id==='mmSubscribeModal') closeMmSubscribeModal()">
     <div class="mm-sub-modal">
       <button type="button" class="mm-sub-close" onclick="closeMmSubscribeModal()" aria-label="बंद करें">✕</button>
-      <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ मुफ़्त ईमेल सूचना ✦" data-en="✦ Free Email Updates ✦">✦ मुफ़्त ईमेल सूचना ✦</div>
-      <h3 id="mmSubModalTitle" data-hi="नए साहित्यिक लेख सीधे ईमेल पर पाएँ" data-en="Get New Articles in Your Inbox">नए साहित्यिक लेख सीधे ईमेल पर पाएँ</h3>
-      <p data-hi="जैसे ही कोई नया शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी।" data-en="Receive a free email notification whenever a new research article, book, video, or podcast is published.">
-        जैसे ही कोई नया शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी।
+      <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ साप्ताहिक ईमेल संकलन ✦" data-en="✦ Weekly Email Digest ✦">✦ साप्ताहिक ईमेल संकलन ✦</div>
+      <h3 id="mmSubModalTitle" data-hi="नए साहित्यिक लेखों का साप्ताहिक संकलन पाएँ" data-en="Get Weekly Digest in Your Inbox">नए साहित्यिक लेखों का साप्ताहिक संकलन पाएँ</h3>
+      <p data-hi="सप्ताह में एक बार नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।" data-en="Receive a weekly digest of new research articles, books, videos, and podcasts in your inbox.">
+        सप्ताह में एक बार नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।
       </p>
       <form action="${escapeHtml(ZOHO_FORM_ACTION)}" method="POST" target="mmZohoSubTarget" class="mm-subscribe-form" onsubmit="return handleMmZohoSubmit(this)">
         <input type="email" id="mmSubModalEmail" name="CONTACT_EMAIL" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
@@ -2149,7 +2148,6 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
       </form>
       <div class="mm-sub-status" aria-live="polite"></div>
-      <div class="mm-sub-trust" data-hi="✦ पूरी तरह मुफ़्त • कोई स्पैम नहीं • कभी भी बंद करें" data-en="✦ 100% Free • Zero Spam • Unsubscribe Anytime">✦ पूरी तरह मुफ़्त • कोई स्पैम नहीं • कभी भी बंद करें</div>
     </div>
   </div>
   <script>
@@ -2193,8 +2191,8 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         setTimeout(function () {
           if (statusEl) {
             statusEl.textContent = lang === "en"
-              ? "✅ Thank you! You have successfully subscribed. Please check your inbox if a confirmation email arrives."
-              : "✅ धन्यवाद! आप सफलतापूर्वक जुड़ गए हैं। कृपया अपने ईमेल में पुष्टि (Confirm) संदेश भी जाँच लें।";
+              ? "✅ Thank you! You have successfully subscribed. Please check your email and confirm."
+              : "✅ धन्यवाद! आप सफलतापूर्वक जुड़ गए हैं। कृपया आप अपनी ईमेल चेक करके कंफर्म कर लीजिए प्लीज।";
             statusEl.className = "mm-sub-status show success";
           }
           if (emailInput) emailInput.value = "";
@@ -2448,4 +2446,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + Zoho 1-click Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Zoho Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + Weekly Digest Zoho Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Zoho Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
