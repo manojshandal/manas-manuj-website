@@ -1964,6 +1964,7 @@ function sitePathExistsOnDisk(webPath) {
 function normalizeInternalHref(rawHref, webDir) {
   const trimmed = String(rawHref || "").trim();
   if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("?")) return rawHref;
+  if (trimmed.includes("${") || trimmed.includes("{{")) return rawHref;
   if (/^(?:mailto:|tel:|javascript:|data:|blob:|\/\/)/i.test(trimmed)) return rawHref;
 
   let isSameOriginAbs = false;
