@@ -1156,7 +1156,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261214-1" />
+  <link rel="stylesheet" href="../css/style.css?v=20261214-2" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
@@ -1816,6 +1816,118 @@ function getCanonicalUrlForHtmlFile(fullPath) {
   return `${SITE_URL}/${rel.replace(/\.html$/i, "")}`;
 }
 
+function sitePathExistsOnDisk(webPath) {
+  const clean = String(webPath || "").replace(/^\/+/, "").replace(/\/+$/, "");
+  if (!clean) return fs.existsSync(path.join(ROOT_DIR, "index.html"));
+  if (clean.endsWith(".html")) return fs.existsSync(path.join(ROOT_DIR, clean));
+  return (
+    fs.existsSync(path.join(ROOT_DIR, `${clean}.html`)) ||
+    fs.existsSync(path.join(ROOT_DIR, clean, "index.html"))
+  );
+}
+
+function normalizeInternalHref(rawHref, webDir) {
+  const trimmed = String(rawHref || "").trim();
+  if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("?")) return rawHref;
+  if (/^(?:mailto:|tel:|javascript:|data:|blob:|\/\/)/i.test(trimmed)) return rawHref;
+
+  let isSameOriginAbs = false;
+  let working = trimmed;
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    const sitePrefixRe = /^https?:\/\/(?:www\.)?manasmanuj\.in(?=\/|$|\?|#)/i;
+    if (!sitePrefixRe.test(trimmed)) return rawHref;
+    isSameOriginAbs = true;
+    working = trimmed.replace(sitePrefixRe, "") || "/";
+  }
+
+  const suffixIdx = working.search(/[?#]/);
+  const pathPart = suffixIdx === -1 ? working : working.slice(0, suffixIdx);
+  const suffix = suffixIdx === -1 ? "" : working.slice(suffixIdx);
+
+  if (!pathPart) return rawHref;
+
+  let resolved = pathPart.startsWith("/")
+    ? path.posix.normalize(pathPart)
+    : path.posix.resolve(webDir || "/", pathPart);
+
+  if (!resolved.startsWith("/")) resolved = "/" + resolved;
+
+  /* यदि किसी सब-पेज या 404 में बिना '/' के रूट-पाथ लिखा था (जैसे books/sanatan-gaurav-gatha.html), तो उसे सही रूट पर सुधारें */
+  if (!pathPart.startsWith("/") && !pathPart.startsWith("./") && !pathPart.startsWith("../")) {
+    const fromRoot = path.posix.resolve("/", pathPart);
+    if (!sitePathExistsOnDisk(resolved) && sitePathExistsOnDisk(fromRoot)) {
+      resolved = fromRoot;
+    }
+  }
+
+  if (/^\/(?:admin|api|images|data|css|js|content|functions|netlify|\.netlify)(?:\/|$)/i.test(resolved)) {
+    return rawHref;
+  }
+
+  const ext = path.posix.extname(resolved).toLowerCase();
+  if (ext && ext !== ".html") {
+    return rawHref;
+  }
+
+  let cleanPath = resolved;
+  if (cleanPath === "/index.html") {
+    cleanPath = "/";
+  } else if (cleanPath.endsWith("/index.html")) {
+    cleanPath = cleanPath.slice(0, -10);
+  } else if (cleanPath.endsWith(".html")) {
+    cleanPath = cleanPath.slice(0, -5);
+  } else if (cleanPath !== "/") {
+    const stripped = cleanPath.replace(/\/+$/, "");
+    const dirIndex = path.join(ROOT_DIR, stripped.replace(/^\/+/, ""), "index.html");
+    if (fs.existsSync(dirIndex) || pathPart.endsWith("/")) {
+      cleanPath = `${stripped}/`;
+    } else {
+      cleanPath = stripped;
+    }
+  }
+
+  return (isSameOriginAbs ? `${SITE_URL}${cleanPath}` : cleanPath) + suffix;
+}
+
+/* पूरी वेबसाइट (404.html सहित) से सभी पुराने .html और बिना '/' वाले इंटरनल लिंक हटाना */
+function cleanInternalHtmlLinks() {
+  const htmlFiles = collectHtmlFiles(ROOT_DIR);
+  const notFoundPath = path.join(ROOT_DIR, "404.html");
+  if (fs.existsSync(notFoundPath)) {
+    htmlFiles.push(notFoundPath);
+  }
+
+  let cleanedFiles = 0;
+  let cleanedLinks = 0;
+
+  for (const fullPath of htmlFiles) {
+    const rel = path.relative(ROOT_DIR, fullPath).split(path.sep).join("/");
+    const dirPart = path.posix.dirname(rel);
+    const webDir = dirPart === "." ? "/" : `/${dirPart}/`;
+    const origHtml = fs.readFileSync(fullPath, "utf8");
+
+    let fileLinkCount = 0;
+    const newHtml = origHtml.replace(
+      /(<a\b[^>]*?\bhref\s*=\s*)(["'])([^"']+)\2/gi,
+      (match, prefix, quote, rawHref) => {
+        const updatedHref = normalizeInternalHref(rawHref, webDir);
+        if (!updatedHref || updatedHref === rawHref) return match;
+        fileLinkCount++;
+        return `${prefix}${quote}${updatedHref}${quote}`;
+      }
+    );
+
+    if (fileLinkCount > 0 && newHtml !== origHtml) {
+      fs.writeFileSync(fullPath, newHtml, "utf8");
+      cleanedFiles++;
+      cleanedLinks += fileLinkCount;
+    }
+  }
+
+  return { cleanedFiles, cleanedLinks };
+}
+
 /* सभी स्टैटिक एवं जनरेटेड पेजों में सटीक Clean URL वाला <link rel="canonical"> और og:url सुनिश्चित करना */
 function ensureCanonicalOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
@@ -2018,7 +2130,8 @@ buildSearchIndex(records, booksCatalog);
 buildRssFeed(records);
 injectSeoIntoStaticPages();
 const { totalPages, updatedCount } = ensureCanonicalOnAllPages();
+const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (FAQPage schema on ${faqArticlesCount} articles), canonical tags ensured on ${totalPages} pages (${updatedCount} updated), search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (FAQPage schema on ${faqArticlesCount} articles), canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
