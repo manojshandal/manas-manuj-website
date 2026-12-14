@@ -468,6 +468,16 @@ function wrapEnglishBrackets(escapedText) {
   });
 }
 
+function formatTocLabelHtml(rawText, isPoetry = false) {
+  const plain = stripInvisible(rawText)
+    .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+    .replace(/[*_`~]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const escaped = escapeHtml(plain);
+  return isPoetry ? escaped : wrapEnglishBrackets(escaped);
+}
+
 function formatInline(text, options = {}) {
   const links = [];
   const withPlaceholders = String(text || "").replace(
@@ -550,8 +560,8 @@ function renderHighlightBoxHtml(heading, lines, isPoetry) {
   );
 }
 
-/* एडमिन प्रीव्यू जैसा ही प्रीमियम FAQ बॉक्स — हिंदी व अंग्रेज़ी अनुवाद दोनों के लिए पूर्णतः अनुकूल */
-function renderFaqBoxHtml(heading, lines, isPoetry) {
+/* एडमिन प्रीव्यू जैसा ही प्रीमियम FAQ बॉक्स — हिंदी व अंग्रेज़ी अनुवाद एवं विषय-सूची एंकर सहित */
+function renderFaqBoxHtml(heading, lines, isPoetry, tocItems = null, faqId = "sec-faq") {
   const cleanHeading = stripInvisible(heading).trim() || "प्रमुख प्रश्नोत्तर (FAQ)";
   const isDefaultHeading = cleanHeading === "प्रमुख प्रश्नोत्तर (FAQ)";
   const headingAttrs = isDefaultHeading
@@ -562,15 +572,22 @@ function renderFaqBoxHtml(heading, lines, isPoetry) {
   if (pairs.length === 0) {
     const nonEmpty = lines.map((l) => stripInvisible(l).trim()).filter(Boolean);
     if (nonEmpty.length === 0) return "";
+    if (Array.isArray(tocItems)) {
+      tocItems.push({ id: faqId, rawText: cleanHeading, isDefaultFaq: isDefaultHeading });
+    }
     const fallbackHtml = nonEmpty
       .map((l) => `<p>${formatInline(l, { skipBracketWrap: isPoetry })}</p>`)
       .join("");
     return (
-      `<div class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
+      `<div id="${escapeHtml(faqId)}" class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
         `<h2 class="article-faq-heading"${headingAttrs}>❓ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })}</h2>` +
         `<div class="article-faq-item"><div class="article-faq-answer">${fallbackHtml}</div></div>` +
       `</div>`
     );
+  }
+
+  if (Array.isArray(tocItems)) {
+    tocItems.push({ id: faqId, rawText: cleanHeading, isDefaultFaq: isDefaultHeading });
   }
 
   const itemsHtml = pairs
@@ -588,14 +605,41 @@ function renderFaqBoxHtml(heading, lines, isPoetry) {
     .join("");
 
   return (
-    `<div class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
+    `<div id="${escapeHtml(faqId)}" class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
       `<h2 class="article-faq-heading"${headingAttrs}>❓ ${formatInline(cleanHeading, { skipBracketWrap: isPoetry })}</h2>` +
       `<div class="article-faq-list">${itemsHtml}</div>` +
     `</div>`
   );
 }
 
-function markdownToHtml(md, isPoetry = false) {
+/* क्लिकेबल विषय-सूची (Table of Contents) — 2 या अधिक शीर्षकों पर स्वतः दिखेगी */
+function renderTocHtml(tocItems, isPoetry = false) {
+  if (isPoetry || !Array.isArray(tocItems) || tocItems.length < 2) return "";
+
+  const listItemsHtml = tocItems
+    .map((item) => {
+      if (item.isDefaultFaq) {
+        return `<li><a href="#${escapeHtml(item.id)}" data-hi="प्रमुख प्रश्नोत्तर (FAQ)" data-en="Frequently Asked Questions (FAQ)">प्रमुख प्रश्नोत्तर (FAQ)</a></li>`;
+      }
+      return `<li><a href="#${escapeHtml(item.id)}">${formatTocLabelHtml(item.rawText, isPoetry)}</a></li>`;
+    })
+    .join("");
+
+  return `
+      <nav class="article-toc-wrap" aria-label="लेख की विषय-सूची">
+        <details class="article-toc" open>
+          <summary class="article-toc-summary">
+            <span class="article-toc-title" data-hi="📑 इस लेख में (विषय-सूची)" data-en="📑 In This Article (Table of Contents)">📑 इस लेख में (विषय-सूची)</span>
+            <span class="article-toc-arrow" aria-hidden="true">▾</span>
+          </summary>
+          <ol class="article-toc-list">
+            ${listItemsHtml}
+          </ol>
+        </details>
+      </nav>`;
+}
+
+function markdownToHtml(md, isPoetry = false, tocItems = null) {
   const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
   const html = [];
   let inUl = false;
@@ -609,6 +653,8 @@ function markdownToHtml(md, isPoetry = false) {
   let faqHeading = "";
   let faqLines = [];
   let quoteLines = [];
+  let headingCounter = 0;
+  let faqCounter = 0;
 
   function closeLists() {
     if (inUl) { html.push("</ul>"); inUl = false; }
@@ -620,6 +666,15 @@ function markdownToHtml(md, isPoetry = false) {
     const box = renderVerseBoxHtml(quoteLines);
     if (box) html.push(box);
     quoteLines = [];
+  }
+
+  function pushMajorHeading(rawText) {
+    headingCounter++;
+    const secId = `sec-${headingCounter}`;
+    if (Array.isArray(tocItems) && !isPoetry) {
+      tocItems.push({ id: secId, rawText, isDefaultFaq: false });
+    }
+    html.push(`<h2 id="${secId}">${formatInline(rawText, { skipBracketWrap: isPoetry })}</h2>`);
   }
 
   for (const rawLine of lines) {
@@ -652,7 +707,9 @@ function markdownToHtml(md, isPoetry = false) {
 
     if (inFaqBlock) {
       if (line === ":::") {
-        const box = renderFaqBoxHtml(faqHeading, faqLines, isPoetry);
+        faqCounter++;
+        const faqId = faqCounter === 1 ? "sec-faq" : `sec-faq-${faqCounter}`;
+        const box = renderFaqBoxHtml(faqHeading, faqLines, isPoetry, tocItems, faqId);
         if (box) html.push(box);
         faqHeading = "";
         faqLines = [];
@@ -731,10 +788,10 @@ function markdownToHtml(md, isPoetry = false) {
       html.push(`<h3>${formatInline(line.slice(4), { skipBracketWrap: isPoetry })}</h3>`);
     } else if (line.startsWith("## ")) {
       closeLists();
-      html.push(`<h2>${formatInline(line.slice(3), { skipBracketWrap: isPoetry })}</h2>`);
+      pushMajorHeading(line.slice(3));
     } else if (line.startsWith("# ")) {
       closeLists();
-      html.push(`<h2>${formatInline(line.slice(2), { skipBracketWrap: isPoetry })}</h2>`);
+      pushMajorHeading(line.slice(2));
     } else if (line.startsWith("- ") || line.startsWith("* ")) {
       if (inOl) { html.push("</ol>"); inOl = false; }
       if (!inUl) { html.push('<ul class="article-list">'); inUl = true; }
@@ -758,7 +815,9 @@ function markdownToHtml(md, isPoetry = false) {
     if (box) html.push(box);
   }
   if (inFaqBlock && faqLines.length > 0) {
-    const box = renderFaqBoxHtml(faqHeading, faqLines, isPoetry);
+    faqCounter++;
+    const faqId = faqCounter === 1 ? "sec-faq" : `sec-faq-${faqCounter}`;
+    const box = renderFaqBoxHtml(faqHeading, faqLines, isPoetry, tocItems, faqId);
     if (box) html.push(box);
   }
   flushQuote();
@@ -998,7 +1057,9 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
     : "";
   const coverRel = normalizeAssetRelPath(art.cover_image);
   const ogImageUrl = normalizeAssetAbsUrl(art.cover_image);
-  const bodyHtml = markdownToHtml(art.body || art.excerpt || "", isPoetry);
+  const tocItems = [];
+  const bodyHtml = markdownToHtml(art.body || art.excerpt || "", isPoetry, tocItems);
+  const tocHtml = renderTocHtml(tocItems, isPoetry);
   const plainBody = stripMarkdownToPlain(art.body || art.excerpt || "");
   const wordCount = plainBody ? plainBody.split(/\s+/).filter(Boolean).length : 0;
   const canonicalUrl = `${SITE_URL}${rec.cleanPath}`;
@@ -1156,7 +1217,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261214-2" />
+  <link rel="stylesheet" href="../css/style.css?v=20261214-3" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
@@ -1166,6 +1227,10 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <script type="application/ld+json">${schemaGraph}</script>
 </head>
 <body>
+
+  <div class="article-read-progress-track" aria-hidden="true">
+    <div id="articleReadProgress" class="article-read-progress-bar"></div>
+  </div>
 
   <header>
     <div class="nav-container">
@@ -1218,6 +1283,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       </p>
       ${coverHtml}
       ${poetryNoticeHtml}
+      ${tocHtml}
 
       <div ${bodyWrapAttrs}>
       ${bodyHtml}
@@ -1311,6 +1377,30 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       if (navigator.share) {
         var nativeBtn = document.getElementById("nativeShareBtn");
         if (nativeBtn) nativeBtn.style.display = "inline-flex";
+      }
+
+      /* स्क्रॉल प्रोग्रेस बार — हल्का, सुचारु और 100/100 स्पीड के अनुकूल */
+      var progBar = document.getElementById("articleReadProgress");
+      var articleEl = document.querySelector(".article-body") || document.querySelector(".article-detail-card");
+      if (progBar && articleEl) {
+        var ticking = false;
+        function updateReadProgress() {
+          ticking = false;
+          var rect = articleEl.getBoundingClientRect();
+          var scrollY = window.scrollY || window.pageYOffset || 0;
+          var startY = Math.max(0, rect.top + scrollY - 160);
+          var endDist = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.55);
+          var pct = Math.min(100, Math.max(0, ((scrollY - startY) / endDist) * 100));
+          progBar.style.width = pct.toFixed(1) + "%";
+        }
+        window.addEventListener("scroll", function () {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateReadProgress);
+          }
+        }, { passive: true });
+        window.addEventListener("resize", updateReadProgress, { passive: true });
+        updateReadProgress();
       }
     })();
   </script>
@@ -2134,4 +2224,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (FAQPage schema on ${faqArticlesCount} articles), canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + FAQPage schema on ${faqArticlesCount} articles), canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);

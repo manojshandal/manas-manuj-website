@@ -2256,3 +2256,122 @@ footer p {
     font-size: 0.98rem;
   }
 }
+
+/* =========================================
+   कार्य 10: स्क्रॉल प्रोग्रेस बार एवं क्लिकेबल विषय-सूची (TOC)
+   ========================================= */
+.article-read-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3.5px;
+  background: rgba(72, 12, 16, 0.25);
+  z-index: 1200;
+  pointer-events: none;
+}
+
+.article-read-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #C89B3C, #F8DF9C, #E88B28);
+  box-shadow: 0 0 8px rgba(248, 223, 156, 0.7);
+  transition: width 0.08s linear;
+}
+
+.article-toc-wrap {
+  margin: 1.25rem 0 1.6rem;
+}
+
+.article-toc {
+  background: linear-gradient(135deg, #FFFBF2, #F8EFE0);
+  border: 1.5px solid var(--border-gold);
+  border-left: 4px solid var(--maroon);
+  border-radius: 12px;
+  padding: 0.85rem 1.15rem;
+  box-shadow: 0 4px 14px rgba(107, 20, 26, 0.06);
+}
+
+.article-toc-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--maroon);
+  user-select: none;
+}
+
+.article-toc-summary::-webkit-details-marker {
+  display: none;
+}
+
+.article-toc-arrow {
+  font-size: 0.95rem;
+  color: var(--saffron);
+  transition: transform 0.2s ease;
+}
+
+.article-toc[open] .article-toc-arrow {
+  transform: rotate(180deg);
+}
+
+.article-toc-list {
+  margin: 0.75rem 0 0.15rem 1.35rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border-gold);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.article-toc-list li {
+  text-align: left !important;
+  line-height: 1.52;
+  font-size: 0.94rem;
+  color: var(--maroon);
+}
+
+.article-toc-list a {
+  color: var(--text-dark);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.article-toc-list a:hover {
+  color: var(--maroon);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* विषय-सूची से टैप करने पर शीर्षक स्टिकी हेडर के नीचे न छिपे */
+.article-body h2[id],
+.article-body h3[id],
+.article-faq-box[id] {
+  scroll-margin-top: 145px;
+}
+
+@media (max-width: 820px) {
+  .article-toc {
+    padding: 0.8rem 0.95rem;
+  }
+
+  .article-toc-summary {
+    font-size: 0.96rem;
+  }
+
+  .article-toc-list li {
+    font-size: 0.9rem;
+  }
+
+  .article-body h2[id],
+  .article-body h3[id],
+  .article-faq-box[id] {
+    scroll-margin-top: 132px;
+  }
+}
