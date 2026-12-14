@@ -2,7 +2,12 @@ const fs = require("fs");
 const path = require("path");
 
 const SITE_URL = "https://manasmanuj.in";
-const FOLLOW_IT_FORM_ACTION = "https://api.follow.it/subscription-form/aWYxeTJKbmltSERBN3FzaGZ1RkF0Rmt2aGRsRDJFZ2VCWW5YVS9IQmJ2bzJCTDE4S2g2NUYwVDJOM1EwZ0V3Ui8raG02cDQ5dEhMMWpubnNiZUVMbzFHaHFOZkpjTnV0VnJEMzlEQnM5QjFlM3VWSlI3U3c0NEVET2w5T0l0QTR8eFl6ZUVMWmFnVjZUNk1UT1dIcWlRWG5kZVNvRG9iNTNzVkdkUWlQcWd5QT0=/8";
+const ZOHO_FORM_ACTION = "https://zgp4-zgp4.maillist-manage.in/weboptin.zc";
+const ZOHO_FORM_CONFIG = {
+  zx: "1dfe1e7583",
+  zcld: "15c032c7ee8a8318",
+  zc_formIx: "3zc9df10b107ca39fe2275b61599a73995c3b50b37d4ea8dfa3c529a9490bf478b"
+};
 
 const ROOT_DIR = __dirname;
 const CONTENT_ARTICLES_DIR = path.join(ROOT_DIR, "content", "articles");
@@ -635,20 +640,43 @@ function renderTocHtml(tocItems, isPoetry = false) {
       </nav>`;
 }
 
-/* स्वच्छ Email Subscribe बॉक्स (बिना Follow.it / RSS लिंक क्लटर के) */
+/* Zoho Campaigns के आवश्यक छिपे हुए फ़ील्ड्स (बिना बाहर रीडायरेक्ट किए 1-क्लिक सब्सक्रिप्शन के लिए) */
+function renderZohoHiddenInputsHtml() {
+  return [
+    '<input type="hidden" name="LASTNAME" value="" />',
+    '<input type="hidden" name="SIGNUP_SUBMIT_BUTTON" value="Join Now" />',
+    '<input type="hidden" name="submitType" value="optinCustomView" />',
+    '<input type="hidden" name="emailReportId" value="" />',
+    '<input type="hidden" name="formType" value="QuickForm" />',
+    `<input type="hidden" name="zx" value="${escapeHtml(ZOHO_FORM_CONFIG.zx)}" />`,
+    '<input type="hidden" name="zcvers" value="2.0" />',
+    '<input type="hidden" name="oldListIds" value="" />',
+    '<input type="hidden" name="mode" value="OptinCreateView" />',
+    `<input type="hidden" name="zcld" value="${escapeHtml(ZOHO_FORM_CONFIG.zcld)}" />`,
+    '<input type="hidden" name="zctd" value="" />',
+    '<input type="hidden" name="zc_trackCode" value="ZCFORMVIEW" />',
+    `<input type="hidden" name="zc_formIx" value="${escapeHtml(ZOHO_FORM_CONFIG.zc_formIx)}" />`,
+    '<input type="hidden" name="scriptless" value="yes" />',
+    '<input type="hidden" name="zc_spmSubmit" value="ZCSPMSUBMIT" class="mm-zc-spm" />'
+  ].join("\n          ");
+}
+
+/* स्वच्छ 1-क्लिक Zoho Email Subscribe बॉक्स (होम पेज व हर लेख के नीचे) */
 function renderEmailSubscribeBoxHtml(isHomeSection = false) {
   const headingTag = isHomeSection ? "h2" : "h3";
   return `
       <div class="mm-subscribe-box">
         <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ मुफ़्त ईमेल सूचना (Email Updates) ✦" data-en="✦ Free Email Updates ✦">✦ मुफ़्त ईमेल सूचना (Email Updates) ✦</div>
         <${headingTag} data-hi="नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ" data-en="Get New Literary Articles Directly in Your Inbox">नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ</${headingTag}>
-        <p class="mm-subscribe-desc" data-hi="जैसे ही कोई नया शोध-लेख या पुस्तक अपडेट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी। कोई स्पैम नहीं।" data-en="Receive a free email alert whenever a new research article or book update is published. Zero spam.">
-          जैसे ही कोई नया शोध-लेख या पुस्तक अपडेट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी। कोई स्पैम नहीं।
+        <p class="mm-subscribe-desc" data-hi="जैसे ही कोई नया शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी। कोई स्पैम नहीं।" data-en="Receive a free email alert whenever a new research article, book, video, or podcast is published. Zero spam.">
+          जैसे ही कोई नया शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी। कोई स्पैम नहीं।
         </p>
-        <form action="${escapeHtml(FOLLOW_IT_FORM_ACTION)}" method="post" target="_blank" class="mm-subscribe-form">
-          <input type="email" name="email" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
+        <form action="${escapeHtml(ZOHO_FORM_ACTION)}" method="POST" target="mmZohoSubTarget" class="mm-subscribe-form" onsubmit="return handleMmZohoSubmit(this)">
+          <input type="email" name="CONTACT_EMAIL" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
+          ${renderZohoHiddenInputsHtml()}
           <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
         </form>
+        <div class="mm-sub-status" aria-live="polite"></div>
         <div class="mm-subscribe-meta">
           <span data-hi="✦ पूरी तरह मुफ़्त • कभी भी बंद करें" data-en="✦ 100% Free • Unsubscribe Anytime">✦ पूरी तरह मुफ़्त • कभी भी बंद करें</span>
           <button type="button" class="mm-pwa-install-btn" data-hi="📱 मोबाइल ऐप इंस्टॉल करें" data-en="📱 Install Mobile App">📱 मोबाइल ऐप इंस्टॉल करें</button>
@@ -1235,7 +1263,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261214-5" />
+  <link rel="stylesheet" href="../css/style.css?v=20261214-6" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
@@ -2095,7 +2123,7 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* कार्य 11: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' बटन और ईमेल पॉप-अप मॉडल स्वतः जोड़ना */
+/* कार्य 11: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' बटन और 1-क्लिक Zoho पॉप-अप मॉडल जोड़ना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2106,18 +2134,21 @@ function ensurePwaAndSubscribeUiOnAllPages() {
   const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><!-- MM_SUB_BTN_END -->`;
 
   const pwaAndModalBlock = `<!-- MM_PWA_START -->
+  <iframe name="mmZohoSubTarget" id="mmZohoSubTarget" title="Zoho Subscription Frame" style="display:none;width:0;height:0;border:0;" tabindex="-1" aria-hidden="true"></iframe>
   <div id="mmSubscribeModal" class="mm-sub-overlay" role="dialog" aria-modal="true" aria-labelledby="mmSubModalTitle" onclick="if(event.target.id==='mmSubscribeModal') closeMmSubscribeModal()">
     <div class="mm-sub-modal">
       <button type="button" class="mm-sub-close" onclick="closeMmSubscribeModal()" aria-label="बंद करें">✕</button>
       <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ मुफ़्त ईमेल सूचना ✦" data-en="✦ Free Email Updates ✦">✦ मुफ़्त ईमेल सूचना ✦</div>
       <h3 id="mmSubModalTitle" data-hi="नए साहित्यिक लेख सीधे ईमेल पर पाएँ" data-en="Get New Articles in Your Inbox">नए साहित्यिक लेख सीधे ईमेल पर पाएँ</h3>
-      <p data-hi="जैसे ही कोई नया शोध-लेख या पुस्तक अपडेट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी।" data-en="Receive a free email notification whenever a new research article or book update is published.">
-        जैसे ही कोई नया शोध-लेख या पुस्तक अपडेट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी।
+      <p data-hi="जैसे ही कोई नया शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी।" data-en="Receive a free email notification whenever a new research article, book, video, or podcast is published.">
+        जैसे ही कोई नया शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट प्रकाशित होगा, आपको सीधे मुफ़्त ईमेल सूचना मिल जाएगी।
       </p>
-      <form action="${escapeHtml(FOLLOW_IT_FORM_ACTION)}" method="post" target="_blank" class="mm-subscribe-form" onsubmit="setTimeout(closeMmSubscribeModal, 500)">
-        <input type="email" id="mmSubModalEmail" name="email" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
+      <form action="${escapeHtml(ZOHO_FORM_ACTION)}" method="POST" target="mmZohoSubTarget" class="mm-subscribe-form" onsubmit="return handleMmZohoSubmit(this)">
+        <input type="email" id="mmSubModalEmail" name="CONTACT_EMAIL" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
+        ${renderZohoHiddenInputsHtml()}
         <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
       </form>
+      <div class="mm-sub-status" aria-live="polite"></div>
       <div class="mm-sub-trust" data-hi="✦ पूरी तरह मुफ़्त • कोई स्पैम नहीं • कभी भी बंद करें" data-en="✦ 100% Free • Zero Spam • Unsubscribe Anytime">✦ पूरी तरह मुफ़्त • कोई स्पैम नहीं • कभी भी बंद करें</div>
     </div>
   </div>
@@ -2126,6 +2157,11 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       window.openMmSubscribeModal = function () {
         var modal = document.getElementById("mmSubscribeModal");
         if (!modal) return;
+        var st = modal.querySelector(".mm-sub-status");
+        if (st) {
+          st.className = "mm-sub-status";
+          st.textContent = "";
+        }
         modal.classList.add("open");
         document.body.style.overflow = "hidden";
         var input = document.getElementById("mmSubModalEmail");
@@ -2136,6 +2172,38 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         if (!modal) return;
         modal.classList.remove("open");
         document.body.style.overflow = "";
+      };
+      window.handleMmZohoSubmit = function (form) {
+        if (!form) return true;
+        var emailInput = form.querySelector('input[name="CONTACT_EMAIL"]');
+        if (!emailInput || !emailInput.value.trim()) return false;
+        var spm = form.querySelector(".mm-zc-spm");
+        if (spm && spm.parentNode) spm.parentNode.removeChild(spm);
+        var btn = form.querySelector('button[type="submit"]');
+        var statusEl = form.parentNode ? form.parentNode.querySelector(".mm-sub-status") : null;
+        var lang = document.documentElement.getAttribute("data-site-lang") || "hi";
+        if (btn) {
+          if (!btn.dataset.origHi) btn.dataset.origHi = btn.getAttribute("data-hi") || btn.textContent;
+          if (!btn.dataset.origEn) btn.dataset.origEn = btn.getAttribute("data-en") || "✉ Subscribe Free";
+          setTimeout(function () {
+            btn.disabled = true;
+            btn.textContent = lang === "en" ? "Subscribing..." : "जुड़ रहे हैं...";
+          }, 20);
+        }
+        setTimeout(function () {
+          if (statusEl) {
+            statusEl.textContent = lang === "en"
+              ? "✅ Thank you! You have successfully subscribed. Please check your inbox if a confirmation email arrives."
+              : "✅ धन्यवाद! आप सफलतापूर्वक जुड़ गए हैं। कृपया अपने ईमेल में पुष्टि (Confirm) संदेश भी जाँच लें।";
+            statusEl.className = "mm-sub-status show success";
+          }
+          if (emailInput) emailInput.value = "";
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = lang === "en" ? btn.dataset.origEn : btn.dataset.origHi;
+          }
+        }, 950);
+        return true;
       };
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") window.closeMmSubscribeModal();
@@ -2380,4 +2448,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + clean Email Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + Zoho 1-click Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Zoho Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
