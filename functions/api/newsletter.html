@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="hi" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ईमेल न्यूज़लेटर स्टूडियो | मानस मनुज</title>
+  <link rel="icon" type="image/png" href="../images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --subtle: #FAF6EC;
+      --maroon: #5E1419;
+      --maroon-dark: #430C10;
+      --saffron: #C85A17;
+      --gold: #C9A24B;
+      --gold-soft: #F6E6BC;
+      --text: #1E1815;
+      --muted: #665B54;
+      --border: #E5DFD3;
+      --green: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: 100px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
+      border-bottom: 2px solid var(--gold);
+      color: #FFFFFF;
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+    .top-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .container {
+      max-width: 980px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 13px 12px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--maroon);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(31, 25, 22, 0.04);
+    }
+    .card-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--maroon);
+      margin: 0 0 12px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--maroon);
+      margin-bottom: 5px;
+    }
+    .input, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #D6CEBF;
+      border-radius: 10px;
+      background: #FCFBF8;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .input:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--saffron);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--maroon);
+      color: var(--gold-soft);
+      border-color: var(--gold);
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mini-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: #FFF8EA;
+      color: var(--maroon);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: #F7E9C8; }
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .post-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #FCFBF8;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .post-item.selected {
+      border-color: var(--saffron);
+      background: #FFFBF2;
+    }
+    .post-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--maroon);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .post-thumb {
+      width: 72px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #EFE8D8;
+    }
+    .post-info { flex: 1; min-width: 0; }
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #FBF1DC;
+      color: var(--maroon);
+      border: 1px solid #DFB969;
+    }
+    .badge-video { background: #FEF2F2; color: #991B1B; border-color: #FCA5A5; }
+    .badge-podcast { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+    .post-date { font-size: 0.75rem; color: var(--muted); }
+    .post-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 3px;
+    }
+    .post-excerpt {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 120;
+      background: rgba(255, 255, 255, 0.97);
+      border-top: 2px solid var(--gold);
+      box-shadow: 0 -6px 24px rgba(31, 25, 22, 0.12);
+      padding: 10px 14px;
+    }
+    .sticky-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline {
+      background: #FFF8EA;
+      color: var(--maroon);
+      border-color: var(--gold);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #6E161D, #B24B0E);
+      color: #FFFFFF;
+      border-color: rgba(201, 162, 75, 0.5);
+      box-shadow: 0 4px 14px rgba(94, 20, 25, 0.25);
+    }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert-ok { background: #ECFDF5; color: #166534; border: 1px solid #86EFAC; }
+    .alert-err { background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .empty-box {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      border: 1.5px dashed var(--gold);
+      border-radius: 12px;
+      background: var(--subtle);
+    }
+    .history-card {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--maroon);
+      border-radius: 10px;
+      background: #FCFBF8;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(24, 6, 8, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      height: 86vh;
+      background: #FFFFFF;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      background: var(--maroon);
+      color: var(--gold-soft);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+    .modal-iframe {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #F5EFE2;
+    }
+    @media (max-width: 640px) {
+      .stats-grid { gap: 7px; }
+      .stat-num { font-size: 1.25rem; }
+      .post-thumb { width: 58px; height: 44px; }
+      .sticky-inner { justify-content: center; }
+      .btn { padding: 9px 12px; font-size: 0.84rem; flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-title">✉️ ईमेल न्यूज़लेटर स्टूडियो</div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="top-btn" onclick="initStudio()">↻ रिफ्रेश</button>
+        <a href="./" class="top-btn">← एडमिन पैनल</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusAlert" class="alert" role="status"></div>
+
+    <div id="loginRequiredBox" class="card" style="display:none; text-align:center; padding:32px 18px;">
+      <h2 class="card-title">🔐 एडमिन लॉगिन आवश्यक है</h2>
+      <p style="color:var(--muted); margin-bottom:18px;">ईमेल न्यूज़लेटर भेजने के लिए कृपया पहले अपने एडमिन पैनल में लॉगिन करें।</p>
+      <a href="./" class="btn btn-primary" style="text-decoration:none;">एडमिन पैनल में लॉगिन करें →</a>
+    </div>
+
+    <div id="studioApp" style="display:none;">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="statSubs" class="stat-num">...</div>
+          <div class="stat-label">सक्रिय पाठक (Brevo #3)</div>
+        </div>
+        <div class="stat-card">
+          <div id="statUnsent" class="stat-num">...</div>
+          <div class="stat-label">नई (न भेजी गई) पोस्ट</div>
+        </div>
+        <div class="stat-card">
+          <div id="statSent" class="stat-num">...</div>
+          <div class="stat-label">पहले भेजी जा चुकीं</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <h2 class="card-title">✉️ ईमेल विवरण</h2>
+        <label for="emailSubject" class="field-label">ईमेल विषय (Subject)</label>
+        <input type="text" id="emailSubject" class="input" placeholder="ईमेल का विषय अपने आप भर जाएगा (आप इसे बदल सकते हैं)" />
+
+        <label for="emailIntro" class="field-label">विशेष संदेश / पुस्तक सूचना (वैकल्पिक — खाली भी छोड़ सकते हैं)</label>
+        <textarea id="emailIntro" class="textarea" rows="2" placeholder="उदाहरण: नमस्कार! मानस मनुज पर प्रकाशित नवीनतम शोध-लेख एवं विचार आपके लिए प्रस्तुत हैं।"></textarea>
+      </section>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabUnsent" onclick="switchTab('unsent')">🆕 नई पोस्ट (<span id="tabUnsentCount">0</span>)</button>
+        <button type="button" class="tab-btn" id="tabSent" onclick="switchTab('sent')">✅ पहले भेजी जा चुकीं (<span id="tabSentCount">0</span>)</button>
+        <button type="button" class="tab-btn" id="tabHistory" onclick="switchTab('history')">📜 भेजा गया इतिहास (<span id="tabHistCount">0</span>)</button>
+      </div>
+
+      <section id="panelUnsent" class="card">
+        <div class="toolbar-row">
+          <div class="mini-group">
+            <button type="button" class="mini-btn" onclick="selectAllUnsent(true)">सभी नई चुनें</button>
+            <button type="button" class="mini-btn" onclick="selectLatestN(5)">नवीनतम 5 चुनें</button>
+            <button type="button" class="mini-btn" onclick="selectAllUnsent(false)">सभी हटाएँ</button>
+          </div>
+          <button type="button" class="mini-btn" onclick="markSelectedAsSent()" title="चुनी गई पुरानी पोस्ट को बिना ईमेल भेजे 'भेजा हुआ' चिह्नित करें">✓ बिना भेजे 'भेजा हुआ' मानें</button>
+        </div>
+        <div id="unsentList" class="post-list"></div>
+      </section>
+
+      <section id="panelSent" class="card" style="display:none;">
+        <p style="font-size:0.83rem; color:var(--muted); margin:0 0 12px;">ये सभी पोस्ट पहले पाठकों को भेजी जा चुकी हैं और अगली ईमेल में अपने आप नहीं जुड़ेंगी।</p>
+        <div id="sentList" class="post-list"></div>
+      </section>
+
+      <section id="panelHistory" class="card" style="display:none;">
+        <div id="historyList" class="post-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="stickyActions" class="sticky-bar" style="display:none;">
+    <div class="sticky-inner">
+      <button type="button" id="btnPreview" class="btn btn-outline" onclick="openPreview()">👁️ प्रीव्यू देखें</button>
+      <button type="button" id="btnTest" class="btn btn-outline" onclick="sendTestEmail()">🧪 टेस्ट ईमेल</button>
+      <button type="button" id="btnSend" class="btn btn-primary" onclick="sendNewsletterNow()">🚀 सभी पाठकों को भेजें (<span id="selectedCountBadge">0</span>)</button>
+    </div>
+  </div>
+
+  <div id="previewModal" class="modal-overlay" onclick="if(event.target.id==='previewModal') closePreview()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>👁️ ईमेल प्रीव्यू</span>
+        <button type="button" class="top-btn" onclick="closePreview()">✕ बंद करें</button>
+      </div>
+      <iframe id="previewFrame" class="modal-iframe" title="Email Preview"></iframe>
+    </div>
+  </div>
+
+  <script>
+    var state = {
+      token: "",
+      senderEmail: "admin@manasmanuj.in",
+      subscribers: 0,
+      allItems: [],
+      sentIds: new Set(),
+      selectedIds: new Set(),
+      history: [],
+      subjectTouched: false
+    };
+
+    function getAdminGitHubToken() {
+      var keys = ["decap-cms-user", "netlify-cms-user"];
+      for (var i = 0; i < keys.length; i++) {
+        try {
+          var raw = localStorage.getItem(keys[i]);
+          if (!raw) continue;
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.token) return String(parsed.token).trim();
+        } catch (e) {}
+      }
+      return "";
+    }
+
+    function showAlert(msg, isError) {
+      var el = document.getElementById("statusAlert");
+      el.textContent = msg;
+      el.className = "alert show " + (isError ? "alert-err" : "alert-ok");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function hideAlert() {
+      var el = document.getElementById("statusAlert");
+      el.className = "alert";
+      el.textContent = "";
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function extractYoutubeThumb(url) {
+      var m = String(url || "").match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+      return m ? "https://img.youtube.com/vi/" + m[1] + "/hqdefault.jpg" : "";
+    }
+
+    function normalizeImgPath(img) {
+      var s = String(img || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return "/" + s.replace(/^(\.\.\/|\.\/|\/)+/, "");
+    }
+
+    function normalizeList(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (raw && Array.isArray(raw.items)) return raw.items;
+      if (raw && Array.isArray(raw.videos)) return raw.videos;
+      if (raw && Array.isArray(raw.podcasts)) return raw.podcasts;
+      return [];
+    }
+
+    async function fetchJsonSafe(url) {
+      try {
+        var res = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function apiCall(payload) {
+      var res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + state.token
+        },
+        body: JSON.stringify(payload)
+      });
+      var data = await res.json().catch(function () { return { ok: false, error: "अमान्य सर्वर उत्तर।" }; });
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || ("अनुरोध विफल (" + res.status + ")"));
+      }
+      return data;
+    }
+
+    async function loadAllContent() {
+      var results = await Promise.all([
+        fetchJsonSafe("/data/articles.json"),
+        fetchJsonSafe("/data/videos.json"),
+        fetchJsonSafe("/data/podcasts.json")
+      ]);
+
+      var items = [];
+
+      normalizeList(results[0]).forEach(function (a) {
+        if (!a || !a.title || !a.slug) return;
+        var cleanSlug = String(a.slug).replace(/\.html$/i, "").trim();
+        items.push({
+          id: "article:" + cleanSlug,
+          type: "article",
+          title: String(a.title).trim(),
+          category: a.category || "साहित्यिक चिंतन",
+          excerpt: a.excerpt || "",
+          image: normalizeImgPath(a.cover_image),
+          url: "/articles/" + cleanSlug,
+          date: String(a.date || "")
+        });
+      });
+
+      normalizeList(results[1]).forEach(function (v, idx) {
+        if (!v || !v.title) return;
+        var vUrl = String(v.url || v.videoUrl || v.link || "/videos/").trim();
+        var key = vUrl !== "/videos/" ? vUrl : (v.title + "_" + idx);
+        items.push({
+          id: "video:" + key,
+          type: "video",
+          title: String(v.title).trim(),
+          category: v.category || "वीडियो",
+          excerpt: v.desc || v.description || v.excerpt || "",
+          image: normalizeImgPath(v.thumbnail || v.cover_image || v.image) || extractYoutubeThumb(vUrl),
+          url: vUrl,
+          date: String(v.date || "")
+        });
+      });
+
+      normalizeList(results[2]).forEach(function (p, idx) {
+        if (!p || !p.title) return;
+        var pUrl = String(p.mediaUrl || p.url || p.audioUrl || p.link || "/podcast/").trim();
+        var key = pUrl !== "/podcast/" ? pUrl : (p.title + "_" + idx);
+        items.push({
+          id: "podcast:" + key,
+          type: "podcast",
+          title: String(p.title).trim(),
+          category: p.category || "पॉडकास्ट",
+          excerpt: p.desc || p.description || p.excerpt || "",
+          image: normalizeImgPath(p.cover_image || p.thumbnail || p.image),
+          url: pUrl,
+          date: String(p.date || "")
+        });
+      });
+
+      items.sort(function (a, b) {
+        var da = Date.parse(a.date || "") || 0;
+        var db = Date.parse(b.date || "") || 0;
+        return db - da;
+      });
+
+      return items;
+    }
+
+    function getUnsentItems() {
+      return state.allItems.filter(function (it) { return !state.sentIds.has(it.id); });
+    }
+
+    function getSentItems() {
+      return state.allItems.filter(function (it) { return state.sentIds.has(it.id); });
+    }
+
+    function getSelectedItems() {
+      return getUnsentItems().filter(function (it) { return state.selectedIds.has(it.id); });
+    }
+
+    function autoGenerateSubject() {
+      if (state.subjectTouched) return;
+      var sel = getSelectedItems();
+      var input = document.getElementById("emailSubject");
+      if (!sel.length) {
+        input.value = "मानस मनुज — नवीनतम साहित्यिक रचनाएँ";
+        return;
+      }
+      if (sel.length === 1) {
+        input.value = sel[0].title + " | मानस मनुज";
+      } else {
+        input.value = sel[0].title + " एवं " + (sel.length - 1) + " अन्य नई रचनाएँ | मानस मनुज";
+      }
+    }
+
+    function toggleItem(id) {
+      if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+      else state.selectedIds.add(id);
+      renderUI();
+    }
+
+    function selectAllUnsent(select) {
+      state.selectedIds.clear();
+      if (select) {
+        getUnsentItems().forEach(function (it) { state.selectedIds.add(it.id); });
+      }
+      renderUI();
+    }
+
+    function selectLatestN(n) {
+      state.selectedIds.clear();
+      getUnsentItems().slice(0, n).forEach(function (it) { state.selectedIds.add(it.id); });
+      renderUI();
+    }
+
+    function switchTab(tab) {
+      ["unsent", "sent", "history"].forEach(function (t) {
+        document.getElementById("panel" + t.charAt(0).toUpperCase() + t.slice(1)).style.display = t === tab ? "block" : "none";
+        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+      });
+    }
+
+    function renderPostCard(it, isSentTab) {
+      var checked = state.selectedIds.has(it.id);
+      var typeBadgeClass = it.type === "video" ? "badge badge-video" : (it.type === "podcast" ? "badge badge-podcast" : "badge");
+      var typeText = it.type === "video" ? "वीडियो" : (it.type === "podcast" ? "पॉडकास्ट" : "लेख");
+      var thumbHtml = it.image ? '<img src="' + esc(it.image) + '" alt="" class="post-thumb" loading="lazy" />' : "";
+
+      if (isSentTab) {
+        return (
+          '<div class="post-item">' +
+            thumbHtml +
+            '<div class="post-info">' +
+              '<div class="post-meta"><span class="' + typeBadgeClass + '">' + typeText + '</span>' +
+              (it.date ? '<span class="post-date">' + esc(it.date) + '</span>' : '') + '</div>' +
+              '<div class="post-title">' + esc(it.title) + '</div>' +
+              '<div style="margin-top:6px;"><button type="button" class="mini-btn" onclick="unmarkOne(\'' + esc(it.id) + '\')">↩️ पुनः भेजने योग्य बनाएँ</button></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      return (
+        '<label class="post-item ' + (checked ? 'selected' : '') + '" style="cursor:pointer;">' +
+          '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleItem(\'' + esc(it.id) + '\')" />' +
+          thumbHtml +
+          '<div class="post-info">' +
+            '<div class="post-meta"><span class="' + typeBadgeClass + '">' + typeText + '</span>' +
+            (it.category ? '<span class="badge">' + esc(it.category) + '</span>' : '') +
+            (it.date ? '<span class="post-date">' + esc(it.date) + '</span>' : '') + '</div>' +
+            '<div class="post-title">' + esc(it.title) + '</div>' +
+            (it.excerpt ? '<div class="post-excerpt">' + esc(it.excerpt) + '</div>' : '') +
+          '</div>' +
+        '</label>'
+      );
+    }
+
+    function renderUI() {
+      var unsent = getUnsentItems();
+      var sent = getSentItems();
+      var selected = getSelectedItems();
+
+      document.getElementById("statSubs").textContent = String(state.subscribers);
+      document.getElementById("statUnsent").textContent = String(unsent.length);
+      document.getElementById("statSent").textContent = String(sent.length);
+      document.getElementById("tabUnsentCount").textContent = String(unsent.length);
+      document.getElementById("tabSentCount").textContent = String(sent.length);
+      document.getElementById("tabHistCount").textContent = String(state.history.length);
+      document.getElementById("selectedCountBadge").textContent = String(selected.length);
+
+      document.getElementById("btnSend").disabled = selected.length === 0;
+      document.getElementById("btnTest").disabled = selected.length === 0;
+      document.getElementById("btnPreview").disabled = selected.length === 0;
+
+      document.getElementById("unsentList").innerHTML = unsent.length
+        ? unsent.map(function (it) { return renderPostCard(it, false); }).join("")
+        : '<div class="empty-box">🎉 अभी कोई नई (न भेजी गई) पोस्ट नहीं है। जैसे ही आप कोई नया लेख, वीडियो या पॉडकास्ट प्रकाशित करेंगे, वह यहाँ अपने आप दिखाई देगा।</div>';
+
+      document.getElementById("sentList").innerHTML = sent.length
+        ? sent.map(function (it) { return renderPostCard(it, true); }).join("")
+        : '<div class="empty-box">अभी तक कोई पोस्ट भेजी नहीं गई है।</div>';
+
+      document.getElementById("historyList").innerHTML = state.history.length
+        ? state.history.map(function (h) {
+            var dt = h.date ? new Date(h.date).toLocaleString("hi-IN") : "";
+            return (
+              '<div class="history-card">' +
+                '<div style="font-weight:700; color:var(--maroon); margin-bottom:4px;">' + esc(h.subject) + '</div>' +
+                '<div style="font-size:0.8rem; color:var(--muted);">📅 ' + esc(dt) + ' • 📄 ' + (h.itemCount || 0) + ' पोस्ट • 👥 ' + (h.subscribers || 0) + ' पाठक</div>' +
+              '</div>'
+            );
+          }).join("")
+        : '<div class="empty-box">अभी तक कोई न्यूज़लेटर अभियान नहीं भेजा गया है।</div>';
+
+      autoGenerateSubject();
+    }
+
+    function setBusy(busy, label) {
+      ["btnSend", "btnTest", "btnPreview"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.disabled = busy;
+      });
+      if (label) {
+        document.getElementById("btnSend").textContent = label;
+      } else {
+        document.getElementById("btnSend").innerHTML = '🚀 सभी पाठकों को भेजें (<span id="selectedCountBadge">' + getSelectedItems().length + '</span>)';
+      }
+    }
+
+    async function openPreview() {
+      var items = getSelectedItems();
+      if (!items.length) return;
+      hideAlert();
+      try {
+        var data = await apiCall({
+          action: "preview",
+          subject: document.getElementById("emailSubject").value.trim(),
+          intro: document.getElementById("emailIntro").value.trim(),
+          items: items
+        });
+        document.getElementById("previewFrame").srcdoc = data.html;
+        document.getElementById("previewModal").classList.add("open");
+      } catch (e) {
+        showAlert("⚠️ " + e.message, true);
+      }
+    }
+
+    function closePreview() {
+      document.getElementById("previewModal").classList.remove("open");
+    }
+
+    async function sendTestEmail() {
+      var items = getSelectedItems();
+      if (!items.length) return;
+      var target = prompt("टेस्ट ईमेल किस पते पर भेजें?", state.senderEmail);
+      if (!target || !target.trim()) return;
+
+      hideAlert();
+      setBusy(true, "टेस्ट भेजा जा रहा है...");
+      try {
+        await apiCall({
+          action: "test",
+          testEmail: target.trim(),
+          subject: document.getElementById("emailSubject").value.trim(),
+          intro: document.getElementById("emailIntro").value.trim(),
+          items: items
+        });
+        showAlert("✅ टेस्ट ईमेल सफलतापूर्वक " + target.trim() + " पर भेज दिया गया! (इनबॉक्स जाँचें — इससे Sent Log नहीं बदला है।)", false);
+      } catch (e) {
+        showAlert("⚠️ " + e.message, true);
+      } finally {
+        setBusy(false);
+        renderUI();
+      }
+    }
+
+    async function sendNewsletterNow() {
+      var items = getSelectedItems();
+      var subject = document.getElementById("emailSubject").value.trim();
+      var intro = document.getElementById("emailIntro").value.trim();
+
+      if (!items.length) return;
+      if (!subject) {
+        showAlert("⚠️ कृपया ईमेल का विषय (Subject) लिखें।", true);
+        return;
+      }
+
+      var ok = confirm(
+        "क्या आप वाकई यह ईमेल भेजना चाहते हैं?\n\n" +
+        "• चुनी गई नई पोस्ट: " + items.length + "\n" +
+        "• सक्रिय पाठक: " + state.subscribers + "\n" +
+        "• विषय: " + subject + "\n\n" +
+        "भेजने के बाद ये पोस्ट स्थायी रूप से लॉग हो जाएँगी और भविष्य में दोबारा नहीं जाएँगी।"
+      );
+      if (!ok) return;
+
+      hideAlert();
+      setBusy(true, "⏳ ईमेल भेजा जा रहा है...");
+      try {
+        var res = await apiCall({
+          action: "send",
+          subject: subject,
+          intro: intro,
+          items: items
+        });
+
+        state.sentIds = new Set(res.sentIds || []);
+        state.history = res.history || [];
+        state.selectedIds.clear();
+        state.subjectTouched = false;
+        document.getElementById("emailIntro").value = "";
+
+        var msg = "✅ ईमेल सफलतापूर्वक " + (res.subscribers || state.subscribers) + " पाठकों को भेज दिया गया! (" + res.sentCount + " नई पोस्ट लॉग हो गईं)";
+        if (!res.logSaved && res.logWarning) {
+          msg += " — चेतावनी: " + res.logWarning;
+        }
+        showAlert(msg, !res.logSaved);
+      } catch (e) {
+        showAlert("⚠️ " + e.message, true);
+      } finally {
+        setBusy(false);
+        renderUI();
+      }
+    }
+
+    async function markSelectedAsSent() {
+      var items = getSelectedItems();
+      if (!items.length) {
+        showAlert("⚠️ पहले वे पोस्ट चुनें जिन्हें आप 'भेजा हुआ' चिह्नित करना चाहते हैं।", true);
+        return;
+      }
+      var ok = confirm("क्या चुनी गई " + items.length + " पोस्ट को बिना ईमेल भेजे 'पहले भेजी जा चुकी' सूची में डाल दें?");
+      if (!ok) return;
+
+      hideAlert();
+      try {
+        var res = await apiCall({
+          action: "mark_sent",
+          ids: items.map(function (it) { return it.id; })
+        });
+        state.sentIds = new Set(res.sentIds || []);
+        state.selectedIds.clear();
+        showAlert("✅ चुनी गई " + items.length + " पोस्ट को 'भेजा हुआ' चिह्नित कर दिया गया।", false);
+        renderUI();
+      } catch (e) {
+        showAlert("⚠️ " + e.message, true);
+      }
+    }
+
+    async function unmarkOne(id) {
+      hideAlert();
+      try {
+        var res = await apiCall({ action: "unmark_sent", ids: [id] });
+        state.sentIds = new Set(res.sentIds || []);
+        state.selectedIds.add(id);
+        showAlert("↩️ यह पोस्ट अब फिर से 'नई पोस्ट' सूची में आ गई है।", false);
+        renderUI();
+      } catch (e) {
+        showAlert("⚠️ " + e.message, true);
+      }
+    }
+
+    async function initStudio() {
+      hideAlert();
+      state.token = getAdminGitHubToken();
+
+      if (!state.token) {
+        document.getElementById("loginRequiredBox").style.display = "block";
+        document.getElementById("studioApp").style.display = "none";
+        document.getElementById("stickyActions").style.display = "none";
+        return;
+      }
+
+      document.getElementById("loginRequiredBox").style.display = "none";
+      document.getElementById("studioApp").style.display = "block";
+      document.getElementById("stickyActions").style.display = "block";
+
+      try {
+        var [statusData, allItems] = await Promise.all([
+          apiCall({ action: "status" }),
+          loadAllContent()
+        ]);
+
+        state.senderEmail = statusData.senderEmail || "admin@manasmanuj.in";
+        state.subscribers = Number(statusData.subscribers || 0);
+        state.sentIds = new Set(statusData.sentIds || []);
+        state.history = Array.isArray(statusData.history) ? statusData.history : [];
+        state.allItems = allItems;
+
+        /* केवल नई (न भेजी गई) पोस्ट अपने आप चुनी हुई रहें */
+        state.selectedIds.clear();
+        getUnsentItems().forEach(function (it) { state.selectedIds.add(it.id); });
+
+        renderUI();
+      } catch (e) {
+        showAlert("⚠️ " + e.message, true);
+      }
+    }
+
+    document.getElementById("emailSubject").addEventListener("input", function () {
+      state.subjectTouched = true;
+    });
+
+    window.addEventListener("load", initStudio);
+  </script>
+</body>
+</html>

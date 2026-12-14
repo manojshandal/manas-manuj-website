@@ -635,19 +635,19 @@ function renderTocHtml(tocItems, isPoetry = false) {
       </nav>`;
 }
 
-/* स्वच्छ 1-क्लिक Brevo Email Subscribe बॉक्स (होम पेज व हर लेख के नीचे) */
+/* स्वच्छ प्रोफेशनल 1-क्लिक Brevo Email Subscribe बॉक्स (होम पेज व हर लेख के नीचे) */
 function renderEmailSubscribeBoxHtml(isHomeSection = false) {
   const headingTag = isHomeSection ? "h2" : "h3";
   return `
       <div class="mm-subscribe-box">
-        <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ साप्ताहिक ईमेल संकलन (Weekly Digest) ✦" data-en="✦ Weekly Email Digest ✦">✦ साप्ताहिक ईमेल संकलन (Weekly Digest) ✦</div>
-        <${headingTag} data-hi="नए साहित्यिक लेखों का साप्ताहिक संकलन ईमेल पर पाएँ" data-en="Receive the Weekly Digest of New Articles in Your Inbox">नए साहित्यिक लेखों का साप्ताहिक संकलन ईमेल पर पाएँ</${headingTag}>
-        <p class="mm-subscribe-desc" data-hi="नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।" data-en="Get a clean digest of newly published research articles, books, videos, and podcasts directly in your inbox.">
-          नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।
+        <div class="sacred-badge mm-sub-badge" data-hi="✦ मानस मनुज • ईमेल अपडेट्स ✦" data-en="✦ Manas Manuj • Email Updates ✦">✦ मानस मनुज • ईमेल अपडेट्स ✦</div>
+        <${headingTag} data-hi="नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ" data-en="Receive New Literary Articles in Your Inbox">नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ</${headingTag}>
+        <p class="mm-subscribe-desc" data-hi="नए शोध-लेख, पुस्तकें, वीडियो एवं पॉडकास्ट सीधे अपने ईमेल पर प्राप्त करें।" data-en="Get newly published research articles, books, videos, and podcasts directly in your inbox.">
+          नए शोध-लेख, पुस्तकें, वीडियो एवं पॉडकास्ट सीधे अपने ईमेल पर प्राप्त करें।
         </p>
         <form action="${escapeHtml(SUBSCRIBE_API_URL)}" method="POST" class="mm-subscribe-form" onsubmit="return handleMmBrevoSubscribe(event, this)">
-          <input type="email" name="email" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
-          <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
+          <input type="email" name="email" required placeholder="अपना ईमेल पता लिखें" data-ph-hi="अपना ईमेल पता लिखें" data-ph-en="Enter your email address" aria-label="ईमेल पता (Email Address)" autocomplete="email" oninput="resetMmSubButton(this)" />
+          <button type="submit" class="btn btn-primary mm-sub-submit-btn" data-hi="सब्सक्राइब" data-en="Subscribe">सब्सक्राइब</button>
         </form>
         <div class="mm-sub-status" aria-live="polite"></div>
         <div class="mm-subscribe-meta">
@@ -2095,7 +2095,7 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* कार्य 11: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' बटन और 1-क्लिक Brevo पॉप-अप मॉडल जोड़ना */
+/* कार्य 11: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' बटन और प्रोफेशनल 1-क्लिक Brevo पॉप-अप मॉडल जोड़ना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2106,27 +2106,207 @@ function ensurePwaAndSubscribeUiOnAllPages() {
   const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><!-- MM_SUB_BTN_END -->`;
 
   const pwaAndModalBlock = `<!-- MM_PWA_START -->
-  <style>.mm-sub-status.error{background:#FEF2F2;color:#991B1B;border:1px solid #FCA5A5;}</style>
+  <style>
+    #mmSubscribeModal.mm-sub-overlay {
+      background: rgba(24, 6, 8, 0.72);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      padding: 1rem;
+    }
+    #mmSubscribeModal .mm-sub-modal {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF3E6 100%);
+      border: 1.5px solid #D4A94E;
+      border-radius: 18px;
+      padding: 2.35rem 1.7rem 1.85rem;
+      box-shadow: 0 24px 60px rgba(24, 5, 7, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.55) inset;
+      text-align: center;
+      overflow: hidden;
+    }
+    #mmSubscribeModal .mm-sub-modal::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #5E1419 0%, #C89B3C 50%, #5E1419 100%);
+    }
+    #mmSubscribeModal .mm-sub-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(94, 20, 25, 0.16);
+      background: #FFFFFF;
+      color: #5E1419;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    #mmSubscribeModal .mm-sub-close:hover {
+      background: #F5E6CC;
+      transform: scale(1.05);
+    }
+    .mm-sub-badge {
+      display: inline-block;
+      margin-bottom: 0.85rem !important;
+      padding: 0.32rem 0.95rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #6B1A1F;
+      background: #FBF1DC;
+      border: 1px solid #DFB969;
+      border-radius: 999px;
+    }
+    #mmSubscribeModal .mm-sub-modal h3 {
+      margin: 0 0 0.6rem;
+      font-family: "Noto Serif Devanagari", Georgia, serif;
+      font-size: 1.38rem;
+      font-weight: 800;
+      line-height: 1.38;
+      color: #4A0E12;
+    }
+    #mmSubscribeModal .mm-sub-modal p {
+      margin: 0 auto 1.35rem;
+      max-width: 34ch;
+      font-size: 0.95rem;
+      line-height: 1.62;
+      color: #5C4638;
+    }
+    #mmSubscribeModal .mm-subscribe-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .mm-subscribe-form input[type="email"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.9rem 1.05rem;
+      font-size: 0.98rem;
+      color: #2B1810;
+      background: #FFFFFF;
+      border: 1.5px solid #D8C5A5;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mm-subscribe-form input[type="email"]:focus {
+      border-color: #9A3412;
+      box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.25);
+    }
+    .mm-subscribe-form .mm-sub-submit-btn {
+      width: 100%;
+      padding: 0.95rem 1.4rem;
+      font-size: 1.18rem !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.03em;
+      color: #FFFFFF !important;
+      background: linear-gradient(135deg, #6E161D 0%, #9E3B16 100%) !important;
+      border: 1px solid rgba(200, 155, 60, 0.45) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 8px 20px rgba(94, 20, 25, 0.24);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.2s ease;
+    }
+    .mm-subscribe-form .mm-sub-submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(94, 20, 25, 0.32);
+    }
+    .mm-subscribe-form .mm-sub-submit-btn.is-subscribed {
+      background: linear-gradient(135deg, #166534 0%, #15803D 100%) !important;
+      border-color: #86EFAC !important;
+      box-shadow: 0 6px 16px rgba(21, 128, 61, 0.25);
+    }
+    .mm-sub-status {
+      margin-top: 0.85rem;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+    .mm-sub-status.success {
+      background: #ECFDF5;
+      color: #166534;
+      border: 1px solid #86EFAC;
+      padding: 0.72rem 0.9rem;
+    }
+    .mm-sub-status.error {
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      padding: 0.72rem 0.9rem;
+    }
+    .mm-sub-open-btn {
+      font-weight: 700 !important;
+    }
+  </style>
   <div id="mmSubscribeModal" class="mm-sub-overlay" role="dialog" aria-modal="true" aria-labelledby="mmSubModalTitle" onclick="if(event.target.id==='mmSubscribeModal') closeMmSubscribeModal()">
     <div class="mm-sub-modal">
       <button type="button" class="mm-sub-close" onclick="closeMmSubscribeModal()" aria-label="बंद करें">✕</button>
-      <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ साप्ताहिक ईमेल संकलन ✦" data-en="✦ Weekly Email Digest ✦">✦ साप्ताहिक ईमेल संकलन ✦</div>
-      <h3 id="mmSubModalTitle" data-hi="नए साहित्यिक लेखों का साप्ताहिक संकलन पाएँ" data-en="Get Weekly Digest in Your Inbox">नए साहित्यिक लेखों का साप्ताहिक संकलन पाएँ</h3>
-      <p data-hi="नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।" data-en="Receive a clean digest of new research articles, books, videos, and podcasts directly in your inbox.">
-        नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।
+      <div class="sacred-badge mm-sub-badge" data-hi="✦ मानस मनुज • ईमेल अपडेट्स ✦" data-en="✦ Manas Manuj • Email Updates ✦">✦ मानस मनुज • ईमेल अपडेट्स ✦</div>
+      <h3 id="mmSubModalTitle" data-hi="नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ" data-en="Receive New Literary Articles in Your Inbox">नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ</h3>
+      <p data-hi="नए शोध-लेख, पुस्तकें, वीडियो एवं पॉडकास्ट सीधे अपने ईमेल पर प्राप्त करें।" data-en="Get newly published research articles, books, videos, and podcasts directly in your inbox.">
+        नए शोध-लेख, पुस्तकें, वीडियो एवं पॉडकास्ट सीधे अपने ईमेल पर प्राप्त करें।
       </p>
       <form action="${escapeHtml(SUBSCRIBE_API_URL)}" method="POST" class="mm-subscribe-form" onsubmit="return handleMmBrevoSubscribe(event, this)">
-        <input type="email" id="mmSubModalEmail" name="email" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
-        <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
+        <input type="email" id="mmSubModalEmail" name="email" required placeholder="अपना ईमेल पता लिखें" data-ph-hi="अपना ईमेल पता लिखें" data-ph-en="Enter your email address" aria-label="ईमेल पता (Email Address)" autocomplete="email" oninput="resetMmSubButton(this)" />
+        <button type="submit" class="btn btn-primary mm-sub-submit-btn" data-hi="सब्सक्राइब" data-en="Subscribe">सब्सक्राइब</button>
       </form>
       <div class="mm-sub-status" aria-live="polite"></div>
     </div>
   </div>
   <script>
     (function () {
+      function getSiteLang() {
+        return document.documentElement.getAttribute("data-site-lang") || "hi";
+      }
+
+      function syncMmSubscribePlaceholders() {
+        var lang = getSiteLang();
+        document.querySelectorAll(".mm-subscribe-form input[data-ph-hi]").forEach(function (inp) {
+          inp.placeholder = lang === "en" ? inp.getAttribute("data-ph-en") : inp.getAttribute("data-ph-hi");
+        });
+      }
+
+      window.resetMmSubButton = function (inputEl) {
+        if (!inputEl || !inputEl.form) return;
+        var btn = inputEl.form.querySelector(".mm-sub-submit-btn");
+        var statusEl = inputEl.form.parentNode ? inputEl.form.parentNode.querySelector(".mm-sub-status") : null;
+        if (btn && btn.classList.contains("is-subscribed")) {
+          var lang = getSiteLang();
+          btn.classList.remove("is-subscribed");
+          btn.setAttribute("data-hi", "सब्सक्राइब");
+          btn.setAttribute("data-en", "Subscribe");
+          btn.textContent = lang === "en" ? "Subscribe" : "सब्सक्राइब";
+        }
+        if (statusEl && statusEl.classList.contains("show")) {
+          statusEl.className = "mm-sub-status";
+          statusEl.textContent = "";
+        }
+      };
+
       window.openMmSubscribeModal = function () {
         var modal = document.getElementById("mmSubscribeModal");
         if (!modal) return;
+        var lang = getSiteLang();
+        syncMmSubscribePlaceholders();
+        var btn = modal.querySelector(".mm-sub-submit-btn");
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove("is-subscribed");
+          btn.setAttribute("data-hi", "सब्सक्राइब");
+          btn.setAttribute("data-en", "Subscribe");
+          btn.textContent = lang === "en" ? "Subscribe" : "सब्सक्राइब";
+        }
         var st = modal.querySelector(".mm-sub-status");
         if (st) {
           st.className = "mm-sub-status";
@@ -2137,12 +2317,14 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         var input = document.getElementById("mmSubModalEmail");
         if (input) setTimeout(function () { input.focus(); }, 120);
       };
+
       window.closeMmSubscribeModal = function () {
         var modal = document.getElementById("mmSubscribeModal");
         if (!modal) return;
         modal.classList.remove("open");
         document.body.style.overflow = "";
       };
+
       window.handleMmBrevoSubscribe = function (ev, form) {
         if (ev && ev.preventDefault) ev.preventDefault();
         if (!form) return false;
@@ -2152,13 +2334,12 @@ function ensurePwaAndSubscribeUiOnAllPages() {
 
         var btn = form.querySelector('button[type="submit"]');
         var statusEl = form.parentNode ? form.parentNode.querySelector(".mm-sub-status") : null;
-        var lang = document.documentElement.getAttribute("data-site-lang") || "hi";
+        var lang = getSiteLang();
 
         if (btn) {
-          if (!btn.dataset.origHi) btn.dataset.origHi = btn.getAttribute("data-hi") || btn.textContent;
-          if (!btn.dataset.origEn) btn.dataset.origEn = btn.getAttribute("data-en") || "✉ Subscribe Free";
           btn.disabled = true;
-          btn.textContent = lang === "en" ? "Subscribing..." : "जुड़ रहे हैं...";
+          btn.classList.remove("is-subscribed");
+          btn.textContent = lang === "en" ? "Please wait..." : "प्रतीक्षा करें...";
         }
         if (statusEl) {
           statusEl.className = "mm-sub-status";
@@ -2175,14 +2356,28 @@ function ensurePwaAndSubscribeUiOnAllPages() {
           })
           .then(function (data) {
             if (data && data.ok) {
+              if (btn) {
+                btn.disabled = false;
+                btn.classList.add("is-subscribed");
+                btn.setAttribute("data-hi", "✓ सब्सक्राइब्ड");
+                btn.setAttribute("data-en", "✓ Subscribed");
+                btn.textContent = lang === "en" ? "✓ Subscribed" : "✓ सब्सक्राइब्ड";
+              }
               if (statusEl) {
                 statusEl.textContent = lang === "en"
-                  ? "✅ Thank you! You have successfully subscribed."
-                  : "✅ धन्यवाद! आप सफलतापूर्वक जुड़ गए हैं।";
+                  ? "✓ Subscribed successfully!"
+                  : "✓ आप सफलतापूर्वक सब्सक्राइब्ड हो गए हैं।";
                 statusEl.className = "mm-sub-status show success";
               }
               if (emailInput) emailInput.value = "";
             } else {
+              if (btn) {
+                btn.disabled = false;
+                btn.classList.remove("is-subscribed");
+                btn.setAttribute("data-hi", "सब्सक्राइब");
+                btn.setAttribute("data-en", "Subscribe");
+                btn.textContent = lang === "en" ? "Subscribe" : "सब्सक्राइब";
+              }
               if (statusEl) {
                 statusEl.textContent = lang === "en"
                   ? "⚠️ Please enter a valid email address or try again shortly."
@@ -2192,22 +2387,32 @@ function ensurePwaAndSubscribeUiOnAllPages() {
             }
           })
           .catch(function () {
+            if (btn) {
+              btn.disabled = false;
+              btn.classList.remove("is-subscribed");
+              btn.setAttribute("data-hi", "सब्सक्राइब");
+              btn.setAttribute("data-en", "Subscribe");
+              btn.textContent = lang === "en" ? "Subscribe" : "सब्सक्राइब";
+            }
             if (statusEl) {
               statusEl.textContent = lang === "en"
                 ? "⚠️ Network error. Please try again in a moment."
                 : "⚠️ नेटवर्क त्रुटि हुई। कृपया कुछ क्षण बाद पुनः प्रयास करें।";
               statusEl.className = "mm-sub-status show error";
             }
-          })
-          .finally(function () {
-            if (btn) {
-              btn.disabled = false;
-              btn.textContent = lang === "en" ? btn.dataset.origEn : btn.dataset.origHi;
-            }
           });
 
         return false;
       };
+
+      syncMmSubscribePlaceholders();
+      if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(syncMmSubscribePlaceholders).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-site-lang"]
+        });
+      }
+
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") window.closeMmSubscribeModal();
       });

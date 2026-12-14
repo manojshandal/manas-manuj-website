@@ -1230,6 +1230,11 @@
       [class*="EditorControlBar"] + div,
       .mm-scroll-editor-area { height: 400px !important; max-height: 420px !important; }
     }
+
+    @media (max-width: 440px) {
+      .mm-header-btn { padding: 5px 7px !important; font-size: 0.72rem !important; }
+      .mm-studio-action-group { gap: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -2027,6 +2032,11 @@
         analyticsLink.className = "mm-header-btn mm-header-btn-primary";
         analyticsLink.textContent = "📊 एनालिटिक्स";
 
+        var newsletterLink = document.createElement("a");
+        newsletterLink.href = "newsletter.html";
+        newsletterLink.className = "mm-header-btn mm-header-btn-ghost";
+        newsletterLink.textContent = "✉️ ईमेल";
+
         var siteLink = document.createElement("a");
         siteLink.href = "/";
         siteLink.target = "_blank";
@@ -2049,6 +2059,7 @@
         });
 
         group.appendChild(analyticsLink);
+        group.appendChild(newsletterLink);
         group.appendChild(siteLink);
         group.appendChild(draftsBtn);
         return group;
