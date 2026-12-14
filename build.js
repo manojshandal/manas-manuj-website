@@ -2,12 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const SITE_URL = "https://manasmanuj.in";
-const ZOHO_FORM_ACTION = "https://zgp4-zgp4.maillist-manage.in/weboptin.zc";
-const ZOHO_FORM_CONFIG = {
-  zx: "1dfe1e7583",
-  zcld: "15c032c7ee8a8318",
-  zc_formIx: "3zc9df10b107ca39fe2275b61599a73995c3b50b37d4ea8dfa3c529a9490bf478b"
-};
+const SUBSCRIBE_API_URL = "/api/subscribe";
 
 const ROOT_DIR = __dirname;
 const CONTENT_ARTICLES_DIR = path.join(ROOT_DIR, "content", "articles");
@@ -640,40 +635,18 @@ function renderTocHtml(tocItems, isPoetry = false) {
       </nav>`;
 }
 
-/* Zoho Campaigns के आवश्यक छिपे हुए फ़ील्ड्स */
-function renderZohoHiddenInputsHtml() {
-  return [
-    '<input type="hidden" name="LASTNAME" value="" />',
-    '<input type="hidden" name="SIGNUP_SUBMIT_BUTTON" value="Join Now" />',
-    '<input type="hidden" name="submitType" value="optinCustomView" />',
-    '<input type="hidden" name="emailReportId" value="" />',
-    '<input type="hidden" name="formType" value="QuickForm" />',
-    `<input type="hidden" name="zx" value="${escapeHtml(ZOHO_FORM_CONFIG.zx)}" />`,
-    '<input type="hidden" name="zcvers" value="2.0" />',
-    '<input type="hidden" name="oldListIds" value="" />',
-    '<input type="hidden" name="mode" value="OptinCreateView" />',
-    `<input type="hidden" name="zcld" value="${escapeHtml(ZOHO_FORM_CONFIG.zcld)}" />`,
-    '<input type="hidden" name="zctd" value="" />',
-    '<input type="hidden" name="zc_trackCode" value="ZCFORMVIEW" />',
-    `<input type="hidden" name="zc_formIx" value="${escapeHtml(ZOHO_FORM_CONFIG.zc_formIx)}" />`,
-    '<input type="hidden" name="scriptless" value="yes" />',
-    '<input type="hidden" name="zc_spmSubmit" value="ZCSPMSUBMIT" class="mm-zc-spm" />'
-  ].join("\n          ");
-}
-
-/* स्वच्छ साप्ताहिक संकलन (Weekly Digest) Email Subscribe बॉक्स */
+/* स्वच्छ 1-क्लिक Brevo Email Subscribe बॉक्स (होम पेज व हर लेख के नीचे) */
 function renderEmailSubscribeBoxHtml(isHomeSection = false) {
   const headingTag = isHomeSection ? "h2" : "h3";
   return `
       <div class="mm-subscribe-box">
         <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ साप्ताहिक ईमेल संकलन (Weekly Digest) ✦" data-en="✦ Weekly Email Digest ✦">✦ साप्ताहिक ईमेल संकलन (Weekly Digest) ✦</div>
         <${headingTag} data-hi="नए साहित्यिक लेखों का साप्ताहिक संकलन ईमेल पर पाएँ" data-en="Receive the Weekly Digest of New Articles in Your Inbox">नए साहित्यिक लेखों का साप्ताहिक संकलन ईमेल पर पाएँ</${headingTag}>
-        <p class="mm-subscribe-desc" data-hi="सप्ताह में एक बार नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।" data-en="Get a clean weekly summary of newly published research articles, books, videos, and podcasts in your inbox.">
-          सप्ताह में एक बार नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।
+        <p class="mm-subscribe-desc" data-hi="नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।" data-en="Get a clean digest of newly published research articles, books, videos, and podcasts directly in your inbox.">
+          नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।
         </p>
-        <form action="${escapeHtml(ZOHO_FORM_ACTION)}" method="POST" target="mmZohoSubTarget" class="mm-subscribe-form" onsubmit="return handleMmZohoSubmit(this)">
-          <input type="email" name="CONTACT_EMAIL" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
-          ${renderZohoHiddenInputsHtml()}
+        <form action="${escapeHtml(SUBSCRIBE_API_URL)}" method="POST" class="mm-subscribe-form" onsubmit="return handleMmBrevoSubscribe(event, this)">
+          <input type="email" name="email" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
           <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
         </form>
         <div class="mm-sub-status" aria-live="polite"></div>
@@ -1262,7 +1235,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261214-7" />
+  <link rel="stylesheet" href="../css/style.css?v=20261214-8" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
@@ -1806,7 +1779,7 @@ function injectSeoIntoStaticPages() {
   );
 }
 
-/* होम पेज पर स्वतः साप्ताहिक संकलन ईमेल सब्सक्रिप्शन सेक्शन जोड़ना */
+/* होम पेज पर स्वतः 1-क्लिक ईमेल सब्सक्रिप्शन सेक्शन जोड़ना */
 function injectHomeSubscribeBox() {
   const homePath = path.join(ROOT_DIR, "index.html");
   if (!fs.existsSync(homePath)) return;
@@ -2122,7 +2095,7 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* कार्य 11: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' बटन और 1-क्लिक Zoho पॉप-अप मॉडल जोड़ना */
+/* कार्य 11: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' बटन और 1-क्लिक Brevo पॉप-अप मॉडल जोड़ना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2133,18 +2106,17 @@ function ensurePwaAndSubscribeUiOnAllPages() {
   const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><!-- MM_SUB_BTN_END -->`;
 
   const pwaAndModalBlock = `<!-- MM_PWA_START -->
-  <iframe name="mmZohoSubTarget" id="mmZohoSubTarget" title="Zoho Subscription Frame" style="display:none;width:0;height:0;border:0;" tabindex="-1" aria-hidden="true"></iframe>
+  <style>.mm-sub-status.error{background:#FEF2F2;color:#991B1B;border:1px solid #FCA5A5;}</style>
   <div id="mmSubscribeModal" class="mm-sub-overlay" role="dialog" aria-modal="true" aria-labelledby="mmSubModalTitle" onclick="if(event.target.id==='mmSubscribeModal') closeMmSubscribeModal()">
     <div class="mm-sub-modal">
       <button type="button" class="mm-sub-close" onclick="closeMmSubscribeModal()" aria-label="बंद करें">✕</button>
       <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="✦ साप्ताहिक ईमेल संकलन ✦" data-en="✦ Weekly Email Digest ✦">✦ साप्ताहिक ईमेल संकलन ✦</div>
       <h3 id="mmSubModalTitle" data-hi="नए साहित्यिक लेखों का साप्ताहिक संकलन पाएँ" data-en="Get Weekly Digest in Your Inbox">नए साहित्यिक लेखों का साप्ताहिक संकलन पाएँ</h3>
-      <p data-hi="सप्ताह में एक बार नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।" data-en="Receive a weekly digest of new research articles, books, videos, and podcasts in your inbox.">
-        सप्ताह में एक बार नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।
+      <p data-hi="नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।" data-en="Receive a clean digest of new research articles, books, videos, and podcasts directly in your inbox.">
+        नए शोध-लेख, पुस्तक, वीडियो या पॉडकास्ट का संक्षिप्त संकलन सीधे अपने ईमेल पर प्राप्त करें।
       </p>
-      <form action="${escapeHtml(ZOHO_FORM_ACTION)}" method="POST" target="mmZohoSubTarget" class="mm-subscribe-form" onsubmit="return handleMmZohoSubmit(this)">
-        <input type="email" id="mmSubModalEmail" name="CONTACT_EMAIL" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
-        ${renderZohoHiddenInputsHtml()}
+      <form action="${escapeHtml(SUBSCRIBE_API_URL)}" method="POST" class="mm-subscribe-form" onsubmit="return handleMmBrevoSubscribe(event, this)">
+        <input type="email" id="mmSubModalEmail" name="email" required placeholder="अपना ईमेल लिखें / Enter your email" aria-label="ईमेल पता (Email Address)" autocomplete="email" />
         <button type="submit" class="btn btn-primary" data-hi="✉ मुफ़्त जुड़ें (Subscribe)" data-en="✉ Subscribe Free">✉ मुफ़्त जुड़ें (Subscribe)</button>
       </form>
       <div class="mm-sub-status" aria-live="polite"></div>
@@ -2171,37 +2143,70 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         modal.classList.remove("open");
         document.body.style.overflow = "";
       };
-      window.handleMmZohoSubmit = function (form) {
-        if (!form) return true;
-        var emailInput = form.querySelector('input[name="CONTACT_EMAIL"]');
-        if (!emailInput || !emailInput.value.trim()) return false;
-        var spm = form.querySelector(".mm-zc-spm");
-        if (spm && spm.parentNode) spm.parentNode.removeChild(spm);
+      window.handleMmBrevoSubscribe = function (ev, form) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (!form) return false;
+        var emailInput = form.querySelector('input[name="email"]');
+        var email = emailInput ? emailInput.value.trim() : "";
+        if (!email) return false;
+
         var btn = form.querySelector('button[type="submit"]');
         var statusEl = form.parentNode ? form.parentNode.querySelector(".mm-sub-status") : null;
         var lang = document.documentElement.getAttribute("data-site-lang") || "hi";
+
         if (btn) {
           if (!btn.dataset.origHi) btn.dataset.origHi = btn.getAttribute("data-hi") || btn.textContent;
           if (!btn.dataset.origEn) btn.dataset.origEn = btn.getAttribute("data-en") || "✉ Subscribe Free";
-          setTimeout(function () {
-            btn.disabled = true;
-            btn.textContent = lang === "en" ? "Subscribing..." : "जुड़ रहे हैं...";
-          }, 20);
+          btn.disabled = true;
+          btn.textContent = lang === "en" ? "Subscribing..." : "जुड़ रहे हैं...";
         }
-        setTimeout(function () {
-          if (statusEl) {
-            statusEl.textContent = lang === "en"
-              ? "✅ Thank you! You have successfully subscribed. Please check your email and confirm."
-              : "✅ धन्यवाद! आप सफलतापूर्वक जुड़ गए हैं। कृपया आप अपनी ईमेल चेक करके कंफर्म कर लीजिए प्लीज।";
-            statusEl.className = "mm-sub-status show success";
-          }
-          if (emailInput) emailInput.value = "";
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = lang === "en" ? btn.dataset.origEn : btn.dataset.origHi;
-          }
-        }, 950);
-        return true;
+        if (statusEl) {
+          statusEl.className = "mm-sub-status";
+          statusEl.textContent = "";
+        }
+
+        fetch("${escapeHtml(SUBSCRIBE_API_URL)}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email })
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return { ok: false }; });
+          })
+          .then(function (data) {
+            if (data && data.ok) {
+              if (statusEl) {
+                statusEl.textContent = lang === "en"
+                  ? "✅ Thank you! You have successfully subscribed."
+                  : "✅ धन्यवाद! आप सफलतापूर्वक जुड़ गए हैं।";
+                statusEl.className = "mm-sub-status show success";
+              }
+              if (emailInput) emailInput.value = "";
+            } else {
+              if (statusEl) {
+                statusEl.textContent = lang === "en"
+                  ? "⚠️ Please enter a valid email address or try again shortly."
+                  : "⚠️ कृपया सही ईमेल पता लिखें या थोड़ी देर बाद पुनः प्रयास करें।";
+                statusEl.className = "mm-sub-status show error";
+              }
+            }
+          })
+          .catch(function () {
+            if (statusEl) {
+              statusEl.textContent = lang === "en"
+                ? "⚠️ Network error. Please try again in a moment."
+                : "⚠️ नेटवर्क त्रुटि हुई। कृपया कुछ क्षण बाद पुनः प्रयास करें।";
+              statusEl.className = "mm-sub-status show error";
+            }
+          })
+          .finally(function () {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = lang === "en" ? btn.dataset.origEn : btn.dataset.origHi;
+            }
+          });
+
+        return false;
       };
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") window.closeMmSubscribeModal();
@@ -2446,4 +2451,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + Weekly Digest Zoho Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Zoho Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + Brevo 1-click Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Brevo Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
