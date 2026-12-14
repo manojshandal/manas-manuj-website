@@ -495,7 +495,7 @@ function formatInline(text, options = {}) {
     .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
 
   links.forEach((anchor, idx) => {
-    html = html.replace(`@@MMLINK_${idx}@@`, anchor);
+    html = html.replace(`@@MMLINK_${idx}@@`, () => anchor);
   });
 
   return html;
@@ -1521,9 +1521,9 @@ function upsertSeoBlockInHtml(filePath, blockHtml) {
   const markerRe = /<!-- MM_SEO_START -->[\s\S]*?<!-- MM_SEO_END -->/m;
 
   if (markerRe.test(html)) {
-    html = html.replace(markerRe, wrapped);
+    html = html.replace(markerRe, () => wrapped);
   } else if (/<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  ${wrapped}\n</head>`);
+    html = html.replace(/<\/head>/i, () => `  ${wrapped}\n</head>`);
   } else {
     return;
   }
@@ -1804,6 +1804,55 @@ function collectHtmlFiles(dir, list = []) {
   return list;
 }
 
+/* हर HTML फ़ाइल का सटीक Clean Canonical URL (Cloudflare Pages और sitemap.xml के अनुरूप) */
+function getCanonicalUrlForHtmlFile(fullPath) {
+  const rel = path.relative(ROOT_DIR, fullPath).split(path.sep).join("/");
+  if (rel === "index.html") {
+    return `${SITE_URL}/`;
+  }
+  if (rel.endsWith("/index.html")) {
+    return `${SITE_URL}/${rel.slice(0, -10)}`;
+  }
+  return `${SITE_URL}/${rel.replace(/\.html$/i, "")}`;
+}
+
+/* सभी स्टैटिक एवं जनरेटेड पेजों में सटीक Clean URL वाला <link rel="canonical"> और og:url सुनिश्चित करना */
+function ensureCanonicalOnAllPages() {
+  const htmlFiles = collectHtmlFiles(ROOT_DIR);
+  let updatedCount = 0;
+
+  for (const fullPath of htmlFiles) {
+    const canonicalUrl = getCanonicalUrlForHtmlFile(fullPath);
+    const canonicalTag = `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`;
+    let html = fs.readFileSync(fullPath, "utf8");
+    const headMatch = html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i);
+    if (!headMatch) continue;
+
+    const origHead = headMatch[0];
+    let newHead = origHead;
+    const canonicalRe = /<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>/i;
+
+    if (canonicalRe.test(newHead)) {
+      newHead = newHead.replace(canonicalRe, () => canonicalTag);
+    } else {
+      newHead = newHead.replace(/<\/head>/i, () => `  ${canonicalTag}\n</head>`);
+    }
+
+    const ogUrlRe = /<meta\b[^>]*\bproperty\s*=\s*["']og:url["'][^>]*>/i;
+    if (ogUrlRe.test(newHead)) {
+      newHead = newHead.replace(ogUrlRe, () => `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`);
+    }
+
+    if (newHead !== origHead) {
+      html = html.replace(origHead, () => newHead);
+      fs.writeFileSync(fullPath, html, "utf8");
+      updatedCount++;
+    }
+  }
+
+  return { totalPages: htmlFiles.length, updatedCount };
+}
+
 function buildSitemap(records) {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const today = new Date().toISOString().split("T")[0];
@@ -1814,17 +1863,15 @@ function buildSitemap(records) {
 
   const entries = htmlFiles.map((fullPath) => {
     const rel = path.relative(ROOT_DIR, fullPath).split(path.sep).join("/");
-    let loc = `${SITE_URL}/${rel.replace(/\.html$/i, "")}`;
+    const loc = getCanonicalUrlForHtmlFile(fullPath);
     let priority = "0.7";
     let lastmod = today;
     let imageLoc = "";
     let imageTitle = "";
 
     if (rel === "index.html") {
-      loc = `${SITE_URL}/`;
       priority = "1.0";
     } else if (rel.endsWith("/index.html")) {
-      loc = `${SITE_URL}/${rel.slice(0, -10)}`;
       priority = rel.startsWith("articles/") ? "0.9" : "0.8";
     } else if (rel.startsWith("books/")) {
       priority = "0.9";
@@ -1970,7 +2017,8 @@ const { records, booksCatalog } = buildArticles();
 buildSearchIndex(records, booksCatalog);
 buildRssFeed(records);
 injectSeoIntoStaticPages();
+const { totalPages, updatedCount } = ensureCanonicalOnAllPages();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (FAQPage schema on ${faqArticlesCount} articles), search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (FAQPage schema on ${faqArticlesCount} articles), canonical tags ensured on ${totalPages} pages (${updatedCount} updated), search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
