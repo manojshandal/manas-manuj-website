@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-15T13:11:37.813Z",
+  "updatedAt": "2026-12-15T14:37:42.395Z",
   "postedIds": [],
   "bookStats": {
     "shivshakti-tridev-gatha": {
-      "count": 1,
-      "lastDate": "2026-12-15T13:06:40.059Z",
-      "lastAngleIndex": 2
+      "count": 2,
+      "lastDate": "2026-12-15T14:37:42.395Z",
+      "lastAngleIndex": 0
     },
     "sanatan-gaurav-gatha-part-1": {
       "count": 1,
@@ -14,6 +14,13 @@
     }
   },
   "history": [
+    {
+      "date": "2026-12-15T14:37:42.395Z",
+      "id": "book:shivshakti-tridev-gatha",
+      "type": "book",
+      "title": "शिवशक्ति त्रिदेव गाथा [BOTH]",
+      "url": "https://manasmanuj.in/books/shivshakti-tridev-gatha"
+    },
     {
       "date": "2026-12-15T13:11:37.813Z",
       "id": "book:sanatan-gaurav-gatha-part-1",
