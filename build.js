@@ -2118,6 +2118,18 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
+/* हेडर लोगो के चारों ओर के सफ़ेद किनारे को cleanly क्रॉप करने हेतु फ़्रेम रैपर */
+function wrapHeaderBrandLogo(html) {
+  const out = String(html || "");
+  if (out.includes('class="mm-logo-frame"')) {
+    return out;
+  }
+  return out.replace(
+    /<img\b([^>]*\bclass\s*=\s*["'][^"']*\bbrand-logo-img\b[^"']*["'][^>]*?)\s*\/?>/i,
+    '<span class="mm-logo-frame"><img$1 /></span>'
+  );
+}
+
 /* हीरो सेक्शन (index.html) और सभी पेजों के फ़ुटर में Threads के साथ WhatsApp बटन जोड़ना */
 function injectWhatsAppSocialLinks(html, isHomePage) {
   let out = html
@@ -2153,7 +2165,7 @@ function injectWhatsAppSocialLinks(html, isHomePage) {
   return beforeFooter + footerPart;
 }
 
-/* कार्य 11 व 12: सभी पेजों पर PWA, नेविगेशन आइकन, हेडर 'सब्सक्राइब', हीरो/फ़ुटर WhatsApp लिंक और दाईं ओर कॉम्पैक्ट WhatsApp फ़ॉलो फ्लोटिंग बटन */
+/* कार्य 11 व 12: सभी पेजों पर PWA, लोगो फ़्रेम सुधार, प्रोफेशनल सॉलिड मेनू आइकन, हेडर 'सब्सक्राइब', हीरो/फ़ुटर WhatsApp लिंक और दाईं ओर कॉम्पैक्ट WhatsApp फ़ॉलो बटन */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2170,98 +2182,181 @@ function ensurePwaAndSubscribeUiOnAllPages() {
     .floating-whatsapp {
       display: none !important;
     }
-    /* मुख्य मेनू (मोबाइल व डेस्कटॉप) के सभी 8 बटनों पर स्वच्छ वेक्टर आइकन */
+    /* ऊपर के लोगो के चारों ओर का सफ़ेद बैकग्राउंड हटाकर महरून-सुनहरे फ़्रेम में सटीक फिट करना */
+    .mm-logo-frame {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 56px !important;
+      height: 56px !important;
+      min-width: 56px !important;
+      border-radius: 10px !important;
+      overflow: hidden !important;
+      border: 1.5px solid #D4A94E !important;
+      background: #430C10 !important;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28) !important;
+      flex-shrink: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .mm-logo-frame::after {
+      content: "" !important;
+      position: absolute !important;
+      inset: 0 !important;
+      border-radius: inherit !important;
+      box-shadow: inset 0 0 0 2px #430C10 !important;
+      pointer-events: none !important;
+      z-index: 2 !important;
+    }
+    .mm-logo-frame .brand-logo-img {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: #430C10 !important;
+      object-fit: cover !important;
+      object-position: center !important;
+      transform: scale(1.14) !important;
+      display: block !important;
+    }
+    @media (max-width: 768px) {
+      .mm-logo-frame {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        border-radius: 9px !important;
+      }
+    }
+    /* मुख्य मेनू (मोबाइल व डेस्कटॉप) के सभी 8 बटनों पर एकसमान, प्रोफेशनल सॉलिड वेक्टर आइकन */
+    header nav ul li a,
     header nav a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.34rem;
-      white-space: nowrap;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.38rem !important;
+      white-space: nowrap !important;
+      line-height: 1.25 !important;
     }
+    header nav ul li a::before,
     header nav a::before {
-      content: "";
+      content: "" !important;
       display: none;
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-      background-color: #F6E6BC;
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
-      -webkit-mask-position: center;
-      mask-position: center;
-      -webkit-mask-size: contain;
-      mask-size: contain;
-      transition: background-color 0.18s ease, transform 0.18s ease;
+      width: 14px !important;
+      height: 14px !important;
+      flex-shrink: 0 !important;
+      background-color: #E8C97A !important;
+      opacity: 0.94;
+      -webkit-mask-repeat: no-repeat !important;
+      mask-repeat: no-repeat !important;
+      -webkit-mask-position: center !important;
+      mask-position: center !important;
+      -webkit-mask-size: contain !important;
+      mask-size: contain !important;
+      transform: translateY(-0.5px);
+      transition: background-color 0.18s ease, opacity 0.18s ease !important;
     }
+    header nav ul li a.nav-contact-btn::before,
     header nav a.nav-contact-btn::before {
-      background-color: #FFFFFF;
+      background-color: #FFFFFF !important;
+      opacity: 1;
     }
+    header nav ul li a:hover::before,
+    header nav ul li a.active::before,
     header nav a:hover::before,
     header nav a.active::before {
-      background-color: currentColor;
+      background-color: #FFF6DC !important;
+      opacity: 1;
     }
+    header nav ul li a[data-en="Home"]::before,
+    header nav ul li a[href="/"]::before,
+    header nav ul li a[href="#home"]::before,
+    header nav ul li a[href="/#home"]::before,
     header nav a[data-en="Home"]::before,
     header nav a[href="/"]::before,
     header nav a[href="#home"]::before,
     header nav a[href="/#home"]::before {
-      display: inline-block;
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5L12 3l9 7.5'/%3E%3Cpath d='M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5L12 3l9 7.5'/%3E%3Cpath d='M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5'/%3E%3C/svg%3E");
+      display: inline-block !important;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z'/%3E%3Cpath d='m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z'/%3E%3C/svg%3E") !important;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z'/%3E%3Cpath d='m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z'/%3E%3C/svg%3E") !important;
     }
+    header nav ul li a[data-en="About"]::before,
+    header nav ul li a[href*="#about"]::before,
     header nav a[data-en="About"]::before,
     header nav a[href*="#about"]::before {
-      display: inline-block;
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5'/%3E%3C/svg%3E");
+      display: inline-block !important;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
     }
+    header nav ul li a[data-en="Books"]::before,
+    header nav ul li a[href*="#books"]::before,
+    header nav ul li a[href*="/books"]::before,
     header nav a[data-en="Books"]::before,
     header nav a[href*="#books"]::before,
     header nav a[href*="/books"]::before {
-      display: inline-block;
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.5A2.5 2.5 0 0 1 4.5 3H10a3 3 0 0 1 2 1 3 3 0 0 1 2-1h5.5A2.5 2.5 0 0 1 22 5.5V19a1.5 1.5 0 0 1-1.5 1.5H14a2.5 2.5 0 0 0-2 1 2.5 2.5 0 0 0-2-1H3.5A1.5 1.5 0 0 1 2 19z'/%3E%3Cpath d='M12 4v16.5'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.5A2.5 2.5 0 0 1 4.5 3H10a3 3 0 0 1 2 1 3 3 0 0 1 2-1h5.5A2.5 2.5 0 0 1 22 5.5V19a1.5 1.5 0 0 1-1.5 1.5H14a2.5 2.5 0 0 0-2 1 2.5 2.5 0 0 0-2-1H3.5A1.5 1.5 0 0 1 2 19z'/%3E%3Cpath d='M12 4v16.5'/%3E%3C/svg%3E");
+      display: inline-block !important;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M11.25 4.533A9.707 9.707 0 0 0 6 3a9.735 9.735 0 0 0-3.25.555.75.75 0 0 0-.5.707v14.25a.75.75 0 0 0 1 .707A8.237 8.237 0 0 1 6 18.75c1.995 0 3.823.707 5.25 1.886V4.533ZM12.75 20.636A8.214 8.214 0 0 1 18 18.75c.966 0 1.89.166 2.75.47a.75.75 0 0 0 1-.708V4.262a.75.75 0 0 0-.5-.707A9.735 9.735 0 0 0 18 3a9.707 9.707 0 0 0-5.25 1.533v16.103Z'/%3E%3C/svg%3E") !important;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M11.25 4.533A9.707 9.707 0 0 0 6 3a9.735 9.735 0 0 0-3.25.555.75.75 0 0 0-.5.707v14.25a.75.75 0 0 0 1 .707A8.237 8.237 0 0 1 6 18.75c1.995 0 3.823.707 5.25 1.886V4.533ZM12.75 20.636A8.214 8.214 0 0 1 18 18.75c.966 0 1.89.166 2.75.47a.75.75 0 0 0 1-.708V4.262a.75.75 0 0 0-.5-.707A9.735 9.735 0 0 0 18 3a9.707 9.707 0 0 0-5.25 1.533v16.103Z'/%3E%3C/svg%3E") !important;
     }
+    header nav ul li a[data-en="Articles"]::before,
+    header nav ul li a[href*="/articles"]::before,
     header nav a[data-en="Articles"]::before,
     header nav a[href*="/articles"]::before {
-      display: inline-block;
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M8 13h8'/%3E%3Cpath d='M8 17h6'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M8 13h8'/%3E%3Cpath d='M8 17h6'/%3E%3C/svg%3E");
+      display: inline-block !important;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0 0 16.5 9h-1.875a1.875 1.875 0 0 1-1.875-1.875V5.25A3.75 3.75 0 0 0 9 1.5H5.625ZM7.5 15a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 7.5 15Zm.75 2.25a.75.75 0 0 0 0 1.5H12a.75.75 0 0 0 0-1.5H8.25Z' clip-rule='evenodd'/%3E%3Cpath d='M12.971 1.816A5.23 5.23 0 0 1 14.25 5.25v1.875c0 .207.168.375.375.375H16.5a5.23 5.23 0 0 1 3.434 1.279 9.768 9.768 0 0 0-6.963-6.963Z'/%3E%3C/svg%3E") !important;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0 0 16.5 9h-1.875a1.875 1.875 0 0 1-1.875-1.875V5.25A3.75 3.75 0 0 0 9 1.5H5.625ZM7.5 15a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 7.5 15Zm.75 2.25a.75.75 0 0 0 0 1.5H12a.75.75 0 0 0 0-1.5H8.25Z' clip-rule='evenodd'/%3E%3Cpath d='M12.971 1.816A5.23 5.23 0 0 1 14.25 5.25v1.875c0 .207.168.375.375.375H16.5a5.23 5.23 0 0 1 3.434 1.279 9.768 9.768 0 0 0-6.963-6.963Z'/%3E%3C/svg%3E") !important;
     }
+    header nav ul li a[data-en="Videos"]::before,
+    header nav ul li a[href*="/videos"]::before,
     header nav a[data-en="Videos"]::before,
     header nav a[href*="/videos"]::before {
-      display: inline-block;
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='4.5' width='19' height='15' rx='3'/%3E%3Cpolygon points='10,9 16,12 10,15' fill='%23000'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='4.5' width='19' height='15' rx='3'/%3E%3Cpolygon points='10,9 16,12 10,15' fill='%23000'/%3E%3C/svg%3E");
+      display: inline-block !important;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm14.024-.983a1.125 1.125 0 0 1 0 1.966l-5.603 3.113A1.125 1.125 0 0 1 9 15.113V8.887c0-.857.921-1.4 1.671-.983l5.603 3.113Z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm14.024-.983a1.125 1.125 0 0 1 0 1.966l-5.603 3.113A1.125 1.125 0 0 1 9 15.113V8.887c0-.857.921-1.4 1.671-.983l5.603 3.113Z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
     }
+    header nav ul li a[data-en="Podcast"]::before,
+    header nav ul li a[href*="/podcast"]::before,
     header nav a[data-en="Podcast"]::before,
     header nav a[href*="/podcast"]::before {
-      display: inline-block;
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='11' rx='3'/%3E%3Cpath d='M5 10.5a7 7 0 0 0 14 0'/%3E%3Cpath d='M12 17.5v4'/%3E%3Cpath d='M8.5 21.5h7'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='11' rx='3'/%3E%3Cpath d='M5 10.5a7 7 0 0 0 14 0'/%3E%3Cpath d='M12 17.5v4'/%3E%3Cpath d='M8.5 21.5h7'/%3E%3C/svg%3E");
+      display: inline-block !important;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M8.25 4.5a3.75 3.75 0 1 1 7.5 0v8.25a3.75 3.75 0 1 1-7.5 0V4.5Z'/%3E%3Cpath d='M6 10.5a.75.75 0 0 1 .75.75v1.5a5.25 5.25 0 1 0 10.5 0v-1.5a.75.75 0 0 1 1.5 0v1.5a6.751 6.751 0 0 1-6 6.709v2.291h3a.75.75 0 0 1 0 1.5h-7.5a.75.75 0 0 1 0-1.5h3v-2.291a6.751 6.751 0 0 1-6-6.709v-1.5A.75.75 0 0 1 6 10.5Z'/%3E%3C/svg%3E") !important;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M8.25 4.5a3.75 3.75 0 1 1 7.5 0v8.25a3.75 3.75 0 1 1-7.5 0V4.5Z'/%3E%3Cpath d='M6 10.5a.75.75 0 0 1 .75.75v1.5a5.25 5.25 0 1 0 10.5 0v-1.5a.75.75 0 0 1 1.5 0v1.5a6.751 6.751 0 0 1-6 6.709v2.291h3a.75.75 0 0 1 0 1.5h-7.5a.75.75 0 0 1 0-1.5h3v-2.291a6.751 6.751 0 0 1-6-6.709v-1.5A.75.75 0 0 1 6 10.5Z'/%3E%3C/svg%3E") !important;
     }
+    header nav ul li a[data-en="Reviews"]::before,
+    header nav ul li a[href*="/reviews"]::before,
     header nav a[data-en="Reviews"]::before,
     header nav a[href*="/reviews"]::before {
-      display: inline-block;
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5'/%3E%3C/svg%3E");
+      display: inline-block !important;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
     }
+    header nav ul li a[data-en="Contact Us"]::before,
+    header nav ul li a[href*="/contact"]::before,
+    header nav ul li a.nav-contact-btn::before,
     header nav a[data-en="Contact Us"]::before,
     header nav a[href*="/contact"]::before,
     header nav a.nav-contact-btn::before {
-      display: inline-block;
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='4.5' width='19' height='15' rx='2.5'/%3E%3Cpath d='M3.5 6.5l8.5 6.5 8.5-6.5'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='4.5' width='19' height='15' rx='2.5'/%3E%3Cpath d='M3.5 6.5l8.5 6.5 8.5-6.5'/%3E%3C/svg%3E");
+      display: inline-block !important;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z'/%3E%3Cpath d='M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z'/%3E%3C/svg%3E") !important;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z'/%3E%3Cpath d='M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z'/%3E%3C/svg%3E") !important;
     }
     @media (max-width: 900px) {
+      header nav ul li a,
       header nav a {
-        display: flex;
-        width: 100%;
-        justify-content: center;
-        gap: 0.5rem;
+        display: flex !important;
+        width: 100% !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.58rem !important;
       }
+      header nav ul li a::before,
       header nav a::before {
-        width: 17px;
-        height: 17px;
+        width: 17px !important;
+        height: 17px !important;
       }
     }
     /* नया कॉम्पैक्ट दायाँ WhatsApp चैनल फ्लोटिंग बटन */
@@ -2273,13 +2368,13 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       display: inline-flex;
       align-items: center;
       gap: 0.42rem;
-      padding: 0.56rem 0.95rem;
+      padding: 0.52rem 0.9rem;
       border-radius: 999px;
       background: linear-gradient(135deg, #1E8E4A 0%, #146C36 100%);
       color: #FFFFFF !important;
       border: 1.5px solid rgba(246, 230, 188, 0.65);
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       line-height: 1.2;
       text-decoration: none !important;
@@ -2293,8 +2388,8 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       box-shadow: 0 10px 26px rgba(20, 108, 54, 0.44);
     }
     .mm-wa-float-btn svg {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       fill: currentColor;
       flex-shrink: 0;
     }
@@ -2526,13 +2621,13 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       .mm-wa-float-btn {
         right: 12px;
         bottom: 14px;
-        padding: 0.5rem 0.82rem;
-        font-size: 0.79rem;
-        gap: 0.35rem;
+        padding: 0.46rem 0.78rem;
+        font-size: 0.78rem;
+        gap: 0.34rem;
       }
       .mm-wa-float-btn svg {
-        width: 16px;
-        height: 16px;
+        width: 15px;
+        height: 15px;
       }
       .hero .sacred-badge,
       section:first-of-type .sacred-badge {
@@ -2770,6 +2865,7 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       );
     }
 
+    html = wrapHeaderBrandLogo(html);
     html = injectWhatsAppSocialLinks(html, isHomePage);
 
     if (pwaMarkerRe.test(html)) {
@@ -2958,4 +3054,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), vector nav icons + clean header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
