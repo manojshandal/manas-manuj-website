@@ -88,6 +88,70 @@ function normalizeAssetAbsUrl(rawPath) {
   return `${SITE_URL}/${p.replace(/^(\.\.\/|\.\/|\/)+/, "")}`;
 }
 
+function resolveOgImageMeta(rawPath) {
+  const absUrl = normalizeAssetAbsUrl(rawPath);
+  const siteImagesRe = /^https?:\/\/(?:www\.)?manasmanuj\.in\/(images\/(?!og\/)[^?#]+)$/i;
+  const match = absUrl.match(siteImagesRe);
+  if (match) {
+    const rawRel = match[1];
+    let decodedRel = rawRel;
+    try {
+      decodedRel = decodeURIComponent(rawRel);
+    } catch (e) {}
+    const subPath = decodedRel.replace(/^images\//i, "");
+    const dotIdx = subPath.lastIndexOf(".");
+    const relNoExt = dotIdx > 0 ? subPath.slice(0, dotIdx) : subPath;
+    const ogDiskPath = path.join(ROOT_DIR, "images", "og", `${relNoExt}.jpg`);
+    if (fs.existsSync(ogDiskPath)) {
+      const ogWebRel = `images/og/${relNoExt}.jpg`
+        .split("/")
+        .map((seg) => encodeURIComponent(seg))
+        .join("/");
+      return {
+        url: `${SITE_URL}/${ogWebRel}`,
+        isOgCard: true,
+        width: 1200,
+        height: 630,
+        type: "image/jpeg"
+      };
+    }
+  }
+  if (/^https?:\/\/(?:www\.)?manasmanuj\.in\/images\/og\/[^?#]+\.jpg$/i.test(absUrl)) {
+    return {
+      url: absUrl,
+      isOgCard: true,
+      width: 1200,
+      height: 630,
+      type: "image/jpeg"
+    };
+  }
+  return {
+    url: absUrl,
+    isOgCard: false,
+    width: null,
+    height: null,
+    type: ""
+  };
+}
+
+function extractMetaContent(headHtml, attrName, attrVal) {
+  const escapedVal = attrVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re1 = new RegExp(`<meta\\b[^>]*\\b${attrName}\\s*=\\s*["']${escapedVal}["'][^>]*\\bcontent\\s*=\\s*(["'])([^"']*)\\1[^>]*>`, "i");
+  const re2 = new RegExp(`<meta\\b[^>]*\\bcontent\\s*=\\s*(["'])([^"']*)\\1[^>]*\\b${attrName}\\s*=\\s*["']${escapedVal}["'][^>]*>`, "i");
+  const m = headHtml.match(re1) || headHtml.match(re2);
+  return m ? m[2].trim() : "";
+}
+
+function upsertMetaTag(headHtml, attrName, attrVal, contentVal) {
+  const escapedVal = attrVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const tagRe = new RegExp(`<meta\\b[^>]*\\b${attrName}\\s*=\\s*["']${escapedVal}["'][^>]*>`, "i");
+  const newTag = `<meta ${attrName}="${attrVal}" content="${escapeHtml(contentVal)}" />`;
+  if (tagRe.test(headHtml)) {
+    return headHtml.replace(tagRe, () => newTag);
+  }
+  return headHtml.replace(/<\/head>/i, () => `  ${newTag}\n</head>`);
+}
+
 function extractYoutubeThumbAbs(rawUrl) {
   const m = String(rawUrl || "").match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
   return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : "";
@@ -1096,7 +1160,12 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
     ? String(art.series_part).replace(/\s*\([^)]*\)/g, "").trim()
     : "";
   const coverRel = normalizeAssetRelPath(art.cover_image);
-  const ogImageUrl = normalizeAssetAbsUrl(art.cover_image);
+  const articleSchemaImgUrl = normalizeAssetAbsUrl(art.cover_image);
+  const ogMeta = resolveOgImageMeta(art.cover_image);
+  const ogImageUrl = ogMeta.url;
+  const ogExtraMetaTags = ogMeta.isOgCard
+    ? `\n  <meta property="og:image:type" content="${ogMeta.type}" />\n  <meta property="og:image:width" content="${ogMeta.width}" />\n  <meta property="og:image:height" content="${ogMeta.height}" />`
+    : "";
   const tocItems = [];
   const bodyHtml = markdownToHtml(art.body || art.excerpt || "", isPoetry, tocItems);
   const tocHtml = renderTocHtml(tocItems, isPoetry);
@@ -1150,7 +1219,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       "@type": "Article",
       headline: title,
       description: excerpt,
-      image: [ogImageUrl],
+      image: ogImageUrl === articleSchemaImgUrl ? [articleSchemaImgUrl] : [articleSchemaImgUrl, ogImageUrl],
       datePublished: rec.pubMeta.isoDate,
       dateModified: rec.pubMeta.isoDate,
       articleSection: category,
@@ -1252,7 +1321,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <meta property="og:description" content="${escapeHtml(excerpt)}" />
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
   <meta property="og:image" content="${escapeHtml(ogImageUrl)}" />
-  <meta property="og:image:secure_url" content="${escapeHtml(ogImageUrl)}" />
+  <meta property="og:image:secure_url" content="${escapeHtml(ogImageUrl)}" />${ogExtraMetaTags}
   <meta property="og:image:alt" content="${escapeHtml(title)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(title)} | मानस मनुज" />
@@ -2125,7 +2194,7 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* सभी पेजों (Home, Articles, Videos, Podcast, Reviews, Contact आदि) पर WhatsApp / सोशल प्रीव्यू टैग सुनिश्चित करना */
+/* सभी पेजों (Home, Books, Articles, Videos, Podcast, Reviews, Contact आदि) पर 1200x630 WhatsApp / सोशल प्रीव्यू टैग सुनिश्चित करना */
 function ensureSocialPreviewMetaOnAllPages(records) {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const videos = readJsonListSafe(path.join(DATA_DIR, "videos.json"));
@@ -2174,8 +2243,25 @@ function ensureSocialPreviewMetaOnAllPages(records) {
     const origHead = headMatch[0];
     const headWithoutBlock = origHead.replace(markerRe, "");
 
-    /* जिन पेजों (जैसे articles/*.html या books/*.html) में पहले से og:image है, उन्हें दोहराएँ नहीं */
+    /* जिन पेजों (जैसे books/*.html या articles/*.html) में पहले से og:image है, उन्हें दोहराए बिना images/og/ पर ऑटो-अपग्रेड करें */
     if (/<meta\b[^>]*\bproperty\s*=\s*["']og:image["'][^>]*>/i.test(headWithoutBlock)) {
+      const existingOgImg = extractMetaContent(headWithoutBlock, "property", "og:image");
+      const ogMeta = resolveOgImageMeta(existingOgImg);
+      if (ogMeta.isOgCard) {
+        let upgradedHead = headWithoutBlock;
+        upgradedHead = upsertMetaTag(upgradedHead, "property", "og:image", ogMeta.url);
+        upgradedHead = upsertMetaTag(upgradedHead, "property", "og:image:secure_url", ogMeta.url);
+        upgradedHead = upsertMetaTag(upgradedHead, "property", "og:image:type", ogMeta.type);
+        upgradedHead = upsertMetaTag(upgradedHead, "property", "og:image:width", String(ogMeta.width));
+        upgradedHead = upsertMetaTag(upgradedHead, "property", "og:image:height", String(ogMeta.height));
+        upgradedHead = upsertMetaTag(upgradedHead, "name", "twitter:card", "summary_large_image");
+        upgradedHead = upsertMetaTag(upgradedHead, "name", "twitter:image", ogMeta.url);
+        if (upgradedHead !== origHead) {
+          html = html.replace(origHead, () => upgradedHead);
+          fs.writeFileSync(fullPath, html, "utf8");
+          updatedCount++;
+        }
+      }
       continue;
     }
 
@@ -2206,22 +2292,35 @@ function ensureSocialPreviewMetaOnAllPages(records) {
       previewImg = `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`;
     }
 
-    const socialBlock = [
+    const ogMeta = resolveOgImageMeta(previewImg);
+    const finalPreviewImg = ogMeta.url;
+
+    const socialBlockLines = [
       `  <!-- MM_SOCIAL_META_START -->`,
       `  <meta property="og:type" content="website" />`,
       `  <meta property="og:site_name" content="मानस मनुज | Manas Manuj" />`,
       `  <meta property="og:title" content="${escapeHtml(pageTitle)}" />`,
       `  <meta property="og:description" content="${escapeHtml(pageDesc)}" />`,
       `  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
-      `  <meta property="og:image" content="${escapeHtml(previewImg)}" />`,
-      `  <meta property="og:image:secure_url" content="${escapeHtml(previewImg)}" />`,
+      `  <meta property="og:image" content="${escapeHtml(finalPreviewImg)}" />`,
+      `  <meta property="og:image:secure_url" content="${escapeHtml(finalPreviewImg)}" />`
+    ];
+    if (ogMeta.isOgCard) {
+      socialBlockLines.push(
+        `  <meta property="og:image:type" content="${ogMeta.type}" />`,
+        `  <meta property="og:image:width" content="${ogMeta.width}" />`,
+        `  <meta property="og:image:height" content="${ogMeta.height}" />`
+      );
+    }
+    socialBlockLines.push(
       `  <meta property="og:image:alt" content="${escapeHtml(pageTitle)}" />`,
       `  <meta name="twitter:card" content="summary_large_image" />`,
       `  <meta name="twitter:title" content="${escapeHtml(pageTitle)}" />`,
       `  <meta name="twitter:description" content="${escapeHtml(pageDesc)}" />`,
-      `  <meta name="twitter:image" content="${escapeHtml(previewImg)}" />`,
+      `  <meta name="twitter:image" content="${escapeHtml(finalPreviewImg)}" />`,
       `  <!-- MM_SOCIAL_META_END -->`
-    ].join("\n");
+    );
+    const socialBlock = socialBlockLines.join("\n");
 
     const newHead = headWithoutBlock.replace(/<\/head>/i, () => `\n${socialBlock}\n</head>`);
     if (newHead !== origHead) {

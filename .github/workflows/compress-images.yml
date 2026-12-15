@@ -24,19 +24,27 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Install image optimization tools
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick pngquant jpegoptim webp
 
-      - name: Compress oversized images in images/
+      - name: Compress images and generate 1200x630 OG previews
         run: |
           set -e
           TMP_DIR="/tmp/mm_img_opt"
           mkdir -p "$TMP_DIR"
 
-          find images -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) -print0 | while IFS= read -r -d '' file; do
+          CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r HEAD 2>/dev/null || true)
+          FORCE_OG=0
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] || echo "$CHANGED_FILES" | grep -Fxq ".github/workflows/compress-images.yml"; then
+            FORCE_OG=1
+          fi
+
+          find images -type f -not -path "images/og/*" \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) -print0 | while IFS= read -r -d '' file; do
             orig_size=$(stat -c%s "$file")
             ext="${file##*.}"
             ext_lower=$(echo "$ext" | tr '[:upper:]' '[:lower:]')
@@ -51,74 +59,78 @@ jobs:
 
             if [ "$ext_lower" = "png" ]; then
               if [ "$file" = "images/logo.png" ]; then
-                if [ "$orig_size" -le 81920 ]; then
-                  continue
-                fi
-                convert "$file" -auto-orient -strip -resize "512x512>" "$tmp1" || continue
-                if pngquant --force --quality=70-90 --speed 1 --output "$tmp2" "$tmp1" 2>/dev/null; then
-                  best="$tmp2"
-                else
-                  best="$tmp1"
-                fi
-                best_size=$(stat -c%s "$best")
-              else
-                if [ "$orig_size" -le 256000 ]; then
-                  continue
-                fi
-                convert "$file" -auto-orient -strip -resize "1200x1200>" "$tmp1" || continue
-                if pngquant --force --quality=65-85 --speed 1 --output "$tmp2" "$tmp1" 2>/dev/null; then
-                  best="$tmp2"
-                else
-                  best="$tmp1"
-                fi
-                best_size=$(stat -c%s "$best")
-
-                if [ "$best_size" -gt 307200 ]; then
-                  convert "$file" -auto-orient -strip -resize "900x900>" "$tmp3" || true
-                  if [ -f "$tmp3" ]; then
-                    if pngquant --force --quality=50-80 --speed 1 --output "$tmp4" "$tmp3" 2>/dev/null; then
-                      cand="$tmp4"
+                if [ "$orig_size" -gt 81920 ]; then
+                  convert "${file}[0]" -auto-orient -strip -resize "512x512>" "$tmp1" || true
+                  if [ -f "$tmp1" ]; then
+                    if pngquant --force --quality=70-90 --speed 1 --output "$tmp2" "$tmp1" 2>/dev/null; then
+                      best="$tmp2"
                     else
-                      cand="$tmp3"
+                      best="$tmp1"
                     fi
-                    cand_size=$(stat -c%s "$cand")
-                    if [ "$cand_size" -lt "$best_size" ]; then
-                      best="$cand"
-                      best_size="$cand_size"
+                    best_size=$(stat -c%s "$best")
+                  fi
+                fi
+              else
+                if [ "$orig_size" -gt 256000 ]; then
+                  convert "${file}[0]" -auto-orient -strip -resize "1200x1200>" "$tmp1" || true
+                  if [ -f "$tmp1" ]; then
+                    if pngquant --force --quality=65-85 --speed 1 --output "$tmp2" "$tmp1" 2>/dev/null; then
+                      best="$tmp2"
+                    else
+                      best="$tmp1"
+                    fi
+                    best_size=$(stat -c%s "$best")
+
+                    if [ "$best_size" -gt 307200 ]; then
+                      convert "${file}[0]" -auto-orient -strip -resize "900x900>" "$tmp3" || true
+                      if [ -f "$tmp3" ]; then
+                        if pngquant --force --quality=50-80 --speed 1 --output "$tmp4" "$tmp3" 2>/dev/null; then
+                          cand="$tmp4"
+                        else
+                          cand="$tmp3"
+                        fi
+                        cand_size=$(stat -c%s "$cand")
+                        if [ "$cand_size" -lt "$best_size" ]; then
+                          best="$cand"
+                          best_size="$cand_size"
+                        fi
+                      fi
                     fi
                   fi
                 fi
               fi
 
             elif [ "$ext_lower" = "jpg" ] || [ "$ext_lower" = "jpeg" ]; then
-              if [ "$orig_size" -le 256000 ]; then
-                continue
-              fi
-              convert "$file" -auto-orient -strip -resize "1400x1400>" -quality 82 "$tmp1" || continue
-              jpegoptim --strip-all --max=82 --quiet "$tmp1" || true
-              best="$tmp1"
-              best_size=$(stat -c%s "$best")
+              if [ "$orig_size" -gt 256000 ]; then
+                convert "${file}[0]" -auto-orient -strip -resize "1400x1400>" -quality 82 "$tmp1" || true
+                if [ -f "$tmp1" ]; then
+                  jpegoptim --strip-all --max=82 --quiet "$tmp1" || true
+                  best="$tmp1"
+                  best_size=$(stat -c%s "$best")
 
-              if [ "$best_size" -gt 307200 ]; then
-                jpegoptim --strip-all --size=280k --quiet "$best" || true
-                best_size=$(stat -c%s "$best")
+                  if [ "$best_size" -gt 307200 ]; then
+                    jpegoptim --strip-all --size=280k --quiet "$best" || true
+                    best_size=$(stat -c%s "$best")
+                  fi
+                fi
               fi
 
             elif [ "$ext_lower" = "webp" ]; then
-              if [ "$orig_size" -le 256000 ]; then
-                continue
-              fi
-              convert "$file" -auto-orient -strip -resize "1400x1400>" -quality 80 "$tmp1" || continue
-              best="$tmp1"
-              best_size=$(stat -c%s "$best")
+              if [ "$orig_size" -gt 256000 ]; then
+                convert "${file}[0]" -auto-orient -strip -resize "1400x1400>" -quality 80 "$tmp1" || true
+                if [ -f "$tmp1" ]; then
+                  best="$tmp1"
+                  best_size=$(stat -c%s "$best")
 
-              if [ "$best_size" -gt 307200 ]; then
-                convert "$file" -auto-orient -strip -resize "1000x1000>" -quality 72 "$tmp2" || true
-                if [ -f "$tmp2" ]; then
-                  cand_size=$(stat -c%s "$tmp2")
-                  if [ "$cand_size" -lt "$best_size" ]; then
-                    best="$tmp2"
-                    best_size="$cand_size"
+                  if [ "$best_size" -gt 307200 ]; then
+                    convert "${file}[0]" -auto-orient -strip -resize "1000x1000>" -quality 72 "$tmp2" || true
+                    if [ -f "$tmp2" ]; then
+                      cand_size=$(stat -c%s "$tmp2")
+                      if [ "$cand_size" -lt "$best_size" ]; then
+                        best="$tmp2"
+                        best_size="$cand_size"
+                      fi
+                    fi
                   fi
                 fi
               fi
@@ -129,16 +141,41 @@ jobs:
               echo "Compressed: $file ($((orig_size / 1024)) KB -> $((best_size / 1024)) KB)"
             fi
             rm -f "$tmp1" "$tmp2" "$tmp3" "$tmp4"
+
+            # Auto-generate uncropped 1200x630 WhatsApp/Social preview image in images/og/
+            rel_path="${file#images/}"
+            rel_no_ext="${rel_path%.*}"
+            og_file="images/og/${rel_no_ext}.jpg"
+
+            if [ "$FORCE_OG" -eq 1 ] || [ ! -f "$og_file" ] || echo "$CHANGED_FILES" | grep -Fxq "$file"; then
+              mkdir -p "$(dirname "$og_file")"
+              og_tmp="$TMP_DIR/og_tmp.jpg"
+              rm -f "$og_tmp"
+
+              convert \
+                \( "${file}[0]" -auto-orient -strip -background "#2b0a0a" -alpha remove -alpha off -resize "1200x630^" -gravity center -extent 1200x630 -blur 0x22 -modulate 70,110,100 \) \
+                \( "${file}[0]" -auto-orient -strip -resize "1160x600" \) \
+                -gravity center -composite -colorspace sRGB -quality 82 "$og_tmp" || true
+
+              if [ -f "$og_tmp" ] && [ -s "$og_tmp" ]; then
+                jpegoptim --strip-all --max=82 --quiet "$og_tmp" || true
+                if [ "$(stat -c%s "$og_tmp")" -gt 240000 ]; then
+                  jpegoptim --strip-all --size=220k --quiet "$og_tmp" || true
+                fi
+                mv "$og_tmp" "$og_file"
+                echo "Generated OG preview: $og_file ($(($(stat -c%s "$og_file") / 1024)) KB)"
+              fi
+            fi
           done
 
-      - name: Commit and push compressed images
+      - name: Commit and push optimized images
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add images/
           if git diff --cached --quiet; then
-            echo "All images are already optimized."
+            echo "All images and OG previews are already up to date."
           else
-            git commit -m "Auto-compress images in images/ folder"
+            git commit -m "Auto-compress images and generate 1200x630 OG previews"
             git push
           fi
