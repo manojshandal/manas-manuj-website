@@ -21,7 +21,8 @@
       --gold-soft: #F6E6BC;
       --wa-green: #1E8E4A;
       --wa-dark: #146C36;
-      --wa-soft: #ECFDF5;
+      --ai-purple: #5B21B6;
+      --ai-indigo: #4338CA;
       --text: #1E1815;
       --muted: #665B54;
       --border: #E5DFD3;
@@ -32,7 +33,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
-      padding-bottom: 48px;
+      padding-bottom: 52px;
     }
     .topbar {
       position: sticky;
@@ -164,6 +165,25 @@
       height: 18px;
       accent-color: var(--wa-green);
     }
+    .ai-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .ai-status-on {
+      background: #EDE9FE;
+      color: #4C1D95;
+      border: 1px solid #C4B5FD;
+    }
+    .ai-status-off {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+    }
     .custom-details summary {
       cursor: pointer;
       font-family: 'Noto Serif Devanagari', serif;
@@ -249,13 +269,18 @@
     .post-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
     }
     .post-card {
       border: 1.5px solid var(--border);
       border-radius: 13px;
       background: #FCFBF8;
       padding: 13px;
+    }
+    .book-card {
+      border: 1.5px solid #DFC486;
+      border-top: 4px solid var(--maroon);
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EA 100%);
     }
     .post-top {
       display: flex;
@@ -271,13 +296,22 @@
       flex-shrink: 0;
       background: #EFE8D8;
     }
+    .book-thumb {
+      width: 68px;
+      height: 94px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
+      flex-shrink: 0;
+      background: #430C10;
+    }
     .post-info { flex: 1; min-width: 0; }
     .post-meta {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     .badge {
       display: inline-block;
@@ -291,21 +325,29 @@
     }
     .badge-video { background: #FEF2F2; color: #991B1B; border-color: #FCA5A5; }
     .badge-podcast { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+    .badge-book { background: #5E1419; color: #F6E6BC; border-color: #C9A24B; }
+    .badge-book-stat { background: #ECFDF5; color: #166534; border-color: #86EFAC; }
+    .badge-ai { background: #EDE9FE; color: #5B21B6; border-color: #C4B5FD; }
     .post-date { font-size: 0.75rem; color: var(--muted); }
     .post-title {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--text);
       line-height: 1.42;
     }
+    .book-sub {
+      font-size: 0.81rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
     .wa-preview-box {
       margin-top: 10px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       background: #E7F8ED;
       border: 1px solid #B7E4C7;
-      font-size: 0.84rem;
-      line-height: 1.62;
+      font-size: 0.85rem;
+      line-height: 1.65;
       color: #1B3A28;
       white-space: pre-wrap;
       word-break: break-word;
@@ -330,19 +372,27 @@
       padding: 9px 14px;
       border-radius: 9px;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       border: 1.5px solid transparent;
       text-decoration: none;
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
     .btn-wa {
       background: linear-gradient(135deg, var(--wa-green), var(--wa-dark));
       color: #FFFFFF;
       border-color: rgba(201, 162, 75, 0.45);
       box-shadow: 0 4px 12px rgba(20, 108, 54, 0.24);
       flex: 1 1 210px;
+    }
+    .btn-ai {
+      background: linear-gradient(135deg, var(--ai-purple), var(--ai-indigo));
+      color: #FFFFFF;
+      border-color: rgba(196, 181, 253, 0.55);
+      box-shadow: 0 4px 12px rgba(91, 33, 182, 0.22);
+      padding: 8px 13px;
+      font-size: 0.82rem;
     }
     .btn-ghost {
       background: #FFF8EA;
@@ -374,10 +424,14 @@
       border-radius: 10px;
       background: #FCFBF8;
     }
+    .history-card.is-book {
+      border-left-color: var(--maroon);
+    }
     @media (max-width: 600px) {
       .stats-grid { gap: 7px; }
       .stat-num { font-size: 1.25rem; }
       .post-thumb { width: 62px; height: 46px; }
+      .book-thumb { width: 58px; height: 80px; }
       .btn-wa { width: 100%; }
     }
   </style>
@@ -406,40 +460,39 @@
     <div id="posterApp" style="display:none;">
       <div class="stats-grid">
         <div class="stat-card">
+          <div id="statBooksCount" class="stat-num">4</div>
+          <div class="stat-label">पुस्तक प्रचार कार्ड (असीमित)</div>
+        </div>
+        <div class="stat-card">
           <div id="statPending" class="stat-num">...</div>
-          <div class="stat-label">बाकी (न भेजी गई) पोस्ट</div>
+          <div class="stat-label">बाकी लेख / वीडियो</div>
         </div>
         <div class="stat-card">
           <div id="statPosted" class="stat-num">...</div>
           <div class="stat-label">चैनल पर पोस्टेड</div>
         </div>
-        <div class="stat-card">
-          <div id="statTotal" class="stat-num">...</div>
-          <div class="stat-label">कुल प्रकाशित रचनाएँ</div>
-        </div>
       </div>
 
       <div class="tip-strip">
-        <div><strong>कैसे उपयोग करें:</strong> किसी भी पोस्ट पर <strong>📋 कॉपी करें व चैनल खोलें</strong> दबाएँ → WhatsApp चैनल में <strong>Paste → Send</strong> कर दें। <em>(सुझाव: पुराने लेख रोज़ 1–2 करके डालें।)</em></div>
-        <label class="auto-log-label">
-          <input type="checkbox" id="autoLogToggle" checked />
-          <span>कॉपी करते ही स्वतः 'पोस्टेड' लॉग करें</span>
-        </label>
+        <div>
+          <strong>कैसे उपयोग करें:</strong> <strong>📚 पुस्तक प्रचार</strong> कभी गायब नहीं होता—हर 4–5 दिन में <strong>✨ AI से नया पोस्ट बनाएँ</strong> या <strong>🔄 अगला टेम्पलेट</strong> से नया संदेश लेकर <strong>📋 कॉपी करें व चैनल खोलें</strong> दबाएँ।
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span id="aiStatusPill" class="ai-status-pill ai-status-off">⏳ AI जाँच...</span>
+          <label class="auto-log-label">
+            <input type="checkbox" id="autoLogToggle" checked />
+            <span>कॉपी करते ही स्वतः लॉग करें</span>
+          </label>
+        </div>
       </div>
 
       <section class="card">
         <details class="custom-details">
           <summary>
-            <span>📢 विशेष घोषणा / पुस्तक अपडेट लिखें (वैकल्पिक)</span>
+            <span>📢 विशेष घोषणा / अपनी मर्ज़ी का संदेश लिखें (वैकल्पिक)</span>
             <span style="font-size:0.8rem; color:var(--muted);">खोलें ▾</span>
           </summary>
-          <textarea id="customMsgInput" class="textarea" rows="4" placeholder="उदाहरण:
-✨ *विशेष साहित्यिक सूचना*
-
-'शिवशक्ति त्रिदेव गाथा' की ऑटोग्राफ प्रति अब सीधे वेबसाइट पर उपलब्ध है।
-
-📖 विवरण व ऑर्डर:
-https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
+          <textarea id="customMsgInput" class="textarea" rows="4" placeholder="यहाँ कोई भी विशेष संदेश लिखें और सीधे कॉपी करके चैनल पर पोस्ट करें..."></textarea>
           <div class="card-actions">
             <button type="button" class="btn btn-wa" onclick="copyAndOpenCustom()">📋 कस्टम संदेश कॉपी करें व चैनल खोलें</button>
           </div>
@@ -447,12 +500,20 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
       </section>
 
       <div class="tabs">
-        <button type="button" class="tab-btn active" id="tabPending" onclick="switchTab('pending')">🆕 बाकी पोस्ट (<span id="tabPendingCount">0</span>)</button>
+        <button type="button" class="tab-btn active" id="tabBooks" onclick="switchTab('books')">📚 पुस्तक प्रचार (4)</button>
+        <button type="button" class="tab-btn" id="tabPending" onclick="switchTab('pending')">🆕 बाकी पोस्ट (<span id="tabPendingCount">0</span>)</button>
         <button type="button" class="tab-btn" id="tabPosted" onclick="switchTab('posted')">✅ पोस्ट हो चुकीं (<span id="tabPostedCount">0</span>)</button>
         <button type="button" class="tab-btn" id="tabHistory" onclick="switchTab('history')">📜 इतिहास (<span id="tabHistCount">0</span>)</button>
       </div>
 
-      <section id="panelPending" class="card">
+      <section id="panelBooks" class="card">
+        <p style="font-size:0.83rem; color:var(--muted); margin:0 0 13px;">
+          हर बार पुस्तक का प्रचार करने पर अगली बार अपने आप <strong>नया दृष्टिकोण (Angle)</strong> तैयार मिलेगा। आप चाहें तो <strong>✨ AI से नया पोस्ट बनाएँ</strong> दबाकर अनंत नए और ताज़ा संदेश बनवा सकते हैं।
+        </p>
+        <div id="booksList" class="post-list"></div>
+      </section>
+
+      <section id="panelPending" class="card" style="display:none;">
         <div class="filter-row">
           <div class="filter-pills" id="typeFilters">
             <button type="button" class="filter-pill active" data-type="all" onclick="setTypeFilter('all')">सभी</button>
@@ -465,7 +526,7 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
       </section>
 
       <section id="panelPosted" class="card" style="display:none;">
-        <p style="font-size:0.83rem; color:var(--muted); margin:0 0 12px;">ये रचनाएँ चैनल पर पोस्ट हो चुकी हैं। यदि किसी रचना को फिर से शेयर करना हो, तो <strong>↩️ वापस लाएँ</strong> दबाएँ।</p>
+        <p style="font-size:0.83rem; color:var(--muted); margin:0 0 12px;">ये रचनाएँ चैनल पर पोस्ट हो चुकी हैं। यदि किसी रचना को फिर से शेयर करना हो, तो <strong>↩️ वापस बाकी सूची में लाएँ</strong> दबाएँ।</p>
         <div id="postedList" class="post-list"></div>
       </section>
 
@@ -479,11 +540,101 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
     var SITE_URL = "https://manasmanuj.in";
     var WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H";
 
+    var BOOKS_CATALOG = [
+      {
+        id: "shivshakti-tridev-gatha",
+        title: "शिवशक्ति त्रिदेव गाथा",
+        subtitle: "प्रकाशित काव्य ग्रंथ • 6 खंड, 109 अध्याय • ₹720 ऑटोग्राफ हार्डकवर",
+        badge: "प्रकाशित कृति",
+        image: "/images/shivshakti-front.jpg",
+        url: SITE_URL + "/books/shivshakti-tridev-gatha",
+        ctaLabel: "📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:",
+        facts: "लेखक: मानस मनुज। प्रकाशक: भारतीय साहित्य संग्रह। 8 वर्षों की साधना (2017–2025) का परिणाम। महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ। शिव महापुराण, श्रीमद्भागवत महापुराण और देवी भागवत महापुराण के सार का अखंड समन्वय। संस्कृत श्लोक, अवधी-हिंदी के गेय दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति, भगवान विष्णु के 24 अवतारों और त्रिदेवों की एकता का वर्णन। मूल्य: ₹800 MRP, लेखक से सीधे 10% छूट सहित ₹720 में ऑटोग्राफ हार्डकवर प्रति उपलब्ध।",
+        aiAngles: [
+          "8 वर्षों की साहित्यिक साधना और तीन महापुराणों (शिव, श्रीमद्भागवत, देवी भागवत) के अखंड समन्वय पर केंद्रित",
+          "संस्कृत श्लोक, मधुर अवधी-हिंदी दोहा-चौपाई और सरल भावार्थ की पठनीयता पर केंद्रित",
+          "6 खंड और 109 अध्यायों में सृष्टि, आदिशक्ति और त्रिदेवों की एकता के दार्शनिक सौंदर्य पर केंद्रित",
+          "घर के निजी पुस्तकालय और किसी प्रियजन को सार्थक साहित्यिक उपहार देने के भाव पर केंद्रित",
+          "लेखक मानस मनुज से सीधे ऑटोग्राफ हार्डकवर प्रति (₹720) प्राप्त करने की विशेषता पर केंद्रित",
+          "आधुनिक पीढ़ी को रूढ़ियों से परे सनातन कथाओं का सरल, तर्कसंगत और लयबद्ध परिचय देने पर केंद्रित"
+        ],
+        templates: [
+          "📚 *शिवशक्ति त्रिदेव गाथा — सृष्टि, आदिशक्ति और त्रिदेवों की अखंड काव्य धारा*\n\nआठ वर्षों (2017–2025) की निरंतर साधना और अध्ययन से रचित यह ग्रंथ शिव महापुराण, श्रीमद्भागवत और देवी भागवत महापुराण के सार को एक सूत्र में पिरोता है।\n\n• 6 खंड एवं 109 अध्याय\n• संस्कृत श्लोक, गेय दोहा-चौपाई व सरल हिंदी भावार्थ\n• लेखक से सीधे ऑटोग्राफ हार्डकवर प्रति (₹720)\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "✨ *जब वेद-पुराणों का गूढ़ दर्शन सरल दोहा-चौपाई में उतर आए...*\n\n*शिवशक्ति त्रिदेव गाथा* केवल एक पुस्तक नहीं, बल्कि शैव, वैष्णव और शाक्त धाराओं की मौलिक एकता का काव्यात्मक सेतु है। इसमें सृष्टि की उत्पत्ति, आदिशक्ति के स्वरूप और श्रीहरि के 24 अवतारों को सहज हिंदी भावार्थ के साथ प्रस्तुत किया गया है।\n\nभारतीय साहित्य संग्रह द्वारा प्रकाशित यह हार्डकवर संस्करण अब पाठकों के लिए उपलब्ध है।\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "🎁 *सार्थक उपहार जो पीढ़ियों तक घर के पुस्तकालय की शोभा बढ़ाए*\n\nयदि आप अपने गृह-पुस्तकालय या किसी साहित्य-प्रेमी प्रियजन के लिए कोई कालजयी ग्रंथ चुनना चाहते हैं, तो *शिवशक्ति त्रिदेव गाथा* (ऑटोग्राफ हार्डकवर संस्करण) एक गरिमामय विकल्प है।\n\n• 6 खंड • 109 अध्याय • आकर्षक हार्डकवर\n• 10% विशेष छूट सहित ₹720 में सीधे लेखक से प्राप्ति\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "📖 *छह खंड, 109 अध्याय — एक अखंड पौराणिक यात्रा*\n\nअक्सर हम अलग-अलग पुराणों को भिन्न दृष्टि से देखते हैं, किंतु *शिवशक्ति त्रिदेव गाथा* में महा-मंगलाचरण से लेकर त्रिदेव-ऐक्य तक की संपूर्ण कथा को एक सुव्यवस्थित काव्य-संरचना में सँजोया गया है। हर श्लोक व दोहा-चौपाई के साथ स्पष्ट हिंदी भावार्थ इसे हर आयु के पाठकों के लिए सुगम बनाता है।\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "🪔 *स्वाध्याय के लिए एक शांत, लयबद्ध और प्रामाणिक काव्य ग्रंथ*\n\nसंस्कृत श्लोकों की गरिमा और अवधी-हिंदी दोहा-चौपाई की मधुर लय—*शिवशक्ति त्रिदेव गाथा* आपको सृष्टि-विधान और आदिशक्ति-तत्त्व के निकट ले जाती है। आज ही इस कृति के अध्याय-परिचय पढ़ें और अपनी हस्ताक्षरित (Autographed) प्रति सुरक्षित करें।\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+        ]
+      },
+      {
+        id: "sanatan-gaurav-gatha-part-1",
+        title: "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति",
+        subtitle: "आगामी त्रयी • भाग 1 • वैदिक ब्रह्मांड-विज्ञान एवं काल-गणना",
+        badge: "आगामी त्रयी • भाग 1",
+        image: "/images/sanatan-gaurav-gatha-part-1.png",
+        url: SITE_URL + "/books/sanatan-gaurav-gatha",
+        ctaLabel: "📘 त्रयी की विषय-संरचना व अग्रिम सूचना:",
+        facts: "आगामी तीन-भागों की महाशृंखला 'सनातन गौरव गाथा' (कुल 18 खंड, 108 अध्याय) का प्रथम भाग। विषय: महाशून्य (Singularity), निराकार परब्रह्म, नाद-ब्रह्म (ॐ), शिव-शक्ति (ऊर्जा व पदार्थ का रूपांतरण), बहु-ब्रह्मांड (Multiverse), 14 लोकों का आयाम-आधारित विश्लेषण और वैदिक चक्रीय काल-गणना (चतुर्युग, मन्वंतर, 4.32 अरब वर्ष का कल्प) का आधुनिक विज्ञान के साथ तार्किक समन्वय। अग्रिम बुकिंग/सूचना वेबसाइट पर उपलब्ध।",
+        aiAngles: [
+          "महाशून्य, नाद-ब्रह्म और आधुनिक क्वांटम भौतिकी के बीच वैचारिक सेतु पर केंद्रित",
+          "बहु-ब्रह्मांड (Multiverse) और 14 लोकों के आयाम-आधारित अध्ययन पर केंद्रित",
+          "4.32 अरब वर्ष के कल्प और वैदिक काल-गणना की वैज्ञानिक सूक्ष्मता पर केंद्रित"
+        ],
+        templates: [
+          "🌌 *सनातन गौरव गाथा (भाग 1): ब्रह्मांड, चेतना और संस्कृति*\n\nक्या वैदिक महाशून्य, नाद-ब्रह्म (ॐ) और बहु-ब्रह्मांड (Multiverse) की अवधारणाओं का आधुनिक भौतिकी से कोई गहरा संवाद है?\n\nआगामी त्रयी के इस प्रथम भाग में 14 लोकों, चेतना और 4.32 अरब वर्ष की वैदिक काल-गणना का तथ्यपरक व तार्किक विश्लेषण प्रस्तुत किया जा रहा है।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "⏳ *4.32 अरब वर्ष का कल्प और आधुनिक ब्रह्मांड-विज्ञान*\n\nप्राचीन ऋषियों की काल-गणना और ब्रह्मांड-दृष्टि को बिना किसी अतिशयोक्ति के, सरल व वैज्ञानिक भाषा में सामने लाने का प्रयास है—*सनातन गौरव गाथा (भाग 1)*।\n\nइस आगामी कृति के अध्यायों की झलक देखें और प्रकाशन की अग्रिम सूचना के लिए जुड़ें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+        ]
+      },
+      {
+        id: "sanatan-gaurav-gatha-part-2",
+        title: "सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद",
+        subtitle: "आगामी त्रयी • भाग 2 • मंदिर वास्तुकला, परमाणु दर्शन एवं चिकित्सा",
+        badge: "आगामी त्रयी • भाग 2",
+        image: "/images/sanatan-gaurav-gatha-part-2.png",
+        url: SITE_URL + "/books/sanatan-gaurav-gatha",
+        ctaLabel: "📘 त्रयी की विषय-संरचना व अग्रिम सूचना:",
+        facts: "आगामी तीन-भागों की महाशृंखला 'सनातन गौरव गाथा' का द्वितीय भाग। विषय: प्राचीन भारतीय मंदिर वास्तुकला (12 ज्योतिर्लिंग, एलोरा, कोणार्क), महर्षि कणाद का परमाणु दर्शन, प्राचीन चिकित्सा एवं शल्य-क्रिया (चरक-सुश्रुत), वैदिक गणित और प्राचीन भारतीय तकनीक का प्रामाणिक एवं शोधपरक अध्ययन। अग्रिम सूचना वेबसाइट पर उपलब्ध।",
+        aiAngles: [
+          "एलोरा और कोणार्क जैसी प्राचीन मंदिर वास्तुकला के अभियांत्रिकी कौशल पर केंद्रित",
+          "महर्षि कणाद के परमाणु दर्शन और चरक-सुश्रुत की आयुर्वेद-शल्य परंपरा पर केंद्रित",
+          "वैदिक गणित और भारतीय वैज्ञानिक विरासत की प्रामाणिक खोज पर केंद्रित"
+        ],
+        templates: [
+          "🏛️ *सनातन गौरव गाथा (भाग 2): वैदिक विज्ञान, तकनीक और आयुर्वेद*\n\nएलोरा और कोणार्क की अद्भुत मंदिर वास्तुकला से लेकर महर्षि कणाद के परमाणु दर्शन तथा चरक-सुश्रुत की शल्य-चिकित्सा तक—प्राचीन भारत की वैज्ञानिक मेधा का प्रामाणिक अन्वेषण।\n\nआगामी त्रयी के द्वितीय भाग की संपूर्ण विषय-संरचना वेबसाइट पर पढ़ें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "🔬 *जब आस्था नहीं, प्रमाण और तर्क बोलें...*\n\n*सनातन गौरव गाथा (भाग 2)* में प्राचीन भारतीय विज्ञान, वैदिक गणित, धातु-विज्ञान और आयुर्वेद के मूल सिद्धांतों को सुव्यवस्थित शोध-दृष्टि से प्रस्तुत किया जा रहा है। प्रकाशन पूर्व सूचना प्राप्त करने हेतु नीचे देखें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+        ]
+      },
+      {
+        id: "sanatan-gaurav-gatha-part-3",
+        title: "सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत",
+        subtitle: "आगामी त्रयी • भाग 3 • भारतीय ज्ञान परंपरा, योग एवं पर्यावरण-दर्शन",
+        badge: "आगामी त्रयी • भाग 3",
+        image: "/images/sanatan-gaurav-gatha-part-3.png",
+        url: SITE_URL + "/books/sanatan-gaurav-gatha",
+        ctaLabel: "📘 त्रयी की विषय-संरचना व अग्रिम सूचना:",
+        facts: "आगामी तीन-भागों की महाशृंखला 'सनातन गौरव गाथा' (18 खंड, 108 अध्याय) का तृतीय भाग। विषय: भारतीय ज्ञान प्रणाली (IKS), योग-मनोविज्ञान, पर्यावरण-दर्शन, इतिहास की प्रामाणिक दृष्टि और वैश्विक संस्कृति में सनातन भारत के कालजयी योगदान का विमर्श। अग्रिम सूचना वेबसाइट पर उपलब्ध।",
+        aiAngles: [
+          "भारतीय ज्ञान प्रणाली (IKS) और आधुनिक जीवन में योग-मनोविज्ञान की प्रासंगिकता पर केंद्रित",
+          "सनातन पर्यावरण-दर्शन और वैश्विक संस्कृति में भारत के कालजयी योगदान पर केंद्रित",
+          "18 खंडों व 108 अध्यायों की संपूर्ण त्रयी के समापन व समग्र दृष्टि पर केंद्रित"
+        ],
+        templates: [
+          "🌿 *सनातन गौरव गाथा (भाग 3): इतिहास, योग और विश्वगुरु भारत*\n\nभारतीय ज्ञान प्रणाली (IKS), योग-मनोविज्ञान और प्रकृति-सम्मान पर आधारित सनातन पर्यावरण-दर्शन आज के वैश्विक समाज को क्या दिशा दे सकते हैं?\n\n18 खंडों व 108 अध्यायों की आगामी महाशृंखला के तृतीय भाग की रूपरेखा जानें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "🪷 *वैश्विक संस्कृति में सनातन भारत का कालजयी योगदान*\n\n*सनातन गौरव गाथा* त्रयी का तृतीय भाग इतिहास, योग और भारतीय ज्ञान परंपरा का तर्कसंगत विमर्श प्रस्तुत करता है। संपूर्ण त्रयी की विषय-सूची देखने और अग्रिम सूचना पाने के लिए नीचे जुड़ें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+        ]
+      }
+    ];
+
     var state = {
       token: "",
+      aiEnabled: false,
       allItems: [],
       itemMap: {},
       postedIds: new Set(),
+      bookStats: {},
+      bookDrafts: {},
+      bookAngleIdx: {},
+      bookModes: {},
       history: [],
       customTexts: {},
       typeFilter: "all"
@@ -577,6 +728,31 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
         throw new Error(data.error || ("अनुरोध विफल (" + res.status + ")"));
       }
       return data;
+    }
+
+    function formatRelativeHindi(isoDate) {
+      if (!isoDate) return "अभी तक प्रचार नहीं हुआ";
+      var ts = Date.parse(isoDate);
+      if (isNaN(ts)) return "पूर्व में प्रचारित";
+      var diffDays = Math.floor((Date.now() - ts) / 86400000);
+      if (diffDays <= 0) return "आज प्रचारित";
+      if (diffDays === 1) return "कल प्रचारित";
+      return diffDays + " दिन पहले";
+    }
+
+    function getBookById(bookId) {
+      for (var i = 0; i < BOOKS_CATALOG.length; i++) {
+        if (BOOKS_CATALOG[i].id === bookId) return BOOKS_CATALOG[i];
+      }
+      return null;
+    }
+
+    function getBookMessage(book) {
+      if (state.bookDrafts[book.id] !== undefined) {
+        return state.bookDrafts[book.id];
+      }
+      var idx = Number(state.bookAngleIdx[book.id] || 0) % book.templates.length;
+      return book.templates[idx];
     }
 
     function trimExcerpt(str, maxLen) {
@@ -713,7 +889,7 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
     }
 
     function switchTab(tab) {
-      ["pending", "posted", "history"].forEach(function (t) {
+      ["books", "pending", "posted", "history"].forEach(function (t) {
         var cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById("panel" + cap).style.display = t === tab ? "block" : "none";
         document.getElementById("tab" + cap).classList.toggle("active", t === tab);
@@ -726,6 +902,44 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
         btn.classList.toggle("active", btn.getAttribute("data-type") === type);
       });
       renderUI();
+    }
+
+    function renderBookCard(book) {
+      var stat = state.bookStats[book.id] || { count: 0, lastDate: "" };
+      var relLabel = formatRelativeHindi(stat.lastDate);
+      var countLabel = stat.count > 0 ? (" • कुल " + stat.count + " बार") : "";
+      var mode = state.bookModes[book.id] || "template";
+      var curIdx = (Number(state.bookAngleIdx[book.id] || 0) % book.templates.length) + 1;
+      var msgText = getBookMessage(book);
+
+      return (
+        '<div class="post-card book-card" data-book-id="' + esc(book.id) + '">' +
+          '<div class="post-top">' +
+            '<img src="' + esc(book.image) + '" alt="' + esc(book.title) + '" class="book-thumb" loading="lazy" />' +
+            '<div class="post-info">' +
+              '<div class="post-meta">' +
+                '<span class="badge badge-book">' + esc(book.badge) + '</span>' +
+                '<span class="badge badge-book-stat">🕒 ' + esc(relLabel + countLabel) + '</span>' +
+                (mode === "ai"
+                  ? '<span class="badge badge-ai">✨ Gemini AI द्वारा तैयार</span>'
+                  : '<span class="badge">टेम्पलेट ' + curIdx + '/' + book.templates.length + '</span>') +
+              '</div>' +
+              '<div class="post-title">' + esc(book.title) + '</div>' +
+              '<div class="book-sub">' + esc(book.subtitle) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="wa-preview-box">' + esc(msgText) + '</div>' +
+          '<div class="edit-wrap">' +
+            '<textarea class="textarea js-book-edit-ta" rows="6">' + esc(msgText) + '</textarea>' +
+          '</div>' +
+          '<div class="card-actions">' +
+            '<button type="button" class="btn btn-wa" data-book-action="share">📋 कॉपी करें व चैनल खोलें</button>' +
+            '<button type="button" class="btn btn-ai" data-book-action="ai-gen">✨ AI से नया पोस्ट बनाएँ</button>' +
+            '<button type="button" class="btn btn-ghost" data-book-action="next-tpl">🔄 अगला टेम्पलेट</button>' +
+            '<button type="button" class="btn btn-subtle" data-book-action="toggle-edit">✏️ एडिट</button>' +
+          '</div>' +
+        '</div>'
+      );
     }
 
     function renderPendingCard(it) {
@@ -793,12 +1007,25 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
         ? allPending
         : allPending.filter(function (it) { return it.type === state.typeFilter; });
 
+      document.getElementById("statBooksCount").textContent = String(BOOKS_CATALOG.length);
       document.getElementById("statPending").textContent = String(allPending.length);
       document.getElementById("statPosted").textContent = String(posted.length);
-      document.getElementById("statTotal").textContent = String(state.allItems.length);
       document.getElementById("tabPendingCount").textContent = String(allPending.length);
       document.getElementById("tabPostedCount").textContent = String(posted.length);
       document.getElementById("tabHistCount").textContent = String(state.history.length);
+
+      var aiPill = document.getElementById("aiStatusPill");
+      if (aiPill) {
+        if (state.aiEnabled) {
+          aiPill.className = "ai-status-pill ai-status-on";
+          aiPill.textContent = "✨ Gemini AI सक्रिय";
+        } else {
+          aiPill.className = "ai-status-pill ai-status-off";
+          aiPill.textContent = "⚙️ बिल्ट-इन मोड (AI हेतु GEMINI_API_KEY जोड़ें)";
+        }
+      }
+
+      document.getElementById("booksList").innerHTML = BOOKS_CATALOG.map(renderBookCard).join("");
 
       document.getElementById("pendingList").innerHTML = filteredPending.length
         ? filteredPending.map(renderPendingCard).join("")
@@ -806,14 +1033,14 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
 
       document.getElementById("postedList").innerHTML = posted.length
         ? posted.map(renderPostedCard).join("")
-        : '<div class="empty-box">अभी तक कोई पोस्ट WhatsApp चैनल पर लॉग नहीं की गई है।</div>';
+        : '<div class="empty-box">अभी तक कोई लेख या वीडियो WhatsApp चैनल पर लॉग नहीं किया गया है।</div>';
 
       document.getElementById("historyList").innerHTML = state.history.length
         ? state.history.map(function (h) {
             var dt = h.date ? new Date(h.date).toLocaleString("hi-IN") : "";
-            var lbl = h.type === "video" ? "वीडियो" : (h.type === "podcast" ? "पॉडकास्ट" : "लेख");
+            var lbl = h.type === "book" ? "📚 पुस्तक प्रचार" : (h.type === "video" ? "वीडियो" : (h.type === "podcast" ? "पॉडकास्ट" : "लेख"));
             return (
-              '<div class="history-card">' +
+              '<div class="history-card ' + (h.type === "book" ? "is-book" : "") + '">' +
                 '<div style="font-weight:700; color:var(--maroon); margin-bottom:3px;">' + esc(h.title || h.id) + '</div>' +
                 '<div style="font-size:0.79rem; color:var(--muted);">📅 ' + esc(dt) + ' • ' + lbl + '</div>' +
               '</div>'
@@ -829,6 +1056,7 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
           items: [{ id: it.id, type: it.type, title: it.title, url: toAbsoluteUrl(it.url, "/") }]
         }, true);
         state.postedIds = new Set(res.postedIds || []);
+        state.bookStats = res.bookStats || state.bookStats;
         state.history = res.history || [];
         renderUI();
         if (!silentOpenMsg) {
@@ -836,6 +1064,28 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
         }
       } catch (e) {
         showAlert("⚠️ लॉग सेव करने में त्रुटि: " + esc(e.message), true);
+      }
+    }
+
+    async function markBookPromoPosted(book, usedIdx, usedMode) {
+      try {
+        var res = await apiCall({
+          action: "mark_book_posted",
+          bookId: book.id,
+          title: book.title,
+          url: book.url,
+          angleIndex: usedIdx,
+          mode: usedMode
+        }, true);
+        state.bookStats = res.bookStats || state.bookStats;
+        state.history = res.history || [];
+        /* अगली बार के लिए अपने आप अगला साहित्यिक दृष्टिकोण तैयार कर दें */
+        state.bookAngleIdx[book.id] = (usedIdx + 1) % book.templates.length;
+        delete state.bookDrafts[book.id];
+        state.bookModes[book.id] = "template";
+        renderUI();
+      } catch (e) {
+        showAlert("⚠️ पुस्तक प्रचार लॉग सेव करने में त्रुटि: " + esc(e.message), true);
       }
     }
 
@@ -868,16 +1118,106 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
     }
 
     document.addEventListener("input", function (e) {
-      if (!e.target || !e.target.classList.contains("js-edit-ta")) return;
-      var card = e.target.closest(".post-card");
-      if (!card) return;
-      var id = card.getAttribute("data-id");
-      state.customTexts[id] = e.target.value;
-      var prev = card.querySelector(".wa-preview-box");
-      if (prev) prev.textContent = e.target.value;
+      if (!e.target) return;
+      if (e.target.classList.contains("js-edit-ta")) {
+        var card = e.target.closest(".post-card");
+        if (!card) return;
+        var id = card.getAttribute("data-id");
+        state.customTexts[id] = e.target.value;
+        var prev = card.querySelector(".wa-preview-box");
+        if (prev) prev.textContent = e.target.value;
+      } else if (e.target.classList.contains("js-book-edit-ta")) {
+        var bCard = e.target.closest(".book-card");
+        if (!bCard) return;
+        var bId = bCard.getAttribute("data-book-id");
+        state.bookDrafts[bId] = e.target.value;
+        var bPrev = bCard.querySelector(".wa-preview-box");
+        if (bPrev) bPrev.textContent = e.target.value;
+      }
     });
 
-    document.addEventListener("click", function (e) {
+    document.addEventListener("click", async function (e) {
+      var bookBtn = e.target && e.target.closest ? e.target.closest("[data-book-action]") : null;
+      if (bookBtn) {
+        var bCard = bookBtn.closest(".book-card");
+        if (!bCard) return;
+        var bookId = bCard.getAttribute("data-book-id");
+        var book = getBookById(bookId);
+        if (!book) return;
+        var bAction = bookBtn.getAttribute("data-book-action");
+        hideAlert();
+
+        if (bAction === "toggle-edit") {
+          var bWrap = bCard.querySelector(".edit-wrap");
+          if (bWrap) {
+            var opened = bWrap.classList.toggle("open");
+            bookBtn.textContent = opened ? "✓ एडिट बंद करें" : "✏️ एडिट";
+          }
+          return;
+        }
+
+        if (bAction === "next-tpl") {
+          var nextIdx = ((Number(state.bookAngleIdx[book.id] || 0)) + 1) % book.templates.length;
+          state.bookAngleIdx[book.id] = nextIdx;
+          delete state.bookDrafts[book.id];
+          state.bookModes[book.id] = "template";
+          renderUI();
+          return;
+        }
+
+        if (bAction === "ai-gen") {
+          var origLabel = bookBtn.textContent;
+          bookBtn.disabled = true;
+          bookBtn.textContent = "✨ नया पोस्ट बन रहा है...";
+          try {
+            var currentText = getBookMessage(book);
+            var randomAngle = book.aiAngles[Math.floor(Math.random() * book.aiAngles.length)];
+            var aiRes = await apiCall({
+              action: "generate_book_post",
+              book: {
+                title: book.title,
+                facts: book.facts,
+                url: book.url,
+                ctaLabel: book.ctaLabel
+              },
+              angleHint: randomAngle,
+              previousText: currentText
+            }, false);
+            state.bookDrafts[book.id] = aiRes.text;
+            state.bookModes[book.id] = "ai";
+            state.aiEnabled = true;
+            renderUI();
+            showAlert("✨ <strong>" + esc(book.title) + "</strong> के लिए Gemini AI ने बिल्कुल नया संदेश तैयार कर दिया है! जाँचकर सीधे पोस्ट कर दें।", false);
+          } catch (err) {
+            showAlert("⚠️ " + esc(err.message), true);
+            bookBtn.disabled = false;
+            bookBtn.textContent = origLabel;
+          }
+          return;
+        }
+
+        if (bAction === "share") {
+          var bMsg = getBookMessage(book);
+          var autoLogBook = Boolean(document.getElementById("autoLogToggle") && document.getElementById("autoLogToggle").checked);
+          var usedIdx = Number(state.bookAngleIdx[book.id] || 0);
+          var usedMode = state.bookModes[book.id] || "template";
+
+          copyTextReliable(bMsg).then(function () {
+            showAlert(
+              '✅ पुस्तक प्रचार संदेश कॉपी हो गया! WhatsApp चैनल खुल रहा है — वहाँ <strong>Paste → Send</strong> दबा दें। ' +
+              '<a href="' + WHATSAPP_CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">चैनल न खुले तो यहाँ टैप करें →</a>',
+              false
+            );
+            if (autoLogBook) {
+              markBookPromoPosted(book, usedIdx, usedMode);
+            }
+            openWhatsAppChannel();
+          });
+          return;
+        }
+        return;
+      }
+
       var btn = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
       if (!btn) return;
       var card = btn.closest(".post-card");
@@ -956,11 +1296,23 @@ https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
           loadAllContent()
         ]);
 
+        state.aiEnabled = Boolean(logData.aiEnabled);
         state.postedIds = new Set(logData.postedIds || []);
+        state.bookStats = logData.bookStats && typeof logData.bookStats === "object" ? logData.bookStats : {};
         state.history = Array.isArray(logData.history) ? logData.history : [];
         state.allItems = allItems;
         state.itemMap = {};
         allItems.forEach(function (it) { state.itemMap[it.id] = it; });
+
+        /* पिछली बार जिस दृष्टिकोण का उपयोग हुआ, उससे अगले दृष्टिकोण से शुरुआत करें */
+        BOOKS_CATALOG.forEach(function (book) {
+          var st = state.bookStats[book.id];
+          if (st && typeof st.lastAngleIndex === "number") {
+            state.bookAngleIdx[book.id] = (st.lastAngleIndex + 1) % book.templates.length;
+          } else {
+            state.bookAngleIdx[book.id] = 0;
+          }
+        });
 
         renderUI();
       } catch (e) {

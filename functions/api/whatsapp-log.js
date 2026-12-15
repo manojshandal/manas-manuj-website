@@ -80,19 +80,20 @@ async function readWhatsAppLog(repo, branch, token) {
   const res = await fetch(url, { method: "GET", headers: ghHeaders(token) });
 
   if (res.status === 404) {
-    return { exists: false, sha: null, log: { postedIds: [], history: [] } };
+    return { exists: false, sha: null, log: { postedIds: [], bookStats: {}, history: [] } };
   }
   if (!res.ok) {
     throw new Error(`GitHub से whatsapp-log पढ़ने में त्रुटि (${res.status})`);
   }
 
   const data = await res.json();
-  let parsed = { postedIds: [], history: [] };
+  let parsed = { postedIds: [], bookStats: {}, history: [] };
   try {
     const decoded = base64ToUtf8(data.content || "");
     const obj = JSON.parse(decoded);
     parsed = {
       postedIds: Array.isArray(obj.postedIds) ? obj.postedIds : [],
+      bookStats: obj.bookStats && typeof obj.bookStats === "object" && !Array.isArray(obj.bookStats) ? obj.bookStats : {},
       history: Array.isArray(obj.history) ? obj.history : []
     };
   } catch (e) {}
@@ -105,7 +106,8 @@ async function writeWhatsAppLog(repo, branch, token, logObj, sha, commitMessage)
   const cleanLog = {
     updatedAt: new Date().toISOString(),
     postedIds: Array.from(new Set(Array.isArray(logObj.postedIds) ? logObj.postedIds : [])),
-    history: Array.isArray(logObj.history) ? logObj.history.slice(0, 120) : []
+    bookStats: logObj.bookStats && typeof logObj.bookStats === "object" ? logObj.bookStats : {},
+    history: Array.isArray(logObj.history) ? logObj.history.slice(0, 150) : []
   };
 
   const body = {
@@ -127,6 +129,87 @@ async function writeWhatsAppLog(repo, branch, token, logObj, sha, commitMessage)
   }
 
   return cleanLog;
+}
+
+async function generateBookPostWithGemini(env, book, angleHint, previousText) {
+  const apiKey = String(env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) {
+    throw new Error("Cloudflare Pages के Variables & Secrets में GEMINI_API_KEY सेव नहीं है। अभी आप '🔄 अगला टेम्पलेट' बटन से तुरंत नया पोस्ट ले सकते हैं।");
+  }
+
+  const model = String(env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const bookTitle = String((book && book.title) || "").trim();
+  const bookUrl = String((book && book.url) || "https://manasmanuj.in/").trim();
+  const bookFacts = String((book && book.facts) || "").trim();
+  const ctaLabel = String((book && book.ctaLabel) || "📖 विवरण व ऑर्डर:").trim();
+
+  const prompt = [
+    "आप हिंदी साहित्यकार एवं सनातन दर्शन के शोधकर्ता 'मानस मनुज' (manasmanuj.in) के आधिकारिक WhatsApp Channel के लिए एक अत्यंत गरिमामय, परिपक्व और आकर्षक पुस्तक प्रचार संदेश लिख रहे हैं।",
+    "",
+    "पुस्तक के प्रामाणिक तथ्य (इन तथ्यों से बाहर कोई नया दाम, पृष्ठ संख्या या काल्पनिक दावा न जोड़ें):",
+    `- पुस्तक का नाम: ${bookTitle}`,
+    `- मुख्य विवरण: ${bookFacts}`,
+    `- आधिकारिक लिंक (अंत में ज्यों का त्यों शामिल करें): ${bookUrl}`,
+    "",
+    `इस बार का विशेष दृष्टिकोण (Angle): ${angleHint || "पाठकों के लिए एक ताज़ा, विचारोत्तेजक और साहित्यिक प्रस्तुति"}`,
+    previousText ? `\nपिछला संदेश (इससे बिल्कुल अलग शुरुआत, अलग शब्द और अलग संरचना रखें):\n"""\n${String(previousText).slice(0, 600)}\n"""` : "",
+    "",
+    "कड़े नियम:",
+    "1. भाषा शुद्ध, सहज, आधुनिक और गरिमामय हिंदी हो। सस्ता मार्केटिंग लहजा (जैसे 'जल्दी करें ऑफर खत्म', 'धमाका') बिल्कुल न हो।",
+    "2. लंबाई 75 से 125 शब्दों के बीच रखें ताकि मोबाइल WhatsApp पर एक नज़र में सुंदर लगे।",
+    "3. WhatsApp फ़ॉर्मेटिंग का सलीके से उपयोग करें: शीर्षक को *बोल्ड* में रखें और 2–3 छोटे अनुच्छेद या बुलेट बिंदु रखें। इमोजी बहुत सीमित (अधिकतम 3–4) और सौम्य रखें।",
+    `4. अंत में लिंक इस तरह दें:\n${ctaLabel}\n${bookUrl}`,
+    "5. सबसे अंत में हस्ताक्षर लाइन रखें: — मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+    "6. केवल तैयार WhatsApp संदेश ही आउटपुट दें—कोई शुरुआती या अंतिम टिप्पणी न लिखें।"
+  ].filter(Boolean).join("\n");
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey
+    },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.92,
+        topP: 0.95,
+        maxOutputTokens: 650
+      }
+    })
+  });
+
+  if (!res.ok) {
+    if (res.status === 429) {
+      throw new Error("Gemini API की तात्कालिक सीमा पूरी हुई है—कुछ क्षण बाद प्रयास करें या '🔄 अगला टेम्पलेट' उपयोग करें।");
+    }
+    const errTxt = await res.text();
+    throw new Error(`Gemini AI से संदेश नहीं बन सका (${res.status}): ${errTxt.slice(0, 140)}`);
+  }
+
+  const data = await res.json();
+  const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)
+    ? data.candidates[0].content.parts
+    : [];
+
+  let text = parts
+    .map((p) => (p && typeof p.text === "string" ? p.text : ""))
+    .join("")
+    .trim()
+    .replace(/^```[a-z]*\n?/i, "")
+    .replace(/\n?```$/i, "")
+    .trim();
+
+  if (!text) {
+    throw new Error("AI से खाली उत्तर मिला। कृपया दोबारा टैप करें या '🔄 अगला टेम्पलेट' उपयोग करें।");
+  }
+
+  if (!text.includes(bookUrl)) {
+    text = `${text}\n\n${ctaLabel}\n${bookUrl}`;
+  }
+
+  return text;
 }
 
 export async function onRequestPost(context) {
@@ -154,13 +237,77 @@ export async function onRequestPost(context) {
 
     const body = await request.json().catch(() => ({}));
     const action = String(body.action || "status").trim();
+    const aiEnabled = Boolean(String(env.GEMINI_API_KEY || "").trim());
 
     if (action === "status") {
       const logRes = await readWhatsAppLog(repo, branch, ghToken);
       return jsonResponse({
         ok: true,
+        aiEnabled,
         postedIds: logRes.log.postedIds,
+        bookStats: logRes.log.bookStats,
         history: logRes.log.history
+      });
+    }
+
+    if (action === "generate_book_post") {
+      const text = await generateBookPostWithGemini(
+        env,
+        body.book || {},
+        String(body.angleHint || "").trim(),
+        String(body.previousText || "").trim()
+      );
+      return jsonResponse({ ok: true, text });
+    }
+
+    if (action === "mark_book_posted") {
+      const bookId = String(body.bookId || "").trim();
+      const title = String(body.title || bookId).trim();
+      const url = String(body.url || "").trim();
+      const angleIndex = Number.isFinite(Number(body.angleIndex)) ? Number(body.angleIndex) : 0;
+      const mode = String(body.mode || "template").trim();
+
+      if (!bookId) {
+        return jsonResponse({ ok: false, error: "पुस्तक की पहचान नहीं मिली।" }, 400);
+      }
+
+      const logRes = await readWhatsAppLog(repo, branch, ghToken);
+      const nowIso = new Date().toISOString();
+      const bookStats = { ...(logRes.log.bookStats || {}) };
+      const prev = bookStats[bookId] || { count: 0, lastDate: "", lastAngleIndex: -1 };
+
+      bookStats[bookId] = {
+        count: Number(prev.count || 0) + 1,
+        lastDate: nowIso,
+        lastAngleIndex: angleIndex
+      };
+
+      const histEntry = {
+        date: nowIso,
+        id: `book:${bookId}`,
+        type: "book",
+        title: `${title}${mode === "ai" ? " (AI पोस्ट)" : ""}`,
+        url
+      };
+
+      const updatedLog = await writeWhatsAppLog(
+        repo,
+        branch,
+        ghToken,
+        {
+          postedIds: logRes.log.postedIds,
+          bookStats,
+          history: [histEntry, ...logRes.log.history]
+        },
+        logRes.sha,
+        `Log book promotion shared to WhatsApp Channel (${bookId})`
+      );
+
+      return jsonResponse({
+        ok: true,
+        postedIds: updatedLog.postedIds,
+        bookStats: updatedLog.bookStats,
+        history: updatedLog.history
       });
     }
 
@@ -201,6 +348,7 @@ export async function onRequestPost(context) {
         ghToken,
         {
           postedIds: Array.from(idSet),
+          bookStats: logRes.log.bookStats,
           history: [...newHistEntries, ...logRes.log.history]
         },
         logRes.sha,
@@ -210,6 +358,7 @@ export async function onRequestPost(context) {
       return jsonResponse({
         ok: true,
         postedIds: updatedLog.postedIds,
+        bookStats: updatedLog.bookStats,
         history: updatedLog.history
       });
     }
@@ -232,6 +381,7 @@ export async function onRequestPost(context) {
         ghToken,
         {
           postedIds: Array.from(idSet),
+          bookStats: logRes.log.bookStats,
           history: logRes.log.history
         },
         logRes.sha,
@@ -241,6 +391,7 @@ export async function onRequestPost(context) {
       return jsonResponse({
         ok: true,
         postedIds: updatedLog.postedIds,
+        bookStats: updatedLog.bookStats,
         history: updatedLog.history
       });
     }
