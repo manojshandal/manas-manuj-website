@@ -3,6 +3,8 @@ const path = require("path");
 
 const SITE_URL = "https://manasmanuj.in";
 const SUBSCRIBE_API_URL = "/api/subscribe";
+const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H";
+const WHATSAPP_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm5.8 14.01c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.16.11-1.87-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.32-5.09-4.52-.15-.2-1.21-1.61-1.21-3.08 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.12.08.72-.16 1.4z"/></svg>';
 
 const ROOT_DIR = __dirname;
 const CONTENT_ARTICLES_DIR = path.join(ROOT_DIR, "content", "articles");
@@ -656,6 +658,23 @@ function renderEmailSubscribeBoxHtml(isHomeSection = false) {
       </div>`;
 }
 
+/* कार्य 12: आधिकारिक WhatsApp Channel 1-टैप फ़ॉलो बॉक्स (होम पेज व हर लेख के नीचे) */
+function renderWhatsAppFollowBoxHtml(isHomeSection = false) {
+  const headingTag = isHomeSection ? "h2" : "h3";
+  return `
+      <div class="mm-wa-follow-box">
+        <div class="mm-wa-badge" data-hi="✦ आधिकारिक WhatsApp चैनल ✦" data-en="✦ Official WhatsApp Channel ✦">✦ आधिकारिक WhatsApp चैनल ✦</div>
+        <${headingTag} data-hi="WhatsApp पर तुरंत अपडेट्स पाएँ" data-en="Get Instant Updates on WhatsApp">WhatsApp पर तुरंत अपडेट्स पाएँ</${headingTag}>
+        <p class="mm-wa-follow-desc" data-hi="नए शोध-लेख, पुस्तक सूचना, वीडियो एवं साहित्यिक विचार सीधे अपने WhatsApp पर पाने के लिए आधिकारिक चैनल फ़ॉलो करें।" data-en="Follow the official channel to receive new research articles, book releases, videos, and literary updates directly on WhatsApp.">
+          नए शोध-लेख, पुस्तक सूचना, वीडियो एवं साहित्यिक विचार सीधे अपने WhatsApp पर पाने के लिए आधिकारिक चैनल फ़ॉलो करें।
+        </p>
+        <a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer" class="mm-wa-follow-cta">
+          ${WHATSAPP_ICON_SVG}
+          <span data-hi="WhatsApp चैनल फ़ॉलो करें" data-en="Follow WhatsApp Channel">WhatsApp चैनल फ़ॉलो करें</span>
+        </a>
+      </div>`;
+}
+
 function markdownToHtml(md, isPoetry = false, tocItems = null) {
   const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
   const html = [];
@@ -1081,6 +1100,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   const canonicalUrl = `${SITE_URL}${rec.cleanPath}`;
   const shareBarHtml = renderShareBarHtml(title, canonicalUrl);
   const subscribeBoxHtml = renderEmailSubscribeBoxHtml(false);
+  const waFollowBoxHtml = renderWhatsAppFollowBoxHtml(false);
   const seriesNavHtml = renderSeriesNavHtml(seriesLink);
   const bookCtaHtml = renderBookCtaHtml(art.related_book, booksCatalog);
   const relatedHtml = renderRelatedArticlesHtml(rec, allRecords);
@@ -1310,6 +1330,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       ${shareBarHtml}
       ${bookCtaHtml}
       ${subscribeBoxHtml}
+      ${waFollowBoxHtml}
       ${relatedHtml}
     </article>
   </section>
@@ -1317,6 +1338,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <footer>
     <div class="brand-title" style="font-size:1.35rem;" data-hi="मानस मनुज • लेखक एवं शोधकर्ता" data-en="Manas Manuj • Author & Researcher">मानस मनुज • लेखक एवं शोधकर्ता</div>
     <div class="footer-links">
+      <a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
       <a href="https://www.youtube.com/@ManasManuj" target="_blank" rel="noopener noreferrer">YouTube</a>
       <a href="https://www.facebook.com/manasmanuj" target="_blank" rel="noopener noreferrer">Facebook</a>
       <a href="https://www.instagram.com/manasmanuj/" target="_blank" rel="noopener noreferrer">Instagram</a>
@@ -1779,7 +1801,7 @@ function injectSeoIntoStaticPages() {
   );
 }
 
-/* होम पेज पर स्वतः 1-क्लिक ईमेल सब्सक्रिप्शन सेक्शन जोड़ना */
+/* होम पेज पर स्वतः 1-क्लिक ईमेल सब्सक्रिप्शन व WhatsApp Channel फ़ॉलो सेक्शन जोड़ना */
 function injectHomeSubscribeBox() {
   const homePath = path.join(ROOT_DIR, "index.html");
   if (!fs.existsSync(homePath)) return;
@@ -1789,6 +1811,7 @@ function injectHomeSubscribeBox() {
     `<!-- MM_SUBSCRIBE_START -->\n` +
     `    <section id="email-subscribe" style="padding-top:1.2rem; padding-bottom:2rem;">\n` +
     `${renderEmailSubscribeBoxHtml(true)}\n` +
+    `${renderWhatsAppFollowBoxHtml(true)}\n` +
     `    </section>\n` +
     `    <!-- MM_SUBSCRIBE_END -->`;
 
@@ -2095,7 +2118,7 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* कार्य 11: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' बटन और प्रोफेशनल 1-क्लिक Brevo पॉप-अप मॉडल जोड़ना */
+/* कार्य 11 व 12: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' + 'WhatsApp फ़ॉलो' बटन और प्रोफेशनल पॉप-अप जोड़ना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2103,7 +2126,7 @@ function ensurePwaAndSubscribeUiOnAllPages() {
     htmlFiles.push(notFoundPath);
   }
 
-  const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><!-- MM_SUB_BTN_END -->`;
+  const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer" class="mm-wa-header-btn" aria-label="WhatsApp Channel फ़ॉलो करें" title="WhatsApp Channel">${WHATSAPP_ICON_SVG}<span data-hi="फ़ॉलो" data-en="Follow">फ़ॉलो</span></a><!-- MM_SUB_BTN_END -->`;
 
   const pwaAndModalBlock = `<!-- MM_PWA_START -->
   <style>
@@ -2247,6 +2270,115 @@ function ensurePwaAndSubscribeUiOnAllPages() {
     }
     .mm-sub-open-btn {
       font-weight: 700 !important;
+    }
+    .mm-wa-header-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.42rem 0.7rem;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1E8E4A 0%, #15733B 100%);
+      color: #FFFFFF !important;
+      border: 1px solid rgba(200, 155, 60, 0.55);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none !important;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .mm-wa-header-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .mm-wa-header-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .mm-wa-follow-box {
+      margin: 1.5rem auto 0;
+      padding: 1.55rem 1.4rem;
+      background: linear-gradient(180deg, #FFFDF9 0%, #F2FBF5 100%);
+      border: 1.5px solid #B7DEC5;
+      border-top: 4px solid #1E8E4A;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(21, 115, 59, 0.08);
+    }
+    .mm-wa-badge {
+      display: inline-block;
+      margin-bottom: 0.65rem;
+      padding: 0.28rem 0.9rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #14532D;
+      background: #E6F7EC;
+      border: 1px solid #9BD5B0;
+      border-radius: 999px;
+    }
+    .mm-wa-follow-box h2,
+    .mm-wa-follow-box h3 {
+      margin: 0.15rem 0 0.5rem;
+      font-family: "Noto Serif Devanagari", Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #4A0E12;
+      line-height: 1.4;
+    }
+    .mm-wa-follow-desc {
+      margin: 0 auto 1.15rem;
+      max-width: 48ch;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #4E3E35;
+    }
+    .mm-wa-follow-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.85rem 1.55rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1E8E4A 0%, #146C36 100%);
+      color: #FFFFFF !important;
+      border: 1px solid rgba(200, 155, 60, 0.45);
+      font-size: 1.04rem;
+      font-weight: 800;
+      text-decoration: none !important;
+      box-shadow: 0 8px 20px rgba(20, 108, 54, 0.24);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .mm-wa-follow-cta:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 10px 24px rgba(20, 108, 54, 0.32);
+    }
+    .mm-wa-follow-cta svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    @media (max-width: 480px) {
+      .mm-wa-header-btn {
+        padding: 0.35rem 0.52rem;
+        font-size: 0.75rem;
+        gap: 0.22rem;
+      }
+      .mm-wa-header-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+      .mm-sub-open-btn {
+        padding: 0.35rem 0.54rem !important;
+        font-size: 0.75rem !important;
+      }
     }
   </style>
   <div id="mmSubscribeModal" class="mm-sub-overlay" role="dialog" aria-modal="true" aria-labelledby="mmSubModalTitle" onclick="if(event.target.id==='mmSubscribeModal') closeMmSubscribeModal()">
@@ -2629,6 +2761,7 @@ function buildLlmsTxt(records, booksCatalog) {
 
   lines.push(
     "## आधिकारिक सोशल मीडिया (Official Social Profiles)",
+    `- [WhatsApp Channel (मानस मनुज)](${WHATSAPP_CHANNEL_URL})`,
     "- [YouTube (@ManasManuj)](https://www.youtube.com/@ManasManuj)",
     "- [Facebook (manasmanuj)](https://www.facebook.com/manasmanuj)",
     "- [Instagram (@manasmanuj)](https://www.instagram.com/manasmanuj/)",
@@ -2656,4 +2789,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Brevo Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), header Subscribe + WhatsApp Follow & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
