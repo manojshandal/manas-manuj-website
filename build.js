@@ -1338,11 +1338,11 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <footer>
     <div class="brand-title" style="font-size:1.35rem;" data-hi="मानस मनुज • लेखक एवं शोधकर्ता" data-en="Manas Manuj • Author & Researcher">मानस मनुज • लेखक एवं शोधकर्ता</div>
     <div class="footer-links">
-      <a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
       <a href="https://www.youtube.com/@ManasManuj" target="_blank" rel="noopener noreferrer">YouTube</a>
       <a href="https://www.facebook.com/manasmanuj" target="_blank" rel="noopener noreferrer">Facebook</a>
       <a href="https://www.instagram.com/manasmanuj/" target="_blank" rel="noopener noreferrer">Instagram</a>
       <a href="https://www.threads.com/@manasmanuj" target="_blank" rel="noopener noreferrer">Threads</a>
+      <a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     </div>
     <div class="footer-links" style="margin-top:0.5rem;">
       <a href="/reviews/" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
@@ -2118,7 +2118,42 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* कार्य 11 व 12: सभी पेजों पर PWA, हेडर 'सब्सक्राइब' + 'WhatsApp फ़ॉलो' बटन और प्रोफेशनल पॉप-अप जोड़ना */
+/* हीरो सेक्शन (index.html) और सभी पेजों के फ़ुटर में Threads के साथ WhatsApp बटन जोड़ना */
+function injectWhatsAppSocialLinks(html, isHomePage) {
+  let out = html
+    .replace(/\s*<!-- MM_WA_HERO_START -->[\s\S]*?<!-- MM_WA_HERO_END -->/gm, "")
+    .replace(/\s*<!-- MM_WA_FOOTER_START -->[\s\S]*?<!-- MM_WA_FOOTER_END -->/gm, "");
+
+  const footerIdx = out.search(/<footer\b/i);
+  let beforeFooter = footerIdx === -1 ? out : out.slice(0, footerIdx);
+  let footerPart = footerIdx === -1 ? "" : out.slice(footerIdx);
+
+  const threadsAnchorRe = /<a\b([^>]*href\s*=\s*["']https?:\/\/(?:www\.)?threads\.(?:com|net)\/[^"']*["'][^>]*)>[\s\S]*?<\/a>/i;
+
+  if (isHomePage && beforeFooter) {
+    beforeFooter = beforeFooter.replace(threadsAnchorRe, (fullMatch, attrs) => {
+      const clsMatch = attrs.match(/\bclass\s*=\s*(["'])([^"']*)\1/i);
+      const cls = clsMatch ? `${clsMatch[2]} mm-hero-wa-pill` : "mm-hero-wa-pill";
+      return (
+        `${fullMatch}\n` +
+        `          <!-- MM_WA_HERO_START --><a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer" class="${escapeHtml(cls)}"><span class="mm-hero-wa-ico">${WHATSAPP_ICON_SVG}</span><span>WhatsApp</span></a><!-- MM_WA_HERO_END -->`
+      );
+    });
+  }
+
+  if (footerPart && !footerPart.includes(WHATSAPP_CHANNEL_URL)) {
+    footerPart = footerPart.replace(threadsAnchorRe, (fullMatch) => {
+      return (
+        `${fullMatch}\n` +
+        `      <!-- MM_WA_FOOTER_START --><a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer">WhatsApp</a><!-- MM_WA_FOOTER_END -->`
+      );
+    });
+  }
+
+  return beforeFooter + footerPart;
+}
+
+/* कार्य 11 व 12: सभी पेजों पर PWA, हेडर 'सब्सक्राइब', हीरो/फ़ुटर WhatsApp लिंक और दाईं ओर कॉम्पैक्ट WhatsApp फ़ॉलो फ्लोटिंग बटन */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2126,10 +2161,67 @@ function ensurePwaAndSubscribeUiOnAllPages() {
     htmlFiles.push(notFoundPath);
   }
 
-  const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer" class="mm-wa-header-btn" aria-label="WhatsApp Channel फ़ॉलो करें" title="WhatsApp Channel">${WHATSAPP_ICON_SVG}<span data-hi="फ़ॉलो" data-en="Follow">फ़ॉलो</span></a><!-- MM_SUB_BTN_END -->`;
+  const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><!-- MM_SUB_BTN_END -->`;
 
   const pwaAndModalBlock = `<!-- MM_PWA_START -->
   <style>
+    /* पुराना बायाँ फ्लोटिंग संपर्क बटन छिपाएँ */
+    a.floating-whatsapp,
+    .floating-whatsapp {
+      display: none !important;
+    }
+    /* नया कॉम्पैक्ट दायाँ WhatsApp चैनल फ्लोटिंग बटन */
+    .mm-wa-float-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 950;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.56rem 0.95rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1E8E4A 0%, #146C36 100%);
+      color: #FFFFFF !important;
+      border: 1.5px solid rgba(246, 230, 188, 0.65);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none !important;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(20, 108, 54, 0.34);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .mm-wa-float-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 10px 26px rgba(20, 108, 54, 0.44);
+    }
+    .mm-wa-float-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    /* हीरो सेक्शन में Threads के साथ WhatsApp बटन आइकन */
+    .mm-hero-wa-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.42rem !important;
+    }
+    .mm-hero-wa-ico {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+    }
+    .mm-hero-wa-ico svg {
+      width: 16px;
+      height: 16px;
+      fill: #1E8E4A;
+      display: block;
+    }
     #mmSubscribeModal.mm-sub-overlay {
       background: rgba(24, 6, 8, 0.72);
       backdrop-filter: blur(5px);
@@ -2271,35 +2363,6 @@ function ensurePwaAndSubscribeUiOnAllPages() {
     .mm-sub-open-btn {
       font-weight: 700 !important;
     }
-    .mm-wa-header-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.3rem;
-      padding: 0.42rem 0.7rem;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1E8E4A 0%, #15733B 100%);
-      color: #FFFFFF !important;
-      border: 1px solid rgba(200, 155, 60, 0.55);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
-      line-height: 1.2;
-      text-decoration: none !important;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
-      transition: transform 0.16s ease, filter 0.16s ease;
-    }
-    .mm-wa-header-btn:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-    .mm-wa-header-btn svg {
-      width: 15px;
-      height: 15px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
     .mm-wa-follow-box {
       margin: 1.5rem auto 0;
       padding: 1.55rem 1.4rem;
@@ -2366,21 +2429,29 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       flex-shrink: 0;
     }
     @media (max-width: 480px) {
-      .mm-wa-header-btn {
-        padding: 0.35rem 0.52rem;
-        font-size: 0.75rem;
-        gap: 0.22rem;
+      .mm-wa-float-btn {
+        right: 12px;
+        bottom: 14px;
+        padding: 0.5rem 0.82rem;
+        font-size: 0.79rem;
+        gap: 0.35rem;
       }
-      .mm-wa-header-btn svg {
-        width: 14px;
-        height: 14px;
+      .mm-wa-float-btn svg {
+        width: 16px;
+        height: 16px;
       }
-      .mm-sub-open-btn {
-        padding: 0.35rem 0.54rem !important;
-        font-size: 0.75rem !important;
+      .hero .sacred-badge,
+      section:first-of-type .sacred-badge {
+        font-size: 0.74rem;
+        padding: 0.34rem 0.72rem;
+        line-height: 1.45;
       }
     }
   </style>
+  <a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer" class="mm-wa-float-btn" aria-label="WhatsApp Channel फ़ॉलो करें" title="WhatsApp Channel">
+    ${WHATSAPP_ICON_SVG}
+    <span data-hi="WhatsApp फ़ॉलो" data-en="Follow WhatsApp">WhatsApp फ़ॉलो</span>
+  </a>
   <div id="mmSubscribeModal" class="mm-sub-overlay" role="dialog" aria-modal="true" aria-labelledby="mmSubModalTitle" onclick="if(event.target.id==='mmSubscribeModal') closeMmSubscribeModal()">
     <div class="mm-sub-modal">
       <button type="button" class="mm-sub-close" onclick="closeMmSubscribeModal()" aria-label="बंद करें">✕</button>
@@ -2582,6 +2653,8 @@ function ensurePwaAndSubscribeUiOnAllPages() {
   let updated = 0;
 
   for (const fullPath of htmlFiles) {
+    const rel = path.relative(ROOT_DIR, fullPath).split(path.sep).join("/");
+    const isHomePage = rel === "index.html";
     let html = fs.readFileSync(fullPath, "utf8");
     const origHtml = html;
 
@@ -2602,6 +2675,8 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         (m) => `${m}\n      ${subBtnBlock}`
       );
     }
+
+    html = injectWhatsAppSocialLinks(html, isHomePage);
 
     if (pwaMarkerRe.test(html)) {
       html = html.replace(pwaMarkerRe, () => pwaAndModalBlock);
@@ -2789,4 +2864,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), header Subscribe + WhatsApp Follow & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), clean header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
