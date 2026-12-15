@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="hi" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>1-टैप WhatsApp चैनल पोस्टर | मानस मनुज</title>
+  <link rel="icon" type="image/png" href="../images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --subtle: #FAF6EC;
+      --maroon: #5E1419;
+      --maroon-dark: #430C10;
+      --saffron: #C85A17;
+      --gold: #C9A24B;
+      --gold-soft: #F6E6BC;
+      --wa-green: #1E8E4A;
+      --wa-dark: #146C36;
+      --wa-soft: #ECFDF5;
+      --text: #1E1815;
+      --muted: #665B54;
+      --border: #E5DFD3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: 48px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
+      border-bottom: 2px solid var(--gold);
+      color: #FFFFFF;
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .topbar-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+    .top-btn-wa {
+      background: linear-gradient(135deg, var(--wa-green), var(--wa-dark));
+      border-color: rgba(246, 230, 188, 0.5);
+    }
+    .container {
+      max-width: 980px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.55;
+    }
+    .alert.show { display: block; }
+    .alert-ok { background: #ECFDF5; color: #166534; border: 1px solid #86EFAC; }
+    .alert-err { background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .alert a {
+      color: var(--wa-dark);
+      font-weight: 800;
+      text-decoration: underline;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--wa-green);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--maroon);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.77rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(31, 25, 22, 0.04);
+    }
+    .tip-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #F2FBF5, #FFFFFF);
+      border: 1.5px solid #B7DEC5;
+      border-left: 5px solid var(--wa-green);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      color: #1F3B2B;
+    }
+    .auto-log-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: var(--maroon);
+      cursor: pointer;
+    }
+    .auto-log-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--wa-green);
+    }
+    .custom-details summary {
+      cursor: pointer;
+      font-family: 'Noto Serif Devanagari', serif;
+      font-weight: 700;
+      color: var(--maroon);
+      font-size: 0.96rem;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .custom-details summary::-webkit-details-marker { display: none; }
+    .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #D6CEBF;
+      border-radius: 10px;
+      background: #FCFBF8;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text);
+      margin-top: 10px;
+      resize: vertical;
+    }
+    .textarea:focus {
+      outline: none;
+      border-color: var(--wa-green);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--maroon);
+      color: var(--gold-soft);
+      border-color: var(--gold);
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--wa-green);
+      color: #FFFFFF;
+      border-color: var(--wa-dark);
+    }
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .post-card {
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      background: #FCFBF8;
+      padding: 13px;
+    }
+    .post-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .post-thumb {
+      width: 78px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #EFE8D8;
+    }
+    .post-info { flex: 1; min-width: 0; }
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #FBF1DC;
+      color: var(--maroon);
+      border: 1px solid #DFB969;
+    }
+    .badge-video { background: #FEF2F2; color: #991B1B; border-color: #FCA5A5; }
+    .badge-podcast { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+    .post-date { font-size: 0.75rem; color: var(--muted); }
+    .post-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.42;
+    }
+    .wa-preview-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #E7F8ED;
+      border: 1px solid #B7E4C7;
+      font-size: 0.84rem;
+      line-height: 1.62;
+      color: #1B3A28;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .edit-wrap {
+      display: none;
+      margin-top: 8px;
+    }
+    .edit-wrap.open { display: block; }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 11px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-wa {
+      background: linear-gradient(135deg, var(--wa-green), var(--wa-dark));
+      color: #FFFFFF;
+      border-color: rgba(201, 162, 75, 0.45);
+      box-shadow: 0 4px 12px rgba(20, 108, 54, 0.24);
+      flex: 1 1 210px;
+    }
+    .btn-ghost {
+      background: #FFF8EA;
+      color: var(--maroon);
+      border-color: var(--gold);
+      padding: 8px 11px;
+      font-size: 0.8rem;
+    }
+    .btn-subtle {
+      background: #FFFFFF;
+      color: var(--muted);
+      border-color: var(--border);
+      padding: 8px 11px;
+      font-size: 0.8rem;
+    }
+    .empty-box {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      border: 1.5px dashed var(--gold);
+      border-radius: 12px;
+      background: var(--subtle);
+    }
+    .history-card {
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--wa-green);
+      border-radius: 10px;
+      background: #FCFBF8;
+    }
+    @media (max-width: 600px) {
+      .stats-grid { gap: 7px; }
+      .stat-num { font-size: 1.25rem; }
+      .post-thumb { width: 62px; height: 46px; }
+      .btn-wa { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-title">💬 1-टैप WhatsApp पोस्टर</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a href="https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H" target="_blank" rel="noopener noreferrer" class="top-btn top-btn-wa">↗ चैनल खोलें</a>
+        <button type="button" class="top-btn" onclick="initPoster()">↻ रिफ्रेश</button>
+        <a href="./" class="top-btn">← एडमिन पैनल</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusAlert" class="alert" role="status"></div>
+
+    <div id="loginRequiredBox" class="card" style="display:none; text-align:center; padding:32px 18px;">
+      <h2 style="margin:0 0 10px; color:var(--maroon); font-family:'Noto Serif Devanagari',serif;">🔐 एडमिन लॉगिन आवश्यक है</h2>
+      <p style="color:var(--muted); margin-bottom:18px;">WhatsApp चैनल पोस्टर का उपयोग करने के लिए कृपया पहले अपने एडमिन पैनल में लॉगिन करें।</p>
+      <a href="./" class="btn btn-wa" style="max-width:280px; margin:auto;">एडमिन पैनल में लॉगिन करें →</a>
+    </div>
+
+    <div id="posterApp" style="display:none;">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="statPending" class="stat-num">...</div>
+          <div class="stat-label">बाकी (न भेजी गई) पोस्ट</div>
+        </div>
+        <div class="stat-card">
+          <div id="statPosted" class="stat-num">...</div>
+          <div class="stat-label">चैनल पर पोस्टेड</div>
+        </div>
+        <div class="stat-card">
+          <div id="statTotal" class="stat-num">...</div>
+          <div class="stat-label">कुल प्रकाशित रचनाएँ</div>
+        </div>
+      </div>
+
+      <div class="tip-strip">
+        <div><strong>कैसे उपयोग करें:</strong> किसी भी पोस्ट पर <strong>📋 कॉपी करें व चैनल खोलें</strong> दबाएँ → WhatsApp चैनल में <strong>Paste → Send</strong> कर दें। <em>(सुझाव: पुराने लेख रोज़ 1–2 करके डालें।)</em></div>
+        <label class="auto-log-label">
+          <input type="checkbox" id="autoLogToggle" checked />
+          <span>कॉपी करते ही स्वतः 'पोस्टेड' लॉग करें</span>
+        </label>
+      </div>
+
+      <section class="card">
+        <details class="custom-details">
+          <summary>
+            <span>📢 विशेष घोषणा / पुस्तक अपडेट लिखें (वैकल्पिक)</span>
+            <span style="font-size:0.8rem; color:var(--muted);">खोलें ▾</span>
+          </summary>
+          <textarea id="customMsgInput" class="textarea" rows="4" placeholder="उदाहरण:
+✨ *विशेष साहित्यिक सूचना*
+
+'शिवशक्ति त्रिदेव गाथा' की ऑटोग्राफ प्रति अब सीधे वेबसाइट पर उपलब्ध है।
+
+📖 विवरण व ऑर्डर:
+https://manasmanuj.in/books/shivshakti-tridev-gatha"></textarea>
+          <div class="card-actions">
+            <button type="button" class="btn btn-wa" onclick="copyAndOpenCustom()">📋 कस्टम संदेश कॉपी करें व चैनल खोलें</button>
+          </div>
+        </details>
+      </section>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabPending" onclick="switchTab('pending')">🆕 बाकी पोस्ट (<span id="tabPendingCount">0</span>)</button>
+        <button type="button" class="tab-btn" id="tabPosted" onclick="switchTab('posted')">✅ पोस्ट हो चुकीं (<span id="tabPostedCount">0</span>)</button>
+        <button type="button" class="tab-btn" id="tabHistory" onclick="switchTab('history')">📜 इतिहास (<span id="tabHistCount">0</span>)</button>
+      </div>
+
+      <section id="panelPending" class="card">
+        <div class="filter-row">
+          <div class="filter-pills" id="typeFilters">
+            <button type="button" class="filter-pill active" data-type="all" onclick="setTypeFilter('all')">सभी</button>
+            <button type="button" class="filter-pill" data-type="article" onclick="setTypeFilter('article')">लेख</button>
+            <button type="button" class="filter-pill" data-type="video" onclick="setTypeFilter('video')">वीडियो</button>
+            <button type="button" class="filter-pill" data-type="podcast" onclick="setTypeFilter('podcast')">पॉडकास्ट</button>
+          </div>
+        </div>
+        <div id="pendingList" class="post-list"></div>
+      </section>
+
+      <section id="panelPosted" class="card" style="display:none;">
+        <p style="font-size:0.83rem; color:var(--muted); margin:0 0 12px;">ये रचनाएँ चैनल पर पोस्ट हो चुकी हैं। यदि किसी रचना को फिर से शेयर करना हो, तो <strong>↩️ वापस लाएँ</strong> दबाएँ।</p>
+        <div id="postedList" class="post-list"></div>
+      </section>
+
+      <section id="panelHistory" class="card" style="display:none;">
+        <div id="historyList" class="post-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    var SITE_URL = "https://manasmanuj.in";
+    var WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H";
+
+    var state = {
+      token: "",
+      allItems: [],
+      itemMap: {},
+      postedIds: new Set(),
+      history: [],
+      customTexts: {},
+      typeFilter: "all"
+    };
+
+    function getAdminGitHubToken() {
+      var keys = ["decap-cms-user", "netlify-cms-user"];
+      for (var i = 0; i < keys.length; i++) {
+        try {
+          var raw = localStorage.getItem(keys[i]);
+          if (!raw) continue;
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.token) return String(parsed.token).trim();
+        } catch (e) {}
+      }
+      return "";
+    }
+
+    function showAlert(htmlMsg, isError) {
+      var el = document.getElementById("statusAlert");
+      el.innerHTML = htmlMsg;
+      el.className = "alert show " + (isError ? "alert-err" : "alert-ok");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function hideAlert() {
+      var el = document.getElementById("statusAlert");
+      el.className = "alert";
+      el.innerHTML = "";
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function toAbsoluteUrl(rawUrl, fallbackPath) {
+      var s = String(rawUrl || "").trim();
+      if (!s) return SITE_URL + (fallbackPath || "/");
+      if (/^https?:\/\//i.test(s)) return s;
+      return SITE_URL + "/" + s.replace(/^(\.\.\/|\.\/|\/)+/, "");
+    }
+
+    function extractYoutubeThumb(url) {
+      var m = String(url || "").match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+      return m ? "https://img.youtube.com/vi/" + m[1] + "/hqdefault.jpg" : "";
+    }
+
+    function normalizeImgPath(img) {
+      var s = String(img || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return "/" + s.replace(/^(\.\.\/|\.\/|\/)+/, "");
+    }
+
+    function normalizeList(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (raw && Array.isArray(raw.items)) return raw.items;
+      if (raw && Array.isArray(raw.videos)) return raw.videos;
+      if (raw && Array.isArray(raw.podcasts)) return raw.podcasts;
+      return [];
+    }
+
+    async function fetchJsonSafe(url) {
+      try {
+        var res = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function apiCall(payload, useKeepalive) {
+      var opts = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + state.token
+        },
+        body: JSON.stringify(payload)
+      };
+      if (useKeepalive) opts.keepalive = true;
+      var res = await fetch("/api/whatsapp-log", opts);
+      var data = await res.json().catch(function () { return { ok: false, error: "अमान्य सर्वर उत्तर।" }; });
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || ("अनुरोध विफल (" + res.status + ")"));
+      }
+      return data;
+    }
+
+    function trimExcerpt(str, maxLen) {
+      var clean = String(str || "").replace(/\s+/g, " ").trim();
+      if (!clean || clean.length <= maxLen) return clean;
+      return clean.slice(0, maxLen).replace(/\s+\S*$/, "") + "...";
+    }
+
+    function buildWhatsAppMessage(it) {
+      if (state.customTexts[it.id] !== undefined) {
+        return state.customTexts[it.id];
+      }
+      var absUrl = toAbsoluteUrl(it.url, "/");
+      var excerpt = trimExcerpt(it.excerpt, 210);
+      var icon = it.type === "video" ? "🎬" : (it.type === "podcast" ? "🎙️" : "✨");
+      var cta = it.type === "video"
+        ? "▶️ वीडियो देखें:"
+        : (it.type === "podcast" ? "🎧 पॉडकास्ट सुनें:" : "📖 पूरा लेख पढ़ें:");
+
+      var parts = [icon + " *" + it.title + "*"];
+      if (excerpt) parts.push(excerpt);
+      parts.push(cta + "\n" + absUrl);
+      parts.push("— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान");
+      return parts.join("\n\n");
+    }
+
+    function fallbackCopyText(text) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function copyTextReliable(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () {
+          return true;
+        }).catch(function () {
+          return fallbackCopyText(text);
+        });
+      }
+      return Promise.resolve(fallbackCopyText(text));
+    }
+
+    function openWhatsAppChannel() {
+      var w = window.open(WHATSAPP_CHANNEL_URL, "_blank", "noopener,noreferrer");
+      if (!w) {
+        window.location.href = WHATSAPP_CHANNEL_URL;
+      }
+    }
+
+    async function loadAllContent() {
+      var results = await Promise.all([
+        fetchJsonSafe("/data/articles.json"),
+        fetchJsonSafe("/data/videos.json"),
+        fetchJsonSafe("/data/podcasts.json")
+      ]);
+
+      var items = [];
+
+      normalizeList(results[0]).forEach(function (a) {
+        if (!a || !a.title || !a.slug) return;
+        var cleanSlug = String(a.slug).replace(/\.html$/i, "").trim();
+        items.push({
+          id: "article:" + cleanSlug,
+          type: "article",
+          title: String(a.title).trim(),
+          category: a.category || "साहित्यिक चिंतन",
+          excerpt: a.excerpt || "",
+          image: normalizeImgPath(a.cover_image),
+          url: "/articles/" + cleanSlug,
+          date: String(a.date || "")
+        });
+      });
+
+      normalizeList(results[1]).forEach(function (v, idx) {
+        if (!v || !v.title) return;
+        var vUrl = String(v.url || v.videoUrl || v.link || "/videos/").trim();
+        var key = vUrl !== "/videos/" ? vUrl : (v.title + "_" + idx);
+        items.push({
+          id: "video:" + key,
+          type: "video",
+          title: String(v.title).trim(),
+          category: v.category || "वीडियो",
+          excerpt: v.desc || v.description || v.excerpt || "",
+          image: normalizeImgPath(v.thumbnail || v.cover_image || v.image) || extractYoutubeThumb(vUrl),
+          url: vUrl,
+          date: String(v.date || "")
+        });
+      });
+
+      normalizeList(results[2]).forEach(function (p, idx) {
+        if (!p || !p.title) return;
+        var pUrl = String(p.mediaUrl || p.url || p.audioUrl || p.link || "/podcast/").trim();
+        var key = pUrl !== "/podcast/" ? pUrl : (p.title + "_" + idx);
+        items.push({
+          id: "podcast:" + key,
+          type: "podcast",
+          title: String(p.title).trim(),
+          category: p.category || "पॉडकास्ट",
+          excerpt: p.desc || p.description || p.excerpt || "",
+          image: normalizeImgPath(p.cover_image || p.thumbnail || p.image),
+          url: pUrl,
+          date: String(p.date || "")
+        });
+      });
+
+      items.sort(function (a, b) {
+        var da = Date.parse(a.date || "") || 0;
+        var db = Date.parse(b.date || "") || 0;
+        return db - da;
+      });
+
+      return items;
+    }
+
+    function getPendingItems() {
+      return state.allItems.filter(function (it) { return !state.postedIds.has(it.id); });
+    }
+
+    function getPostedItems() {
+      return state.allItems.filter(function (it) { return state.postedIds.has(it.id); });
+    }
+
+    function switchTab(tab) {
+      ["pending", "posted", "history"].forEach(function (t) {
+        var cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById("panel" + cap).style.display = t === tab ? "block" : "none";
+        document.getElementById("tab" + cap).classList.toggle("active", t === tab);
+      });
+    }
+
+    function setTypeFilter(type) {
+      state.typeFilter = type;
+      document.querySelectorAll("#typeFilters .filter-pill").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-type") === type);
+      });
+      renderUI();
+    }
+
+    function renderPendingCard(it) {
+      var typeBadgeClass = it.type === "video" ? "badge badge-video" : (it.type === "podcast" ? "badge badge-podcast" : "badge");
+      var typeText = it.type === "video" ? "वीडियो" : (it.type === "podcast" ? "पॉडकास्ट" : "लेख");
+      var thumbHtml = it.image ? '<img src="' + esc(it.image) + '" alt="" class="post-thumb" loading="lazy" />' : "";
+      var msgText = buildWhatsAppMessage(it);
+
+      return (
+        '<div class="post-card" data-id="' + esc(it.id) + '">' +
+          '<div class="post-top">' +
+            thumbHtml +
+            '<div class="post-info">' +
+              '<div class="post-meta">' +
+                '<span class="' + typeBadgeClass + '">' + typeText + '</span>' +
+                (it.category ? '<span class="badge">' + esc(it.category) + '</span>' : '') +
+                (it.date ? '<span class="post-date">' + esc(it.date) + '</span>' : '') +
+              '</div>' +
+              '<div class="post-title">' + esc(it.title) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="wa-preview-box">' + esc(msgText) + '</div>' +
+          '<div class="edit-wrap">' +
+            '<textarea class="textarea js-edit-ta" rows="5">' + esc(msgText) + '</textarea>' +
+          '</div>' +
+          '<div class="card-actions">' +
+            '<button type="button" class="btn btn-wa" data-action="share">📋 कॉपी करें व चैनल खोलें</button>' +
+            '<button type="button" class="btn btn-ghost" data-action="toggle-edit">✏️ एडिट</button>' +
+            '<button type="button" class="btn btn-subtle" data-action="copy-only">केवल कॉपी</button>' +
+            '<button type="button" class="btn btn-subtle" data-action="mark-only">✓ पोस्टेड मानें</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderPostedCard(it) {
+      var typeBadgeClass = it.type === "video" ? "badge badge-video" : (it.type === "podcast" ? "badge badge-podcast" : "badge");
+      var typeText = it.type === "video" ? "वीडियो" : (it.type === "podcast" ? "पॉडकास्ट" : "लेख");
+      var thumbHtml = it.image ? '<img src="' + esc(it.image) + '" alt="" class="post-thumb" loading="lazy" />' : "";
+
+      return (
+        '<div class="post-card" data-id="' + esc(it.id) + '">' +
+          '<div class="post-top">' +
+            thumbHtml +
+            '<div class="post-info">' +
+              '<div class="post-meta">' +
+                '<span class="' + typeBadgeClass + '">' + typeText + '</span>' +
+                (it.date ? '<span class="post-date">' + esc(it.date) + '</span>' : '') +
+              '</div>' +
+              '<div class="post-title">' + esc(it.title) + '</div>' +
+              '<div class="card-actions" style="margin-top:8px;">' +
+                '<button type="button" class="btn btn-ghost" data-action="unmark">↩️ वापस बाकी सूची में लाएँ</button>' +
+                '<button type="button" class="btn btn-subtle" data-action="copy-only">📋 पुनः कॉपी</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderUI() {
+      var allPending = getPendingItems();
+      var posted = getPostedItems();
+      var filteredPending = state.typeFilter === "all"
+        ? allPending
+        : allPending.filter(function (it) { return it.type === state.typeFilter; });
+
+      document.getElementById("statPending").textContent = String(allPending.length);
+      document.getElementById("statPosted").textContent = String(posted.length);
+      document.getElementById("statTotal").textContent = String(state.allItems.length);
+      document.getElementById("tabPendingCount").textContent = String(allPending.length);
+      document.getElementById("tabPostedCount").textContent = String(posted.length);
+      document.getElementById("tabHistCount").textContent = String(state.history.length);
+
+      document.getElementById("pendingList").innerHTML = filteredPending.length
+        ? filteredPending.map(renderPendingCard).join("")
+        : '<div class="empty-box">🎉 इस श्रेणी में कोई बाकी पोस्ट नहीं है। जैसे ही आप कोई नया लेख, वीडियो या पॉडकास्ट प्रकाशित करेंगे, वह यहाँ अपने आप तैयार दिखेगा।</div>';
+
+      document.getElementById("postedList").innerHTML = posted.length
+        ? posted.map(renderPostedCard).join("")
+        : '<div class="empty-box">अभी तक कोई पोस्ट WhatsApp चैनल पर लॉग नहीं की गई है।</div>';
+
+      document.getElementById("historyList").innerHTML = state.history.length
+        ? state.history.map(function (h) {
+            var dt = h.date ? new Date(h.date).toLocaleString("hi-IN") : "";
+            var lbl = h.type === "video" ? "वीडियो" : (h.type === "podcast" ? "पॉडकास्ट" : "लेख");
+            return (
+              '<div class="history-card">' +
+                '<div style="font-weight:700; color:var(--maroon); margin-bottom:3px;">' + esc(h.title || h.id) + '</div>' +
+                '<div style="font-size:0.79rem; color:var(--muted);">📅 ' + esc(dt) + ' • ' + lbl + '</div>' +
+              '</div>'
+            );
+          }).join("")
+        : '<div class="empty-box">अभी तक कोई WhatsApp पोस्ट इतिहास दर्ज नहीं है।</div>';
+    }
+
+    async function markItemPosted(it, silentOpenMsg) {
+      try {
+        var res = await apiCall({
+          action: "mark_posted",
+          items: [{ id: it.id, type: it.type, title: it.title, url: toAbsoluteUrl(it.url, "/") }]
+        }, true);
+        state.postedIds = new Set(res.postedIds || []);
+        state.history = res.history || [];
+        renderUI();
+        if (!silentOpenMsg) {
+          showAlert("✅ <strong>" + esc(it.title) + "</strong> को 'पोस्टेड' लॉग में सेव कर दिया गया।", false);
+        }
+      } catch (e) {
+        showAlert("⚠️ लॉग सेव करने में त्रुटि: " + esc(e.message), true);
+      }
+    }
+
+    async function unmarkItemPosted(id) {
+      try {
+        var res = await apiCall({ action: "unmark_posted", ids: [id] }, false);
+        state.postedIds = new Set(res.postedIds || []);
+        state.history = res.history || [];
+        renderUI();
+        showAlert("↩️ यह पोस्ट अब फिर से 'बाकी पोस्ट' सूची में आ गई है।", false);
+      } catch (e) {
+        showAlert("⚠️ " + esc(e.message), true);
+      }
+    }
+
+    function copyAndOpenCustom() {
+      var txt = (document.getElementById("customMsgInput").value || "").trim();
+      if (!txt) {
+        showAlert("⚠️ पहले कस्टम संदेश बॉक्स में कुछ लिखें।", true);
+        return;
+      }
+      copyTextReliable(txt).then(function () {
+        showAlert(
+          '✅ कस्टम संदेश कॉपी हो गया! WhatsApp चैनल में <strong>Paste → Send</strong> करें। ' +
+          '<a href="' + WHATSAPP_CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">चैनल खोलें →</a>',
+          false
+        );
+        openWhatsAppChannel();
+      });
+    }
+
+    document.addEventListener("input", function (e) {
+      if (!e.target || !e.target.classList.contains("js-edit-ta")) return;
+      var card = e.target.closest(".post-card");
+      if (!card) return;
+      var id = card.getAttribute("data-id");
+      state.customTexts[id] = e.target.value;
+      var prev = card.querySelector(".wa-preview-box");
+      if (prev) prev.textContent = e.target.value;
+    });
+
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
+      if (!btn) return;
+      var card = btn.closest(".post-card");
+      if (!card) return;
+      var id = card.getAttribute("data-id");
+      var it = state.itemMap[id];
+      if (!it) return;
+
+      var action = btn.getAttribute("data-action");
+      hideAlert();
+
+      if (action === "toggle-edit") {
+        var wrap = card.querySelector(".edit-wrap");
+        if (wrap) {
+          var isOpen = wrap.classList.toggle("open");
+          btn.textContent = isOpen ? "✓ एडिट बंद करें" : "✏️ एडिट";
+        }
+        return;
+      }
+
+      if (action === "copy-only") {
+        var msg1 = buildWhatsAppMessage(it);
+        copyTextReliable(msg1).then(function () {
+          showAlert("✅ पोस्ट का संदेश कॉपी हो गया! अब आप इसे कहीं भी पेस्ट कर सकते हैं।", false);
+        });
+        return;
+      }
+
+      if (action === "mark-only") {
+        btn.disabled = true;
+        btn.textContent = "सेव हो रहा...";
+        markItemPosted(it, false);
+        return;
+      }
+
+      if (action === "unmark") {
+        btn.disabled = true;
+        unmarkItemPosted(id);
+        return;
+      }
+
+      if (action === "share") {
+        var msg = buildWhatsAppMessage(it);
+        var autoLog = Boolean(document.getElementById("autoLogToggle") && document.getElementById("autoLogToggle").checked);
+
+        copyTextReliable(msg).then(function () {
+          showAlert(
+            '✅ संदेश कॉपी हो गया! WhatsApp चैनल खुल रहा है — वहाँ <strong>Paste → Send</strong> दबा दें। ' +
+            '<a href="' + WHATSAPP_CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">चैनल न खुले तो यहाँ टैप करें →</a>',
+            false
+          );
+          if (autoLog && !state.postedIds.has(it.id)) {
+            markItemPosted(it, true);
+          }
+          openWhatsAppChannel();
+        });
+      }
+    });
+
+    async function initPoster() {
+      hideAlert();
+      state.token = getAdminGitHubToken();
+
+      if (!state.token) {
+        document.getElementById("loginRequiredBox").style.display = "block";
+        document.getElementById("posterApp").style.display = "none";
+        return;
+      }
+
+      document.getElementById("loginRequiredBox").style.display = "none";
+      document.getElementById("posterApp").style.display = "block";
+
+      try {
+        var [logData, allItems] = await Promise.all([
+          apiCall({ action: "status" }, false),
+          loadAllContent()
+        ]);
+
+        state.postedIds = new Set(logData.postedIds || []);
+        state.history = Array.isArray(logData.history) ? logData.history : [];
+        state.allItems = allItems;
+        state.itemMap = {};
+        allItems.forEach(function (it) { state.itemMap[it.id] = it; });
+
+        renderUI();
+      } catch (e) {
+        showAlert("⚠️ " + esc(e.message), true);
+      }
+    }
+
+    window.addEventListener("load", initPoster);
+  </script>
+</body>
+</html>

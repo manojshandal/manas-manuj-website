@@ -112,6 +112,14 @@
       align-items: center;
       gap: 6px;
       flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: calc(100% - 44px);
+    }
+
+    .mm-studio-action-group::-webkit-scrollbar {
+      display: none;
     }
 
     .mm-header-btn {
@@ -126,6 +134,7 @@
       text-decoration: none !important;
       white-space: nowrap !important;
       cursor: pointer !important;
+      flex-shrink: 0 !important;
       transition: all 0.18s ease !important;
     }
 
@@ -136,6 +145,16 @@
     }
 
     .mm-header-btn-primary:hover { background: var(--mm-saffron-hover) !important; }
+
+    .mm-header-btn-wa {
+      background: rgba(30, 142, 74, 0.88) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(246, 230, 188, 0.42) !important;
+    }
+
+    .mm-header-btn-wa:hover {
+      background: #146C36 !important;
+    }
 
     .mm-header-btn-ghost {
       background: rgba(255, 255, 255, 0.1) !important;
@@ -171,6 +190,7 @@
       align-items: center !important;
       justify-content: center !important;
       cursor: pointer !important;
+      flex-shrink: 0 !important;
     }
 
     [class*="AvatarDropdownButton"] > *,
@@ -449,7 +469,7 @@
       margin-top: 2px;
     }
 
-    /* --- एडिटर, ऊपरी 'प्रीव्यू', 'ड्राफ्ट सेव' व 'पब्लिश' बटन (बिल्कुल पुराना लेआउट) --- */
+    /* --- एडिटर, ऊपरी 'प्रीव्यू', 'ड्राफ्ट सेव' व 'पब्लिश' बटन --- */
     [class*="EditorContainer"],
     [class*="Editor-"] {
       min-width: 0 !important;
@@ -1025,7 +1045,7 @@
       gap: 4px !important;
     }
 
-    /* टूलबार के ठीक नीचे वाला लेखन बॉक्स: स्थिर px ऊँचाई ताकि कीबोर्ड खुलने पर न हिले */
+    /* टूलबार के ठीक नीचे वाला लेखन बॉक्स */
     [class*="EditorControlBar"] + div,
     .mm-scroll-editor-area {
       position: relative !important;
@@ -1069,7 +1089,6 @@
       overflow-anchor: none !important;
     }
 
-    /* बाहरी [role="menu"] रैपर पारदर्शी रहे */
     [class*="EditorControlBar"] [role="menu"]:not([class*="DropdownList"]) {
       overflow: visible !important;
       border: none !important;
@@ -1079,7 +1098,6 @@
       box-shadow: none !important;
     }
 
-    /* केवल असली DropdownList (ul) ही स्टाइल और फ़्लोट होगी */
     [class*="EditorControlBar"] [class*="DropdownList"] {
       z-index: 999999 !important;
       background: #FFFFFF !important;
@@ -1126,7 +1144,6 @@
       color: var(--mm-maroon) !important;
     }
 
-    /* टूलबार के सामान्य बटन */
     [class*="EditorControlBar"] button:not([role="switch"]):not([class*="DropdownItem"]) {
       border: 1px solid #D6CEBF !important;
       border-radius: 6px !important;
@@ -1144,7 +1161,6 @@
       visibility: visible !important;
     }
 
-    /* Undo / Redo बटन */
     .mm-history-group {
       display: inline-flex !important;
       align-items: center !important;
@@ -1179,7 +1195,6 @@
       stroke-linejoin: round !important;
     }
 
-    /* सक्रिय (ON) बटन का गहरा महरून हाईलाइट */
     [class*="EditorControlBar"] button.mm-tool-active {
       background-color: var(--mm-maroon) !important;
       border-color: var(--mm-saffron) !important;
@@ -1192,7 +1207,6 @@
       fill: #FFFFFF !important;
     }
 
-    /* कवर और लेख के भीतर फ़ोटो का साफ़ प्रीव्यू */
     [class*="ControlContainer"] img,
     [data-slate-editor="true"] img {
       max-width: 100% !important;
@@ -1216,9 +1230,9 @@
     }
 
     @media (max-width: 850px) {
-      [class*="AppHeaderContent"] { padding: 7px 10px !important; }
-      .mm-studio-action-group { gap: 5px; }
-      .mm-header-btn { padding: 6px 9px !important; font-size: 0.77rem !important; }
+      [class*="AppHeaderContent"] { padding: 7px 9px !important; }
+      .mm-studio-action-group { gap: 4px; max-width: calc(100% - 40px); }
+      .mm-header-btn { padding: 6px 8px !important; font-size: 0.75rem !important; }
       [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; }
       [class*="AppMainContainer"] { padding: 14px 10px 70px !important; }
       [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
@@ -1232,7 +1246,7 @@
     }
 
     @media (max-width: 440px) {
-      .mm-header-btn { padding: 5px 7px !important; font-size: 0.72rem !important; }
+      .mm-header-btn { padding: 5px 6px !important; font-size: 0.7rem !important; gap: 3px !important; }
       .mm-studio-action-group { gap: 4px; }
     }
   </style>
@@ -1465,7 +1479,6 @@
         }
       }
 
-      /* असली इंटरनेट व GitHub कनेक्शन की जाँच (Service Worker कैश से बचाकर) */
       function checkRealInternet() {
         if (navigator.onLine === false) return Promise.resolve(false);
         return new Promise(function (resolve) {
@@ -1497,7 +1510,6 @@
         });
       }
 
-      /* एडिटर से पूरा लेख (श्लोक, हाईलाइट व FAQ सहित) साफ़ Markdown में निकालना */
       function serializeInlineToMd(node) {
         if (!node) return "";
         if (node.nodeType === 3) return node.nodeValue || "";
@@ -1659,7 +1671,6 @@
           (data.excerpt ? 1 : 0) +
           (data.body.length > 15 ? 1 : 0);
 
-        /* कम से कम 2 फ़ील्ड या लेख में पर्याप्त टेक्स्ट होने पर ही ऑटो-बैकअप शुरू हो */
         if (!forceSave && filledFields < 2 && data.body.length < 40) {
           updateAutosaveStrip();
           return false;
@@ -1739,7 +1750,6 @@
             cmEl.CodeMirror.setValue(backup.body);
             showActionStatus("✅ पूरा ऑफलाइन बैकअप फ़ॉर्म में भर दिया गया!", false);
           } else {
-            /* Rich Text से अस्थायी रूप से Markdown स्विच करके पूरा लेख व श्लोक सटीक भरें */
             var modeSwitch = bodyBox.querySelector('[class*="EditorControlBar"] [role="switch"], [class*="EditorControlBar"] input[type="checkbox"]');
             if (modeSwitch) {
               modeSwitch.click();
@@ -1827,7 +1837,6 @@
           if (txtEl.textContent !== msg) txtEl.textContent = msg;
         }
 
-        /* यदि पिछले बंद हुए या ऑफलाइन सेशन का अनपब्लिश्ड बैकअप है, तो रीस्टोर पट्टी दिखाएँ */
         var backup = readStoredBackup();
         var existingRestore = document.getElementById("mmRestoreBanner");
         var shouldShowRestore =
@@ -2037,6 +2046,12 @@
         newsletterLink.className = "mm-header-btn mm-header-btn-ghost";
         newsletterLink.textContent = "✉️ ईमेल";
 
+        var whatsappLink = document.createElement("a");
+        whatsappLink.href = "whatsapp.html";
+        whatsappLink.className = "mm-header-btn mm-header-btn-wa";
+        whatsappLink.textContent = "💬 WA";
+        whatsappLink.setAttribute("title", "1-टैप WhatsApp चैनल पोस्टर");
+
         var siteLink = document.createElement("a");
         siteLink.href = "/";
         siteLink.target = "_blank";
@@ -2060,6 +2075,7 @@
 
         group.appendChild(analyticsLink);
         group.appendChild(newsletterLink);
+        group.appendChild(whatsappLink);
         group.appendChild(siteLink);
         group.appendChild(draftsBtn);
         return group;
@@ -2434,7 +2450,6 @@
         var toolbar = findTopEditorToolbar();
         if (!toolbar) return;
 
-        /* सेव/पब्लिश दबाते ही सबसे पहले फ़ोन में ऑफलाइन बैकअप सुरक्षित करें */
         saveOfflineBackupNow(true);
 
         var draftBtn = document.getElementById("mmSaveDraftBtn");
@@ -2463,7 +2478,6 @@
           if (msg) showActionStatus(msg, isError);
         }
 
-        /* असली इंटरनेट व GitHub कनेक्शन की पुष्टि के बिना पब्लिश न चलाएँ */
         checkRealInternet().then(function (isOnline) {
           if (!isOnline) {
             finishUi("⚠️ इंटरनेट / Wi-Fi बंद है! लेख फ़ोन में ऑफलाइन सुरक्षित है—नेट चालू करके फिर दबाएँ।", true);
@@ -2516,7 +2530,6 @@
                 clearInterval(poll);
                 publishNowEl.click();
 
-                /* Decap CMS की असली सफलता या त्रुटि की प्रतीक्षा करें (नकली मैसेज नहीं) */
                 var verifyTicks = 0;
                 var verifyPoll = setInterval(function () {
                   verifyTicks++;
@@ -2561,7 +2574,6 @@
         });
       }
 
-      /* --- देवनागरी से रोमन उच्चारण (प्रीव्यू में श्लोक के लिए) --- */
       function devanagariToRoman(input) {
         var vowels = { "अ":"a","आ":"aa","इ":"i","ई":"i","उ":"u","ऊ":"u","ऋ":"ri","ॠ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ॐ":"Om","ऑ":"o" };
         var consonants = { "क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","ळ":"l" };
@@ -2586,7 +2598,6 @@
         return out.replace(/\s+/g, " ").trim().replace(/^([a-z])/, function (_, c) { return c.toUpperCase(); });
       }
 
-      /* --- प्रीव्यू के लिए हिंदी → अंग्रेज़ी अनुवाद --- */
       function prevSplitChunks(text, maxLen) {
         var clean = String(text || "").replace(/\s+/g, " ").trim();
         if (!clean) return [];
@@ -3460,12 +3471,10 @@
         setTimeout(customizeStudio, 150);
       }
 
-      /* हर 30 सेकंड में शांत ऑटो ऑफलाइन बैकअप */
       setInterval(function () {
         saveOfflineBackupNow(false);
       }, 30000);
 
-      /* पेज बंद होने, ऐप बदलने या इंटरनेट कटने पर तुरंत बैकअप सेव */
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "hidden") saveOfflineBackupNow(true);
       });
