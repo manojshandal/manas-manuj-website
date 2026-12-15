@@ -83,7 +83,7 @@ async function readWhatsAppLog(repo, branch, token) {
     return { exists: false, sha: null, log: { postedIds: [], bookStats: {}, history: [] } };
   }
   if (!res.ok) {
-    throw new Error(`GitHub से whatsapp-log पढ़ने में त्रुटि (${res.status})`);
+    throw new Error(`Failed to read whatsapp-log from GitHub (${res.status})`);
   }
 
   const data = await res.json();
@@ -125,43 +125,98 @@ async function writeWhatsAppLog(repo, branch, token, logObj, sha, commitMessage)
 
   if (!res.ok) {
     const errTxt = await res.text();
-    throw new Error(`WhatsApp लॉग सेव करने में त्रुटि (${res.status}): ${errTxt.slice(0, 160)}`);
+    throw new Error(`Failed to save WhatsApp log (${res.status}): ${errTxt.slice(0, 160)}`);
   }
 
   return cleanLog;
 }
 
-async function generateBookPostWithGemini(env, book, angleHint, previousText) {
+async function generateBookPostWithGemini(env, book, angleHint, previousText, lang) {
   const apiKey = String(env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
-    throw new Error("Cloudflare Pages के Variables & Secrets में GEMINI_API_KEY सेव नहीं है। अभी आप '🔄 अगला टेम्पलेट' बटन से तुरंत नया पोस्ट ले सकते हैं।");
+    throw new Error("GEMINI_API_KEY is not configured in Cloudflare Pages Variables & Secrets. Use 'Next Template' for instant posts.");
   }
 
   const model = String(env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const postLang = ["hi", "en", "both"].includes(String(lang || "").toLowerCase())
+    ? String(lang).toLowerCase()
+    : "hi";
+
   const bookTitle = String((book && book.title) || "").trim();
+  const bookTitleEn = String((book && book.titleEn) || bookTitle).trim();
   const bookUrl = String((book && book.url) || "https://manasmanuj.in/").trim();
   const bookFacts = String((book && book.facts) || "").trim();
-  const ctaLabel = String((book && book.ctaLabel) || "📖 विवरण व ऑर्डर:").trim();
+  const ctaLabelHi = String((book && book.ctaLabel) || "📖 विवरण व ऑर्डर:").trim();
+  const ctaLabelEn = String((book && book.ctaLabelEn) || "📖 Details & Order:").trim();
 
-  const prompt = [
-    "आप हिंदी साहित्यकार एवं सनातन दर्शन के शोधकर्ता 'मानस मनुज' (manasmanuj.in) के आधिकारिक WhatsApp Channel के लिए एक अत्यंत गरिमामय, परिपक्व और आकर्षक पुस्तक प्रचार संदेश लिख रहे हैं।",
-    "",
-    "पुस्तक के प्रामाणिक तथ्य (इन तथ्यों से बाहर कोई नया दाम, पृष्ठ संख्या या काल्पनिक दावा न जोड़ें):",
-    `- पुस्तक का नाम: ${bookTitle}`,
-    `- मुख्य विवरण: ${bookFacts}`,
-    `- आधिकारिक लिंक (अंत में ज्यों का त्यों शामिल करें): ${bookUrl}`,
-    "",
-    `इस बार का विशेष दृष्टिकोण (Angle): ${angleHint || "पाठकों के लिए एक ताज़ा, विचारोत्तेजक और साहित्यिक प्रस्तुति"}`,
-    previousText ? `\nपिछला संदेश (इससे बिल्कुल अलग शुरुआत, अलग शब्द और अलग संरचना रखें):\n"""\n${String(previousText).slice(0, 600)}\n"""` : "",
-    "",
-    "कड़े नियम:",
-    "1. भाषा शुद्ध, सहज, आधुनिक और गरिमामय हिंदी हो। सस्ता मार्केटिंग लहजा (जैसे 'जल्दी करें ऑफर खत्म', 'धमाका') बिल्कुल न हो।",
-    "2. लंबाई 75 से 125 शब्दों के बीच रखें ताकि मोबाइल WhatsApp पर एक नज़र में सुंदर लगे।",
-    "3. WhatsApp फ़ॉर्मेटिंग का सलीके से उपयोग करें: शीर्षक को *बोल्ड* में रखें और 2–3 छोटे अनुच्छेद या बुलेट बिंदु रखें। इमोजी बहुत सीमित (अधिकतम 3–4) और सौम्य रखें।",
-    `4. अंत में लिंक इस तरह दें:\n${ctaLabel}\n${bookUrl}`,
-    "5. सबसे अंत में हस्ताक्षर लाइन रखें: — मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
-    "6. केवल तैयार WhatsApp संदेश ही आउटपुट दें—कोई शुरुआती या अंतिम टिप्पणी न लिखें।"
-  ].filter(Boolean).join("\n");
+  let prompt = "";
+  let fallbackCta = ctaLabelHi;
+
+  if (postLang === "en") {
+    fallbackCta = ctaLabelEn;
+    prompt = [
+      "You are writing a dignified, literary, and engaging WhatsApp Channel book promotion post for author and Sanatan philosophy researcher 'Manas Manuj' (manasmanuj.in) aimed at international and English-speaking readers.",
+      "",
+      "Verified facts about the book (do NOT invent any price, page count, or unverified claim outside these facts):",
+      `- Book Title: ${bookTitleEn} (${bookTitle})`,
+      `- Verified Details: ${bookFacts}`,
+      `- Official Link (include verbatim at the end): ${bookUrl}`,
+      "",
+      `Specific Angle for this post: ${angleHint || "A fresh, thoughtful, literary introduction for global readers"}`,
+      previousText ? `\nPrevious post (use a completely fresh opening, wording, and structure):\n"""\n${String(previousText).slice(0, 600)}\n"""` : "",
+      "",
+      "Strict Rules:",
+      "1. Write in crisp, refined, modern literary English. Avoid cheap sales hype (like 'Hurry!', 'Limited Offer!', 'Buy Now!').",
+      "2. Keep length between 75 and 125 words so it reads cleanly on mobile WhatsApp.",
+      "3. Use subtle WhatsApp formatting: *bold* headline, 2–3 short paragraphs or clean bullets, and max 3–4 tasteful emojis.",
+      `4. Include the link near the end like this:\n${ctaLabelEn}\n${bookUrl}`,
+      "5. End with the signature line: — Manas Manuj | Sanatan Philosophy & Vedic Science",
+      "6. Output ONLY the ready-to-paste WhatsApp post with no extra commentary."
+    ].filter(Boolean).join("\n");
+  } else if (postLang === "both") {
+    fallbackCta = "📖 विवरण / Details:";
+    prompt = [
+      "You are writing a dignified, bilingual (Hindi + English) WhatsApp Channel book promotion post for author and Sanatan philosophy researcher 'Manas Manuj' (manasmanuj.in) so both Hindi and international English readers can enjoy it.",
+      "",
+      "Verified facts about the book (do NOT invent any price, page count, or unverified claim outside these facts):",
+      `- Book Title: ${bookTitle} / ${bookTitleEn}`,
+      `- Verified Details: ${bookFacts}`,
+      `- Official Link (include verbatim at the end): ${bookUrl}`,
+      "",
+      `Specific Angle for this post: ${angleHint || "A fresh, thoughtful, literary presentation"}`,
+      previousText ? `\nPrevious post (use a completely fresh opening, wording, and structure):\n"""\n${String(previousText).slice(0, 600)}\n"""` : "",
+      "",
+      "Strict Rules:",
+      "1. First section: Dignified, modern Hindi (55–80 words) with a *bold* title and 1–2 crisp paragraphs.",
+      "2. Add a clean divider line: ──────────",
+      "3. Second section: Refined, concise English summary/hook (35–55 words) with a *bold* title capturing the essence for global readers.",
+      "4. Avoid cheap marketing hype. Keep emojis tasteful (max 4 total).",
+      `5. Include the official link at the end like this:\n📖 विवरण / Details:\n${bookUrl}`,
+      "6. End with the signature line: — मानस मनुज (Manas Manuj) | Sanatan Philosophy & Vedic Science",
+      "7. Output ONLY the ready-to-paste WhatsApp post with no extra commentary."
+    ].filter(Boolean).join("\n");
+  } else {
+    fallbackCta = ctaLabelHi;
+    prompt = [
+      "आप हिंदी साहित्यकार एवं सनातन दर्शन के शोधकर्ता 'मानस मनुज' (manasmanuj.in) के आधिकारिक WhatsApp Channel के लिए एक अत्यंत गरिमामय, परिपक्व और आकर्षक पुस्तक प्रचार संदेश लिख रहे हैं।",
+      "",
+      "पुस्तक के प्रामाणिक तथ्य (इन तथ्यों से बाहर कोई नया दाम, पृष्ठ संख्या या काल्पनिक दावा न जोड़ें):",
+      `- पुस्तक का नाम: ${bookTitle}`,
+      `- मुख्य विवरण: ${bookFacts}`,
+      `- आधिकारिक लिंक (अंत में ज्यों का त्यों शामिल करें): ${bookUrl}`,
+      "",
+      `इस बार का विशेष दृष्टिकोण (Angle): ${angleHint || "पाठकों के लिए एक ताज़ा, विचारोत्तेजक और साहित्यिक प्रस्तुति"}`,
+      previousText ? `\nपिछला संदेश (इससे बिल्कुल अलग शुरुआत, अलग शब्द और अलग संरचना रखें):\n"""\n${String(previousText).slice(0, 600)}\n"""` : "",
+      "",
+      "कड़े नियम:",
+      "1. भाषा शुद्ध, सहज, आधुनिक और गरिमामय हिंदी हो। सस्ता मार्केटिंग लहजा (जैसे 'जल्दी करें ऑफर खत्म', 'धमाका') बिल्कुल न हो।",
+      "2. लंबाई 75 से 125 शब्दों के बीच रखें ताकि मोबाइल WhatsApp पर एक नज़र में सुंदर लगे।",
+      "3. WhatsApp फ़ॉर्मेटिंग का सलीके से उपयोग करें: शीर्षक को *बोल्ड* में रखें और 2–3 छोटे अनुच्छेद या बुलेट बिंदु रखें। इमोजी बहुत सीमित (अधिकतम 3–4) और सौम्य रखें।",
+      `4. अंत में लिंक इस तरह दें:\n${ctaLabelHi}\n${bookUrl}`,
+      "5. सबसे अंत में हस्ताक्षर लाइन रखें: — मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+      "6. केवल तैयार WhatsApp संदेश ही आउटपुट दें—कोई शुरुआती या अंतिम टिप्पणी न लिखें।"
+    ].filter(Boolean).join("\n");
+  }
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const res = await fetch(endpoint, {
@@ -173,19 +228,19 @@ async function generateBookPostWithGemini(env, book, angleHint, previousText) {
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
-        temperature: 0.92,
+        temperature: 0.9,
         topP: 0.95,
-        maxOutputTokens: 650
+        maxOutputTokens: 900
       }
     })
   });
 
   if (!res.ok) {
     if (res.status === 429) {
-      throw new Error("Gemini API की तात्कालिक सीमा पूरी हुई है—कुछ क्षण बाद प्रयास करें या '🔄 अगला टेम्पलेट' उपयोग करें।");
+      throw new Error("Gemini API rate limit reached. Please retry shortly or use 'Next Template'.");
     }
     const errTxt = await res.text();
-    throw new Error(`Gemini AI से संदेश नहीं बन सका (${res.status}): ${errTxt.slice(0, 140)}`);
+    throw new Error(`Gemini AI generation failed (${res.status}): ${errTxt.slice(0, 140)}`);
   }
 
   const data = await res.json();
@@ -202,11 +257,11 @@ async function generateBookPostWithGemini(env, book, angleHint, previousText) {
     .trim();
 
   if (!text) {
-    throw new Error("AI से खाली उत्तर मिला। कृपया दोबारा टैप करें या '🔄 अगला टेम्पलेट' उपयोग करें।");
+    throw new Error("Received an empty response from AI. Please tap again or use 'Next Template'.");
   }
 
   if (!text.includes(bookUrl)) {
-    text = `${text}\n\n${ctaLabel}\n${bookUrl}`;
+    text = `${text}\n\n${fallbackCta}\n${bookUrl}`;
   }
 
   return text;
@@ -219,18 +274,18 @@ export async function onRequestPost(context) {
     const authHeader = request.headers.get("authorization") || "";
     const ghToken = authHeader.replace(/^Bearer\s+/i, "").trim();
     if (!ghToken) {
-      return jsonResponse({ ok: false, error: "कृपया पहले एडमिन पैनल में लॉगिन करें।" }, 401);
+      return jsonResponse({ ok: false, error: "Please log in to the Admin Panel first." }, 401);
     }
 
     const { repo, branch } = await getTrustedRepoConfig(request, env);
     if (!repo) {
-      return jsonResponse({ ok: false, error: "admin/config.yml से GitHub रिपॉज़िटरी का नाम नहीं मिला।" }, 500);
+      return jsonResponse({ ok: false, error: "GitHub repository not found in admin/config.yml." }, 500);
     }
 
     const authCheck = await verifyGitHubAdmin(repo, ghToken);
     if (!authCheck.ok) {
       return jsonResponse(
-        { ok: false, error: "एडमिन प्रमाणीकरण विफल रहा। कृपया एडमिन पैनल में पुनः लॉगिन करें।" },
+        { ok: false, error: "Admin authentication failed. Please log in again." },
         authCheck.status === 401 ? 401 : 403
       );
     }
@@ -255,7 +310,8 @@ export async function onRequestPost(context) {
         env,
         body.book || {},
         String(body.angleHint || "").trim(),
-        String(body.previousText || "").trim()
+        String(body.previousText || "").trim(),
+        String(body.lang || "hi").trim()
       );
       return jsonResponse({ ok: true, text });
     }
@@ -266,9 +322,10 @@ export async function onRequestPost(context) {
       const url = String(body.url || "").trim();
       const angleIndex = Number.isFinite(Number(body.angleIndex)) ? Number(body.angleIndex) : 0;
       const mode = String(body.mode || "template").trim();
+      const lang = String(body.lang || "hi").toUpperCase();
 
       if (!bookId) {
-        return jsonResponse({ ok: false, error: "पुस्तक की पहचान नहीं मिली।" }, 400);
+        return jsonResponse({ ok: false, error: "Book ID is missing." }, 400);
       }
 
       const logRes = await readWhatsAppLog(repo, branch, ghToken);
@@ -286,7 +343,7 @@ export async function onRequestPost(context) {
         date: nowIso,
         id: `book:${bookId}`,
         type: "book",
-        title: `${title}${mode === "ai" ? " (AI पोस्ट)" : ""}`,
+        title: `${title} [${lang}${mode === "ai" ? " • AI" : ""}]`,
         url
       };
 
@@ -323,7 +380,7 @@ export async function onRequestPost(context) {
         .filter((it) => Boolean(it.id));
 
       if (!cleanItems.length) {
-        return jsonResponse({ ok: false, error: "लॉग करने के लिए कोई मान्य पोस्ट नहीं मिली।" }, 400);
+        return jsonResponse({ ok: false, error: "No valid post found to log." }, 400);
       }
 
       const logRes = await readWhatsAppLog(repo, branch, ghToken);
@@ -363,12 +420,47 @@ export async function onRequestPost(context) {
       });
     }
 
+    if (action === "mark_custom_posted") {
+      const title = String(body.title || "Special Notice").trim().slice(0, 120);
+      const lang = String(body.lang || "hi").toUpperCase();
+      const logRes = await readWhatsAppLog(repo, branch, ghToken);
+      const nowIso = new Date().toISOString();
+
+      const histEntry = {
+        date: nowIso,
+        id: `notice:${Date.now()}`,
+        type: "notice",
+        title: `${title} [${lang}]`,
+        url: "https://manasmanuj.in/"
+      };
+
+      const updatedLog = await writeWhatsAppLog(
+        repo,
+        branch,
+        ghToken,
+        {
+          postedIds: logRes.log.postedIds,
+          bookStats: logRes.log.bookStats,
+          history: [histEntry, ...logRes.log.history]
+        },
+        logRes.sha,
+        `Log special notice shared to WhatsApp Channel`
+      );
+
+      return jsonResponse({
+        ok: true,
+        postedIds: updatedLog.postedIds,
+        bookStats: updatedLog.bookStats,
+        history: updatedLog.history
+      });
+    }
+
     if (action === "unmark_posted") {
       const ids = Array.isArray(body.ids)
         ? body.ids.map((x) => String(x || "").trim()).filter(Boolean)
         : [];
       if (!ids.length) {
-        return jsonResponse({ ok: false, error: "कम से कम 1 पोस्ट चुनें।" }, 400);
+        return jsonResponse({ ok: false, error: "Select at least 1 post." }, 400);
       }
 
       const logRes = await readWhatsAppLog(repo, branch, ghToken);
@@ -396,10 +488,10 @@ export async function onRequestPost(context) {
       });
     }
 
-    return jsonResponse({ ok: false, error: "अमान्य अनुरोध।" }, 400);
+    return jsonResponse({ ok: false, error: "Invalid request." }, 400);
   } catch (err) {
     return jsonResponse(
-      { ok: false, error: err && err.message ? err.message : "सर्वर त्रुटि।" },
+      { ok: false, error: err && err.message ? err.message : "Server error." },
       500
     );
   }

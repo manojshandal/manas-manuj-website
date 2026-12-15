@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="google" content="notranslate" />
-  <title>मानस एडिटोरियल स्टूडियो | मानस मनुज</title>
+  <title>Manas Editorial Studio | Manas Manuj</title>
   <link rel="icon" type="image/png" href="../images/logo.png" />
   <link rel="apple-touch-icon" href="../images/logo.png" />
   <link rel="manifest" href="manifest.json" />
@@ -26,6 +26,9 @@
       --mm-saffron-hover: #A8480E;
       --mm-gold: #C9A24B;
       --mm-gold-soft: #F6E6BC;
+      --mm-wa-green: #25D366;
+      --mm-wa-mid: #1E8E4A;
+      --mm-wa-dark: #146C36;
       --mm-text: #1E1815;
       --mm-muted: #665B54;
       --mm-border: #E5DFD3;
@@ -45,6 +48,92 @@
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
       overflow-anchor: none !important;
+      overscroll-behavior-y: contain !important;
+    }
+
+    /* --- 2-सेकंड पुल-टू-रिफ्रेश इंडिकेटर और बैक-गार्ड टोस्ट --- */
+    .mm-ptr-bar {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -125%);
+      z-index: 1000010;
+      background: var(--mm-maroon-dark);
+      color: var(--mm-gold-soft);
+      border: 1.5px solid var(--mm-gold);
+      border-radius: 0 0 14px 14px;
+      padding: 8px 16px 10px;
+      min-width: 230px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 0.16s ease, background 0.16s ease;
+      pointer-events: none;
+    }
+    .mm-ptr-bar.visible { transform: translate(-50%, 0); }
+    .mm-ptr-bar.ready {
+      background: var(--mm-wa-dark);
+      color: #FFFFFF;
+      border-color: var(--mm-wa-green);
+    }
+    .mm-ptr-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .mm-ptr-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--mm-gold);
+      transition: width 0.05s linear;
+    }
+    .mm-ptr-bar.ready .mm-ptr-fill { background: var(--mm-wa-green); }
+
+    .mm-back-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 24px);
+      z-index: 1000012;
+      background: var(--mm-maroon-dark);
+      color: var(--mm-gold-soft);
+      border: 1.5px solid var(--mm-gold);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+    .mm-back-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* दो शब्दों वाले बटनों के लिए ऊपर-नीचे सेंटर अलाइनमेंट */
+    .mm-btn-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.12;
+    }
+
+    .mm-wa-svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: block;
     }
 
     /* --- एक-पंक्ति साफ़ स्टूडियो हेडर --- */
@@ -64,7 +153,7 @@
       max-width: 1180px !important;
       width: 100% !important;
       margin: 0 auto !important;
-      padding: 8px 14px !important;
+      padding: 7px 12px !important;
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
@@ -125,12 +214,16 @@
     .mm-header-btn {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 4px !important;
-      padding: 6px 11px !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      padding: 5px 10px !important;
+      min-height: 35px !important;
       border-radius: 8px !important;
       font-family: inherit !important;
-      font-size: 0.81rem !important;
-      font-weight: 600 !important;
+      font-size: 0.78rem !important;
+      font-weight: 700 !important;
+      line-height: 1.15 !important;
+      text-align: center !important;
       text-decoration: none !important;
       white-space: nowrap !important;
       cursor: pointer !important;
@@ -147,13 +240,13 @@
     .mm-header-btn-primary:hover { background: var(--mm-saffron-hover) !important; }
 
     .mm-header-btn-wa {
-      background: rgba(30, 142, 74, 0.88) !important;
+      background: linear-gradient(135deg, var(--mm-wa-mid), var(--mm-wa-dark)) !important;
       color: #FFFFFF !important;
-      border: 1px solid rgba(246, 230, 188, 0.42) !important;
+      border: 1px solid rgba(246, 230, 188, 0.48) !important;
     }
 
     .mm-header-btn-wa:hover {
-      background: #146C36 !important;
+      background: var(--mm-wa-dark) !important;
     }
 
     .mm-header-btn-ghost {
@@ -173,7 +266,7 @@
       border: 1px solid var(--mm-gold) !important;
     }
 
-    /* प्रोफ़ाइल लोगो आइकन */
+    /* प्रोफ़ाइल लोगो आइकन (contain ताकि शब्द न कटें) */
     [class*="AvatarDropdownButton"],
     button.mm-avatar-logo-btn {
       position: relative !important;
@@ -203,8 +296,8 @@
     button.mm-avatar-logo-btn::after {
       content: "" !important;
       position: absolute !important;
-      inset: 0 !important;
-      background: #430C10 url("/images/logo.png") center/cover no-repeat !important;
+      inset: 2px !important;
+      background: #430C10 url("/images/logo.png") center/contain no-repeat !important;
       border-radius: 50% !important;
       z-index: 5 !important;
       pointer-events: none !important;
@@ -272,7 +365,6 @@
       box-shadow: 0 3px 10px rgba(200, 90, 23, 0.24) !important;
     }
 
-    /* लिस्ट व्यू में CSS order से 'सबसे नया पहले' सुरक्षित क्रम */
     .mm-sortable-list {
       display: flex !important;
       flex-direction: column !important;
@@ -283,7 +375,6 @@
       flex-shrink: 0 !important;
     }
 
-    /* 'नया पहले / पुराना पहले' टॉगल बटन */
     .mm-sort-toggle-btn {
       display: inline-flex;
       align-items: center;
@@ -295,7 +386,7 @@
       color: var(--mm-maroon);
       border: 1.5px solid var(--mm-gold);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -337,7 +428,7 @@
       background: #FFF3D6;
       color: var(--mm-maroon);
       border: 1px solid var(--mm-gold);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -394,7 +485,7 @@
       margin-top: 10px;
     }
 
-    /* --- ऑफलाइन ऑटो-बैकअप स्टेटस एवं रीस्टोर पट्टी (कॉम्पैक्ट व सुरक्षित) --- */
+    /* --- ऑफलाइन ऑटो-बैकअप स्टेटस एवं रीस्टोर पट्टी --- */
     .mm-autosave-strip {
       display: flex;
       align-items: center;
@@ -469,7 +560,7 @@
       margin-top: 2px;
     }
 
-    /* --- एडिटर, ऊपरी 'प्रीव्यू', 'ड्राफ्ट सेव' व 'पब्लिश' बटन --- */
+    /* --- एडिटर, ऊपरी Preview, Save Draft व Publish बटन --- */
     [class*="EditorContainer"],
     [class*="Editor-"] {
       min-width: 0 !important;
@@ -527,60 +618,47 @@
       flex-wrap: wrap;
     }
 
-    .mm-preview-live-btn {
+    .mm-preview-live-btn,
+    .mm-save-draft-btn,
+    .mm-publish-live-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
-      padding: 8px 13px;
+      padding: 6px 12px;
+      min-height: 38px;
       border-radius: 9px;
-      background: #FFFFFF;
-      color: var(--mm-maroon);
-      border: 1.5px solid var(--mm-maroon);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.16s ease;
+    }
+
+    .mm-preview-live-btn {
+      background: #FFFFFF;
+      color: var(--mm-maroon);
+      border: 1.5px solid var(--mm-maroon);
     }
 
     .mm-preview-live-btn:hover { background: var(--mm-subtle); }
 
     .mm-save-draft-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 8px 13px;
-      border-radius: 9px;
       background: #FFF8EA;
       color: var(--mm-maroon);
       border: 1.5px solid var(--mm-gold);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.16s ease;
     }
 
     .mm-save-draft-btn:hover { background: #FCEFD2; }
 
     .mm-publish-live-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 8px 15px;
-      border-radius: 9px;
       background: linear-gradient(135deg, var(--mm-saffron), #B24B0E);
       color: #FFFFFF;
       border: 1.5px solid rgba(201, 162, 75, 0.55);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
       box-shadow: 0 3px 10px rgba(200, 90, 23, 0.25);
-      transition: all 0.16s ease;
     }
 
     .mm-publish-live-btn:hover { filter: brightness(1.06); }
@@ -618,7 +696,7 @@
       font-weight: 700 !important;
     }
 
-    /* --- लाइव प्रीव्यू मॉडल (हिंदी + अंग्रेज़ी स्विच सहित) --- */
+    /* --- लाइव प्रीव्यू मॉडल --- */
     .mm-preview-overlay {
       position: fixed;
       inset: 0;
@@ -943,7 +1021,6 @@
       padding: 0 16px 14px;
     }
 
-    /* ControlPaneContainer का बाहरी पेज स्क्रॉल पूरी तरह सुरक्षित */
     [class*="ControlPaneContainer"] {
       width: 100% !important;
       max-width: 860px !important;
@@ -965,7 +1042,6 @@
       padding: 0 0 6px 2px !important;
     }
 
-    /* सामान्य इनपुट बॉक्स */
     [class*="ControlContainer"] input[type="text"]:not([id*="react-select"]):not([role="combobox"]):not([aria-autocomplete="list"]),
     [class*="ControlContainer"] input[type="url"],
     [class*="ControlContainer"] textarea:not([autocorrect="off"]) {
@@ -979,7 +1055,6 @@
       overflow-anchor: none !important;
     }
 
-    /* CodeMirror सुरक्षित रखें */
     .CodeMirror {
       border: 1px solid var(--mm-input-border) !important;
       border-radius: 8px !important;
@@ -999,7 +1074,6 @@
       box-shadow: none !important;
     }
 
-    /* ड्रॉपडाउन (react-select) का सफ़ेद बॉक्स बग फिक्स */
     [class*="ControlContainer"] [class*="-control"] {
       background: #FCFBF8 !important;
       border: 1.5px solid var(--mm-input-border) !important;
@@ -1027,7 +1101,6 @@
       box-shadow: none !important;
     }
 
-    /* --- मार्कडाउन टूलबार (हमेशा लेखन बॉक्स के ठीक ऊपर स्थिर) --- */
     [class*="EditorControlBar"] {
       position: relative !important;
       top: auto !important;
@@ -1045,7 +1118,6 @@
       gap: 4px !important;
     }
 
-    /* टूलबार के ठीक नीचे वाला लेखन बॉक्स */
     [class*="EditorControlBar"] + div,
     .mm-scroll-editor-area {
       position: relative !important;
@@ -1230,9 +1302,9 @@
     }
 
     @media (max-width: 850px) {
-      [class*="AppHeaderContent"] { padding: 7px 9px !important; }
+      [class*="AppHeaderContent"] { padding: 6px 8px !important; }
       .mm-studio-action-group { gap: 4px; max-width: calc(100% - 40px); }
-      .mm-header-btn { padding: 6px 8px !important; font-size: 0.75rem !important; }
+      .mm-header-btn { padding: 5px 7px !important; font-size: 0.72rem !important; min-height: 33px !important; }
       [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; }
       [class*="AppMainContainer"] { padding: 14px 10px 70px !important; }
       [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
@@ -1240,18 +1312,24 @@
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
       [class*="ControlPaneContainer"] { margin: 10px 10px 80px !important; width: calc(100% - 20px) !important; padding: 16px 14px 26px !important; }
       [class*="ToolbarSectionMeta"] { display: none !important; }
-      .mm-preview-live-btn, .mm-save-draft-btn, .mm-publish-live-btn { padding: 7px 10px; font-size: 0.79rem; }
+      .mm-preview-live-btn, .mm-save-draft-btn, .mm-publish-live-btn { padding: 6px 10px; font-size: 0.77rem; min-height: 36px; }
       [class*="EditorControlBar"] + div,
       .mm-scroll-editor-area { height: 400px !important; max-height: 420px !important; }
     }
 
     @media (max-width: 440px) {
-      .mm-header-btn { padding: 5px 6px !important; font-size: 0.7rem !important; gap: 3px !important; }
-      .mm-studio-action-group { gap: 4px; }
+      .mm-header-btn { padding: 4px 6px !important; font-size: 0.68rem !important; gap: 3px !important; }
+      .mm-studio-action-group { gap: 3px; }
     }
   </style>
 </head>
 <body>
+  <div id="mmPtrBar" class="mm-ptr-bar" aria-hidden="true">
+    <div id="mmPtrText">Hold 2.0s to refresh...</div>
+    <div class="mm-ptr-track"><div id="mmPtrFill" class="mm-ptr-fill"></div></div>
+  </div>
+  <div id="mmBackToast" class="mm-back-toast" role="status" aria-live="polite"></div>
+
   <script>
     (function () {
       var scheduled = false;
@@ -1265,14 +1343,75 @@
       var mmSiteOrderMap = {};
       var mmSiteOrderLoaded = false;
 
-      /* --- ऑफलाइन ऑटो-बैकअप कॉन्फ़िग (हर 30 सेकंड + बिना इंटरनेट भी सुरक्षित) --- */
+      var WA_ICON_SVG = '<svg class="mm-wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.84 11.84 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42Zm-8.45 18.3h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>';
+      var SAVE_DRAFT_BTN_HTML = '💾 <span class="mm-btn-stack"><span>Save</span><span>Draft</span></span>';
+      var PUBLISH_BTN_HTML = '🚀 <span>Publish</span>';
+      var PREVIEW_BTN_HTML = '👁️ <span>Preview</span>';
+
+      /* --- ऑफलाइन ऑटो-बैकअप कॉन्फ़िग --- */
       var BACKUP_KEY = "mmOfflineArticleBackup_v1";
       var mmSessionId = "mm_sess_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
       var mmLastSavedHash = "";
       var mmLastSavedTimeStr = "";
       var mmRestoreDismissed = false;
 
-      /* --- Android Chrome + SlateJS टेक्स्ट सिलेक्शन फ्लक्चुएशन सुरक्षा --- */
+      /* --- स्मार्ट बैक-बटन व अनसेव्ड बदलाव ट्रैकिंग --- */
+      var mmEditorDirty = false;
+      var mmLastKnownHash = window.location.hash || "#/collections/articles";
+      var mmLastBackTap = 0;
+      var mmBackToastTimer = null;
+      var mmInternalBackSkip = false;
+
+      function isEditorRouteHash(h) {
+        var s = String(h || "");
+        return /^#\/collections\/[^/]+\/(?:entries\/|new\b)/i.test(s);
+      }
+
+      function getParentCollectionHash(h) {
+        var m = String(h || "").match(/^(#\/collections\/[^/?#]+)/i);
+        return m ? m[1] : "#/collections/articles";
+      }
+
+      function hasUnsavedEditorChanges() {
+        if (!isEditorRouteHash(window.location.hash || mmLastKnownHash)) return false;
+        if (mmEditorDirty) return true;
+        var tb = findTopEditorToolbar();
+        var nativeBtn = findNativePublishButton(tb);
+        if (nativeBtn && !nativeBtn.disabled) {
+          var txt = (nativeBtn.textContent || "").replace(/\s+/g, " ").trim();
+          if (/^publish$/i.test(txt)) return true;
+        }
+        return false;
+      }
+
+      function showBackToast(msg) {
+        var el = document.getElementById("mmBackToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (mmBackToastTimer) clearTimeout(mmBackToastTimer);
+        mmBackToastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2200);
+      }
+
+      function armHistoryGuardForCurrentRoute() {
+        try {
+          var curHash = window.location.hash || "#/collections/articles";
+          var st = history.state || {};
+          if (isEditorRouteHash(curHash)) {
+            if (!st.mmEditorGuard || st.mmGuardHash !== curHash) {
+              history.pushState({ mmEditorGuard: true, mmGuardHash: curHash }, "", curHash);
+            }
+          } else {
+            if (!st.mmHomeGuard) {
+              history.pushState({ mmHomeGuard: true, mmGuardHash: curHash }, "", curHash);
+            }
+          }
+        } catch (e) {}
+      }
+
+      /* --- Android Chrome + SlateJS टेक्स्ट सिलेक्शन सुरक्षा --- */
       var mmLastEditTs = 0;
       var mmGuardNativeSel = false;
       var mmGuardTimer = null;
@@ -1295,6 +1434,7 @@
 
       function markRealSlateEdit() {
         mmLastEditTs = Date.now();
+        if (isEditorRouteHash(window.location.hash)) mmEditorDirty = true;
         mmGuardNativeSel = false;
         if (mmGuardTimer) {
           clearTimeout(mmGuardTimer);
@@ -1774,6 +1914,7 @@
           showActionStatus("✅ ऑफलाइन बैकअप वापस आ गया!", false);
         }
 
+        mmEditorDirty = true;
         mmRestoreDismissed = true;
         var rb = document.getElementById("mmRestoreBanner");
         if (rb) rb.remove();
@@ -1797,8 +1938,8 @@
           existingStrip.innerHTML =
             '<span id="mmAutosaveText"></span>' +
             '<div class="mm-autosave-actions">' +
-              '<button type="button" id="mmManualBackupBtn" class="mm-mini-btn">💾 अभी बैकअप लें</button>' +
-              '<button type="button" id="mmCopyBackupBtn" class="mm-mini-btn">📋 कॉपी</button>' +
+              '<button type="button" id="mmManualBackupBtn" class="mm-mini-btn">💾 Backup Now</button>' +
+              '<button type="button" id="mmCopyBackupBtn" class="mm-mini-btn">📋 Copy</button>' +
             '</div>';
           pane.insertBefore(existingStrip, pane.firstChild);
 
@@ -1807,7 +1948,7 @@
           if (manBtn) {
             manBtn.addEventListener("click", function () {
               var ok = saveOfflineBackupNow(true);
-              showActionStatus(ok ? "💾 फ़ोन में ऑफलाइन बैकअप सेव हो गया!" : "पहले शीर्षक या लेख में कुछ लिखें", !ok);
+              showActionStatus(ok ? "💾 Offline backup saved on device!" : "Write something first", !ok);
             });
           }
           if (copyBtn) {
@@ -1815,11 +1956,11 @@
               saveOfflineBackupNow(true);
               var b = readStoredBackup() || readCurrentEditorFields();
               if (!b || (!b.title && !b.body)) {
-                showActionStatus("कॉपी करने के लिए अभी कुछ लिखा नहीं है", true);
+                showActionStatus("Nothing to copy yet", true);
                 return;
               }
               copyToClipboardSafe(buildPlainCopyTextFromBackup(b), function () {
-                showActionStatus("📋 पूरा लेख क्लिपबोर्ड में कॉपी हो गया!", false);
+                showActionStatus("📋 Full article copied to clipboard!", false);
               });
             });
           }
@@ -1830,10 +1971,10 @@
         var txtEl = document.getElementById("mmAutosaveText");
         if (txtEl) {
           var msg = isOffline
-            ? ("📡 इंटरनेट बंद है — लेख फ़ोन में ऑफलाइन सुरक्षित" + (mmLastSavedTimeStr ? " (" + mmLastSavedTimeStr + ")" : ""))
+            ? ("📡 Offline — Article saved locally" + (mmLastSavedTimeStr ? " (" + mmLastSavedTimeStr + ")" : ""))
             : (mmLastSavedTimeStr
-                ? "🟢 ऑफलाइन ऑटो-बैकअप सुरक्षित • " + mmLastSavedTimeStr
-                : "🟢 ऑटो ऑफलाइन बैकअप चालू (2 फ़ील्ड भरते ही हर 30 सेकंड में सेव)");
+                ? "🟢 Offline Auto-Backup Safe • " + mmLastSavedTimeStr
+                : "🟢 Auto Offline Backup Active (Saves every 30s)");
           if (txtEl.textContent !== msg) txtEl.textContent = msg;
         }
 
@@ -1852,13 +1993,13 @@
           rb.className = "mm-restore-banner";
           rb.innerHTML =
             '<div>' +
-              '<div class="mm-restore-title">💾 पिछला ऑफलाइन बैकअप मिला: ' + escPrev(backup.title || "बिना शीर्षक लेख") + '</div>' +
-              '<div class="mm-restore-sub">समय: ' + escPrev(backup.savedTimeStr || "") + ' • नेट बंद होने या पेज बंद होने से पहले सुरक्षित किया गया।</div>' +
+              '<div class="mm-restore-title">💾 Offline Backup Found: ' + escPrev(backup.title || "Untitled Article") + '</div>' +
+              '<div class="mm-restore-sub">Saved at ' + escPrev(backup.savedTimeStr || "") + ' before disconnect or exit.</div>' +
             '</div>' +
             '<div class="mm-autosave-actions">' +
-              '<button type="button" id="mmDoRestoreBtn" class="mm-mini-btn mm-mini-btn-primary">↩️ फ़ॉर्म में भरें</button>' +
-              '<button type="button" id="mmCopyOldBackupBtn" class="mm-mini-btn">📋 कॉपी करें</button>' +
-              '<button type="button" id="mmDismissRestoreBtn" class="mm-mini-btn">✕ हटाएँ</button>' +
+              '<button type="button" id="mmDoRestoreBtn" class="mm-mini-btn mm-mini-btn-primary">↩️ Restore</button>' +
+              '<button type="button" id="mmCopyOldBackupBtn" class="mm-mini-btn">📋 Copy</button>' +
+              '<button type="button" id="mmDismissRestoreBtn" class="mm-mini-btn">✕ Dismiss</button>' +
             '</div>';
           existingStrip.parentElement.insertBefore(rb, existingStrip.nextSibling);
 
@@ -1869,7 +2010,7 @@
             var curB = readStoredBackup();
             if (curB) {
               copyToClipboardSafe(buildPlainCopyTextFromBackup(curB), function () {
-                showActionStatus("📋 ऑफलाइन बैकअप कॉपी हो गया!", false);
+                showActionStatus("📋 Offline backup copied!", false);
               });
             }
           });
@@ -1902,13 +2043,13 @@
         box.className = "mm-restore-banner";
         box.innerHTML =
           '<div>' +
-            '<div class="mm-restore-title">💾 1 अनपब्लिश्ड ऑफलाइन बैकअप फ़ोन में सुरक्षित है</div>' +
-            '<div class="mm-restore-sub">' + escPrev(backup.title || "बिना शीर्षक लेख") + ' • ' + escPrev(backup.savedTimeStr || "") + '</div>' +
+            '<div class="mm-restore-title">💾 1 Unpublished Offline Backup Saved on Device</div>' +
+            '<div class="mm-restore-sub">' + escPrev(backup.title || "Untitled Article") + ' • ' + escPrev(backup.savedTimeStr || "") + '</div>' +
           '</div>' +
           '<div class="mm-autosave-actions">' +
-            '<button type="button" id="mmListOpenBackupBtn" class="mm-mini-btn mm-mini-btn-primary">✍️ खोलें व रीस्टोर करें</button>' +
-            '<button type="button" id="mmListCopyBackupBtn" class="mm-mini-btn">📋 कॉपी करें</button>' +
-            '<button type="button" id="mmListDelBackupBtn" class="mm-mini-btn">✕ हटाएँ</button>' +
+            '<button type="button" id="mmListOpenBackupBtn" class="mm-mini-btn mm-mini-btn-primary">✍️ Open &amp; Restore</button>' +
+            '<button type="button" id="mmListCopyBackupBtn" class="mm-mini-btn">📋 Copy</button>' +
+            '<button type="button" id="mmListDelBackupBtn" class="mm-mini-btn">✕ Delete</button>' +
           '</div>';
         colTop.parentElement.insertBefore(box, colTop.nextSibling);
 
@@ -1927,7 +2068,7 @@
           var curB = readStoredBackup();
           if (curB) {
             copyToClipboardSafe(buildPlainCopyTextFromBackup(curB), function () {
-              alert("✅ ऑफलाइन बैकअप कॉपी हो गया! अब आप इसे '+ लेख' में पेस्ट कर सकते हैं।");
+              alert("✅ Offline backup copied! You can paste it into a new article.");
             });
           }
         });
@@ -1939,7 +2080,7 @@
       function normalizeKey(str) {
         return String(str || "")
           .replace(/\s*\[\[draft:[^\]]*\]\]/g, "")
-          .replace(/📝\s*ड्राफ्ट/g, "")
+          .replace(/📝\s*(ड्राफ्ट|Draft)/gi, "")
           .replace(/\s*[•·]\s*(सनातन दर्शन|भारतीय ज्ञान परंपरा|साहित्यिक चिंतन|समकालीन चिंतन|विविध).*$/u, "")
           .replace(/\s+/g, " ")
           .trim()
@@ -2031,6 +2172,7 @@
         return h === "#/collections/articles" || h.indexOf("#/collections/articles?") === 0;
       }
 
+      /* प्रोफेशनल इंग्लिश टॉप मेन्यू */
       function createHeaderActionsGroup() {
         var group = document.createElement("div");
         group.id = "mmStudioHeaderActions";
@@ -2039,31 +2181,31 @@
         var analyticsLink = document.createElement("a");
         analyticsLink.href = "analytics.html";
         analyticsLink.className = "mm-header-btn mm-header-btn-primary";
-        analyticsLink.textContent = "📊 एनालिटिक्स";
+        analyticsLink.innerHTML = '📊 <span>Analytics</span>';
 
         var newsletterLink = document.createElement("a");
         newsletterLink.href = "newsletter.html";
         newsletterLink.className = "mm-header-btn mm-header-btn-ghost";
-        newsletterLink.textContent = "✉️ ईमेल";
+        newsletterLink.innerHTML = '✉️ <span>Email</span>';
 
         var whatsappLink = document.createElement("a");
         whatsappLink.href = "whatsapp.html";
         whatsappLink.className = "mm-header-btn mm-header-btn-wa";
-        whatsappLink.textContent = "💬 WA";
-        whatsappLink.setAttribute("title", "1-टैप WhatsApp चैनल पोस्टर");
+        whatsappLink.innerHTML = WA_ICON_SVG + '<span>WhatsApp</span>';
+        whatsappLink.setAttribute("title", "1-Tap WhatsApp Channel Poster");
 
         var siteLink = document.createElement("a");
         siteLink.href = "/";
         siteLink.target = "_blank";
         siteLink.rel = "noopener noreferrer";
         siteLink.className = "mm-header-btn mm-header-btn-ghost";
-        siteLink.textContent = "↗ वेबसाइट";
+        siteLink.innerHTML = '↗ <span>Website</span>';
 
         var draftsBtn = document.createElement("button");
         draftsBtn.type = "button";
         draftsBtn.id = "mmDraftsNavBtn";
         draftsBtn.className = "mm-header-btn mm-header-btn-ghost";
-        draftsBtn.textContent = "📝 ड्राफ्ट्स";
+        draftsBtn.innerHTML = '📝 <span>Drafts</span>';
         draftsBtn.addEventListener("click", function () {
           if (isArticlesListPage() && mmDraftsMode) setDraftsMode(false);
           else {
@@ -2085,11 +2227,13 @@
         var btn = document.getElementById("mmDraftsNavBtn");
         if (!btn) return;
         var active = isArticlesListPage() && mmDraftsMode;
-        var label = active
-          ? "← प्रकाशित लेख"
-          : (typeof draftCount === "number" && draftCount > 0 ? "📝 ड्राफ्ट्स (" + draftCount + ")" : "📝 ड्राफ्ट्स");
+        var htmlLabel = active
+          ? '← <span class="mm-btn-stack"><span>Published</span><span>Articles</span></span>'
+          : (typeof draftCount === "number" && draftCount > 0
+              ? '📝 <span>Drafts (' + draftCount + ')</span>'
+              : '📝 <span>Drafts</span>');
 
-        if (btn.textContent !== label) btn.textContent = label;
+        if (btn.innerHTML !== htmlLabel) btn.innerHTML = htmlLabel;
         btn.classList.toggle("mm-header-btn-active", active);
       }
 
@@ -2150,7 +2294,7 @@
         }
 
         var isNewest = mmSortMode === "newest";
-        var btnText = isNewest ? "↓ नया पहले" : "↑ पुराना पहले";
+        var btnText = isNewest ? "↓ Newest" : "↑ Oldest";
         if (existingBtn.textContent !== btnText) existingBtn.textContent = btnText;
         existingBtn.classList.toggle("mm-sort-newest", isNewest);
       }
@@ -2279,7 +2423,7 @@
               var linkEl = card.querySelector('[class*="ListCardLink"], a') || card;
               var pill = document.createElement("span");
               pill.className = "mm-draft-pill";
-              pill.textContent = "📝 ड्राफ्ट";
+              pill.textContent = "📝 Draft";
               linkEl.appendChild(pill);
             }
           }
@@ -2307,13 +2451,13 @@
             existingBanner.className = "mm-drafts-banner";
             existingBanner.innerHTML =
               '<div>' +
-                '<div class="mm-drafts-banner-title">📝 सहेजे गए ड्राफ्ट्स (Drafts)</div>' +
-                '<div class="mm-drafts-banner-sub">किसी भी ड्राफ्ट पर टैप करें—वह वहीं से खुलेगा और काम पूरा होते ही आप सीधे पब्लिश कर सकेंगे।</div>' +
+                '<div class="mm-drafts-banner-title">📝 Saved Drafts</div>' +
+                '<div class="mm-drafts-banner-sub">Tap any draft to continue editing and publish whenever ready.</div>' +
               '</div>';
             var backBtn = document.createElement("button");
             backBtn.type = "button";
             backBtn.className = "mm-drafts-back-btn";
-            backBtn.textContent = "← प्रकाशित लेख देखें";
+            backBtn.textContent = "← Published Articles";
             backBtn.addEventListener("click", function () {
               setDraftsMode(false);
               scheduleCustomize();
@@ -2333,8 +2477,8 @@
             colMain.appendChild(existingEmpty);
           }
           existingEmpty.textContent = mmDraftsMode
-            ? "📝 अभी कोई ड्राफ्ट नहीं है। लेख लिखते समय काम रोकना हो तो ऊपर '💾 ड्राफ्ट सेव करें' दबाएँ।"
-            : "✍️ अभी कोई प्रकाशित लेख नहीं है। आपके ड्राफ्ट ऊपर '📝 ड्राफ्ट्स' बटन में सुरक्षित हैं।";
+            ? "📝 No drafts saved yet. Use 'Save Draft' while writing an article to pause anytime."
+            : "✍️ No published articles yet. Your drafts are safely stored under 'Drafts'.";
         } else if (existingEmpty) {
           existingEmpty.remove();
         }
@@ -2438,7 +2582,7 @@
         var toasts = document.querySelectorAll('.notif__container, [class*="Toast"], [role="alert"]');
         var combined = "";
         for (var i = 0; i < toasts.length; i++) {
-          if (toasts[i].closest("#mmArticleActionGroup, #mmAutosaveStrip, #mmRestoreBanner")) continue;
+          if (toasts[i].closest("#mmArticleActionGroup, #mmAutosaveStrip, #mmRestoreBanner, #mmBackToast")) continue;
           var t = (toasts[i].textContent || "").trim();
           if (t) combined += " " + t;
         }
@@ -2458,29 +2602,29 @@
         isSavingAction = true;
         if (draftBtn) {
           draftBtn.disabled = true;
-          if (targetDraft) draftBtn.textContent = "नेट जाँच रहे...";
+          if (targetDraft) draftBtn.textContent = "Checking...";
         }
         if (pubBtn) {
           pubBtn.disabled = true;
-          if (!targetDraft) pubBtn.textContent = "नेट जाँच रहे...";
+          if (!targetDraft) pubBtn.textContent = "Checking...";
         }
 
         function finishUi(msg, isError) {
           isSavingAction = false;
           if (draftBtn) {
             draftBtn.disabled = false;
-            draftBtn.textContent = "💾 ड्राफ्ट सेव करें";
+            draftBtn.innerHTML = SAVE_DRAFT_BTN_HTML;
           }
           if (pubBtn) {
             pubBtn.disabled = false;
-            pubBtn.textContent = "🚀 पब्लिश करें";
+            pubBtn.innerHTML = PUBLISH_BTN_HTML;
           }
           if (msg) showActionStatus(msg, isError);
         }
 
         checkRealInternet().then(function (isOnline) {
           if (!isOnline) {
-            finishUi("⚠️ इंटरनेट / Wi-Fi बंद है! लेख फ़ोन में ऑफलाइन सुरक्षित है—नेट चालू करके फिर दबाएँ।", true);
+            finishUi("⚠️ No Internet! Saved safely offline—retry once online.", true);
             return;
           }
 
@@ -2494,20 +2638,21 @@
             nativeBtnBefore &&
             (nativeBtnBefore.disabled || /^published$/i.test(nativeTxtBefore))
           ) {
+            mmEditorDirty = false;
             markStoredBackupSynced();
-            finishUi(targetDraft ? "✅ ड्राफ्ट पहले से सुरक्षित है" : "✅ लेख पहले से प्रकाशित है", false);
+            finishUi(targetDraft ? "✅ Draft already saved" : "✅ Already published", false);
             return;
           }
 
-          if (draftBtn && targetDraft) draftBtn.textContent = "सेव हो रहा है...";
-          if (pubBtn && !targetDraft) pubBtn.textContent = "पब्लिश हो रहा है...";
+          if (draftBtn && targetDraft) draftBtn.textContent = "Saving...";
+          if (pubBtn && !targetDraft) pubBtn.textContent = "Publishing...";
 
           setDraftFlagValue(targetDraft);
 
           setTimeout(function () {
             var nativeBtn = findNativePublishButton(findTopEditorToolbar());
             if (!nativeBtn || nativeBtn.disabled) {
-              finishUi("कोई नया बदलाव नहीं है", false);
+              finishUi("No new changes to save", false);
               return;
             }
 
@@ -2535,14 +2680,14 @@
                   verifyTicks++;
                   if (navigator.onLine === false) {
                     clearInterval(verifyPoll);
-                    finishUi("⚠️ इंटरनेट कट गया! लेख फ़ोन में ऑफलाइन सुरक्षित है—नेट आने पर फिर दबाएँ।", true);
+                    finishUi("⚠️ Connection lost! Saved offline—retry once online.", true);
                     return;
                   }
 
                   var toastTxt = findDecapToastMessage();
                   if (/failed|error|unable|network|offline|denied|unauthorized|not\s*found/i.test(toastTxt)) {
                     clearInterval(verifyPoll);
-                    finishUi("❌ पब्लिश/सेव विफल! इंटरनेट जाँचें (लेख ऑफलाइन बैकअप में सुरक्षित है)", true);
+                    finishUi("❌ Save failed! Check connection (offline backup is safe).", true);
                     return;
                   }
 
@@ -2554,20 +2699,21 @@
 
                   if (confirmedPublished) {
                     clearInterval(verifyPoll);
+                    mmEditorDirty = false;
                     recordLocalArticleTimestamp();
                     markStoredBackupSynced();
-                    finishUi(targetDraft ? "✅ ड्राफ्ट में सेव हो गया!" : "✅ पब्लिश / अपडेट हो गया!", false);
+                    finishUi(targetDraft ? "✅ Saved to Drafts!" : "✅ Published / Updated!", false);
                     return;
                   }
 
                   if (verifyTicks >= 60) {
                     clearInterval(verifyPoll);
-                    finishUi("⏳ सर्वर पुष्टि नहीं मिली—कृपया इंटरनेट जाँचें (बैकअप फ़ोन में सुरक्षित है)", true);
+                    finishUi("⏳ No server confirmation—check internet (backup safe).", true);
                   }
                 }, 250);
               } else if (attempts >= 18) {
                 clearInterval(poll);
-                finishUi("कृपया शीर्षक और SEO Slug जाँच लें", true);
+                finishUi("Please check Title and SEO Slug fields", true);
               }
             }, 80);
           }, 240);
@@ -2953,7 +3099,7 @@
         }
 
         var liveLinkHtml = cleanSlug
-          ? '<a href="/articles/' + escPrev(cleanSlug) + '" target="_blank" rel="noopener noreferrer" class="mm-preview-ext-link">🌐 लाइव ↗</a>'
+          ? '<a href="/articles/' + escPrev(cleanSlug) + '" target="_blank" rel="noopener noreferrer" class="mm-preview-ext-link">🌐 Live ↗</a>'
           : "";
 
         var poetryNoteHtml = isPoetry
@@ -2964,7 +3110,7 @@
           '<div class="mm-preview-modal" id="mmPreviewModalBox" data-prev-lang="hi" data-prev-poetry="' + (isPoetry ? "1" : "0") + '">' +
             '<div class="mm-preview-topbar">' +
               '<div class="mm-preview-topbar-left">' +
-                '<span class="mm-preview-topbar-title">👁️ प्रीव्यू</span>' +
+                '<span class="mm-preview-topbar-title">👁️ Preview</span>' +
                 '<div class="mm-prev-lang-switch">' +
                   '<button type="button" id="mmPrevLangHi" class="mm-prev-lang-btn active">हिंदी</button>' +
                   '<button type="button" id="mmPrevLangEn" class="mm-prev-lang-btn">English</button>' +
@@ -2972,7 +3118,7 @@
               '</div>' +
               '<div class="mm-preview-topbar-actions">' +
                 liveLinkHtml +
-                '<button type="button" class="mm-preview-close-btn" id="mmClosePreviewBtn">✕ बंद करें</button>' +
+                '<button type="button" class="mm-preview-close-btn" id="mmClosePreviewBtn">✕ Close</button>' +
               '</div>' +
             '</div>' +
             '<div id="mmPrevTrStatus" class="mm-prev-tr-status"></div>' +
@@ -3005,6 +3151,9 @@
         if (enBtn) enBtn.addEventListener("click", function () { switchPreviewLanguage("en"); });
 
         overlay.classList.add("open");
+        try {
+          history.pushState({ mmPreviewOpen: true, mmGuardHash: window.location.hash }, "", window.location.hash);
+        } catch (e) {}
       }
 
       function setupArticleDirectButtons() {
@@ -3044,21 +3193,21 @@
           prevBtn.type = "button";
           prevBtn.id = "mmPreviewLiveBtn";
           prevBtn.className = "mm-preview-live-btn";
-          prevBtn.textContent = "👁️ प्रीव्यू";
+          prevBtn.innerHTML = PREVIEW_BTN_HTML;
           prevBtn.addEventListener("click", openArticlePreviewModal);
 
           var draftBtn = document.createElement("button");
           draftBtn.type = "button";
           draftBtn.id = "mmSaveDraftBtn";
           draftBtn.className = "mm-save-draft-btn";
-          draftBtn.textContent = "💾 ड्राफ्ट सेव करें";
+          draftBtn.innerHTML = SAVE_DRAFT_BTN_HTML;
           draftBtn.addEventListener("click", function () { triggerDirectArticleSave(true); });
 
           var pubBtn = document.createElement("button");
           pubBtn.type = "button";
           pubBtn.id = "mmPublishLiveBtn";
           pubBtn.className = "mm-publish-live-btn";
-          pubBtn.textContent = "🚀 पब्लिश करें";
+          pubBtn.innerHTML = PUBLISH_BTN_HTML;
           pubBtn.addEventListener("click", function () { triggerDirectArticleSave(false); });
 
           var statusMsg = document.createElement("span");
@@ -3200,14 +3349,14 @@
           var undoBtn = document.createElement("button");
           undoBtn.type = "button";
           undoBtn.className = "mm-history-btn";
-          undoBtn.setAttribute("title", "Undo (पिछला बदलाव वापस लें)");
+          undoBtn.setAttribute("title", "Undo");
           undoBtn.setAttribute("aria-label", "Undo");
           undoBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
 
           var redoBtn = document.createElement("button");
           redoBtn.type = "button";
           redoBtn.className = "mm-history-btn";
-          redoBtn.setAttribute("title", "Redo (वापस लिया बदलाव फिर लाएँ)");
+          redoBtn.setAttribute("title", "Redo");
           redoBtn.setAttribute("aria-label", "Redo");
           redoBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>';
 
@@ -3393,7 +3542,7 @@
           var el = t && t.nodeType === 1 ? t : (t && t.parentElement ? t.parentElement : null);
           if (!el) return false;
           if (el.closest('[class*="DropdownList"]')) return false;
-          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area, [class*="EditorControlBar"], #mmAutosaveStrip, textarea, input')) {
+          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area, [class*="EditorControlBar"], #mmAutosaveStrip, #mmPtrBar, #mmBackToast, textarea, input')) {
             return false;
           }
         }
@@ -3450,7 +3599,7 @@
         }
         if (avatarBtn && !avatarBtn.classList.contains("mm-avatar-logo-btn")) {
           avatarBtn.classList.add("mm-avatar-logo-btn");
-          avatarBtn.setAttribute("title", "मानस मनुज");
+          avatarBtn.setAttribute("title", "Manas Manuj");
         }
 
         var menus = document.querySelectorAll('[role="menu"], [role="menuitem"], [class*="DropdownList"], [class*="DropdownItem"], ul[class*="Dropdown"], div[class*="Dropdown"]');
@@ -3459,7 +3608,7 @@
           var mNode;
           while ((mNode = mWalker.nextNode())) {
             if (mNode.nodeValue && mNode.nodeValue.trim() === "Unknown") {
-              mNode.nodeValue = mNode.nodeValue.replace("Unknown", "मानस मनुज");
+              mNode.nodeValue = mNode.nodeValue.replace("Unknown", "Manas Manuj");
             }
           }
         }
@@ -3470,6 +3619,172 @@
         scheduled = true;
         setTimeout(customizeStudio, 150);
       }
+
+      /* --- 2-सेकंड होल्ड पुल-टू-रिफ्रेश --- */
+      (function setupTwoSecondPullToRefresh() {
+        var HOLD_MS = 2000;
+        var PULL_THRESHOLD = 58;
+        var bar = document.getElementById("mmPtrBar");
+        var textEl = document.getElementById("mmPtrText");
+        var fillEl = document.getElementById("mmPtrFill");
+        var startY = 0;
+        var pulling = false;
+        var holdStart = 0;
+        var holdTimer = null;
+        var readyToRefresh = false;
+
+        function resetPtr() {
+          pulling = false;
+          holdStart = 0;
+          readyToRefresh = false;
+          if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+          if (bar) bar.classList.remove("visible", "ready");
+          if (fillEl) fillEl.style.width = "0%";
+        }
+
+        function updateHoldProgress() {
+          if (!holdStart) return;
+          var elapsed = Date.now() - holdStart;
+          var pct = Math.min(100, Math.round((elapsed / HOLD_MS) * 100));
+          if (fillEl) fillEl.style.width = pct + "%";
+
+          if (elapsed >= HOLD_MS) {
+            if (!readyToRefresh) {
+              readyToRefresh = true;
+              if (bar) bar.classList.add("ready");
+              if (textEl) textEl.textContent = "✓ Release to refresh";
+              if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+            }
+            clearInterval(holdTimer);
+            holdTimer = null;
+          } else {
+            var rem = ((HOLD_MS - elapsed) / 1000).toFixed(1);
+            if (textEl) textEl.textContent = "Hold " + rem + "s to refresh...";
+          }
+        }
+
+        document.addEventListener("touchstart", function (e) {
+          if (!e.touches || e.touches.length !== 1) return;
+          if (window.scrollY > 2) return;
+          var t = e.target;
+          if (t && t.closest && t.closest('.mm-scroll-editor-area, [data-slate-editor="true"], .CodeMirror, textarea, input, .mm-preview-overlay.open, [class*="DropdownList"]')) {
+            return;
+          }
+          startY = e.touches[0].clientY;
+          pulling = true;
+          holdStart = 0;
+          readyToRefresh = false;
+        }, { passive: true });
+
+        document.addEventListener("touchmove", function (e) {
+          if (!pulling || !e.touches || e.touches.length !== 1) return;
+          if (window.scrollY > 2) { resetPtr(); return; }
+          var dy = e.touches[0].clientY - startY;
+
+          if (dy > 18) {
+            if (e.cancelable) e.preventDefault();
+            if (bar) bar.classList.add("visible");
+            if (dy >= PULL_THRESHOLD) {
+              if (!holdStart) {
+                holdStart = Date.now();
+                if (textEl) textEl.textContent = "Hold 2.0s to refresh...";
+                holdTimer = setInterval(updateHoldProgress, 50);
+              }
+            } else {
+              if (holdStart) {
+                holdStart = 0;
+                readyToRefresh = false;
+                if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+                if (bar) bar.classList.remove("ready");
+                if (fillEl) fillEl.style.width = "0%";
+              }
+              if (textEl) textEl.textContent = "↓ Pull further & hold 2s to refresh";
+            }
+          }
+        }, { passive: false });
+
+        document.addEventListener("touchend", function () {
+          if (!pulling) return;
+          var shouldReload = readyToRefresh;
+          resetPtr();
+          if (shouldReload) {
+            if (hasUnsavedEditorChanges()) {
+              var okReload = window.confirm("बदलाव सेव नहीं हैं। क्या आप वाकई पेज रिफ्रेश करना चाहते हैं?\n\nYou have unsaved changes. Refresh anyway?");
+              if (!okReload) return;
+            }
+            saveOfflineBackupNow(true);
+            if (bar && textEl) {
+              bar.classList.add("visible", "ready");
+              textEl.textContent = "↻ Refreshing...";
+            }
+            window.location.reload();
+          }
+        }, { passive: true });
+
+        document.addEventListener("touchcancel", resetPtr, { passive: true });
+      })();
+
+      /* --- स्मार्ट फ़ोन बैक-बटन / स्वाइप-बैक हैंडलर --- */
+      window.addEventListener("popstate", function () {
+        if (mmInternalBackSkip) {
+          mmInternalBackSkip = false;
+          return;
+        }
+
+        /* 1. यदि प्रीव्यू खुला है, तो बैक दबाते ही पहले प्रीव्यू बंद हो */
+        var overlay = document.getElementById("mmPreviewOverlay");
+        if (overlay && overlay.classList.contains("open")) {
+          previewTrRunId++;
+          overlay.classList.remove("open");
+          return;
+        }
+
+        /* 2. यदि यूज़र आर्टिकल एडिटर में था और स्वाइप/बैक किया */
+        if (isEditorRouteHash(mmLastKnownHash)) {
+          if (hasUnsavedEditorChanges()) {
+            var leaveOk = window.confirm("बदलाव सेव नहीं हैं। क्या आप बिना सेव किए मुख्य सूची पर वापस जाना चाहते हैं?\n\nUnsaved changes will be kept in local backup. Leave editor?");
+            if (!leaveOk) {
+              try {
+                history.pushState({ mmEditorGuard: true, mmGuardHash: mmLastKnownHash }, "", mmLastKnownHash);
+              } catch (e) {}
+              return;
+            }
+            saveOfflineBackupNow(true);
+          }
+          mmEditorDirty = false;
+          var targetList = getParentCollectionHash(mmLastKnownHash);
+          mmLastKnownHash = targetList;
+          if (window.location.hash !== targetList) {
+            window.location.hash = targetList;
+          }
+          setTimeout(armHistoryGuardForCurrentRoute, 120);
+          return;
+        }
+
+        /* 3. यदि Drafts व्यू खुला था, तो बैक करने पर Published Articles पर लौटें */
+        if (isArticlesListPage() && mmDraftsMode) {
+          setDraftsMode(false);
+          scheduleCustomize();
+          armHistoryGuardForCurrentRoute();
+          return;
+        }
+
+        /* 4. मुख्य होम/लिस्ट स्क्रीन पर गलती से बाहर निकलने से डबल-बैक सुरक्षा */
+        var curHash = window.location.hash || "#/collections/articles";
+        if (!isEditorRouteHash(curHash)) {
+          var now = Date.now();
+          if (now - mmLastBackTap < 2000) {
+            mmInternalBackSkip = true;
+            history.back();
+            return;
+          }
+          mmLastBackTap = now;
+          try {
+            history.pushState({ mmHomeGuard: true, mmGuardHash: curHash }, "", curHash);
+          } catch (e) {}
+          showBackToast("Press Back again within 2s to exit");
+        }
+      });
 
       setInterval(function () {
         saveOfflineBackupNow(false);
@@ -3482,11 +3797,11 @@
       window.addEventListener("offline", function () {
         saveOfflineBackupNow(true);
         updateAutosaveStrip();
-        showActionStatus("📡 इंटरनेट कट गया — आपका लेख फ़ोन में ऑफलाइन सुरक्षित है", true);
+        showActionStatus("📡 Offline — Article saved locally on your phone", true);
       });
       window.addEventListener("online", function () {
         updateAutosaveStrip();
-        showActionStatus("🌐 इंटरनेट वापस आ गया — अब आप ड्राफ्ट सेव या पब्लिश कर सकते हैं", false);
+        showActionStatus("🌐 Back online — You can Save Draft or Publish now", false);
       });
 
       document.addEventListener("touchstart", function (e) {
@@ -3526,6 +3841,7 @@
 
       document.addEventListener("change", function (e) {
         if (e.target && e.target.closest && e.target.closest('[data-slate-editor="true"]')) return;
+        if (isEditorRouteHash(window.location.hash)) mmEditorDirty = true;
         scheduleCustomize();
       }, true);
 
@@ -3549,9 +3865,21 @@
       window.addEventListener("resize", positionFloatingToolbarMenus);
       window.addEventListener("hashchange", function () {
         mmRestoreDismissed = false;
+        var newHash = window.location.hash || "#/collections/articles";
+        if (!isEditorRouteHash(newHash)) {
+          mmEditorDirty = false;
+        } else if (newHash !== mmLastKnownHash) {
+          mmEditorDirty = false;
+        }
+        mmLastKnownHash = newHash;
+        setTimeout(armHistoryGuardForCurrentRoute, 120);
         scheduleCustomize();
       });
-      window.addEventListener("load", scheduleCustomize);
+      window.addEventListener("load", function () {
+        mmLastKnownHash = window.location.hash || "#/collections/articles";
+        setTimeout(armHistoryGuardForCurrentRoute, 300);
+        scheduleCustomize();
+      });
     })();
   </script>
 
@@ -3838,7 +4166,7 @@
         e.preventDefault();
         e.stopImmediatePropagation();
 
-        showCompressToast("⏳ फ़ोटो स्वतः कंप्रेस हो रही है...", 0);
+        showCompressToast("⏳ Compressing image...", 0);
 
         Promise.all(origFiles.map(compressOneFile)).then(function (processed) {
           try {
@@ -3854,12 +4182,12 @@
             if (input._valueTracker) input._valueTracker.setValue("");
 
             if (newTotal < origTotal) {
-              showCompressToast("✅ फ़ोटो कंप्रेस हुई: " + formatBytes(origTotal) + " → " + formatBytes(newTotal), 3800);
+              showCompressToast("✅ Compressed: " + formatBytes(origTotal) + " → " + formatBytes(newTotal), 3800);
             } else {
-              showCompressToast("✅ फ़ोटो अपलोड के लिए तैयार है", 2200);
+              showCompressToast("✅ Image ready for upload", 2200);
             }
           } catch (err) {
-            showCompressToast("⚠️ मूल फ़ोटो अपलोड हो रही है", 2500);
+            showCompressToast("⚠️ Uploading original image", 2500);
           }
 
           input._mmBypassCompress = true;

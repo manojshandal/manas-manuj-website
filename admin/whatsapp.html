@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="hi" translate="no" class="notranslate">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>1-टैप WhatsApp चैनल पोस्टर | मानस मनुज</title>
+  <title>WhatsApp Channel Poster | Manas Manuj</title>
   <link rel="icon" type="image/png" href="../images/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,8 @@
       --saffron: #C85A17;
       --gold: #C9A24B;
       --gold-soft: #F6E6BC;
-      --wa-green: #1E8E4A;
+      --wa-green: #25D366;
+      --wa-mid: #1E8E4A;
       --wa-dark: #146C36;
       --ai-purple: #5B21B6;
       --ai-indigo: #4338CA;
@@ -28,13 +29,61 @@
       --border: #E5DFD3;
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       background: var(--bg);
       color: var(--text);
       font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
-      padding-bottom: 52px;
+      overscroll-behavior-y: contain;
     }
+    body {
+      padding-bottom: 56px;
+    }
+
+    /* 2-Second Pull-to-Refresh Indicator */
+    .mm-ptr-bar {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -120%);
+      z-index: 9999;
+      background: var(--maroon-dark);
+      color: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      border-radius: 0 0 14px 14px;
+      padding: 8px 16px 10px;
+      min-width: 230px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      transition: transform 0.16s ease, background 0.16s ease;
+      pointer-events: none;
+    }
+    .mm-ptr-bar.visible { transform: translate(-50%, 0); }
+    .mm-ptr-bar.ready {
+      background: var(--wa-dark);
+      color: #FFFFFF;
+      border-color: var(--wa-green);
+    }
+    .mm-ptr-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .mm-ptr-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.05s linear;
+    }
+    .mm-ptr-bar.ready .mm-ptr-fill { background: var(--wa-green); }
+
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -42,7 +91,7 @@
       background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
       border-bottom: 2px solid var(--gold);
       color: #FFFFFF;
-      padding: 10px 14px;
+      padding: 8px 12px;
     }
     .topbar-inner {
       max-width: 980px;
@@ -51,49 +100,84 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
     .topbar-title {
-      font-family: 'Noto Serif Devanagari', serif;
-      font-size: 1.02rem;
+      font-family: 'Noto Serif Devanagari', Georgia, serif;
+      font-size: 0.95rem;
       font-weight: 700;
       color: var(--gold-soft);
       display: flex;
       align-items: center;
       gap: 7px;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .top-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
-      border-radius: 8px;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 10px;
+      min-height: 36px;
+      border-radius: 9px;
       font-family: inherit;
-      font-size: 0.81rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       text-decoration: none;
       color: #FFFFFF;
       background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       cursor: pointer;
+      line-height: 1.15;
+      text-align: center;
     }
     .top-btn-wa {
-      background: linear-gradient(135deg, var(--wa-green), var(--wa-dark));
-      border-color: rgba(246, 230, 188, 0.5);
+      background: linear-gradient(135deg, var(--wa-mid), var(--wa-dark));
+      border-color: rgba(246, 230, 188, 0.55);
+      box-shadow: 0 2px 8px rgba(20, 108, 54, 0.35);
     }
+    .btn-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.12;
+    }
+    .wa-svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .wa-svg-brand {
+      color: #25D366;
+    }
+    .wa-svg-white {
+      color: #FFFFFF;
+    }
+
     .container {
       max-width: 980px;
-      margin: 16px auto;
-      padding: 0 14px;
+      margin: 14px auto;
+      padding: 0 12px;
     }
+
     .alert {
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: none;
-      line-height: 1.55;
+      line-height: 1.5;
     }
     .alert.show { display: block; }
     .alert-ok { background: #ECFDF5; color: #166534; border: 1px solid #86EFAC; }
@@ -103,41 +187,62 @@
       font-weight: 800;
       text-decoration: underline;
     }
-    .stats-grid {
+
+    /* Unified Single-Row 4-Button Navigation */
+    .nav-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
     }
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--wa-green);
-      border-radius: 12px;
-      padding: 12px 10px;
+    .nav-card-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-    }
-    .stat-num {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--maroon);
-      line-height: 1.2;
-    }
-    .stat-label {
-      font-size: 0.77rem;
-      color: var(--muted);
-      font-weight: 600;
-      margin-top: 4px;
-    }
-    .card {
+      gap: 4px;
+      padding: 8px 4px;
+      min-height: 64px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      border-top: 3px solid var(--gold);
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(31, 25, 22, 0.04);
+      color: var(--maroon);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 2px 8px rgba(31, 25, 22, 0.04);
     }
-    .tip-strip {
+    .nav-card-btn:hover {
+      border-color: var(--gold);
+      background: #FFFDF8;
+    }
+    .nav-card-btn.active {
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: var(--gold-soft);
+      border-color: var(--gold);
+      border-top-color: var(--wa-green);
+      box-shadow: 0 5px 14px rgba(67, 12, 16, 0.24);
+    }
+    .nav-card-count {
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+    .nav-card-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.16;
+    }
+
+    /* Control Strip (Language Switch + Auto Log + AI Status) */
+    .control-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -145,25 +250,67 @@
       gap: 10px;
       background: linear-gradient(135deg, #F2FBF5, #FFFFFF);
       border: 1.5px solid #B7DEC5;
-      border-left: 5px solid var(--wa-green);
+      border-left: 5px solid var(--wa-mid);
       border-radius: 12px;
-      padding: 11px 14px;
-      margin-bottom: 14px;
-      font-size: 0.84rem;
-      color: #1F3B2B;
+      padding: 10px 12px;
+      margin-bottom: 13px;
+      font-size: 0.8rem;
+    }
+    .lang-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .lang-caption {
+      font-weight: 700;
+      color: var(--maroon);
+      font-size: 0.78rem;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: #ECE7DA;
+      border: 1px solid var(--gold);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--maroon);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: var(--maroon);
+      color: var(--gold-soft);
+      box-shadow: 0 2px 6px rgba(67, 12, 16, 0.25);
+    }
+    .strip-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .auto-log-label {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       font-weight: 700;
       color: var(--maroon);
       cursor: pointer;
+      font-size: 0.78rem;
     }
     .auto-log-label input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--wa-green);
+      width: 17px;
+      height: 17px;
+      accent-color: var(--wa-mid);
     }
     .ai-status-pill {
       display: inline-flex;
@@ -171,7 +318,7 @@
       gap: 5px;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
     }
     .ai-status-on {
@@ -184,18 +331,21 @@
       color: #92400E;
       border: 1px solid #FCD34D;
     }
-    .custom-details summary {
-      cursor: pointer;
-      font-family: 'Noto Serif Devanagari', serif;
-      font-weight: 700;
-      color: var(--maroon);
-      font-size: 0.96rem;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(31, 25, 22, 0.04);
     }
-    .custom-details summary::-webkit-details-marker { display: none; }
+    .section-note {
+      font-size: 0.81rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
     .textarea {
       width: 100%;
       padding: 10px 12px;
@@ -203,38 +353,17 @@
       border-radius: 10px;
       background: #FCFBF8;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       line-height: 1.6;
       color: var(--text);
-      margin-top: 10px;
+      margin-top: 8px;
       resize: vertical;
     }
     .textarea:focus {
       outline: none;
-      border-color: var(--wa-green);
+      border-color: var(--wa-mid);
     }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      padding: 8px 13px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--maroon);
-      color: var(--gold-soft);
-      border-color: var(--gold);
-    }
+
     .filter-row {
       display: flex;
       align-items: center;
@@ -251,7 +380,7 @@
       flex-wrap: wrap;
     }
     .filter-pill {
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--subtle);
@@ -262,14 +391,15 @@
       cursor: pointer;
     }
     .filter-pill.active {
-      background: var(--wa-green);
+      background: var(--wa-mid);
       color: #FFFFFF;
       border-color: var(--wa-dark);
     }
+
     .post-list {
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 12px;
     }
     .post-card {
       border: 1.5px solid var(--border);
@@ -288,8 +418,8 @@
       gap: 11px;
     }
     .post-thumb {
-      width: 78px;
-      height: 56px;
+      width: 74px;
+      height: 54px;
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -297,8 +427,8 @@
       background: #EFE8D8;
     }
     .book-thumb {
-      width: 68px;
-      height: 94px;
+      width: 64px;
+      height: 88px;
       object-fit: cover;
       border-radius: 8px;
       border: 1.5px solid var(--gold);
@@ -309,7 +439,7 @@
     .post-meta {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
       margin-bottom: 5px;
     }
@@ -317,7 +447,7 @@
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       background: #FBF1DC;
       color: var(--maroon);
@@ -328,15 +458,16 @@
     .badge-book { background: #5E1419; color: #F6E6BC; border-color: #C9A24B; }
     .badge-book-stat { background: #ECFDF5; color: #166534; border-color: #86EFAC; }
     .badge-ai { background: #EDE9FE; color: #5B21B6; border-color: #C4B5FD; }
-    .post-date { font-size: 0.75rem; color: var(--muted); }
+    .badge-lang { background: #FFF7ED; color: #9A3412; border-color: #FDBA74; }
+    .post-date { font-size: 0.74rem; color: var(--muted); }
     .post-title {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 700;
       color: var(--text);
-      line-height: 1.42;
+      line-height: 1.4;
     }
     .book-sub {
-      font-size: 0.81rem;
+      font-size: 0.79rem;
       color: var(--muted);
       margin-top: 3px;
     }
@@ -346,8 +477,8 @@
       border-radius: 10px;
       background: #E7F8ED;
       border: 1px solid #B7E4C7;
-      font-size: 0.85rem;
-      line-height: 1.65;
+      font-size: 0.84rem;
+      line-height: 1.62;
       color: #1B3A28;
       white-space: pre-wrap;
       word-break: break-word;
@@ -369,81 +500,104 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 14px;
+      padding: 9px 13px;
       border-radius: 9px;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       border: 1.5px solid transparent;
       text-decoration: none;
+      text-align: center;
+      line-height: 1.2;
     }
     .btn:disabled { opacity: 0.55; cursor: wait; }
     .btn-wa {
-      background: linear-gradient(135deg, var(--wa-green), var(--wa-dark));
+      background: linear-gradient(135deg, var(--wa-mid), var(--wa-dark));
       color: #FFFFFF;
       border-color: rgba(201, 162, 75, 0.45);
-      box-shadow: 0 4px 12px rgba(20, 108, 54, 0.24);
-      flex: 1 1 210px;
+      box-shadow: 0 4px 12px rgba(20, 108, 54, 0.22);
+      flex: 1 1 200px;
     }
     .btn-ai {
       background: linear-gradient(135deg, var(--ai-purple), var(--ai-indigo));
       color: #FFFFFF;
       border-color: rgba(196, 181, 253, 0.55);
-      box-shadow: 0 4px 12px rgba(91, 33, 182, 0.22);
-      padding: 8px 13px;
-      font-size: 0.82rem;
+      box-shadow: 0 4px 12px rgba(91, 33, 182, 0.2);
+      padding: 8px 12px;
+      font-size: 0.79rem;
     }
     .btn-ghost {
       background: #FFF8EA;
       color: var(--maroon);
       border-color: var(--gold);
       padding: 8px 11px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
     .btn-subtle {
       background: #FFFFFF;
       color: var(--muted);
       border-color: var(--border);
       padding: 8px 11px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
     .empty-box {
       text-align: center;
-      padding: 28px 14px;
+      padding: 26px 14px;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       border: 1.5px dashed var(--gold);
       border-radius: 12px;
       background: var(--subtle);
+      line-height: 1.6;
     }
     .history-card {
       padding: 11px 13px;
       border: 1px solid var(--border);
-      border-left: 4px solid var(--wa-green);
+      border-left: 4px solid var(--wa-mid);
       border-radius: 10px;
       background: #FCFBF8;
     }
-    .history-card.is-book {
-      border-left-color: var(--maroon);
-    }
+    .history-card.is-book { border-left-color: var(--maroon); }
+    .history-card.is-notice { border-left-color: var(--saffron); }
+
     @media (max-width: 600px) {
-      .stats-grid { gap: 7px; }
-      .stat-num { font-size: 1.25rem; }
-      .post-thumb { width: 62px; height: 46px; }
-      .book-thumb { width: 58px; height: 80px; }
+      .topbar-title { font-size: 0.84rem; }
+      .top-btn { padding: 5px 8px; font-size: 0.7rem; gap: 4px; }
+      .nav-grid { gap: 5px; }
+      .nav-card-btn { padding: 7px 3px; min-height: 58px; }
+      .nav-card-count { font-size: 1rem; }
+      .nav-card-label { font-size: 0.68rem; }
+      .post-thumb { width: 60px; height: 44px; }
+      .book-thumb { width: 54px; height: 76px; }
       .btn-wa { width: 100%; }
     }
   </style>
 </head>
 <body>
+  <div id="mmPtrBar" class="mm-ptr-bar" aria-hidden="true">
+    <div id="mmPtrText">Hold 2s to refresh...</div>
+    <div class="mm-ptr-track"><div id="mmPtrFill" class="mm-ptr-fill"></div></div>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="topbar-title">💬 1-टैप WhatsApp पोस्टर</div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <a href="https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H" target="_blank" rel="noopener noreferrer" class="top-btn top-btn-wa">↗ चैनल खोलें</a>
-        <button type="button" class="top-btn" onclick="initPoster()">↻ रिफ्रेश</button>
-        <a href="./" class="top-btn">← एडमिन पैनल</a>
+      <div class="topbar-title">
+        <svg class="wa-svg wa-svg-brand" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.84 11.84 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42Zm-8.45 18.3h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+        <span class="btn-stack" style="align-items:flex-start; text-align:left;">
+          <span>WhatsApp</span>
+          <span>Poster</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <a href="https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H" target="_blank" rel="noopener noreferrer" class="top-btn top-btn-wa">
+          <svg class="wa-svg wa-svg-white" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.84 11.84 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42Zm-8.45 18.3h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+          <span class="btn-stack"><span>Open</span><span>Channel</span></span>
+        </a>
+        <button type="button" class="top-btn" onclick="initPoster()">↻ Refresh</button>
+        <a href="./" class="top-btn">
+          <span class="btn-stack"><span>Admin</span><span>Panel</span></span>
+        </a>
       </div>
     </div>
   </header>
@@ -452,86 +606,99 @@
     <div id="statusAlert" class="alert" role="status"></div>
 
     <div id="loginRequiredBox" class="card" style="display:none; text-align:center; padding:32px 18px;">
-      <h2 style="margin:0 0 10px; color:var(--maroon); font-family:'Noto Serif Devanagari',serif;">🔐 एडमिन लॉगिन आवश्यक है</h2>
-      <p style="color:var(--muted); margin-bottom:18px;">WhatsApp चैनल पोस्टर का उपयोग करने के लिए कृपया पहले अपने एडमिन पैनल में लॉगिन करें।</p>
-      <a href="./" class="btn btn-wa" style="max-width:280px; margin:auto;">एडमिन पैनल में लॉगिन करें →</a>
+      <h2 style="margin:0 0 10px; color:var(--maroon); font-family:'Noto Serif Devanagari',serif;">🔐 Admin Login Required</h2>
+      <p style="color:var(--muted); margin-bottom:18px;">Please log in to the Admin Panel first to use the WhatsApp Channel Poster.</p>
+      <a href="./" class="btn btn-wa" style="max-width:260px; margin:auto;">Go to Admin Login →</a>
     </div>
 
     <div id="posterApp" style="display:none;">
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div id="statBooksCount" class="stat-num">4</div>
-          <div class="stat-label">पुस्तक प्रचार कार्ड (असीमित)</div>
-        </div>
-        <div class="stat-card">
-          <div id="statPending" class="stat-num">...</div>
-          <div class="stat-label">बाकी लेख / वीडियो</div>
-        </div>
-        <div class="stat-card">
-          <div id="statPosted" class="stat-num">...</div>
-          <div class="stat-label">चैनल पर पोस्टेड</div>
-        </div>
-      </div>
+      <!-- Single-Row 4 Compact Clickable Buttons -->
+      <nav class="nav-grid" aria-label="Poster Sections">
+        <button type="button" class="nav-card-btn active" id="navBooks" onclick="switchTab('books')">
+          <span id="statBooksCount" class="nav-card-count">4</span>
+          <span class="nav-card-label"><span>Book</span><span>Promo</span></span>
+        </button>
+        <button type="button" class="nav-card-btn" id="navPending" onclick="switchTab('pending')">
+          <span id="statPending" class="nav-card-count">...</span>
+          <span class="nav-card-label"><span>Posts</span></span>
+        </button>
+        <button type="button" class="nav-card-btn" id="navPosted" onclick="switchTab('posted')">
+          <span id="statPosted" class="nav-card-count">...</span>
+          <span class="nav-card-label"><span>Posted /</span><span>History</span></span>
+        </button>
+        <button type="button" class="nav-card-btn" id="navNotice" onclick="switchTab('notice')">
+          <span class="nav-card-count">📢</span>
+          <span class="nav-card-label"><span>Special</span><span>Notice</span></span>
+        </button>
+      </nav>
 
-      <div class="tip-strip">
-        <div>
-          <strong>कैसे उपयोग करें:</strong> <strong>📚 पुस्तक प्रचार</strong> कभी गायब नहीं होता—हर 4–5 दिन में <strong>✨ AI से नया पोस्ट बनाएँ</strong> या <strong>🔄 अगला टेम्पलेट</strong> से नया संदेश लेकर <strong>📋 कॉपी करें व चैनल खोलें</strong> दबाएँ।
+      <!-- Language Mode + Auto-Log Strip -->
+      <div class="control-strip">
+        <div class="lang-group">
+          <span class="lang-caption">Post Language:</span>
+          <div class="lang-switch" role="group" aria-label="Post Language">
+            <button type="button" class="lang-btn active" data-lang="hi" onclick="setPostLang('hi')">HI</button>
+            <button type="button" class="lang-btn" data-lang="en" onclick="setPostLang('en')">EN</button>
+            <button type="button" class="lang-btn" data-lang="both" onclick="setPostLang('both')">Both</button>
+          </div>
         </div>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span id="aiStatusPill" class="ai-status-pill ai-status-off">⏳ AI जाँच...</span>
+        <div class="strip-right">
+          <span id="aiStatusPill" class="ai-status-pill ai-status-off">⏳ AI Check...</span>
           <label class="auto-log-label">
             <input type="checkbox" id="autoLogToggle" checked />
-            <span>कॉपी करते ही स्वतः लॉग करें</span>
+            <span>Auto-Log on Copy</span>
           </label>
         </div>
       </div>
 
-      <section class="card">
-        <details class="custom-details">
-          <summary>
-            <span>📢 विशेष घोषणा / अपनी मर्ज़ी का संदेश लिखें (वैकल्पिक)</span>
-            <span style="font-size:0.8rem; color:var(--muted);">खोलें ▾</span>
-          </summary>
-          <textarea id="customMsgInput" class="textarea" rows="4" placeholder="यहाँ कोई भी विशेष संदेश लिखें और सीधे कॉपी करके चैनल पर पोस्ट करें..."></textarea>
-          <div class="card-actions">
-            <button type="button" class="btn btn-wa" onclick="copyAndOpenCustom()">📋 कस्टम संदेश कॉपी करें व चैनल खोलें</button>
-          </div>
-        </details>
-      </section>
-
-      <div class="tabs">
-        <button type="button" class="tab-btn active" id="tabBooks" onclick="switchTab('books')">📚 पुस्तक प्रचार (4)</button>
-        <button type="button" class="tab-btn" id="tabPending" onclick="switchTab('pending')">🆕 बाकी पोस्ट (<span id="tabPendingCount">0</span>)</button>
-        <button type="button" class="tab-btn" id="tabPosted" onclick="switchTab('posted')">✅ पोस्ट हो चुकीं (<span id="tabPostedCount">0</span>)</button>
-        <button type="button" class="tab-btn" id="tabHistory" onclick="switchTab('history')">📜 इतिहास (<span id="tabHistCount">0</span>)</button>
-      </div>
-
+      <!-- Panel 1: Book Promo -->
       <section id="panelBooks" class="card">
-        <p style="font-size:0.83rem; color:var(--muted); margin:0 0 13px;">
-          हर बार पुस्तक का प्रचार करने पर अगली बार अपने आप <strong>नया दृष्टिकोण (Angle)</strong> तैयार मिलेगा। आप चाहें तो <strong>✨ AI से नया पोस्ट बनाएँ</strong> दबाकर अनंत नए और ताज़ा संदेश बनवा सकते हैं।
+        <p class="section-note">
+          Permanent evergreen book cards. Switch between <strong>HI / EN / Both</strong> above, tap <strong>✨ AI Generate</strong> or <strong>🔄 Next Template</strong> for a fresh angle, then copy &amp; paste to your WhatsApp Channel.
         </p>
         <div id="booksList" class="post-list"></div>
       </section>
 
+      <!-- Panel 2: Pending Posts -->
       <section id="panelPending" class="card" style="display:none;">
         <div class="filter-row">
           <div class="filter-pills" id="typeFilters">
-            <button type="button" class="filter-pill active" data-type="all" onclick="setTypeFilter('all')">सभी</button>
-            <button type="button" class="filter-pill" data-type="article" onclick="setTypeFilter('article')">लेख</button>
-            <button type="button" class="filter-pill" data-type="video" onclick="setTypeFilter('video')">वीडियो</button>
-            <button type="button" class="filter-pill" data-type="podcast" onclick="setTypeFilter('podcast')">पॉडकास्ट</button>
+            <button type="button" class="filter-pill active" data-type="all" onclick="setTypeFilter('all')">All</button>
+            <button type="button" class="filter-pill" data-type="article" onclick="setTypeFilter('article')">Articles</button>
+            <button type="button" class="filter-pill" data-type="video" onclick="setTypeFilter('video')">Videos</button>
+            <button type="button" class="filter-pill" data-type="podcast" onclick="setTypeFilter('podcast')">Podcasts</button>
           </div>
         </div>
         <div id="pendingList" class="post-list"></div>
       </section>
 
+      <!-- Panel 3: Merged Posted / History -->
       <section id="panelPosted" class="card" style="display:none;">
-        <p style="font-size:0.83rem; color:var(--muted); margin:0 0 12px;">ये रचनाएँ चैनल पर पोस्ट हो चुकी हैं। यदि किसी रचना को फिर से शेयर करना हो, तो <strong>↩️ वापस बाकी सूची में लाएँ</strong> दबाएँ।</p>
+        <div class="filter-row">
+          <div class="filter-pills" id="postedSubTabs">
+            <button type="button" class="filter-pill active" data-sub="posted" onclick="setPostedSubView('posted')">
+              ✅ Posted Items (<span id="subPostedCount">0</span>)
+            </button>
+            <button type="button" class="filter-pill" data-sub="history" onclick="setPostedSubView('history')">
+              📜 Full History (<span id="subHistCount">0</span>)
+            </button>
+          </div>
+        </div>
         <div id="postedList" class="post-list"></div>
+        <div id="historyList" class="post-list" style="display:none;"></div>
       </section>
 
-      <section id="panelHistory" class="card" style="display:none;">
-        <div id="historyList" class="post-list"></div>
+      <!-- Panel 4: Special Notice -->
+      <section id="panelNotice" class="card" style="display:none;">
+        <p class="section-note">
+          Write a custom announcement or event update in Hindi or English. Use <strong>🌐 Format for Selected Language</strong> to auto-create an <strong>EN</strong> or <strong>Both (HI + EN)</strong> notice for global readers.
+        </p>
+        <textarea id="customMsgInput" class="textarea" rows="6" placeholder="Write your special announcement here..."></textarea>
+        <div class="card-actions">
+          <button type="button" class="btn btn-wa" onclick="copyAndOpenCustom()">📋 Copy &amp; Open Channel</button>
+          <button type="button" class="btn btn-ai" id="formatNoticeBtn" onclick="formatCustomNoticeByLang()">🌐 Format for Selected Language</button>
+          <button type="button" class="btn btn-subtle" onclick="clearCustomNotice()">✕ Clear</button>
+        </div>
       </section>
     </div>
   </main>
@@ -544,83 +711,119 @@
       {
         id: "shivshakti-tridev-gatha",
         title: "शिवशक्ति त्रिदेव गाथा",
-        subtitle: "प्रकाशित काव्य ग्रंथ • 6 खंड, 109 अध्याय • ₹720 ऑटोग्राफ हार्डकवर",
-        badge: "प्रकाशित कृति",
+        titleEn: "Shivshakti Tridev Gatha",
+        subtitle: "Published Epic • 6 Parts, 109 Chapters • ₹720 Autographed Hardcover",
+        badge: "Published Book",
         image: "/images/shivshakti-front.jpg",
         url: SITE_URL + "/books/shivshakti-tridev-gatha",
         ctaLabel: "📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:",
-        facts: "लेखक: मानस मनुज। प्रकाशक: भारतीय साहित्य संग्रह। 8 वर्षों की साधना (2017–2025) का परिणाम। महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ। शिव महापुराण, श्रीमद्भागवत महापुराण और देवी भागवत महापुराण के सार का अखंड समन्वय। संस्कृत श्लोक, अवधी-हिंदी के गेय दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति, भगवान विष्णु के 24 अवतारों और त्रिदेवों की एकता का वर्णन। मूल्य: ₹800 MRP, लेखक से सीधे 10% छूट सहित ₹720 में ऑटोग्राफ हार्डकवर प्रति उपलब्ध।",
+        ctaLabelEn: "📖 Details & Autographed Copy:",
+        facts: "Author: Manas Manuj. Publisher: Bhartiya Sahitya Sangrah. Result of 8 years of literary sadhana (2017–2025). Composed in Maha-Mangalacharan & 6 Khands (109 chapters). Unifies the essence of Shiv Mahapuran, Shrimad Bhagavat Mahapuran, and Devi Bhagavat Mahapuran in Sanskrit shlokas, rhythmic Awadhi-Hindi doha-chaupai, and lucid Hindi commentary covering Creation, Adishakti, 24 avatars of Lord Vishnu, and the unity of the Tridev. Price: ₹800 MRP, ₹720 direct autographed hardcover from the author (10% discount).",
         aiAngles: [
-          "8 वर्षों की साहित्यिक साधना और तीन महापुराणों (शिव, श्रीमद्भागवत, देवी भागवत) के अखंड समन्वय पर केंद्रित",
-          "संस्कृत श्लोक, मधुर अवधी-हिंदी दोहा-चौपाई और सरल भावार्थ की पठनीयता पर केंद्रित",
-          "6 खंड और 109 अध्यायों में सृष्टि, आदिशक्ति और त्रिदेवों की एकता के दार्शनिक सौंदर्य पर केंद्रित",
-          "घर के निजी पुस्तकालय और किसी प्रियजन को सार्थक साहित्यिक उपहार देने के भाव पर केंद्रित",
-          "लेखक मानस मनुज से सीधे ऑटोग्राफ हार्डकवर प्रति (₹720) प्राप्त करने की विशेषता पर केंद्रित",
-          "आधुनिक पीढ़ी को रूढ़ियों से परे सनातन कथाओं का सरल, तर्कसंगत और लयबद्ध परिचय देने पर केंद्रित"
+          "8 years of literary sadhana and seamless unity of Shiv, Bhagavat, and Devi Bhagavat Mahapuran",
+          "Musical harmony of Sanskrit shlokas, Awadhi-Hindi doha-chaupai, and clear commentary",
+          "Philosophical beauty of Creation, Adishakti, and Tridev unity across 6 parts and 109 chapters",
+          "A timeless literary gift for home libraries and thoughtful readers",
+          "Receiving a direct autographed hardcover edition (₹720) signed by author Manas Manuj",
+          "Introducing modern readers to Sanatan scriptures with clarity, rhythm, and depth"
         ],
         templates: [
           "📚 *शिवशक्ति त्रिदेव गाथा — सृष्टि, आदिशक्ति और त्रिदेवों की अखंड काव्य धारा*\n\nआठ वर्षों (2017–2025) की निरंतर साधना और अध्ययन से रचित यह ग्रंथ शिव महापुराण, श्रीमद्भागवत और देवी भागवत महापुराण के सार को एक सूत्र में पिरोता है।\n\n• 6 खंड एवं 109 अध्याय\n• संस्कृत श्लोक, गेय दोहा-चौपाई व सरल हिंदी भावार्थ\n• लेखक से सीधे ऑटोग्राफ हार्डकवर प्रति (₹720)\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
           "✨ *जब वेद-पुराणों का गूढ़ दर्शन सरल दोहा-चौपाई में उतर आए...*\n\n*शिवशक्ति त्रिदेव गाथा* केवल एक पुस्तक नहीं, बल्कि शैव, वैष्णव और शाक्त धाराओं की मौलिक एकता का काव्यात्मक सेतु है। इसमें सृष्टि की उत्पत्ति, आदिशक्ति के स्वरूप और श्रीहरि के 24 अवतारों को सहज हिंदी भावार्थ के साथ प्रस्तुत किया गया है।\n\nभारतीय साहित्य संग्रह द्वारा प्रकाशित यह हार्डकवर संस्करण अब पाठकों के लिए उपलब्ध है।\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
-          "🎁 *सार्थक उपहार जो पीढ़ियों तक घर के पुस्तकालय की शोभा बढ़ाए*\n\nयदि आप अपने गृह-पुस्तकालय या किसी साहित्य-प्रेमी प्रियजन के लिए कोई कालजयी ग्रंथ चुनना चाहते हैं, तो *शिवशक्ति त्रिदेव गाथा* (ऑटोग्राफ हार्डकवर संस्करण) एक गरिमामय विकल्प है।\n\n• 6 खंड • 109 अध्याय • आकर्षक हार्डकवर\n• 10% विशेष छूट सहित ₹720 में सीधे लेखक से प्राप्ति\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
-          "📖 *छह खंड, 109 अध्याय — एक अखंड पौराणिक यात्रा*\n\nअक्सर हम अलग-अलग पुराणों को भिन्न दृष्टि से देखते हैं, किंतु *शिवशक्ति त्रिदेव गाथा* में महा-मंगलाचरण से लेकर त्रिदेव-ऐक्य तक की संपूर्ण कथा को एक सुव्यवस्थित काव्य-संरचना में सँजोया गया है। हर श्लोक व दोहा-चौपाई के साथ स्पष्ट हिंदी भावार्थ इसे हर आयु के पाठकों के लिए सुगम बनाता है।\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
-          "🪔 *स्वाध्याय के लिए एक शांत, लयबद्ध और प्रामाणिक काव्य ग्रंथ*\n\nसंस्कृत श्लोकों की गरिमा और अवधी-हिंदी दोहा-चौपाई की मधुर लय—*शिवशक्ति त्रिदेव गाथा* आपको सृष्टि-विधान और आदिशक्ति-तत्त्व के निकट ले जाती है। आज ही इस कृति के अध्याय-परिचय पढ़ें और अपनी हस्ताक्षरित (Autographed) प्रति सुरक्षित करें।\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+          "🎁 *सार्थक उपहार जो पीढ़ियों तक घर के पुस्तकालय की शोभा बढ़ाए*\n\nयदि आप अपने गृह-पुस्तकालय या किसी साहित्य-प्रेमी प्रियजन के लिए कोई कालजयी ग्रंथ चुनना चाहते हैं, तो *शिवशक्ति त्रिदेव गाथा* (ऑटोग्राफ हार्डकवर संस्करण) एक गरिमामय विकल्प है।\n\n• 6 खंड • 109 अध्याय • आकर्षक हार्डकवर\n• 10% विशेष छूट सहित ₹720 में सीधे लेखक से प्राप्ति\n\n📖 विवरण व ऑटोग्राफ प्रति ऑर्डर:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+        ],
+        templatesEn: [
+          "📚 *Shivshakti Tridev Gatha — An Unbroken Poetic Saga of Creation, Adishakti & the Tridev*\n\nBorn from eight years (2017–2025) of devoted literary research, this hardcover epic weaves the essence of the Shiv, Shrimad Bhagavat, and Devi Bhagavat Mahapuranas into one unified verse narrative.\n\n• 6 Parts & 109 Chapters\n• Sanskrit shlokas, rhythmic doha-chaupai & lucid Hindi meaning\n• Autographed Hardcover directly from the author (₹720)\n\n📖 Details & Autographed Copy:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— Manas Manuj | Sanatan Philosophy & Vedic Science",
+          "✨ *Where Timeless Puranic Philosophy Flows in Rhythmic Verse*\n\n*Shivshakti Tridev Gatha* bridges Shaiva, Vaishnava, and Shakta traditions in a single poetic continuum—chronicling cosmic creation, the primal energy of Adishakti, and the 24 incarnations of Lord Vishnu.\n\nPublished in a collector's hardcover edition by Bhartiya Sahitya Sangrah.\n\n📖 Details & Autographed Copy:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— Manas Manuj | Sanatan Philosophy & Vedic Science",
+          "🎁 *A Meaningful Literary Keepsake for Your Home Library*\n\nLooking for a thoughtful gift or an enduring scripture for quiet daily reflection? *Shivshakti Tridev Gatha* brings 6 Khands and 109 chapters of classical Indian wisdom in an autographed hardcover edition.\n\n📖 Details & Autographed Copy:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— Manas Manuj | Sanatan Philosophy & Vedic Science"
+        ],
+        templatesBoth: [
+          "📚 *शिवशक्ति त्रिदेव गाथा — सृष्टि, आदिशक्ति और त्रिदेवों की अखंड काव्य धारा*\n\n8 वर्षों की साधना से रचित 6 खंड व 109 अध्यायों का यह हार्डकवर काव्य ग्रंथ शिव, श्रीमद्भागवत और देवी भागवत महापुराण के सार को सरल दोहा-चौपाई व भावार्थ में प्रस्तुत करता है।\n\n──────────\n\n*Shivshakti Tridev Gatha (Autographed Hardcover)*\nAn 8-year literary work uniting the essence of three Mahapuranas across 6 Parts & 109 Chapters in rhythmic verse and clear commentary.\n\n📖 विवरण / Details & Order:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज (Manas Manuj) | Sanatan Philosophy & Vedic Science",
+          "✨ *शैव, वैष्णव और शाक्त धाराओं की मौलिक एकता का काव्यात्मक सेतु*\n\n*शिवशक्ति त्रिदेव गाथा* में सृष्टि-विधान, आदिशक्ति और श्रीहरि के 24 अवतारों का लयबद्ध वर्णन है। लेखक से सीधे ₹720 में ऑटोग्राफ प्रति उपलब्ध।\n\n──────────\n\n*A Poetic Bridge Across Shaiva, Vaishnava & Shakta Wisdom*\nExplore cosmic creation, Adishakti, and the unity of the Tridev in a collector's hardcover edition signed by author Manas Manuj.\n\n📖 विवरण / Details & Order:\n" + SITE_URL + "/books/shivshakti-tridev-gatha\n\n— मानस मनुज (Manas Manuj) | Sanatan Philosophy & Vedic Science"
         ]
       },
       {
         id: "sanatan-gaurav-gatha-part-1",
         title: "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति",
-        subtitle: "आगामी त्रयी • भाग 1 • वैदिक ब्रह्मांड-विज्ञान एवं काल-गणना",
-        badge: "आगामी त्रयी • भाग 1",
+        titleEn: "Sanatan Gaurav Gatha — Part 1: Cosmos, Consciousness & Culture",
+        subtitle: "Upcoming Trilogy • Part 1 • Vedic Cosmology & Time Cycles",
+        badge: "Upcoming • Part 1",
         image: "/images/sanatan-gaurav-gatha-part-1.png",
         url: SITE_URL + "/books/sanatan-gaurav-gatha",
         ctaLabel: "📘 त्रयी की विषय-संरचना व अग्रिम सूचना:",
-        facts: "आगामी तीन-भागों की महाशृंखला 'सनातन गौरव गाथा' (कुल 18 खंड, 108 अध्याय) का प्रथम भाग। विषय: महाशून्य (Singularity), निराकार परब्रह्म, नाद-ब्रह्म (ॐ), शिव-शक्ति (ऊर्जा व पदार्थ का रूपांतरण), बहु-ब्रह्मांड (Multiverse), 14 लोकों का आयाम-आधारित विश्लेषण और वैदिक चक्रीय काल-गणना (चतुर्युग, मन्वंतर, 4.32 अरब वर्ष का कल्प) का आधुनिक विज्ञान के साथ तार्किक समन्वय। अग्रिम बुकिंग/सूचना वेबसाइट पर उपलब्ध।",
+        ctaLabelEn: "📘 Trilogy Overview & Pre-Release Updates:",
+        facts: "First volume of the upcoming trilogy 'Sanatan Gaurav Gatha' (18 parts, 108 chapters total). Topics: Mahashunya (Singularity), Formless Parabrahman, Nada-Brahma (Om), Shiva-Shakti (energy & matter), Multiverse, dimensional study of 14 Lokas, and Vedic cyclic time (Chaturyuga, Manvantara, 4.32-billion-year Kalpa) aligned logically with modern science.",
         aiAngles: [
-          "महाशून्य, नाद-ब्रह्म और आधुनिक क्वांटम भौतिकी के बीच वैचारिक सेतु पर केंद्रित",
-          "बहु-ब्रह्मांड (Multiverse) और 14 लोकों के आयाम-आधारित अध्ययन पर केंद्रित",
-          "4.32 अरब वर्ष के कल्प और वैदिक काल-गणना की वैज्ञानिक सूक्ष्मता पर केंद्रित"
+          "Dialogue between Vedic Mahashunya, Nada-Brahma, and modern quantum cosmology",
+          "Multiverse theory and dimensional perspectives on the 14 Lokas",
+          "Precision of Vedic cyclic time and the 4.32-billion-year Kalpa"
         ],
         templates: [
-          "🌌 *सनातन गौरव गाथा (भाग 1): ब्रह्मांड, चेतना और संस्कृति*\n\nक्या वैदिक महाशून्य, नाद-ब्रह्म (ॐ) और बहु-ब्रह्मांड (Multiverse) की अवधारणाओं का आधुनिक भौतिकी से कोई गहरा संवाद है?\n\nआगामी त्रयी के इस प्रथम भाग में 14 लोकों, चेतना और 4.32 अरब वर्ष की वैदिक काल-गणना का तथ्यपरक व तार्किक विश्लेषण प्रस्तुत किया जा रहा है।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
-          "⏳ *4.32 अरब वर्ष का कल्प और आधुनिक ब्रह्मांड-विज्ञान*\n\nप्राचीन ऋषियों की काल-गणना और ब्रह्मांड-दृष्टि को बिना किसी अतिशयोक्ति के, सरल व वैज्ञानिक भाषा में सामने लाने का प्रयास है—*सनातन गौरव गाथा (भाग 1)*।\n\nइस आगामी कृति के अध्यायों की झलक देखें और प्रकाशन की अग्रिम सूचना के लिए जुड़ें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+          "🌌 *सनातन गौरव गाथा (भाग 1): ब्रह्मांड, चेतना और संस्कृति*\n\nक्या वैदिक महाशून्य, नाद-ब्रह्म (ॐ) और बहु-ब्रह्मांड (Multiverse) की अवधारणाओं का आधुनिक भौतिकी से कोई गहरा संवाद है?\n\nआगामी त्रयी के इस प्रथम भाग में 14 लोकों, चेतना और 4.32 अरब वर्ष की वैदिक काल-गणना का तथ्यपरक विश्लेषण प्रस्तुत किया जा रहा है।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "⏳ *4.32 अरब वर्ष का कल्प और आधुनिक ब्रह्मांड-विज्ञान*\n\nप्राचीन ऋषियों की काल-गणना और ब्रह्मांड-दृष्टि को बिना किसी अतिशयोक्ति के, सरल व वैज्ञानिक भाषा में सामने लाने का प्रयास है—*सनातन गौरव गाथा (भाग 1)*।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+        ],
+        templatesEn: [
+          "🌌 *Sanatan Gaurav Gatha (Part 1): Cosmos, Consciousness & Culture*\n\nDoes Vedic Mahashunya, Nada-Brahma (Om), and the ancient multiverse vision resonate with modern physics?\n\nVolume 1 of this upcoming trilogy examines the 14 Lokas, consciousness, and the 4.32-billion-year Vedic Kalpa with clarity and rational depth.\n\n📘 Trilogy Overview & Pre-Release Updates:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— Manas Manuj | Sanatan Philosophy & Vedic Science",
+          "⏳ *The 4.32-Billion-Year Kalpa & Modern Cosmology*\n\nPresenting ancient Indian cosmology and cyclic time calculations without exaggeration—grounded in scripture, logic, and scientific inquiry.\n\n📘 Trilogy Overview & Pre-Release Updates:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— Manas Manuj | Sanatan Philosophy & Vedic Science"
+        ],
+        templatesBoth: [
+          "🌌 *सनातन गौरव गाथा (भाग 1): ब्रह्मांड, चेतना और संस्कृति*\n\nवैदिक महाशून्य, नाद-ब्रह्म (ॐ), 14 लोक और 4.32 अरब वर्ष की काल-गणना का आधुनिक विज्ञान के साथ तार्किक संवाद।\n\n──────────\n\n*Sanatan Gaurav Gatha (Part 1): Cosmos, Consciousness & Culture*\nA rational exploration of Vedic cosmology, the multiverse, 14 Lokas, and cyclic time alongside modern physics.\n\n📘 विवरण / Trilogy Overview:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज (Manas Manuj) | Sanatan Philosophy & Vedic Science"
         ]
       },
       {
         id: "sanatan-gaurav-gatha-part-2",
         title: "सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद",
-        subtitle: "आगामी त्रयी • भाग 2 • मंदिर वास्तुकला, परमाणु दर्शन एवं चिकित्सा",
-        badge: "आगामी त्रयी • भाग 2",
+        titleEn: "Sanatan Gaurav Gatha — Part 2: Vedic Science, Technology & Ayurveda",
+        subtitle: "Upcoming Trilogy • Part 2 • Architecture, Atomic Theory & Medicine",
+        badge: "Upcoming • Part 2",
         image: "/images/sanatan-gaurav-gatha-part-2.png",
         url: SITE_URL + "/books/sanatan-gaurav-gatha",
         ctaLabel: "📘 त्रयी की विषय-संरचना व अग्रिम सूचना:",
-        facts: "आगामी तीन-भागों की महाशृंखला 'सनातन गौरव गाथा' का द्वितीय भाग। विषय: प्राचीन भारतीय मंदिर वास्तुकला (12 ज्योतिर्लिंग, एलोरा, कोणार्क), महर्षि कणाद का परमाणु दर्शन, प्राचीन चिकित्सा एवं शल्य-क्रिया (चरक-सुश्रुत), वैदिक गणित और प्राचीन भारतीय तकनीक का प्रामाणिक एवं शोधपरक अध्ययन। अग्रिम सूचना वेबसाइट पर उपलब्ध।",
+        ctaLabelEn: "📘 Trilogy Overview & Pre-Release Updates:",
+        facts: "Second volume of the upcoming trilogy 'Sanatan Gaurav Gatha'. Topics: Ancient Indian temple architecture (12 Jyotirlingas, Ellora, Konark), Maharshi Kanada's atomic philosophy, ancient medicine & surgery (Charaka-Sushruta), Vedic mathematics, and metallurgy.",
         aiAngles: [
-          "एलोरा और कोणार्क जैसी प्राचीन मंदिर वास्तुकला के अभियांत्रिकी कौशल पर केंद्रित",
-          "महर्षि कणाद के परमाणु दर्शन और चरक-सुश्रुत की आयुर्वेद-शल्य परंपरा पर केंद्रित",
-          "वैदिक गणित और भारतीय वैज्ञानिक विरासत की प्रामाणिक खोज पर केंद्रित"
+          "Engineering mastery of ancient temple architecture like Ellora and Konark",
+          "Maharshi Kanada's atomic philosophy and Charaka-Sushruta's medical-surgical heritage",
+          "Evidence-based exploration of Vedic mathematics and ancient Indian science"
         ],
         templates: [
-          "🏛️ *सनातन गौरव गाथा (भाग 2): वैदिक विज्ञान, तकनीक और आयुर्वेद*\n\nएलोरा और कोणार्क की अद्भुत मंदिर वास्तुकला से लेकर महर्षि कणाद के परमाणु दर्शन तथा चरक-सुश्रुत की शल्य-चिकित्सा तक—प्राचीन भारत की वैज्ञानिक मेधा का प्रामाणिक अन्वेषण।\n\nआगामी त्रयी के द्वितीय भाग की संपूर्ण विषय-संरचना वेबसाइट पर पढ़ें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
-          "🔬 *जब आस्था नहीं, प्रमाण और तर्क बोलें...*\n\n*सनातन गौरव गाथा (भाग 2)* में प्राचीन भारतीय विज्ञान, वैदिक गणित, धातु-विज्ञान और आयुर्वेद के मूल सिद्धांतों को सुव्यवस्थित शोध-दृष्टि से प्रस्तुत किया जा रहा है। प्रकाशन पूर्व सूचना प्राप्त करने हेतु नीचे देखें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+          "🏛️ *सनातन गौरव गाथा (भाग 2): वैदिक विज्ञान, तकनीक और आयुर्वेद*\n\nएलोरा और कोणार्क की अद्भुत मंदिर वास्तुकला से लेकर महर्षि कणाद के परमाणु दर्शन तथा चरक-सुश्रुत की शल्य-चिकित्सा तक—प्राचीन भारत की वैज्ञानिक मेधा का प्रामाणिक अन्वेषण।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "🔬 *जब आस्था नहीं, प्रमाण और तर्क बोलें...*\n\n*सनातन गौरव गाथा (भाग 2)* में प्राचीन भारतीय विज्ञान, वैदिक गणित, धातु-विज्ञान और आयुर्वेद के मूल सिद्धांतों को शोध-दृष्टि से प्रस्तुत किया जा रहा है।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+        ],
+        templatesEn: [
+          "🏛️ *Sanatan Gaurav Gatha (Part 2): Vedic Science, Technology & Ayurveda*\n\nFrom the rock-cut engineering of Ellora and Konark to Maharshi Kanada's atomic theory and the surgical treatises of Charaka and Sushruta—an authentic study of India's scientific heritage.\n\n📘 Trilogy Overview & Pre-Release Updates:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— Manas Manuj | Sanatan Philosophy & Vedic Science",
+          "🔬 *Ancient Indian Knowledge Through Reason & Evidence*\n\nVolume 2 explores Vedic mathematics, metallurgy, temple architecture, and Ayurvedic medical science with structured, research-driven clarity.\n\n📘 Trilogy Overview & Pre-Release Updates:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— Manas Manuj | Sanatan Philosophy & Vedic Science"
+        ],
+        templatesBoth: [
+          "🏛️ *सनातन गौरव गाथा (भाग 2): वैदिक विज्ञान, तकनीक और आयुर्वेद*\n\nएलोरा-कोणार्क वास्तुकला, महर्षि कणाद का परमाणु दर्शन, वैदिक गणित और चरक-सुश्रुत के आयुर्वेद विज्ञान का प्रामाणिक अध्ययन।\n\n──────────\n\n*Sanatan Gaurav Gatha (Part 2): Vedic Science, Technology & Ayurveda*\nA research-based journey through ancient temple engineering, Kanada's atomic philosophy, metallurgy, and classical Ayurvedic surgery.\n\n📘 विवरण / Trilogy Overview:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज (Manas Manuj) | Sanatan Philosophy & Vedic Science"
         ]
       },
       {
         id: "sanatan-gaurav-gatha-part-3",
         title: "सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत",
-        subtitle: "आगामी त्रयी • भाग 3 • भारतीय ज्ञान परंपरा, योग एवं पर्यावरण-दर्शन",
-        badge: "आगामी त्रयी • भाग 3",
+        titleEn: "Sanatan Gaurav Gatha — Part 3: History, Yoga & India's Global Vision",
+        subtitle: "Upcoming Trilogy • Part 3 • Indian Knowledge Systems, Yoga & Ecology",
+        badge: "Upcoming • Part 3",
         image: "/images/sanatan-gaurav-gatha-part-3.png",
         url: SITE_URL + "/books/sanatan-gaurav-gatha",
         ctaLabel: "📘 त्रयी की विषय-संरचना व अग्रिम सूचना:",
-        facts: "आगामी तीन-भागों की महाशृंखला 'सनातन गौरव गाथा' (18 खंड, 108 अध्याय) का तृतीय भाग। विषय: भारतीय ज्ञान प्रणाली (IKS), योग-मनोविज्ञान, पर्यावरण-दर्शन, इतिहास की प्रामाणिक दृष्टि और वैश्विक संस्कृति में सनातन भारत के कालजयी योगदान का विमर्श। अग्रिम सूचना वेबसाइट पर उपलब्ध।",
+        ctaLabelEn: "📘 Trilogy Overview & Pre-Release Updates:",
+        facts: "Third volume of the upcoming trilogy 'Sanatan Gaurav Gatha' (18 parts, 108 chapters). Topics: Indian Knowledge Systems (IKS), Yoga psychology, Sanatan environmental philosophy, authentic historical perspective, and India's enduring contribution to global culture.",
         aiAngles: [
-          "भारतीय ज्ञान प्रणाली (IKS) और आधुनिक जीवन में योग-मनोविज्ञान की प्रासंगिकता पर केंद्रित",
-          "सनातन पर्यावरण-दर्शन और वैश्विक संस्कृति में भारत के कालजयी योगदान पर केंद्रित",
-          "18 खंडों व 108 अध्यायों की संपूर्ण त्रयी के समापन व समग्र दृष्टि पर केंद्रित"
+          "Relevance of Indian Knowledge Systems (IKS) and Yoga psychology in modern life",
+          "Sanatan ecological wisdom and India's timeless gift to global civilization",
+          "Concluding synthesis of the 18-part, 108-chapter Sanatan Gaurav Gatha trilogy"
         ],
         templates: [
-          "🌿 *सनातन गौरव गाथा (भाग 3): इतिहास, योग और विश्वगुरु भारत*\n\nभारतीय ज्ञान प्रणाली (IKS), योग-मनोविज्ञान और प्रकृति-सम्मान पर आधारित सनातन पर्यावरण-दर्शन आज के वैश्विक समाज को क्या दिशा दे सकते हैं?\n\n18 खंडों व 108 अध्यायों की आगामी महाशृंखला के तृतीय भाग की रूपरेखा जानें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
-          "🪷 *वैश्विक संस्कृति में सनातन भारत का कालजयी योगदान*\n\n*सनातन गौरव गाथा* त्रयी का तृतीय भाग इतिहास, योग और भारतीय ज्ञान परंपरा का तर्कसंगत विमर्श प्रस्तुत करता है। संपूर्ण त्रयी की विषय-सूची देखने और अग्रिम सूचना पाने के लिए नीचे जुड़ें।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+          "🌿 *सनातन गौरव गाथा (भाग 3): इतिहास, योग और विश्वगुरु भारत*\n\nभारतीय ज्ञान प्रणाली (IKS), योग-मनोविज्ञान और प्रकृति-सम्मान पर आधारित सनातन पर्यावरण-दर्शन आज के वैश्विक समाज को क्या दिशा दे सकते हैं?\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान",
+          "🪷 *वैश्विक संस्कृति में सनातन भारत का कालजयी योगदान*\n\n*सनातन गौरव गाथा* त्रयी का तृतीय भाग इतिहास, योग और भारतीय ज्ञान परंपरा का तर्कसंगत विमर्श प्रस्तुत करता है।\n\n📘 त्रयी की विषय-संरचना व अग्रिम सूचना:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान"
+        ],
+        templatesEn: [
+          "🌿 *Sanatan Gaurav Gatha (Part 3): History, Yoga & India's Global Vision*\n\nHow can Indian Knowledge Systems (IKS), Yoga psychology, and Sanatan ecological harmony guide the modern world?\n\nExplore the concluding volume of this 18-part, 108-chapter trilogy.\n\n📘 Trilogy Overview & Pre-Release Updates:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— Manas Manuj | Sanatan Philosophy & Vedic Science",
+          "🪷 *India's Timeless Contribution to World Civilization*\n\nVolume 3 brings a balanced, scholarly lens to Indian history, inner psychology of Yoga, and sustainable cultural wisdom.\n\n📘 Trilogy Overview & Pre-Release Updates:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— Manas Manuj | Sanatan Philosophy & Vedic Science"
+        ],
+        templatesBoth: [
+          "🌿 *सनातन गौरव गाथा (भाग 3): इतिहास, योग और विश्वगुरु भारत*\n\nभारतीय ज्ञान प्रणाली (IKS), योग-मनोविज्ञान और सनातन पर्यावरण-दर्शन का वैश्विक परिप्रेक्ष्य में तर्कसंगत विमर्श।\n\n──────────\n\n*Sanatan Gaurav Gatha (Part 3): History, Yoga & Global Vision*\nDiscover how Indian Knowledge Systems, Yoga psychology, and ecological wisdom offer timeless direction to the modern world.\n\n📘 विवरण / Trilogy Overview:\n" + SITE_URL + "/books/sanatan-gaurav-gatha\n\n— मानस मनुज (Manas Manuj) | Sanatan Philosophy & Vedic Science"
         ]
       }
     ];
@@ -628,6 +831,9 @@
     var state = {
       token: "",
       aiEnabled: false,
+      activeTab: "books",
+      postedSubView: "posted",
+      postLang: "hi",
       allItems: [],
       itemMap: {},
       postedIds: new Set(),
@@ -637,8 +843,17 @@
       bookModes: {},
       history: [],
       customTexts: {},
+      translations: {},
+      translatingIds: {},
       typeFilter: "all"
     };
+
+    try {
+      var savedLang = localStorage.getItem("mmWaPostLang");
+      if (savedLang === "hi" || savedLang === "en" || savedLang === "both") {
+        state.postLang = savedLang;
+      }
+    } catch (e) {}
 
     function getAdminGitHubToken() {
       var keys = ["decap-cms-user", "netlify-cms-user"];
@@ -723,21 +938,76 @@
       };
       if (useKeepalive) opts.keepalive = true;
       var res = await fetch("/api/whatsapp-log", opts);
-      var data = await res.json().catch(function () { return { ok: false, error: "अमान्य सर्वर उत्तर।" }; });
+      var data = await res.json().catch(function () { return { ok: false, error: "Invalid server response." }; });
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || ("अनुरोध विफल (" + res.status + ")"));
+        throw new Error(data.error || ("Request failed (" + res.status + ")"));
       }
       return data;
     }
 
-    function formatRelativeHindi(isoDate) {
-      if (!isoDate) return "अभी तक प्रचार नहीं हुआ";
+    async function translateHiToEn(text) {
+      var clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (!clean || !/[\u0900-\u097F]/.test(clean)) return clean;
+
+      var cacheKey = "mm_wa_en_" + clean;
+      try {
+        var cached = sessionStorage.getItem(cacheKey);
+        if (cached) return cached;
+      } catch (e) {}
+
+      var out = "";
+      try {
+        var res = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl=en&dt=t&q=" + encodeURIComponent(clean));
+        if (res.ok) {
+          var data = await res.json();
+          if (Array.isArray(data) && Array.isArray(data[0])) {
+            out = data[0].map(function (seg) { return seg && seg[0] ? seg[0] : ""; }).join("").trim();
+          }
+        }
+      } catch (e1) {}
+
+      if (!out) {
+        try {
+          var mRes = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(clean) + "&langpair=hi|en");
+          if (mRes.ok) {
+            var mData = await mRes.json();
+            if (mData && mData.responseData && mData.responseData.translatedText) {
+              out = String(mData.responseData.translatedText).trim();
+            }
+          }
+        } catch (e2) {}
+      }
+
+      if (out) {
+        try { sessionStorage.setItem(cacheKey, out); } catch (e3) {}
+        return out;
+      }
+      return clean;
+    }
+
+    function ensureItemTranslation(it) {
+      if (!it || state.translations[it.id] || state.translatingIds[it.id]) return;
+      state.translatingIds[it.id] = true;
+      Promise.all([
+        translateHiToEn(it.title),
+        translateHiToEn(trimExcerpt(it.excerpt, 200))
+      ]).then(function (res) {
+        state.translations[it.id] = { titleEn: res[0], excerptEn: res[1] };
+        delete state.translatingIds[it.id];
+        if (state.postLang !== "hi") renderUI();
+      }).catch(function () {
+        delete state.translatingIds[it.id];
+      });
+    }
+
+    function formatRelativeTime(isoDate) {
+      if (!isoDate) return "Not shared yet";
       var ts = Date.parse(isoDate);
-      if (isNaN(ts)) return "पूर्व में प्रचारित";
+      if (isNaN(ts)) return "Shared earlier";
       var diffDays = Math.floor((Date.now() - ts) / 86400000);
-      if (diffDays <= 0) return "आज प्रचारित";
-      if (diffDays === 1) return "कल प्रचारित";
-      return diffDays + " दिन पहले";
+      if (diffDays <= 0) return "Shared today";
+      if (diffDays === 1) return "Shared yesterday";
+      return diffDays + " days ago";
     }
 
     function getBookById(bookId) {
@@ -747,12 +1017,24 @@
       return null;
     }
 
+    function getBookTemplatesForLang(book, lang) {
+      if (lang === "en" && Array.isArray(book.templatesEn) && book.templatesEn.length) return book.templatesEn;
+      if (lang === "both" && Array.isArray(book.templatesBoth) && book.templatesBoth.length) return book.templatesBoth;
+      return book.templates;
+    }
+
+    function getBookDraftKey(bookId) {
+      return bookId + "::" + state.postLang;
+    }
+
     function getBookMessage(book) {
-      if (state.bookDrafts[book.id] !== undefined) {
-        return state.bookDrafts[book.id];
+      var dKey = getBookDraftKey(book.id);
+      if (state.bookDrafts[dKey] !== undefined) {
+        return state.bookDrafts[dKey];
       }
-      var idx = Number(state.bookAngleIdx[book.id] || 0) % book.templates.length;
-      return book.templates[idx];
+      var list = getBookTemplatesForLang(book, state.postLang);
+      var idx = Number(state.bookAngleIdx[book.id] || 0) % list.length;
+      return list[idx];
     }
 
     function trimExcerpt(str, maxLen) {
@@ -761,22 +1043,54 @@
       return clean.slice(0, maxLen).replace(/\s+\S*$/, "") + "...";
     }
 
-    function buildWhatsAppMessage(it) {
-      if (state.customTexts[it.id] !== undefined) {
-        return state.customTexts[it.id];
-      }
-      var absUrl = toAbsoluteUrl(it.url, "/");
-      var excerpt = trimExcerpt(it.excerpt, 210);
-      var icon = it.type === "video" ? "🎬" : (it.type === "podcast" ? "🎙️" : "✨");
-      var cta = it.type === "video"
-        ? "▶️ वीडियो देखें:"
-        : (it.type === "podcast" ? "🎧 पॉडकास्ट सुनें:" : "📖 पूरा लेख पढ़ें:");
+    function getItemCustomKey(id) {
+      return id + "::" + state.postLang;
+    }
 
-      var parts = [icon + " *" + it.title + "*"];
-      if (excerpt) parts.push(excerpt);
-      parts.push(cta + "\n" + absUrl);
-      parts.push("— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान");
-      return parts.join("\n\n");
+    function buildWhatsAppMessage(it) {
+      var cKey = getItemCustomKey(it.id);
+      if (state.customTexts[cKey] !== undefined) {
+        return state.customTexts[cKey];
+      }
+
+      var absUrl = toAbsoluteUrl(it.url, "/");
+      var excerptHi = trimExcerpt(it.excerpt, 190);
+      var icon = it.type === "video" ? "🎬" : (it.type === "podcast" ? "🎙️" : "✨");
+      var ctaHi = it.type === "video" ? "▶️ वीडियो देखें:" : (it.type === "podcast" ? "🎧 पॉडकास्ट सुनें:" : "📖 पूरा लेख पढ़ें:");
+      var ctaEn = it.type === "video" ? "▶️ Watch Video:" : (it.type === "podcast" ? "🎧 Listen to Podcast:" : "📖 Read Full Article:");
+
+      if (state.postLang === "hi") {
+        var hiParts = [icon + " *" + it.title + "*"];
+        if (excerptHi) hiParts.push(excerptHi);
+        hiParts.push(ctaHi + "\n" + absUrl);
+        hiParts.push("— मानस मनुज | सनातन दर्शन एवं वैदिक विज्ञान");
+        return hiParts.join("\n\n");
+      }
+
+      var tr = state.translations[it.id];
+      if (!tr) {
+        ensureItemTranslation(it);
+      }
+
+      var titleEn = tr && tr.titleEn ? tr.titleEn : it.title;
+      var excerptEn = tr && tr.excerptEn ? tr.excerptEn : excerptHi;
+
+      if (state.postLang === "en") {
+        var enParts = [icon + " *" + titleEn + "*"];
+        if (excerptEn) enParts.push(excerptEn);
+        enParts.push(ctaEn + "\n" + absUrl);
+        enParts.push("— Manas Manuj | Sanatan Philosophy & Vedic Science");
+        return enParts.join("\n\n");
+      }
+
+      var bothParts = [icon + " *" + it.title + "*"];
+      if (excerptHi) bothParts.push(excerptHi);
+      bothParts.push("──────────");
+      bothParts.push("*" + titleEn + "*");
+      if (excerptEn) bothParts.push(excerptEn);
+      bothParts.push(ctaHi.replace(":", "") + " / " + ctaEn + "\n" + absUrl);
+      bothParts.push("— मानस मनुज (Manas Manuj) | Sanatan Philosophy & Vedic Science");
+      return bothParts.join("\n\n");
     }
 
     function fallbackCopyText(text) {
@@ -831,7 +1145,7 @@
           id: "article:" + cleanSlug,
           type: "article",
           title: String(a.title).trim(),
-          category: a.category || "साहित्यिक चिंतन",
+          category: a.category || "Article",
           excerpt: a.excerpt || "",
           image: normalizeImgPath(a.cover_image),
           url: "/articles/" + cleanSlug,
@@ -847,7 +1161,7 @@
           id: "video:" + key,
           type: "video",
           title: String(v.title).trim(),
-          category: v.category || "वीडियो",
+          category: v.category || "Video",
           excerpt: v.desc || v.description || v.excerpt || "",
           image: normalizeImgPath(v.thumbnail || v.cover_image || v.image) || extractYoutubeThumb(vUrl),
           url: vUrl,
@@ -863,7 +1177,7 @@
           id: "podcast:" + key,
           type: "podcast",
           title: String(p.title).trim(),
-          category: p.category || "पॉडकास्ट",
+          category: p.category || "Podcast",
           excerpt: p.desc || p.description || p.excerpt || "",
           image: normalizeImgPath(p.cover_image || p.thumbnail || p.image),
           url: pUrl,
@@ -889,10 +1203,35 @@
     }
 
     function switchTab(tab) {
-      ["books", "pending", "posted", "history"].forEach(function (t) {
+      state.activeTab = tab;
+      ["books", "pending", "posted", "notice"].forEach(function (t) {
         var cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById("panel" + cap).style.display = t === tab ? "block" : "none";
-        document.getElementById("tab" + cap).classList.toggle("active", t === tab);
+        var panel = document.getElementById("panel" + cap);
+        var navBtn = document.getElementById("nav" + cap);
+        if (panel) panel.style.display = t === tab ? "block" : "none";
+        if (navBtn) navBtn.classList.toggle("active", t === tab);
+      });
+    }
+
+    function setPostedSubView(view) {
+      state.postedSubView = view === "history" ? "history" : "posted";
+      document.querySelectorAll("#postedSubTabs .filter-pill").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-sub") === state.postedSubView);
+      });
+      document.getElementById("postedList").style.display = state.postedSubView === "posted" ? "flex" : "none";
+      document.getElementById("historyList").style.display = state.postedSubView === "history" ? "flex" : "none";
+    }
+
+    function setPostLang(lang) {
+      state.postLang = (lang === "en" || lang === "both") ? lang : "hi";
+      try { localStorage.setItem("mmWaPostLang", state.postLang); } catch (e) {}
+      syncLangButtons();
+      renderUI();
+    }
+
+    function syncLangButtons() {
+      document.querySelectorAll(".lang-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-lang") === state.postLang);
       });
     }
 
@@ -906,25 +1245,29 @@
 
     function renderBookCard(book) {
       var stat = state.bookStats[book.id] || { count: 0, lastDate: "" };
-      var relLabel = formatRelativeHindi(stat.lastDate);
-      var countLabel = stat.count > 0 ? (" • कुल " + stat.count + " बार") : "";
-      var mode = state.bookModes[book.id] || "template";
-      var curIdx = (Number(state.bookAngleIdx[book.id] || 0) % book.templates.length) + 1;
+      var relLabel = formatRelativeTime(stat.lastDate);
+      var countLabel = stat.count > 0 ? (" • " + stat.count + "x") : "";
+      var dKey = getBookDraftKey(book.id);
+      var mode = state.bookModes[dKey] || "template";
+      var tplList = getBookTemplatesForLang(book, state.postLang);
+      var curIdx = (Number(state.bookAngleIdx[book.id] || 0) % tplList.length) + 1;
       var msgText = getBookMessage(book);
+      var langLabel = state.postLang === "both" ? "HI + EN" : state.postLang.toUpperCase();
 
       return (
         '<div class="post-card book-card" data-book-id="' + esc(book.id) + '">' +
           '<div class="post-top">' +
-            '<img src="' + esc(book.image) + '" alt="' + esc(book.title) + '" class="book-thumb" loading="lazy" />' +
+            '<img src="' + esc(book.image) + '" alt="' + esc(book.titleEn) + '" class="book-thumb" loading="lazy" />' +
             '<div class="post-info">' +
               '<div class="post-meta">' +
                 '<span class="badge badge-book">' + esc(book.badge) + '</span>' +
+                '<span class="badge badge-lang">' + esc(langLabel) + '</span>' +
                 '<span class="badge badge-book-stat">🕒 ' + esc(relLabel + countLabel) + '</span>' +
                 (mode === "ai"
-                  ? '<span class="badge badge-ai">✨ Gemini AI द्वारा तैयार</span>'
-                  : '<span class="badge">टेम्पलेट ' + curIdx + '/' + book.templates.length + '</span>') +
+                  ? '<span class="badge badge-ai">✨ Gemini AI</span>'
+                  : '<span class="badge">Template ' + curIdx + '/' + tplList.length + '</span>') +
               '</div>' +
-              '<div class="post-title">' + esc(book.title) + '</div>' +
+              '<div class="post-title">' + esc(state.postLang === "en" ? book.titleEn : book.title) + '</div>' +
               '<div class="book-sub">' + esc(book.subtitle) + '</div>' +
             '</div>' +
           '</div>' +
@@ -933,10 +1276,10 @@
             '<textarea class="textarea js-book-edit-ta" rows="6">' + esc(msgText) + '</textarea>' +
           '</div>' +
           '<div class="card-actions">' +
-            '<button type="button" class="btn btn-wa" data-book-action="share">📋 कॉपी करें व चैनल खोलें</button>' +
-            '<button type="button" class="btn btn-ai" data-book-action="ai-gen">✨ AI से नया पोस्ट बनाएँ</button>' +
-            '<button type="button" class="btn btn-ghost" data-book-action="next-tpl">🔄 अगला टेम्पलेट</button>' +
-            '<button type="button" class="btn btn-subtle" data-book-action="toggle-edit">✏️ एडिट</button>' +
+            '<button type="button" class="btn btn-wa" data-book-action="share">📋 Copy &amp; Open Channel</button>' +
+            '<button type="button" class="btn btn-ai" data-book-action="ai-gen">✨ AI Generate</button>' +
+            '<button type="button" class="btn btn-ghost" data-book-action="next-tpl">🔄 Next Template</button>' +
+            '<button type="button" class="btn btn-subtle" data-book-action="toggle-edit">✏️ Edit</button>' +
           '</div>' +
         '</div>'
       );
@@ -944,9 +1287,11 @@
 
     function renderPendingCard(it) {
       var typeBadgeClass = it.type === "video" ? "badge badge-video" : (it.type === "podcast" ? "badge badge-podcast" : "badge");
-      var typeText = it.type === "video" ? "वीडियो" : (it.type === "podcast" ? "पॉडकास्ट" : "लेख");
+      var typeText = it.type === "video" ? "Video" : (it.type === "podcast" ? "Podcast" : "Article");
       var thumbHtml = it.image ? '<img src="' + esc(it.image) + '" alt="" class="post-thumb" loading="lazy" />' : "";
       var msgText = buildWhatsAppMessage(it);
+      var langLabel = state.postLang === "both" ? "HI + EN" : state.postLang.toUpperCase();
+      var isTranslating = state.postLang !== "hi" && Boolean(state.translatingIds[it.id]);
 
       return (
         '<div class="post-card" data-id="' + esc(it.id) + '">' +
@@ -955,7 +1300,8 @@
             '<div class="post-info">' +
               '<div class="post-meta">' +
                 '<span class="' + typeBadgeClass + '">' + typeText + '</span>' +
-                (it.category ? '<span class="badge">' + esc(it.category) + '</span>' : '') +
+                '<span class="badge badge-lang">' + esc(langLabel) + '</span>' +
+                (isTranslating ? '<span class="badge badge-ai">⏳ Translating...</span>' : '') +
                 (it.date ? '<span class="post-date">' + esc(it.date) + '</span>' : '') +
               '</div>' +
               '<div class="post-title">' + esc(it.title) + '</div>' +
@@ -966,10 +1312,10 @@
             '<textarea class="textarea js-edit-ta" rows="5">' + esc(msgText) + '</textarea>' +
           '</div>' +
           '<div class="card-actions">' +
-            '<button type="button" class="btn btn-wa" data-action="share">📋 कॉपी करें व चैनल खोलें</button>' +
-            '<button type="button" class="btn btn-ghost" data-action="toggle-edit">✏️ एडिट</button>' +
-            '<button type="button" class="btn btn-subtle" data-action="copy-only">केवल कॉपी</button>' +
-            '<button type="button" class="btn btn-subtle" data-action="mark-only">✓ पोस्टेड मानें</button>' +
+            '<button type="button" class="btn btn-wa" data-action="share">📋 Copy &amp; Open Channel</button>' +
+            '<button type="button" class="btn btn-ghost" data-action="toggle-edit">✏️ Edit</button>' +
+            '<button type="button" class="btn btn-subtle" data-action="copy-only">Copy Only</button>' +
+            '<button type="button" class="btn btn-subtle" data-action="mark-only">✓ Mark Posted</button>' +
           '</div>' +
         '</div>'
       );
@@ -977,7 +1323,7 @@
 
     function renderPostedCard(it) {
       var typeBadgeClass = it.type === "video" ? "badge badge-video" : (it.type === "podcast" ? "badge badge-podcast" : "badge");
-      var typeText = it.type === "video" ? "वीडियो" : (it.type === "podcast" ? "पॉडकास्ट" : "लेख");
+      var typeText = it.type === "video" ? "Video" : (it.type === "podcast" ? "Podcast" : "Article");
       var thumbHtml = it.image ? '<img src="' + esc(it.image) + '" alt="" class="post-thumb" loading="lazy" />' : "";
 
       return (
@@ -991,8 +1337,8 @@
               '</div>' +
               '<div class="post-title">' + esc(it.title) + '</div>' +
               '<div class="card-actions" style="margin-top:8px;">' +
-                '<button type="button" class="btn btn-ghost" data-action="unmark">↩️ वापस बाकी सूची में लाएँ</button>' +
-                '<button type="button" class="btn btn-subtle" data-action="copy-only">📋 पुनः कॉपी</button>' +
+                '<button type="button" class="btn btn-ghost" data-action="unmark">↩️ Move Back to Posts</button>' +
+                '<button type="button" class="btn btn-subtle" data-action="copy-only">📋 Copy Again</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -1001,6 +1347,7 @@
     }
 
     function renderUI() {
+      syncLangButtons();
       var allPending = getPendingItems();
       var posted = getPostedItems();
       var filteredPending = state.typeFilter === "all"
@@ -1009,19 +1356,18 @@
 
       document.getElementById("statBooksCount").textContent = String(BOOKS_CATALOG.length);
       document.getElementById("statPending").textContent = String(allPending.length);
-      document.getElementById("statPosted").textContent = String(posted.length);
-      document.getElementById("tabPendingCount").textContent = String(allPending.length);
-      document.getElementById("tabPostedCount").textContent = String(posted.length);
-      document.getElementById("tabHistCount").textContent = String(state.history.length);
+      document.getElementById("statPosted").textContent = String(Math.max(posted.length, state.history.length));
+      document.getElementById("subPostedCount").textContent = String(posted.length);
+      document.getElementById("subHistCount").textContent = String(state.history.length);
 
       var aiPill = document.getElementById("aiStatusPill");
       if (aiPill) {
         if (state.aiEnabled) {
           aiPill.className = "ai-status-pill ai-status-on";
-          aiPill.textContent = "✨ Gemini AI सक्रिय";
+          aiPill.textContent = "✨ Gemini AI Active";
         } else {
           aiPill.className = "ai-status-pill ai-status-off";
-          aiPill.textContent = "⚙️ बिल्ट-इन मोड (AI हेतु GEMINI_API_KEY जोड़ें)";
+          aiPill.textContent = "⚙️ Built-in Templates";
         }
       }
 
@@ -1029,24 +1375,30 @@
 
       document.getElementById("pendingList").innerHTML = filteredPending.length
         ? filteredPending.map(renderPendingCard).join("")
-        : '<div class="empty-box">🎉 इस श्रेणी में कोई बाकी पोस्ट नहीं है। जैसे ही आप कोई नया लेख, वीडियो या पॉडकास्ट प्रकाशित करेंगे, वह यहाँ अपने आप तैयार दिखेगा।</div>';
+        : '<div class="empty-box">🎉 No pending posts in this filter. Any new published article, video, or podcast will appear here automatically.</div>';
 
       document.getElementById("postedList").innerHTML = posted.length
         ? posted.map(renderPostedCard).join("")
-        : '<div class="empty-box">अभी तक कोई लेख या वीडियो WhatsApp चैनल पर लॉग नहीं किया गया है।</div>';
+        : '<div class="empty-box">No articles or videos have been marked as posted yet.</div>';
 
       document.getElementById("historyList").innerHTML = state.history.length
         ? state.history.map(function (h) {
-            var dt = h.date ? new Date(h.date).toLocaleString("hi-IN") : "";
-            var lbl = h.type === "book" ? "📚 पुस्तक प्रचार" : (h.type === "video" ? "वीडियो" : (h.type === "podcast" ? "पॉडकास्ट" : "लेख"));
+            var dt = h.date ? new Date(h.date).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "";
+            var lbl = h.type === "book" ? "📚 Book Promo"
+              : (h.type === "notice" ? "📢 Special Notice"
+              : (h.type === "video" ? "🎬 Video"
+              : (h.type === "podcast" ? "🎙️ Podcast" : "📝 Article")));
+            var cls = h.type === "book" ? "is-book" : (h.type === "notice" ? "is-notice" : "");
             return (
-              '<div class="history-card ' + (h.type === "book" ? "is-book" : "") + '">' +
+              '<div class="history-card ' + cls + '">' +
                 '<div style="font-weight:700; color:var(--maroon); margin-bottom:3px;">' + esc(h.title || h.id) + '</div>' +
-                '<div style="font-size:0.79rem; color:var(--muted);">📅 ' + esc(dt) + ' • ' + lbl + '</div>' +
+                '<div style="font-size:0.77rem; color:var(--muted);">📅 ' + esc(dt) + ' • ' + lbl + '</div>' +
               '</div>'
             );
           }).join("")
-        : '<div class="empty-box">अभी तक कोई WhatsApp पोस्ट इतिहास दर्ज नहीं है।</div>';
+        : '<div class="empty-box">No WhatsApp posting history recorded yet.</div>';
+
+      setPostedSubView(state.postedSubView);
     }
 
     async function markItemPosted(it, silentOpenMsg) {
@@ -1060,10 +1412,10 @@
         state.history = res.history || [];
         renderUI();
         if (!silentOpenMsg) {
-          showAlert("✅ <strong>" + esc(it.title) + "</strong> को 'पोस्टेड' लॉग में सेव कर दिया गया।", false);
+          showAlert("✅ Saved <strong>" + esc(it.title) + "</strong> to Posted / History.", false);
         }
       } catch (e) {
-        showAlert("⚠️ लॉग सेव करने में त्रुटि: " + esc(e.message), true);
+        showAlert("⚠️ Failed to save log: " + esc(e.message), true);
       }
     }
 
@@ -1072,20 +1424,22 @@
         var res = await apiCall({
           action: "mark_book_posted",
           bookId: book.id,
-          title: book.title,
+          title: state.postLang === "en" ? book.titleEn : book.title,
           url: book.url,
           angleIndex: usedIdx,
-          mode: usedMode
+          mode: usedMode,
+          lang: state.postLang
         }, true);
         state.bookStats = res.bookStats || state.bookStats;
         state.history = res.history || [];
-        /* अगली बार के लिए अपने आप अगला साहित्यिक दृष्टिकोण तैयार कर दें */
-        state.bookAngleIdx[book.id] = (usedIdx + 1) % book.templates.length;
-        delete state.bookDrafts[book.id];
-        state.bookModes[book.id] = "template";
+        var tplList = getBookTemplatesForLang(book, state.postLang);
+        state.bookAngleIdx[book.id] = (usedIdx + 1) % tplList.length;
+        var dKey = getBookDraftKey(book.id);
+        delete state.bookDrafts[dKey];
+        state.bookModes[dKey] = "template";
         renderUI();
       } catch (e) {
-        showAlert("⚠️ पुस्तक प्रचार लॉग सेव करने में त्रुटि: " + esc(e.message), true);
+        showAlert("⚠️ Failed to log book promo: " + esc(e.message), true);
       }
     }
 
@@ -1095,24 +1449,71 @@
         state.postedIds = new Set(res.postedIds || []);
         state.history = res.history || [];
         renderUI();
-        showAlert("↩️ यह पोस्ट अब फिर से 'बाकी पोस्ट' सूची में आ गई है।", false);
+        showAlert("↩️ Moved post back to the pending Posts queue.", false);
       } catch (e) {
         showAlert("⚠️ " + esc(e.message), true);
       }
     }
 
+    async function formatCustomNoticeByLang() {
+      var ta = document.getElementById("customMsgInput");
+      var raw = (ta.value || "").trim();
+      if (!raw) {
+        showAlert("⚠️ Write your announcement text first.", true);
+        return;
+      }
+      if (state.postLang === "hi") {
+        showAlert("ℹ️ Post Language is set to <strong>HI</strong>. Switch to <strong>EN</strong> or <strong>Both</strong> above to auto-translate.", false);
+        return;
+      }
+      var btn = document.getElementById("formatNoticeBtn");
+      var orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Formatting...";
+      try {
+        var enText = await translateHiToEn(raw);
+        if (state.postLang === "en") {
+          ta.value = "📢 *Special Announcement*\n\n" + enText + "\n\n— Manas Manuj | " + SITE_URL;
+        } else {
+          ta.value = "📢 *विशेष सूचना*\n\n" + raw + "\n\n──────────\n\n*Special Announcement*\n" + enText + "\n\n— मानस मनुज (Manas Manuj) | " + SITE_URL;
+        }
+        showAlert("✅ Notice formatted for <strong>" + (state.postLang === "both" ? "HI + EN" : "EN") + "</strong>.", false);
+      } catch (e) {
+        showAlert("⚠️ Translation failed. You can edit the text manually.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    function clearCustomNotice() {
+      var ta = document.getElementById("customMsgInput");
+      if (ta) ta.value = "";
+      hideAlert();
+    }
+
     function copyAndOpenCustom() {
       var txt = (document.getElementById("customMsgInput").value || "").trim();
       if (!txt) {
-        showAlert("⚠️ पहले कस्टम संदेश बॉक्स में कुछ लिखें।", true);
+        showAlert("⚠️ Please write a notice message first.", true);
         return;
       }
+      var autoLog = Boolean(document.getElementById("autoLogToggle") && document.getElementById("autoLogToggle").checked);
+      var firstLine = txt.split("\n")[0].replace(/\*/g, "").trim() || "Special Notice";
+
       copyTextReliable(txt).then(function () {
         showAlert(
-          '✅ कस्टम संदेश कॉपी हो गया! WhatsApp चैनल में <strong>Paste → Send</strong> करें। ' +
-          '<a href="' + WHATSAPP_CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">चैनल खोलें →</a>',
+          '✅ Special Notice copied! Paste &amp; Send in your WhatsApp Channel. ' +
+          '<a href="' + WHATSAPP_CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">Open Channel →</a>',
           false
         );
+        if (autoLog) {
+          apiCall({ action: "mark_custom_posted", title: firstLine, lang: state.postLang }, true)
+            .then(function (res) {
+              state.history = res.history || state.history;
+              renderUI();
+            }).catch(function () {});
+        }
         openWhatsAppChannel();
       });
     }
@@ -1123,14 +1524,14 @@
         var card = e.target.closest(".post-card");
         if (!card) return;
         var id = card.getAttribute("data-id");
-        state.customTexts[id] = e.target.value;
+        state.customTexts[getItemCustomKey(id)] = e.target.value;
         var prev = card.querySelector(".wa-preview-box");
         if (prev) prev.textContent = e.target.value;
       } else if (e.target.classList.contains("js-book-edit-ta")) {
         var bCard = e.target.closest(".book-card");
         if (!bCard) return;
         var bId = bCard.getAttribute("data-book-id");
-        state.bookDrafts[bId] = e.target.value;
+        state.bookDrafts[getBookDraftKey(bId)] = e.target.value;
         var bPrev = bCard.querySelector(".wa-preview-box");
         if (bPrev) bPrev.textContent = e.target.value;
       }
@@ -1145,22 +1546,24 @@
         var book = getBookById(bookId);
         if (!book) return;
         var bAction = bookBtn.getAttribute("data-book-action");
+        var dKey = getBookDraftKey(book.id);
         hideAlert();
 
         if (bAction === "toggle-edit") {
           var bWrap = bCard.querySelector(".edit-wrap");
           if (bWrap) {
             var opened = bWrap.classList.toggle("open");
-            bookBtn.textContent = opened ? "✓ एडिट बंद करें" : "✏️ एडिट";
+            bookBtn.textContent = opened ? "✓ Done" : "✏️ Edit";
           }
           return;
         }
 
         if (bAction === "next-tpl") {
-          var nextIdx = ((Number(state.bookAngleIdx[book.id] || 0)) + 1) % book.templates.length;
+          var tplList = getBookTemplatesForLang(book, state.postLang);
+          var nextIdx = ((Number(state.bookAngleIdx[book.id] || 0)) + 1) % tplList.length;
           state.bookAngleIdx[book.id] = nextIdx;
-          delete state.bookDrafts[book.id];
-          state.bookModes[book.id] = "template";
+          delete state.bookDrafts[dKey];
+          state.bookModes[dKey] = "template";
           renderUI();
           return;
         }
@@ -1168,26 +1571,29 @@
         if (bAction === "ai-gen") {
           var origLabel = bookBtn.textContent;
           bookBtn.disabled = true;
-          bookBtn.textContent = "✨ नया पोस्ट बन रहा है...";
+          bookBtn.textContent = "✨ Generating...";
           try {
             var currentText = getBookMessage(book);
             var randomAngle = book.aiAngles[Math.floor(Math.random() * book.aiAngles.length)];
             var aiRes = await apiCall({
               action: "generate_book_post",
+              lang: state.postLang,
               book: {
                 title: book.title,
+                titleEn: book.titleEn,
                 facts: book.facts,
                 url: book.url,
-                ctaLabel: book.ctaLabel
+                ctaLabel: book.ctaLabel,
+                ctaLabelEn: book.ctaLabelEn
               },
               angleHint: randomAngle,
               previousText: currentText
             }, false);
-            state.bookDrafts[book.id] = aiRes.text;
-            state.bookModes[book.id] = "ai";
+            state.bookDrafts[dKey] = aiRes.text;
+            state.bookModes[dKey] = "ai";
             state.aiEnabled = true;
             renderUI();
-            showAlert("✨ <strong>" + esc(book.title) + "</strong> के लिए Gemini AI ने बिल्कुल नया संदेश तैयार कर दिया है! जाँचकर सीधे पोस्ट कर दें।", false);
+            showAlert("✨ Fresh <strong>" + state.postLang.toUpperCase() + "</strong> post generated by Gemini AI!", false);
           } catch (err) {
             showAlert("⚠️ " + esc(err.message), true);
             bookBtn.disabled = false;
@@ -1200,12 +1606,12 @@
           var bMsg = getBookMessage(book);
           var autoLogBook = Boolean(document.getElementById("autoLogToggle") && document.getElementById("autoLogToggle").checked);
           var usedIdx = Number(state.bookAngleIdx[book.id] || 0);
-          var usedMode = state.bookModes[book.id] || "template";
+          var usedMode = state.bookModes[dKey] || "template";
 
           copyTextReliable(bMsg).then(function () {
             showAlert(
-              '✅ पुस्तक प्रचार संदेश कॉपी हो गया! WhatsApp चैनल खुल रहा है — वहाँ <strong>Paste → Send</strong> दबा दें। ' +
-              '<a href="' + WHATSAPP_CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">चैनल न खुले तो यहाँ टैप करें →</a>',
+              '✅ Book promo copied! Opening WhatsApp Channel — just <strong>Paste → Send</strong>. ' +
+              '<a href="' + WHATSAPP_CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">Open Channel →</a>',
               false
             );
             if (autoLogBook) {
@@ -1233,7 +1639,7 @@
         var wrap = card.querySelector(".edit-wrap");
         if (wrap) {
           var isOpen = wrap.classList.toggle("open");
-          btn.textContent = isOpen ? "✓ एडिट बंद करें" : "✏️ एडिट";
+          btn.textContent = isOpen ? "✓ Done" : "✏️ Edit";
         }
         return;
       }
@@ -1241,14 +1647,14 @@
       if (action === "copy-only") {
         var msg1 = buildWhatsAppMessage(it);
         copyTextReliable(msg1).then(function () {
-          showAlert("✅ पोस्ट का संदेश कॉपी हो गया! अब आप इसे कहीं भी पेस्ट कर सकते हैं।", false);
+          showAlert("✅ Post copied to clipboard!", false);
         });
         return;
       }
 
       if (action === "mark-only") {
         btn.disabled = true;
-        btn.textContent = "सेव हो रहा...";
+        btn.textContent = "Saving...";
         markItemPosted(it, false);
         return;
       }
@@ -1265,8 +1671,8 @@
 
         copyTextReliable(msg).then(function () {
           showAlert(
-            '✅ संदेश कॉपी हो गया! WhatsApp चैनल खुल रहा है — वहाँ <strong>Paste → Send</strong> दबा दें। ' +
-            '<a href="' + WHATSAPP_CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">चैनल न खुले तो यहाँ टैप करें →</a>',
+            '✅ Post copied! Opening WhatsApp Channel — just <strong>Paste → Send</strong>. ' +
+            '<a href="' + WHATSAPP_CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">Open Channel →</a>',
             false
           );
           if (autoLog && !state.postedIds.has(it.id)) {
@@ -1276,6 +1682,104 @@
         });
       }
     });
+
+    /* --- 2-Second Hold Pull-to-Refresh --- */
+    (function setupTwoSecondPullToRefresh() {
+      var HOLD_MS = 2000;
+      var PULL_THRESHOLD = 55;
+      var bar = document.getElementById("mmPtrBar");
+      var textEl = document.getElementById("mmPtrText");
+      var fillEl = document.getElementById("mmPtrFill");
+      var startY = 0;
+      var pulling = false;
+      var holdStart = 0;
+      var holdTimer = null;
+      var readyToRefresh = false;
+
+      function resetPtr() {
+        pulling = false;
+        holdStart = 0;
+        readyToRefresh = false;
+        if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+        if (bar) {
+          bar.classList.remove("visible", "ready");
+        }
+        if (fillEl) fillEl.style.width = "0%";
+      }
+
+      function updateHoldProgress() {
+        if (!holdStart) return;
+        var elapsed = Date.now() - holdStart;
+        var pct = Math.min(100, Math.round((elapsed / HOLD_MS) * 100));
+        if (fillEl) fillEl.style.width = pct + "%";
+
+        if (elapsed >= HOLD_MS) {
+          if (!readyToRefresh) {
+            readyToRefresh = true;
+            if (bar) bar.classList.add("ready");
+            if (textEl) textEl.textContent = "✓ Release to refresh";
+            if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+          }
+          clearInterval(holdTimer);
+          holdTimer = null;
+        } else {
+          var rem = ((HOLD_MS - elapsed) / 1000).toFixed(1);
+          if (textEl) textEl.textContent = "Hold " + rem + "s to refresh...";
+        }
+      }
+
+      document.addEventListener("touchstart", function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (window.scrollY > 2) return;
+        if (e.target && e.target.closest && e.target.closest("textarea, input")) return;
+        startY = e.touches[0].clientY;
+        pulling = true;
+        holdStart = 0;
+        readyToRefresh = false;
+      }, { passive: true });
+
+      document.addEventListener("touchmove", function (e) {
+        if (!pulling || !e.touches || e.touches.length !== 1) return;
+        if (window.scrollY > 2) { resetPtr(); return; }
+        var dy = e.touches[0].clientY - startY;
+
+        if (dy > 16) {
+          if (e.cancelable) e.preventDefault();
+          if (bar) bar.classList.add("visible");
+          if (dy >= PULL_THRESHOLD) {
+            if (!holdStart) {
+              holdStart = Date.now();
+              if (textEl) textEl.textContent = "Hold 2.0s to refresh...";
+              holdTimer = setInterval(updateHoldProgress, 50);
+            }
+          } else {
+            if (holdStart) {
+              holdStart = 0;
+              readyToRefresh = false;
+              if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+              if (bar) bar.classList.remove("ready");
+              if (fillEl) fillEl.style.width = "0%";
+            }
+            if (textEl) textEl.textContent = "↓ Pull further & hold 2s to refresh";
+          }
+        }
+      }, { passive: false });
+
+      document.addEventListener("touchend", function () {
+        if (!pulling) return;
+        var shouldReload = readyToRefresh;
+        resetPtr();
+        if (shouldReload) {
+          if (bar && textEl) {
+            bar.classList.add("visible", "ready");
+            textEl.textContent = "↻ Refreshing...";
+          }
+          window.location.reload();
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchcancel", resetPtr, { passive: true });
+    })();
 
     async function initPoster() {
       hideAlert();
@@ -1304,7 +1808,6 @@
         state.itemMap = {};
         allItems.forEach(function (it) { state.itemMap[it.id] = it; });
 
-        /* पिछली बार जिस दृष्टिकोण का उपयोग हुआ, उससे अगले दृष्टिकोण से शुरुआत करें */
         BOOKS_CATALOG.forEach(function (book) {
           var st = state.bookStats[book.id];
           if (st && typeof st.lastAngleIndex === "number") {
