@@ -83,9 +83,14 @@ function normalizeWebRootPath(rawPath) {
 
 function normalizeAssetAbsUrl(rawPath) {
   const p = String(rawPath || "").trim();
-  if (!p) return `${SITE_URL}/images/logo.png`;
+  if (!p) return `${SITE_URL}/images/author.jpg`;
   if (/^https?:\/\//i.test(p)) return p;
   return `${SITE_URL}/${p.replace(/^(\.\.\/|\.\/|\/)+/, "")}`;
+}
+
+function extractYoutubeThumbAbs(rawUrl) {
+  const m = String(rawUrl || "").match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+  return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : "";
 }
 
 function stripMarkdownToPlain(md) {
@@ -1242,11 +1247,13 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="alternate" type="application/rss+xml" title="मानस मनुज — साहित्यिक लेख (RSS)" href="${SITE_URL}/rss.xml" />
 
   <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="मानस मनुज" />
+  <meta property="og:site_name" content="मानस मनुज | Manas Manuj" />
   <meta property="og:title" content="${escapeHtml(title)} | मानस मनुज" />
   <meta property="og:description" content="${escapeHtml(excerpt)}" />
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
   <meta property="og:image" content="${escapeHtml(ogImageUrl)}" />
+  <meta property="og:image:secure_url" content="${escapeHtml(ogImageUrl)}" />
+  <meta property="og:image:alt" content="${escapeHtml(title)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(title)} | मानस मनुज" />
   <meta name="twitter:description" content="${escapeHtml(excerpt)}" />
@@ -1258,7 +1265,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <link rel="stylesheet" href="../css/style.css?v=20261214-8" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
-    .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
+    .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:contain; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
     .brand-text-wrap { display:flex; flex-direction:column; line-height:1.25; }
     @media (max-width:640px) { .brand-logo-img { width:38px; height:38px; border-radius:8px; } }
   </style>
@@ -2118,7 +2125,116 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* हेडर लोगो के चारों ओर के सफ़ेद किनारे को cleanly क्रॉप करने हेतु फ़्रेम रैपर */
+/* सभी पेजों (Home, Articles, Videos, Podcast, Reviews, Contact आदि) पर WhatsApp / सोशल प्रीव्यू टैग सुनिश्चित करना */
+function ensureSocialPreviewMetaOnAllPages(records) {
+  const htmlFiles = collectHtmlFiles(ROOT_DIR);
+  const videos = readJsonListSafe(path.join(DATA_DIR, "videos.json"));
+  const podcasts = readJsonListSafe(path.join(DATA_DIR, "podcasts.json"));
+
+  let latestArticleImg = "";
+  for (const rec of records) {
+    if (rec && rec.art && rec.art.cover_image) {
+      latestArticleImg = normalizeAssetAbsUrl(rec.art.cover_image);
+      break;
+    }
+  }
+
+  let latestVideoImg = "";
+  for (const v of videos) {
+    if (!v) continue;
+    const rawImg = v.thumbnail || v.cover_image || v.image || "";
+    const vUrl = v.url || v.videoUrl || v.link || "";
+    const resolved = rawImg ? normalizeAssetAbsUrl(rawImg) : extractYoutubeThumbAbs(vUrl);
+    if (resolved) {
+      latestVideoImg = resolved;
+      break;
+    }
+  }
+
+  let latestPodcastImg = "";
+  for (const p of podcasts) {
+    if (!p) continue;
+    const rawImg = p.cover_image || p.thumbnail || p.image || "";
+    if (rawImg) {
+      latestPodcastImg = normalizeAssetAbsUrl(rawImg);
+      break;
+    }
+  }
+
+  const defaultAuthorImg = `${SITE_URL}/images/author.jpg`;
+  const markerRe = /\s*<!-- MM_SOCIAL_META_START -->[\s\S]*?<!-- MM_SOCIAL_META_END -->/m;
+  let updatedCount = 0;
+
+  for (const fullPath of htmlFiles) {
+    const rel = path.relative(ROOT_DIR, fullPath).split(path.sep).join("/");
+    let html = fs.readFileSync(fullPath, "utf8");
+    const headMatch = html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i);
+    if (!headMatch) continue;
+
+    const origHead = headMatch[0];
+    const headWithoutBlock = origHead.replace(markerRe, "");
+
+    /* जिन पेजों (जैसे articles/*.html या books/*.html) में पहले से og:image है, उन्हें दोहराएँ नहीं */
+    if (/<meta\b[^>]*\bproperty\s*=\s*["']og:image["'][^>]*>/i.test(headWithoutBlock)) {
+      continue;
+    }
+
+    const titleMatch = headWithoutBlock.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+    const pageTitle = titleMatch
+      ? titleMatch[1].replace(/\s+/g, " ").trim()
+      : "मानस मनुज • लेखक एवं शोधकर्ता";
+
+    const descMatch =
+      headWithoutBlock.match(/<meta\b[^>]*\bname\s*=\s*["']description["'][^>]*\bcontent\s*=\s*(["'])([\s\S]*?)\1[^>]*>/i) ||
+      headWithoutBlock.match(/<meta\b[^>]*\bcontent\s*=\s*(["'])([\s\S]*?)\1[^>]*\bname\s*=\s*["']description["'][^>]*>/i);
+    const pageDesc = descMatch
+      ? descMatch[2].replace(/\s+/g, " ").trim()
+      : "मानस मनुज — सनातन दर्शन, पौराणिक साहित्य, वैदिक विज्ञान एवं आध्यात्मिक शोध मंच।";
+
+    const canonicalUrl = getCanonicalUrlForHtmlFile(fullPath);
+
+    let previewImg = defaultAuthorImg;
+    if (rel === "videos/index.html" && latestVideoImg) {
+      previewImg = latestVideoImg;
+    } else if (rel === "podcast/index.html" && latestPodcastImg) {
+      previewImg = latestPodcastImg;
+    } else if (rel === "articles/index.html" && latestArticleImg) {
+      previewImg = latestArticleImg;
+    } else if (rel === "books/shivshakti-tridev-gatha.html") {
+      previewImg = `${SITE_URL}/images/shivshakti-front.jpg`;
+    } else if (rel === "books/sanatan-gaurav-gatha.html") {
+      previewImg = `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`;
+    }
+
+    const socialBlock = [
+      `  <!-- MM_SOCIAL_META_START -->`,
+      `  <meta property="og:type" content="website" />`,
+      `  <meta property="og:site_name" content="मानस मनुज | Manas Manuj" />`,
+      `  <meta property="og:title" content="${escapeHtml(pageTitle)}" />`,
+      `  <meta property="og:description" content="${escapeHtml(pageDesc)}" />`,
+      `  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
+      `  <meta property="og:image" content="${escapeHtml(previewImg)}" />`,
+      `  <meta property="og:image:secure_url" content="${escapeHtml(previewImg)}" />`,
+      `  <meta property="og:image:alt" content="${escapeHtml(pageTitle)}" />`,
+      `  <meta name="twitter:card" content="summary_large_image" />`,
+      `  <meta name="twitter:title" content="${escapeHtml(pageTitle)}" />`,
+      `  <meta name="twitter:description" content="${escapeHtml(pageDesc)}" />`,
+      `  <meta name="twitter:image" content="${escapeHtml(previewImg)}" />`,
+      `  <!-- MM_SOCIAL_META_END -->`
+    ].join("\n");
+
+    const newHead = headWithoutBlock.replace(/<\/head>/i, () => `\n${socialBlock}\n</head>`);
+    if (newHead !== origHead) {
+      html = html.replace(origHead, () => newHead);
+      fs.writeFileSync(fullPath, html, "utf8");
+      updatedCount++;
+    }
+  }
+
+  return updatedCount;
+}
+
+/* हेडर लोगो को बिना काटे महरून-सुनहरे फ़्रेम में सुरक्षित रखने हेतु रैपर */
 function wrapHeaderBrandLogo(html) {
   const out = String(html || "");
   if (out.includes('class="mm-logo-frame"')) {
@@ -2182,7 +2298,7 @@ function ensurePwaAndSubscribeUiOnAllPages() {
     .floating-whatsapp {
       display: none !important;
     }
-    /* ऊपर के लोगो के चारों ओर का सफ़ेद बैकग्राउंड हटाकर महरून-सुनहरे फ़्रेम में सटीक फिट करना */
+    /* ऊपर के लोगो को बिना शब्द काटे महरून-सुनहरे फ़्रेम में स्पष्ट फिट करना */
     .mm-logo-frame {
       position: relative !important;
       display: inline-flex !important;
@@ -2197,7 +2313,7 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       background: #430C10 !important;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28) !important;
       flex-shrink: 0 !important;
-      padding: 0 !important;
+      padding: 2px !important;
       margin: 0 !important;
     }
     .mm-logo-frame::after {
@@ -2205,7 +2321,7 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       position: absolute !important;
       inset: 0 !important;
       border-radius: inherit !important;
-      box-shadow: inset 0 0 0 2px #430C10 !important;
+      box-shadow: inset 0 0 0 1.5px #430C10 !important;
       pointer-events: none !important;
       z-index: 2 !important;
     }
@@ -2219,16 +2335,16 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       border: 0 !important;
       border-radius: 0 !important;
       background: #430C10 !important;
-      object-fit: cover !important;
+      object-fit: contain !important;
       object-position: center !important;
-      transform: scale(1.14) !important;
+      transform: none !important;
       display: block !important;
     }
     @media (max-width: 768px) {
       .mm-logo-frame {
-        width: 44px !important;
-        height: 44px !important;
-        min-width: 44px !important;
+        width: 46px !important;
+        height: 46px !important;
+        min-width: 46px !important;
         border-radius: 9px !important;
       }
     }
@@ -3049,9 +3165,10 @@ buildRssFeed(records);
 injectSeoIntoStaticPages();
 injectHomeSubscribeBox();
 const { totalPages, updatedCount } = ensureCanonicalOnAllPages();
+const socialMetaUpdated = ensureSocialPreviewMetaOnAllPages(records);
 const uiUpdated = ensurePwaAndSubscribeUiOnAllPages();
 const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
