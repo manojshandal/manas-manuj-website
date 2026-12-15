@@ -1306,10 +1306,10 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       <div ${bodyWrapAttrs}>
       ${bodyHtml}
       </div>
-      ${shareBarHtml}
-      ${subscribeBoxHtml}
       ${seriesNavHtml}
+      ${shareBarHtml}
       ${bookCtaHtml}
+      ${subscribeBoxHtml}
       ${relatedHtml}
     </article>
   </section>
@@ -2656,4 +2656,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + Brevo 1-click Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Brevo Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + FAQPage schema on ${faqArticlesCount} articles), header Brevo Subscribe popup & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
