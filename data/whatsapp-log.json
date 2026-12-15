@@ -1,0 +1,20 @@
+{
+  "updatedAt": "2026-12-15T13:06:40.059Z",
+  "postedIds": [],
+  "bookStats": {
+    "shivshakti-tridev-gatha": {
+      "count": 1,
+      "lastDate": "2026-12-15T13:06:40.059Z",
+      "lastAngleIndex": 2
+    }
+  },
+  "history": [
+    {
+      "date": "2026-12-15T13:06:40.059Z",
+      "id": "book:shivshakti-tridev-gatha",
+      "type": "book",
+      "title": "शिवशक्ति त्रिदेव गाथा [HI]",
+      "url": "https://manasmanuj.in/books/shivshakti-tridev-gatha"
+    }
+  ]
+}
