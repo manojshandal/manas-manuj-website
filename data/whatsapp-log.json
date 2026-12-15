@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T14:37:42.395Z",
+  "updatedAt": "2026-12-15T18:19:51.304Z",
   "postedIds": [],
   "bookStats": {
     "shivshakti-tridev-gatha": {
@@ -8,12 +8,19 @@
       "lastAngleIndex": 0
     },
     "sanatan-gaurav-gatha-part-1": {
-      "count": 1,
-      "lastDate": "2026-12-15T13:11:37.813Z",
-      "lastAngleIndex": 0
+      "count": 2,
+      "lastDate": "2026-12-15T18:19:51.304Z",
+      "lastAngleIndex": 1
     }
   },
   "history": [
+    {
+      "date": "2026-12-15T18:19:51.304Z",
+      "id": "book:sanatan-gaurav-gatha-part-1",
+      "type": "book",
+      "title": "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति [BOTH]",
+      "url": "https://manasmanuj.in/books/sanatan-gaurav-gatha"
+    },
     {
       "date": "2026-12-15T14:37:42.395Z",
       "id": "book:shivshakti-tridev-gatha",
