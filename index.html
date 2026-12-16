@@ -133,6 +133,31 @@
       color: #ffffff;
       transform: translateY(-1px);
     }
+    .trilogy-mini-covers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      align-items: center;
+      margin: 1rem 0;
+    }
+    .trilogy-mini-covers a {
+      display: block;
+      border-radius: 6px;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+    .trilogy-mini-covers a:hover {
+      transform: translateY(-3px);
+    }
+    .trilogy-mini-covers img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 6px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+      display: block;
+    }
     .video-embed-box {
       position: relative;
       width: 100%;
@@ -731,8 +756,8 @@
           </div>
 
           <div class="book-links">
-            <a href="/books/shivshakti-tridev-gatha" class="btn btn-outline" style="width:100%;" data-hi="विस्तृत जानकारी एवं अनुक्रम पढ़ें →" data-en="Read Full Details & Contents →">विस्तृत जानकारी एवं अनुक्रम पढ़ें →</a>
-            <a href="#direct-order" class="btn btn-primary" style="width:100%;" data-hi="ऑटोग्राफ कॉपी मँगवाएँ (₹720)" data-en="Order Autographed Copy (₹720)">ऑटोग्राफ कॉपी मँगवाएँ (₹720)</a>
+            <a href="/books/shivshakti-tridev-gatha" class="btn btn-outline" style="width:100%;" data-hi="विस्तृत जानकारी एवं खण्ड-परिचय पढ़ें →" data-en="Read Full Details & Overview →">विस्तृत जानकारी एवं खण्ड-परिचय पढ़ें →</a>
+            <a href="#direct-order" onclick="preselectDirectBook('shivshakti-tridev-gatha')" class="btn btn-primary" style="width:100%;" data-hi="ऑटोग्राफ कॉपी मँगवाएँ (₹720)" data-en="Order Autographed Copy (₹720)">ऑटोग्राफ कॉपी मँगवाएँ (₹720)</a>
             <span class="store-tag" data-hi="Pustak.org — शीघ्र उपलब्ध" data-en="Pustak.org — Coming Soon">Pustak.org — शीघ्र उपलब्ध</span>
             <span class="store-tag" data-hi="Amazon — शीघ्र उपलब्ध" data-en="Amazon — Coming Soon">Amazon — शीघ्र उपलब्ध</span>
             <span class="store-tag" data-hi="Flipkart — शीघ्र उपलब्ध" data-en="Flipkart — Coming Soon">Flipkart — शीघ्र उपलब्ध</span>
@@ -742,13 +767,17 @@
         <!-- पुस्तक 2 -->
         <div class="card">
           <span class="book-badge" data-hi="आगामी त्रयी • 3 भाग | 18 खंड | 108 अध्याय" data-en="Upcoming Trilogy • 3 Volumes | 18 Khands | 108 Chapters">आगामी त्रयी • 3 भाग | 18 खंड | 108 अध्याय</span>
-          <a href="/books/sanatan-gaurav-gatha" style="display:block; text-decoration:none; margin: 1rem 0;">
-            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.6rem; align-items:center;">
-              <img src="images/sanatan-gaurav-gatha-part-1.png" alt="सनातन गौरव गाथा - भाग 1" loading="lazy" width="200" height="300" decoding="async" style="width:100%; height:auto; aspect-ratio:2/3; object-fit:cover; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.22);" />
-              <img src="images/sanatan-gaurav-gatha-part-2.png" alt="सनातन गौरव गाथा - भाग 2" loading="lazy" width="200" height="300" decoding="async" style="width:100%; height:auto; aspect-ratio:2/3; object-fit:cover; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.22);" />
-              <img src="images/sanatan-gaurav-gatha-part-3.png" alt="सनातन गौरव गाथा - भाग 3" loading="lazy" width="200" height="300" decoding="async" style="width:100%; height:auto; aspect-ratio:2/3; object-fit:cover; border-radius:6px; box-shadow:0 6px 14px rgba(0,0,0,0.22);" />
-            </div>
-          </a>
+          <div class="trilogy-mini-covers">
+            <a href="/books/sanatan-gaurav-gatha-part-1" title="भाग 1: ब्रह्मांड, चेतना और संस्कृति">
+              <img src="images/sanatan-gaurav-gatha-part-1.png" alt="सनातन गौरव गाथा - भाग 1" loading="lazy" width="200" height="300" decoding="async" />
+            </a>
+            <a href="/books/sanatan-gaurav-gatha-part-2" title="भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद">
+              <img src="images/sanatan-gaurav-gatha-part-2.png" alt="सनातन गौरव गाथा - भाग 2" loading="lazy" width="200" height="300" decoding="async" />
+            </a>
+            <a href="/books/sanatan-gaurav-gatha-part-3" title="भाग 3: इतिहास, योग और विश्वगुरु भारत">
+              <img src="images/sanatan-gaurav-gatha-part-3.png" alt="सनातन गौरव गाथा - भाग 3" loading="lazy" width="200" height="300" decoding="async" />
+            </a>
+          </div>
           <h3>
             <a href="/books/sanatan-gaurav-gatha" data-hi="सनातन गौरव गाथा" data-en="Sanatan Gaurav Gatha">सनातन गौरव गाथा</a>
           </h3>
@@ -763,9 +792,13 @@
           </div>
           <div class="book-links" style="margin-top:0.8rem;">
             <a href="/books/sanatan-gaurav-gatha" class="btn btn-outline" style="width:100%;" data-hi="तीनों भागों की विषय-संरचना देखें →" data-en="Explore Trilogy Blueprint →">तीनों भागों की विषय-संरचना देखें →</a>
-            <a href="#direct-order" class="btn btn-primary" style="width:100%;" data-hi="अग्रिम बुकिंग / प्रकाशन सूचना पाएँ" data-en="Pre-Booking / Publication Alert">अग्रिम बुकिंग / प्रकाशन सूचना पाएँ</a>
+            <a href="#direct-order" onclick="preselectDirectBook('sanatan-gaurav-gatha-set')" class="btn btn-primary" style="width:100%;" data-hi="अग्रिम बुकिंग / प्रकाशन सूचना पाएँ" data-en="Pre-Booking / Publication Alert">अग्रिम बुकिंग / प्रकाशन सूचना पाएँ</a>
           </div>
         </div>
+      </div>
+
+      <div class="section-more-wrap">
+        <a href="/books/" class="btn btn-outline" data-hi="सभी पुस्तकों का विस्तृत संग्रह देखें →" data-en="Explore All Books Collection →">सभी पुस्तकों का विस्तृत संग्रह देखें →</a>
       </div>
     </section>
 
@@ -1057,6 +1090,7 @@
       <a href="https://www.threads.com/@manasmanuj" target="_blank" rel="noopener noreferrer">Threads</a>
     </div>
     <div class="footer-links" style="margin-top:0.5rem;">
+      <a href="/books/" data-hi="पुस्तकें (Books)" data-en="Books">पुस्तकें (Books)</a>
       <a href="/reviews/" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
       <a href="/contact/" target="_blank" rel="noopener noreferrer" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
     </div>
@@ -1074,6 +1108,23 @@
     let HOME_ARTICLES = [];
     let HOME_REVIEWS = [];
     let homeCompressedPhoto = "";
+
+    function preselectDirectBook(bookKey) {
+      const sel = document.getElementById("bookSelect");
+      if (!sel || !bookKey) return;
+      const key = String(bookKey).trim().toLowerCase();
+      const map = {
+        "shivshakti-tridev-gatha": "शिवशक्ति त्रिदेव गाथा — 10% छूट / ₹720 (ऑटोग्राफ हार्डकवर)",
+        "sanatan-gaurav-gatha-part-1": "सनातन गौरव गाथा — भाग 1 (अग्रिम बुकिंग / सूचना)",
+        "sanatan-gaurav-gatha-part-2": "सनातन गौरव गाथा — भाग 2 (अग्रिम बुकिंग / सूचना)",
+        "sanatan-gaurav-gatha-part-3": "सनातन गौरव गाथा — भाग 3 (अग्रिम बुकिंग / सूचना)",
+        "sanatan-gaurav-gatha-set": "सनातन गौरव गाथा — संपूर्ण त्रयी सेट (भाग 1, 2 व 3)",
+        "sanatan-gaurav-gatha": "सनातन गौरव गाथा — संपूर्ण त्रयी सेट (भाग 1, 2 व 3)"
+      };
+      if (map[key]) {
+        sel.value = map[key];
+      }
+    }
 
     function escapeHomeHtml(str) {
       return String(str || "")
@@ -1545,6 +1596,14 @@
     }
 
     window.addEventListener("DOMContentLoaded", function () {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const bookParam = params.get("book");
+        if (bookParam) {
+          preselectDirectBook(bookParam);
+        }
+      } catch (e) {}
+
       if (!window.location.hash && window.scrollY > 0 && window.scrollY < 160) {
         window.scrollTo(0, 0);
       }

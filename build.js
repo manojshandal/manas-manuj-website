@@ -941,54 +941,54 @@ function loadBooksCatalog() {
       descEn: "Structured across 6 Khands (109 Chapters), this poetic treatise presents cosmic creation, Adishakti, and the unity of the Tridev in Shlokas, Doha-Chaupai verses, and lucid Hindi commentary.",
       img: "../images/shivshakti-front.jpg",
       detailUrl: "/books/shivshakti-tridev-gatha",
-      orderUrl: "/#direct-order",
+      orderUrl: "/?book=shivshakti-tridev-gatha#direct-order",
       detailBtnHi: "पुस्तक का विवरण पढ़ें →",
       detailBtnEn: "Read Book Details →",
       orderBtnHi: "ऑटोग्राफ कॉपी खरीदें (₹720)",
       orderBtnEn: "Order Autographed Copy (₹720)"
     },
     "sanatan-gaurav-gatha-part-1": {
-      badgeHi: "आगामी त्रयी • भाग 1",
-      badgeEn: "Upcoming Trilogy • Volume 1",
+      badgeHi: "आगामी त्रयी • भाग 1 (खंड 1–6)",
+      badgeEn: "Upcoming Trilogy • Volume 1 (Khands 1–6)",
       titleHi: "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति",
       titleEn: "Sanatan Gaurav Gatha — Vol. 1: Cosmos, Consciousness & Culture",
-      descHi: "महाशून्य, नाद-ब्रह्म, बहु-ब्रह्मांड (Multiverse), 14 लोकों और वैदिक काल-गणना का आधुनिक विज्ञान के साथ तार्किक समन्वय।",
-      descEn: "A logical synthesis of Vedic cosmology, Nada-Brahma, Multiverse concepts, the 14 Lokas, and cyclical timekeeping with modern science.",
+      descHi: "महाशून्य, नाद-ब्रह्म, बहु-ब्रह्मांड (Multiverse), 14 लोकों, वैदिक काल-गणना, मंदिर वास्तुकला और पारिस्थितिकी का आधुनिक विज्ञान के साथ तार्किक समन्वय।",
+      descEn: "A logical synthesis of Vedic cosmology, Nada-Brahma, Multiverse concepts, the 14 Lokas, cyclical timekeeping, temple architecture, and ecology with modern science.",
       img: "../images/sanatan-gaurav-gatha-part-1.png",
-      detailUrl: "/books/sanatan-gaurav-gatha",
-      orderUrl: "/#direct-order",
-      detailBtnHi: "भाग 1 की विषय-संरचना देखें →",
-      detailBtnEn: "View Volume 1 Blueprint →",
+      detailUrl: "/books/sanatan-gaurav-gatha-part-1",
+      orderUrl: "/?book=sanatan-gaurav-gatha-part-1#direct-order",
+      detailBtnHi: "भाग 1 का विस्तृत विवरण पढ़ें →",
+      detailBtnEn: "Read Volume 1 Details →",
       orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
       orderBtnEn: "Pre-Book / Get Alert"
     },
     "sanatan-gaurav-gatha-part-2": {
-      badgeHi: "आगामी त्रयी • भाग 2",
-      badgeEn: "Upcoming Trilogy • Volume 2",
+      badgeHi: "आगामी त्रयी • भाग 2 (खंड 7–12)",
+      badgeEn: "Upcoming Trilogy • Volume 2 (Khands 7–12)",
       titleHi: "सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद",
       titleEn: "Sanatan Gaurav Gatha — Vol. 2: Vedic Science, Technology & Ayurveda",
-      descHi: "मंदिर वास्तुकला, महर्षि कणाद का परमाणु दर्शन, प्राचीन चिकित्सा (चरक-सुश्रुत), वैदिक गणित और भारतीय तकनीक की प्रामाणिक खोज।",
-      descEn: "An evidence-oriented exploration of temple engineering, Maharshi Kanada's atomic theory, Ayurveda and surgery, Vedic mathematics, and ancient Indian technology.",
+      descHi: "दशावतार जैव-विकास, महर्षि कणाद का परमाणु दर्शन, विमान शास्त्र, सुश्रुत-चरक आयुर्वेद, सनातन जीवन-पद्धति और वैदिक गणित की प्रामाणिक खोज।",
+      descEn: "An evidence-oriented exploration of Dashavatara evolutionary science, Maharshi Kanada's atomic theory, ancient aeronautics, Ayurveda and surgery, and Vedic mathematics.",
       img: "../images/sanatan-gaurav-gatha-part-2.png",
-      detailUrl: "/books/sanatan-gaurav-gatha",
-      orderUrl: "/#direct-order",
-      detailBtnHi: "भाग 2 की विषय-संरचना देखें →",
-      detailBtnEn: "View Volume 2 Blueprint →",
+      detailUrl: "/books/sanatan-gaurav-gatha-part-2",
+      orderUrl: "/?book=sanatan-gaurav-gatha-part-2#direct-order",
+      detailBtnHi: "भाग 2 का विस्तृत विवरण पढ़ें →",
+      detailBtnEn: "Read Volume 2 Details →",
       orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
       orderBtnEn: "Pre-Book / Get Alert"
     },
     "sanatan-gaurav-gatha-part-3": {
-      badgeHi: "आगामी त्रयी • भाग 3",
-      badgeEn: "Upcoming Trilogy • Volume 3",
+      badgeHi: "आगामी त्रयी • भाग 3 (खंड 13–18)",
+      badgeEn: "Upcoming Trilogy • Volume 3 (Khands 13–18)",
       titleHi: "सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत",
       titleEn: "Sanatan Gaurav Gatha — Vol. 3: History, Yoga & Vishwaguru Bharat",
-      descHi: "भारतीय ज्ञान परंपरा, योग-मनोविज्ञान, पर्यावरण-दर्शन और वैश्विक संस्कृति में सनातन भारत के कालजयी योगदान का विमर्श।",
-      descEn: "Reflections on Indian Knowledge Systems, Yoga psychology, ecological philosophy, and India's timeless contribution to global civilization.",
+      descHi: "राजधर्म व वैदिक अर्थशास्त्र, संस्कृत-मंत्र ध्वनि विज्ञान, ऐतिहासिक विमर्श, नारी शक्ति, अष्टांग योग-कुंडलिनी और 2050 के विश्वगुरु भारत का दर्शन।",
+      descEn: "Reflections on Chanakya governance, Sanskrit acoustics, authentic historical analysis, womanhood, Ashtanga Yoga, and India's vision as Vishwaguru Bharat.",
       img: "../images/sanatan-gaurav-gatha-part-3.png",
-      detailUrl: "/books/sanatan-gaurav-gatha",
-      orderUrl: "/#direct-order",
-      detailBtnHi: "भाग 3 की विषय-संरचना देखें →",
-      detailBtnEn: "View Volume 3 Blueprint →",
+      detailUrl: "/books/sanatan-gaurav-gatha-part-3",
+      orderUrl: "/?book=sanatan-gaurav-gatha-part-3#direct-order",
+      detailBtnHi: "भाग 3 का विस्तृत विवरण पढ़ें →",
+      detailBtnEn: "Read Volume 3 Details →",
       orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
       orderBtnEn: "Pre-Book / Get Alert"
     }
@@ -1572,6 +1572,19 @@ function buildSearchIndex(records, booksCatalog) {
     });
   }
 
+  index.push({
+    type: "book",
+    title: "सनातन गौरव गाथा — संपूर्ण त्रयी (3 भाग, 18 खंड, 108 अध्याय)",
+    titleEn: "Sanatan Gaurav Gatha — Complete Trilogy (3 Volumes, 18 Khands, 108 Chapters)",
+    url: "/books/sanatan-gaurav-gatha",
+    category: "पुस्तक श्रृंखला",
+    excerpt: "विज्ञान और अध्यात्म का महासंगम — तीन स्वतंत्र भागों में ब्रह्मांड-विज्ञान, वैदिक तकनीक, आयुर्वेद, इतिहास, योग और विश्वगुरु भारत का तार्किक समन्वय।",
+    body: "सनातन गौरव गाथा त्रयी भाग 1 भाग 2 भाग 3 ब्रह्मांड चेतना संस्कृति वैदिक विज्ञान तकनीक आयुर्वेद इतिहास योग विश्वगुरु भारत",
+    roman: "sanatan gaurav gatha trilogy series part 1 part 2 part 3 vedic science ayurveda yoga book pustak",
+    image: "/images/sanatan-gaurav-gatha-part-1.png",
+    date: ""
+  });
+
   for (const key of Object.keys(booksCatalog)) {
     const b = booksCatalog[key];
     index.push({
@@ -1749,6 +1762,15 @@ function upsertSeoBlockInHtml(filePath, blockHtml) {
   fs.writeFileSync(filePath, html, "utf8");
 }
 
+function removeLegacySeoBlockFromHtml(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  const orig = fs.readFileSync(filePath, "utf8");
+  const cleaned = orig.replace(/\s*<!-- MM_SEO_START -->[\s\S]*?<!-- MM_SEO_END -->/m, "");
+  if (cleaned !== orig) {
+    fs.writeFileSync(filePath, cleaned, "utf8");
+  }
+}
+
 function injectSeoIntoStaticPages() {
   const shivBookUrl = `${SITE_URL}/books/shivshakti-tridev-gatha`;
   const gauravBookUrl = `${SITE_URL}/books/sanatan-gaurav-gatha`;
@@ -1818,7 +1840,7 @@ function injectSeoIntoStaticPages() {
           price: "720",
           priceCurrency: "INR",
           availability: "https://schema.org/InStock",
-          url: `${SITE_URL}/#direct-order`
+          url: `${SITE_URL}/?book=shivshakti-tridev-gatha#direct-order`
         }
       },
       {
@@ -1830,7 +1852,30 @@ function injectSeoIntoStaticPages() {
         inLanguage: "hi",
         image: `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`,
         url: gauravBookUrl,
-        description: "तीन भागों (18 खंड, 108 अध्याय) की महाशृंखला—प्राचीन भारतीय ऋषि-परंपरा, वैदिक ब्रह्मांड-विज्ञान, आयुर्वेद, वास्तुकला और आधुनिक विज्ञान का तार्किक समन्वय।"
+        description: "तीन भागों (18 खंड, 108 अध्याय) की महाशृंखला—प्राचीन भारतीय ऋषि-परंपरा, वैदिक ब्रह्मांड-विज्ञान, आयुर्वेद, वास्तुकला और आधुनिक विज्ञान का तार्किक समन्वय।",
+        hasPart: [
+          {
+            "@type": "Book",
+            position: 1,
+            name: "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति",
+            url: `${SITE_URL}/books/sanatan-gaurav-gatha-part-1`,
+            image: `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`
+          },
+          {
+            "@type": "Book",
+            position: 2,
+            name: "सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद",
+            url: `${SITE_URL}/books/sanatan-gaurav-gatha-part-2`,
+            image: `${SITE_URL}/images/sanatan-gaurav-gatha-part-2.png`
+          },
+          {
+            "@type": "Book",
+            position: 3,
+            name: "सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत",
+            url: `${SITE_URL}/books/sanatan-gaurav-gatha-part-3`,
+            image: `${SITE_URL}/images/sanatan-gaurav-gatha-part-3.png`
+          }
+        ]
       }
     ]
   }).replace(/<\//g, "<\\/");
@@ -1840,58 +1885,12 @@ function injectSeoIntoStaticPages() {
     `  <link rel="alternate" type="application/rss+xml" title="मानस मनुज — साहित्यिक लेख (RSS)" href="${SITE_URL}/rss.xml" />\n  <script type="application/ld+json">${homeSchema}</script>`
   );
 
-  const shivBookSchema = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Book",
-    "@id": `${shivBookUrl}#book`,
-    name: "शिवशक्ति त्रिदेव गाथा (ShivShakti Tridev Gatha)",
-    author: {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#author`,
-      name: "मानस मनुज (Manas Manuj)",
-      url: `${SITE_URL}/about/`
-    },
-    publisher: { "@type": "Organization", name: "भारतीय साहित्य संग्रह (Bhartiya Sahitya Sangrah)" },
-    inLanguage: "hi",
-    bookFormat: "https://schema.org/Hardcover",
-    image: `${SITE_URL}/images/shivshakti-front.jpg`,
-    url: shivBookUrl,
-    description: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ—श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता।",
-    offers: {
-      "@type": "Offer",
-      price: "720",
-      priceCurrency: "INR",
-      availability: "https://schema.org/InStock",
-      url: `${SITE_URL}/#direct-order`
-    }
-  }).replace(/<\//g, "<\\/");
-
-  upsertSeoBlockInHtml(
-    path.join(ROOT_DIR, "books", "shivshakti-tridev-gatha.html"),
-    `  <script type="application/ld+json">${shivBookSchema}</script>`
-  );
-
-  const gauravBookSchema = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BookSeries",
-    "@id": `${gauravBookUrl}#bookseries`,
-    name: "सनातन गौरव गाथा (Sanatan Gaurav Gatha — 18 खंड, 108 अध्याय)",
-    author: {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#author`,
-      name: "मानस मनुज (Manas Manuj)",
-      url: `${SITE_URL}/about/`
-    },
-    inLanguage: "hi",
-    image: `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`,
-    url: gauravBookUrl,
-    description: "तीन भागों की महाशृंखला—प्राचीन भारतीय ऋषि-परंपरा, वैदिक ब्रह्मांड-विज्ञान, आयुर्वेद, वास्तुकला और आधुनिक विज्ञान का तार्किक समन्वय।"
-  }).replace(/<\//g, "<\\/");
-
-  upsertSeoBlockInHtml(
-    path.join(ROOT_DIR, "books", "sanatan-gaurav-gatha.html"),
-    `  <script type="application/ld+json">${gauravBookSchema}</script>`
-  );
+  /* समर्पित पुस्तक पेजों में उनका विस्तृत @graph Schema (Book/BookSeries + Breadcrumb + FAQPage) पहले से मौजूद है, अतः पुराना डुप्लिकेट SEO ब्लॉक हटा दें */
+  removeLegacySeoBlockFromHtml(path.join(ROOT_DIR, "books", "shivshakti-tridev-gatha.html"));
+  removeLegacySeoBlockFromHtml(path.join(ROOT_DIR, "books", "sanatan-gaurav-gatha.html"));
+  removeLegacySeoBlockFromHtml(path.join(ROOT_DIR, "books", "sanatan-gaurav-gatha-part-1.html"));
+  removeLegacySeoBlockFromHtml(path.join(ROOT_DIR, "books", "sanatan-gaurav-gatha-part-2.html"));
+  removeLegacySeoBlockFromHtml(path.join(ROOT_DIR, "books", "sanatan-gaurav-gatha-part-3.html"));
 }
 
 /* होम पेज पर स्वतः 1-क्लिक ईमेल सब्सक्रिप्शन व WhatsApp Channel फ़ॉलो सेक्शन जोड़ना */
@@ -2305,8 +2304,12 @@ function ensureSocialPreviewMetaOnAllPages(records) {
       previewImg = latestArticleImg;
     } else if (rel === "books/index.html" || rel === "books/shivshakti-tridev-gatha.html") {
       previewImg = `${SITE_URL}/images/shivshakti-front.jpg`;
-    } else if (rel === "books/sanatan-gaurav-gatha.html") {
+    } else if (rel === "books/sanatan-gaurav-gatha.html" || rel === "books/sanatan-gaurav-gatha-part-1.html") {
       previewImg = `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`;
+    } else if (rel === "books/sanatan-gaurav-gatha-part-2.html") {
+      previewImg = `${SITE_URL}/images/sanatan-gaurav-gatha-part-2.png`;
+    } else if (rel === "books/sanatan-gaurav-gatha-part-3.html") {
+      previewImg = `${SITE_URL}/images/sanatan-gaurav-gatha-part-3.png`;
     }
 
     const ogMeta = resolveOgImageMeta(previewImg);
@@ -3167,6 +3170,29 @@ function buildSitemap(records) {
     articleMap.set(`articles/${r.fileName}`, r);
   }
 
+  const bookImageMap = {
+    "books/shivshakti-tridev-gatha.html": {
+      img: `${SITE_URL}/images/shivshakti-front.jpg`,
+      title: "शिवशक्ति त्रिदेव गाथा — मानस मनुज"
+    },
+    "books/sanatan-gaurav-gatha.html": {
+      img: `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`,
+      title: "सनातन गौरव गाथा — संपूर्ण त्रयी (मानस मनुज)"
+    },
+    "books/sanatan-gaurav-gatha-part-1.html": {
+      img: `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`,
+      title: "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति"
+    },
+    "books/sanatan-gaurav-gatha-part-2.html": {
+      img: `${SITE_URL}/images/sanatan-gaurav-gatha-part-2.png`,
+      title: "सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद"
+    },
+    "books/sanatan-gaurav-gatha-part-3.html": {
+      img: `${SITE_URL}/images/sanatan-gaurav-gatha-part-3.png`,
+      title: "सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत"
+    }
+  };
+
   const entries = htmlFiles.map((fullPath) => {
     const rel = path.relative(ROOT_DIR, fullPath).split(path.sep).join("/");
     const loc = getCanonicalUrlForHtmlFile(fullPath);
@@ -3181,6 +3207,10 @@ function buildSitemap(records) {
       priority = (rel.startsWith("articles/") || rel.startsWith("about/") || rel.startsWith("books/")) ? "0.9" : "0.8";
     } else if (rel.startsWith("books/")) {
       priority = "0.9";
+      if (bookImageMap[rel]) {
+        imageLoc = bookImageMap[rel].img;
+        imageTitle = bookImageMap[rel].title;
+      }
     } else if (rel.startsWith("articles/")) {
       priority = "0.85";
       const rec = articleMap.get(rel);
@@ -3219,15 +3249,18 @@ function buildLlmsTxt(records, booksCatalog) {
   const updatedDate = new Date().toISOString().split("T")[0];
   const cleanLine = (str) => String(str || "").replace(/\s+/g, " ").trim();
 
-  const bookLines = Object.keys(booksCatalog).map((key) => {
-    const b = booksCatalog[key];
-    const url = `${SITE_URL}${normalizeWebRootPath(b.detailUrl)}`;
-    const titleLabel = b.titleEn && b.titleEn !== b.titleHi
-      ? `${cleanLine(b.titleHi)} (${cleanLine(b.titleEn)})`
-      : cleanLine(b.titleHi);
-    const desc = cleanLine(b.descHi || b.descEn || "");
-    return `- [${titleLabel}](${url}): ${desc}`;
-  });
+  const bookLines = [
+    `- [सनातन गौरव गाथा — संपूर्ण त्रयी (Sanatan Gaurav Gatha — 3-Volume Trilogy Hub)](${SITE_URL}/books/sanatan-gaurav-gatha): तीन स्वतंत्र भागों (18 खंड, 108 अध्याय) की आगामी शोध श्रृंखला—विज्ञान और अध्यात्म का महासंगम।`,
+    ...Object.keys(booksCatalog).map((key) => {
+      const b = booksCatalog[key];
+      const url = `${SITE_URL}${normalizeWebRootPath(b.detailUrl)}`;
+      const titleLabel = b.titleEn && b.titleEn !== b.titleHi
+        ? `${cleanLine(b.titleHi)} (${cleanLine(b.titleEn)})`
+        : cleanLine(b.titleHi);
+      const desc = cleanLine(b.descHi || b.descEn || "");
+      return `- [${titleLabel}](${url}): ${desc}`;
+    })
+  ];
 
   const articleLines = records.map((rec) => {
     const title = cleanLine(rec.art.title || "साहित्यिक लेख");
@@ -3333,4 +3366,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, dedicated book part URLs synced, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);

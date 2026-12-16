@@ -118,6 +118,13 @@
       color: #4A0E12;
       line-height: 1.32;
     }
+    .featured-book-body h3 a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .featured-book-body h3 a:hover {
+      text-decoration: underline;
+    }
     .featured-book-desc {
       font-size: 1rem;
       line-height: 1.78;
@@ -179,6 +186,11 @@
 
     /* आगामी त्रयी (3 भाग) */
     .trilogy-intro-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem 1.4rem;
       background: #FFFDF9;
       border: 1px solid rgba(200, 155, 60, 0.38);
       border-left: 4px solid #5E1419;
@@ -187,6 +199,12 @@
       margin-bottom: 1.4rem;
       color: #3F2C23;
       line-height: 1.75;
+    }
+    .trilogy-intro-text {
+      flex: 1 1 420px;
+    }
+    .trilogy-intro-text p {
+      margin: 0;
     }
     .trilogy-grid {
       display: grid;
@@ -215,10 +233,16 @@
       align-items: center;
       justify-content: center;
     }
-    .trilogy-cover-wrap img {
+    .trilogy-cover-wrap a {
+      display: block;
       width: 100%;
       max-width: 210px;
+    }
+    .trilogy-cover-wrap img {
+      width: 100%;
       height: auto;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
       border-radius: 8px;
       border: 1.5px solid rgba(212, 169, 78, 0.75);
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
@@ -236,6 +260,13 @@
       font-size: 1.15rem;
       line-height: 1.4;
       color: #4A0E12;
+    }
+    .trilogy-card-body h3 a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .trilogy-card-body h3 a:hover {
+      text-decoration: underline;
     }
     .trilogy-card-body p {
       margin: 0 0 1.1rem;
@@ -356,7 +387,7 @@
                   "price": "720",
                   "priceCurrency": "INR",
                   "availability": "https://schema.org/InStock",
-                  "url": "https://manasmanuj.in/#direct-order"
+                  "url": "https://manasmanuj.in/?book=shivshakti-tridev-gatha#direct-order"
                 }
               }
             },
@@ -371,7 +402,30 @@
                 "author": { "@id": "https://manasmanuj.in/#author" },
                 "inLanguage": "hi",
                 "image": "https://manasmanuj.in/images/sanatan-gaurav-gatha-part-1.png",
-                "url": "https://manasmanuj.in/books/sanatan-gaurav-gatha"
+                "url": "https://manasmanuj.in/books/sanatan-gaurav-gatha",
+                "hasPart": [
+                  {
+                    "@type": "Book",
+                    "position": 1,
+                    "name": "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति",
+                    "url": "https://manasmanuj.in/books/sanatan-gaurav-gatha-part-1",
+                    "image": "https://manasmanuj.in/images/sanatan-gaurav-gatha-part-1.png"
+                  },
+                  {
+                    "@type": "Book",
+                    "position": 2,
+                    "name": "सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद",
+                    "url": "https://manasmanuj.in/books/sanatan-gaurav-gatha-part-2",
+                    "image": "https://manasmanuj.in/images/sanatan-gaurav-gatha-part-2.png"
+                  },
+                  {
+                    "@type": "Book",
+                    "position": 3,
+                    "name": "सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत",
+                    "url": "https://manasmanuj.in/books/sanatan-gaurav-gatha-part-3",
+                    "image": "https://manasmanuj.in/images/sanatan-gaurav-gatha-part-3.png"
+                  }
+                ]
               }
             }
           ]
@@ -443,8 +497,8 @@
         <div class="books-page-hero">
           <div class="sacred-badge" data-hi="✦ मानस मनुज • साहित्यिक कृतियाँ ✦" data-en="✦ Manas Manuj • Books & Publications ✦">✦ मानस मनुज • साहित्यिक कृतियाँ ✦</div>
           <h1 data-hi="प्रकाशित एवं आगामी पुस्तकें" data-en="Published & Upcoming Books">प्रकाशित एवं आगामी पुस्तकें</h1>
-          <p data-hi="पौराणिक समन्वय, आध्यात्मिक काव्य और प्राचीन भारतीय विज्ञान पर मानस मनुज द्वारा रचित प्रमुख ग्रंथ—विस्तृत विषय-सूची, संस्करण विवरण और सीधी ऑटोग्राफ कॉपी ऑर्डर सुविधा के साथ।" data-en="Explore the published and upcoming books authored by Manas Manuj—uniting Pauranik literature, spiritual poetry, and Vedic science with complete edition details and direct autographed ordering.">
-            पौराणिक समन्वय, आध्यात्मिक काव्य और प्राचीन भारतीय विज्ञान पर मानस मनुज द्वारा रचित प्रमुख ग्रंथ—विस्तृत विषय-सूची, संस्करण विवरण और सीधी ऑटोग्राफ कॉपी ऑर्डर सुविधा के साथ।
+          <p data-hi="पौराणिक समन्वय, आध्यात्मिक काव्य और प्राचीन भारतीय विज्ञान पर मानस मनुज द्वारा रचित प्रमुख ग्रंथ—विस्तृत खण्ड-परिचय, संस्करण विवरण और सीधी ऑटोग्राफ कॉपी ऑर्डर सुविधा के साथ।" data-en="Explore the published and upcoming books authored by Manas Manuj—uniting Pauranik literature, spiritual poetry, and Vedic science with complete edition details and direct autographed ordering.">
+            पौराणिक समन्वय, आध्यात्मिक काव्य और प्राचीन भारतीय विज्ञान पर मानस मनुज द्वारा रचित प्रमुख ग्रंथ—विस्तृत खण्ड-परिचय, संस्करण विवरण और सीधी ऑटोग्राफ कॉपी ऑर्डर सुविधा के साथ।
           </p>
         </div>
 
@@ -462,7 +516,9 @@
           </div>
           <div class="featured-book-body">
             <span class="book-badge" style="margin:0;" data-hi="प्रकाशक: भारतीय साहित्य संग्रह (कानपुर एवं यूएसए)" data-en="Publisher: Bhartiya Sahitya Sangrah (Kanpur & USA)">प्रकाशक: भारतीय साहित्य संग्रह (कानपुर एवं यूएसए)</span>
-            <h3 data-hi="शिवशक्ति त्रिदेव गाथा" data-en="ShivShakti Tridev Gatha">शिवशक्ति त्रिदेव गाथा</h3>
+            <h3>
+              <a href="/books/shivshakti-tridev-gatha" data-hi="शिवशक्ति त्रिदेव गाथा" data-en="ShivShakti Tridev Gatha">शिवशक्ति त्रिदेव गाथा</a>
+            </h3>
             <p class="featured-book-desc" data-hi="लगभग आठ वर्षों की साधना से रचित 480 पृष्ठों का यह आध्यात्मिक काव्य ग्रंथ महा-मंगलाचरण एवं 6 खंडों (109 अध्यायों) में सृष्टि, आदिशक्ति तथा ब्रह्मा-विष्णु-महेश की तात्विक एकता प्रस्तुत करता है। इसमें संस्कृत श्लोक, हिंदी-अवधी दोहा-चौपाई और सरल भावार्थ का अद्वितीय समन्वय है।" data-en="An 8-year literary work spanning 480 pages across a Maha-Mangalacharan and 6 Khands (109 Chapters), uniting the essence of major Mahapuranas in rhythmic verse, Sanskrit Shlokas, Doha-Chaupai, and lucid Hindi commentary.">
               लगभग आठ वर्षों की साधना से रचित 480 पृष्ठों का यह आध्यात्मिक काव्य ग्रंथ महा-मंगलाचरण एवं 6 खंडों (109 अध्यायों) में सृष्टि, आदिशक्ति तथा ब्रह्मा-विष्णु-महेश की तात्विक एकता प्रस्तुत करता है। इसमें संस्कृत श्लोक, हिंदी-अवधी दोहा-चौपाई और सरल भावार्थ का अद्वितीय समन्वय है।
             </p>
@@ -481,7 +537,7 @@
             </div>
 
             <div class="book-actions-row">
-              <a href="/#direct-order" class="btn btn-primary" data-hi="ऑटोग्राफ कॉपी ऑर्डर करें (₹720)" data-en="Order Autographed Copy (₹720)">ऑटोग्राफ कॉपी ऑर्डर करें (₹720)</a>
+              <a href="/?book=shivshakti-tridev-gatha#direct-order" class="btn btn-primary" data-hi="ऑटोग्राफ कॉपी ऑर्डर करें (₹720)" data-en="Order Autographed Copy (₹720)">ऑटोग्राफ कॉपी ऑर्डर करें (₹720)</a>
               <a href="/books/shivshakti-tridev-gatha" class="btn btn-outline" data-hi="पुस्तक का संपूर्ण विवरण पढ़ें →" data-en="Read Full Book Details →">पुस्तक का संपूर्ण विवरण पढ़ें →</a>
             </div>
           </div>
@@ -490,30 +546,37 @@
         <!-- 2. आगामी शोध महाशृंखला -->
         <div class="books-section-head">
           <h2 data-hi="आगामी शोध त्रयी: सनातन गौरव गाथा" data-en="Upcoming Research Trilogy: Sanatan Gaurav Gatha">आगामी शोध त्रयी: सनातन गौरव गाथा</h2>
-          <span class="book-badge" style="margin:0;" data-hi="3 भाग • 18 खंड • 108 अध्याय" data-en="3 Volumes • 18 Khands • 108 Chapters">3 भाग • 18 खंड • 108 अध्याय</span>
+          <span class="book-badge" style="margin:0;" data-hi="3 स्वतंत्र भाग • 18 खंड • 108 अध्याय" data-en="3 Volumes • 18 Khands • 108 Chapters">3 स्वतंत्र भाग • 18 खंड • 108 अध्याय</span>
         </div>
 
-        <div class="trilogy-intro-box" data-hi="'सनातन गौरव गाथा' तीन भागों की एक व्यापक शोध श्रृंखला है, जिसमें प्राचीन भारतीय ऋषि-परंपरा, वैदिक ब्रह्मांड-विज्ञान, आयुर्वेद, वास्तुकला, इतिहास और योग-दर्शन को आधुनिक विज्ञान के संदर्भ में प्रामाणिक ढंग से प्रस्तुत किया जा रहा है।" data-en="'Sanatan Gaurav Gatha' is a comprehensive three-volume research trilogy presenting ancient Indian Rishi traditions, Vedic cosmology, Ayurveda, temple engineering, history, and Yoga philosophy in dialogue with modern science.">
-          'सनातन गौरव गाथा' तीन भागों की एक व्यापक शोध श्रृंखला है, जिसमें प्राचीन भारतीय ऋषि-परंपरा, वैदिक ब्रह्मांड-विज्ञान, आयुर्वेद, वास्तुकला, इतिहास और योग-दर्शन को आधुनिक विज्ञान के संदर्भ में प्रामाणिक ढंग से प्रस्तुत किया जा रहा है।
+        <div class="trilogy-intro-box">
+          <div class="trilogy-intro-text">
+            <p data-hi="<strong>'सनातन गौरव गाथा: विज्ञान और अध्यात्म का महासंगम'</strong> प्राचीन भारतीय ऋषि-परंपरा और आधुनिक विज्ञान के बीच तार्किक सेतु निर्मित करने वाली तीन-भागों की शोध श्रृंखला है (लेखन प्रगति: <strong>75%</strong>)। नीचे किसी भी भाग का समर्पित पृष्ठ देखें या संपूर्ण त्रयी की रूपरेखा पढ़ें।" data-en="<strong>'Sanatan Gaurav Gatha: Confluence of Science & Spirituality'</strong> is a three-volume research trilogy bridging ancient Indian Rishi wisdom and modern scientific inquiry (writing progress: <strong>75%</strong>). Explore each volume individually below or view the full trilogy hub.">
+              <strong>'सनातन गौरव गाथा: विज्ञान और अध्यात्म का महासंगम'</strong> प्राचीन भारतीय ऋषि-परंपरा और आधुनिक विज्ञान के बीच तार्किक सेतु निर्मित करने वाली तीन-भागों की शोध श्रृंखला है (लेखन प्रगति: <strong>75%</strong>)। नीचे किसी भी भाग का समर्पित पृष्ठ देखें या संपूर्ण त्रयी की रूपरेखा पढ़ें।
+            </p>
+          </div>
+          <a href="/books/sanatan-gaurav-gatha" class="btn btn-outline" data-hi="संपूर्ण त्रयी मुख्य पृष्ठ →" data-en="View Full Trilogy Hub →">संपूर्ण त्रयी मुख्य पृष्ठ →</a>
         </div>
 
         <div class="trilogy-grid">
           <!-- भाग 1 -->
           <article class="trilogy-card">
             <div class="trilogy-cover-wrap">
-              <a href="/books/sanatan-gaurav-gatha">
-                <img src="../images/sanatan-gaurav-gatha-part-1.png" alt="सनातन गौरव गाथा भाग 1 कवर" loading="lazy" />
+              <a href="/books/sanatan-gaurav-gatha-part-1">
+                <img src="../images/sanatan-gaurav-gatha-part-1.png" alt="सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति" loading="lazy" />
               </a>
             </div>
             <div class="trilogy-card-body">
-              <span class="book-badge" style="margin:0;" data-hi="आगामी त्रयी • भाग 1" data-en="Upcoming • Volume 1">आगामी त्रयी • भाग 1</span>
-              <h3 data-hi="ब्रह्मांड, चेतना और संस्कृति" data-en="Cosmos, Consciousness & Culture">ब्रह्मांड, चेतना और संस्कृति</h3>
-              <p data-hi="महाशून्य, नाद-ब्रह्म, बहु-ब्रह्मांड (Multiverse), 14 लोकों और वैदिक काल-गणना का आधुनिक खगोल-विज्ञान के साथ तार्किक समन्वय।" data-en="A logical synthesis of Mahashunya, Nada-Brahma, Multiverse concepts, the 14 Lokas, and cyclical Vedic timekeeping with modern cosmology.">
-                महाशून्य, नाद-ब्रह्म, बहु-ब्रह्मांड (Multiverse), 14 लोकों और वैदिक काल-गणना का आधुनिक खगोल-विज्ञान के साथ तार्किक समन्वय।
+              <span class="book-badge" style="margin:0;" data-hi="भाग 1 • खंड 1–6 | 38 अध्याय" data-en="Volume 1 • Khands 1–6 | 38 Chapters">भाग 1 • खंड 1–6 | 38 अध्याय</span>
+              <h3>
+                <a href="/books/sanatan-gaurav-gatha-part-1" data-hi="ब्रह्मांड, चेतना और संस्कृति" data-en="Cosmos, Consciousness & Culture">ब्रह्मांड, चेतना और संस्कृति</a>
+              </h3>
+              <p data-hi="महाशून्य (Singularity), नाद-ब्रह्म (ॐ), वैदिक काल-गणना, मल्टीवर्स, 14 लोक, 12 ज्योतिर्लिंग मंदिर वास्तुकला, पारिस्थितिकी और सनातन समरसता का तार्किक विश्लेषण।" data-en="Vedic cosmology from Mahashunya to the Multiverse, cyclic timekeeping, 12 Jyotirlinga temple architecture, ecology, and merit-based social harmony.">
+                महाशून्य (Singularity), नाद-ब्रह्म (ॐ), वैदिक काल-गणना, मल्टीवर्स, 14 लोक, 12 ज्योतिर्लिंग मंदिर वास्तुकला, पारिस्थितिकी और सनातन समरसता का तार्किक विश्लेषण।
               </p>
               <div class="trilogy-card-actions">
-                <a href="/books/sanatan-gaurav-gatha" class="btn btn-outline" data-hi="भाग 1 की रूपरेखा देखें →" data-en="View Volume 1 Blueprint →">भाग 1 की रूपरेखा देखें →</a>
-                <a href="/#direct-order" class="btn btn-primary" data-hi="अग्रिम सूचना / प्री-बुक" data-en="Pre-Book / Get Alert">अग्रिम सूचना / प्री-बुक</a>
+                <a href="/books/sanatan-gaurav-gatha-part-1" class="btn btn-primary" data-hi="भाग 1 का विस्तृत विवरण पढ़ें →" data-en="Read Volume 1 Details →">भाग 1 का विस्तृत विवरण पढ़ें →</a>
+                <a href="/?book=sanatan-gaurav-gatha-part-1#direct-order" class="btn btn-outline" data-hi="अग्रिम सूचना / प्री-बुक" data-en="Get Release Alert / Pre-Book">अग्रिम सूचना / प्री-बुक</a>
               </div>
             </div>
           </article>
@@ -521,19 +584,21 @@
           <!-- भाग 2 -->
           <article class="trilogy-card">
             <div class="trilogy-cover-wrap">
-              <a href="/books/sanatan-gaurav-gatha">
-                <img src="../images/sanatan-gaurav-gatha-part-2.png" alt="सनातन गौरव गाथा भाग 2 कवर" loading="lazy" />
+              <a href="/books/sanatan-gaurav-gatha-part-2">
+                <img src="../images/sanatan-gaurav-gatha-part-2.png" alt="सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद" loading="lazy" />
               </a>
             </div>
             <div class="trilogy-card-body">
-              <span class="book-badge" style="margin:0;" data-hi="आगामी त्रयी • भाग 2" data-en="Upcoming • Volume 2">आगामी त्रयी • भाग 2</span>
-              <h3 data-hi="वैदिक विज्ञान, तकनीक और आयुर्वेद" data-en="Vedic Science, Technology & Ayurveda">वैदिक विज्ञान, तकनीक और आयुर्वेद</h3>
-              <p data-hi="मंदिर वास्तुकला, महर्षि कणाद का परमाणु दर्शन, चरक-सुश्रुत की प्राचीन चिकित्सा परंपरा, वैदिक गणित और भारतीय तकनीक की प्रामाणिक खोज।" data-en="An evidence-oriented exploration of temple engineering, Maharshi Kanada's atomic philosophy, Ayurveda and surgery, Vedic mathematics, and ancient technology.">
-                मंदिर वास्तुकला, महर्षि कणाद का परमाणु दर्शन, चरक-सुश्रुत की प्राचीन चिकित्सा परंपरा, वैदिक गणित और भारतीय तकनीक की प्रामाणिक खोज।
+              <span class="book-badge" style="margin:0;" data-hi="भाग 2 • खंड 7–12 | 35 अध्याय" data-en="Volume 2 • Khands 7–12 | 35 Chapters">भाग 2 • खंड 7–12 | 35 अध्याय</span>
+              <h3>
+                <a href="/books/sanatan-gaurav-gatha-part-2" data-hi="वैदिक विज्ञान, तकनीक और आयुर्वेद" data-en="Vedic Science, Technology & Ayurveda">वैदिक विज्ञान, तकनीक और आयुर्वेद</a>
+              </h3>
+              <p data-hi="जैव-विकास व दशावतार, महर्षि कणाद का परमाणु दर्शन, विमान शास्त्र, सुश्रुत-चरक का आयुर्वेद, सनातन जीवन-पद्धति और शून्य, शुल्ब सूत्र व वैदिक गणित का अन्वेषण।" data-en="Evolutionary science of Dashavatara, Kanada's atomic philosophy, ancient aeronautics, Sushruta-Charaka Ayurveda, daily hygiene, and Vedic mathematics.">
+                जैव-विकास व दशावतार, महर्षि कणाद का परमाणु दर्शन, विमान शास्त्र, सुश्रुत-चरक का आयुर्वेद, सनातन जीवन-पद्धति और शून्य, शुल्ब सूत्र व वैदिक गणित का अन्वेषण।
               </p>
               <div class="trilogy-card-actions">
-                <a href="/books/sanatan-gaurav-gatha" class="btn btn-outline" data-hi="भाग 2 की रूपरेखा देखें →" data-en="View Volume 2 Blueprint →">भाग 2 की रूपरेखा देखें →</a>
-                <a href="/#direct-order" class="btn btn-primary" data-hi="अग्रिम सूचना / प्री-बुक" data-en="Pre-Book / Get Alert">अग्रिम सूचना / प्री-बुक</a>
+                <a href="/books/sanatan-gaurav-gatha-part-2" class="btn btn-primary" data-hi="भाग 2 का विस्तृत विवरण पढ़ें →" data-en="Read Volume 2 Details →">भाग 2 का विस्तृत विवरण पढ़ें →</a>
+                <a href="/?book=sanatan-gaurav-gatha-part-2#direct-order" class="btn btn-outline" data-hi="अग्रिम सूचना / प्री-बुक" data-en="Get Release Alert / Pre-Book">अग्रिम सूचना / प्री-बुक</a>
               </div>
             </div>
           </article>
@@ -541,34 +606,36 @@
           <!-- भाग 3 -->
           <article class="trilogy-card">
             <div class="trilogy-cover-wrap">
-              <a href="/books/sanatan-gaurav-gatha">
-                <img src="../images/sanatan-gaurav-gatha-part-3.png" alt="सनातन गौरव गाथा भाग 3 कवर" loading="lazy" />
+              <a href="/books/sanatan-gaurav-gatha-part-3">
+                <img src="../images/sanatan-gaurav-gatha-part-3.png" alt="सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत" loading="lazy" />
               </a>
             </div>
             <div class="trilogy-card-body">
-              <span class="book-badge" style="margin:0;" data-hi="आगामी त्रयी • भाग 3" data-en="Upcoming • Volume 3">आगामी त्रयी • भाग 3</span>
-              <h3 data-hi="इतिहास, योग और विश्वगुरु भारत" data-en="History, Yoga & Vishwaguru Bharat">इतिहास, योग और विश्वगुरु भारत</h3>
-              <p data-hi="भारतीय ज्ञान परंपरा, योग-मनोविज्ञान, पर्यावरण-दर्शन और वैश्विक संस्कृति में सनातन भारत के कालजयी योगदान का गहन विमर्श।" data-en="Reflections on Indian Knowledge Systems, Yoga psychology, ecological philosophy, and India's timeless contribution to global civilization.">
-                भारतीय ज्ञान परंपरा, योग-मनोविज्ञान, पर्यावरण-दर्शन और वैश्विक संस्कृति में सनातन भारत के कालजयी योगदान का गहन विमर्श।
+              <span class="book-badge" style="margin:0;" data-hi="भाग 3 • खंड 13–18 | 35 अध्याय" data-en="Volume 3 • Khands 13–18 | 35 Chapters">भाग 3 • खंड 13–18 | 35 अध्याय</span>
+              <h3>
+                <a href="/books/sanatan-gaurav-gatha-part-3" data-hi="इतिहास, योग और विश्वगुरु भारत" data-en="History, Yoga & Vishwaguru Bharat">इतिहास, योग और विश्वगुरु भारत</a>
+              </h3>
+              <p data-hi="चाणक्य नीति व वैदिक अर्थशास्त्र, संस्कृत-मंत्र ध्वनि विज्ञान, नालंदा-तक्षशिला इतिहास विमर्श, नारी-शक्ति परंपरा, अष्टांग योग-कुंडलिनी और विश्वगुरु भारत (2050)।" data-en="Chanakya Niti & welfare economics, Sanskrit mantra acoustics, historical analysis, womanhood & Shakti, Ashtanga Yoga, and Future Vision 2050.">
+                चाणक्य नीति व वैदिक अर्थशास्त्र, संस्कृत-मंत्र ध्वनि विज्ञान, नालंदा-तक्षशिला इतिहास विमर्श, नारी-शक्ति परंपरा, अष्टांग योग-कुंडलिनी और विश्वगुरु भारत (2050)।
               </p>
               <div class="trilogy-card-actions">
-                <a href="/books/sanatan-gaurav-gatha" class="btn btn-outline" data-hi="भाग 3 की रूपरेखा देखें →" data-en="View Volume 3 Blueprint →">भाग 3 की रूपरेखा देखें →</a>
-                <a href="/#direct-order" class="btn btn-primary" data-hi="अग्रिम सूचना / प्री-बुक" data-en="Pre-Book / Get Alert">अग्रिम सूचना / प्री-बुक</a>
+                <a href="/books/sanatan-gaurav-gatha-part-3" class="btn btn-primary" data-hi="भाग 3 का विस्तृत विवरण पढ़ें →" data-en="Read Volume 3 Details →">भाग 3 का विस्तृत विवरण पढ़ें →</a>
+                <a href="/?book=sanatan-gaurav-gatha-part-3#direct-order" class="btn btn-outline" data-hi="अग्रिम सूचना / प्री-बुक" data-en="Get Release Alert / Pre-Book">अग्रिम सूचना / प्री-बुक</a>
               </div>
             </div>
           </article>
         </div>
 
-        <!-- ऑर्डर एवं पुस्तकालय / थोक ऑर्डर संपर्क -->
+        <!-- ऑर्डर एवं पाठक सहायता बैनर -->
         <div class="books-help-banner">
-          <h2 data-hi="ऑटोग्राफ कॉपी, पुस्तकालय या थोक ऑर्डर के लिए" data-en="For Autographed Copies, Libraries & Bulk Orders">ऑटोग्राफ कॉपी, पुस्तकालय या थोक ऑर्डर के लिए</h2>
-          <p data-hi="सीधे लेखक के हस्ताक्षर सहित प्रति मँगवाने, संस्थानों/पुस्तकालयों के लिए थोक ऑर्डर करने या पाठक समीक्षा साझा करने के लिए नीचे दिए विकल्प चुनें।" data-en="Order signed copies directly from the author, inquire about institutional or library bulk orders, or read what readers are saying.">
-            सीधे लेखक के हस्ताक्षर सहित प्रति मँगवाने, संस्थानों/पुस्तकालयों के लिए थोक ऑर्डर करने या पाठक समीक्षा साझा करने के लिए नीचे दिए विकल्प चुनें।
+          <h2 data-hi="सीधे लेखक से ऑटोग्राफ कॉपी या थोक ऑर्डर हेतु संपर्क" data-en="Direct Autographed Copies & Bulk Order Support">सीधे लेखक से ऑटोग्राफ कॉपी या थोक ऑर्डर हेतु संपर्क</h2>
+          <p data-hi="ऑटोग्राफ हार्डकवर प्रति, पुस्तकालय या संस्थागत ऑर्डर तथा आगामी 'सनातन गौरव गाथा' त्रयी की अग्रिम बुकिंग के लिए आप सीधे वेबसाइट के ऑर्डर फॉर्म या <strong>booking@manasmanuj.in</strong> का उपयोग कर सकते हैं।" data-en="For signed hardcover editions, library or institutional orders, and early pre-booking of the upcoming 'Sanatan Gaurav Gatha' trilogy, use our direct order form or write to <strong>booking@manasmanuj.in</strong>.">
+            ऑटोग्राफ हार्डकवर प्रति, पुस्तकालय या संस्थागत ऑर्डर तथा आगामी 'सनातन गौरव गाथा' त्रयी की अग्रिम बुकिंग के लिए आप सीधे वेबसाइट के ऑर्डर फॉर्म या <strong>booking@manasmanuj.in</strong> का उपयोग कर सकते हैं।
           </p>
           <div class="books-help-actions">
-            <a href="/#direct-order" class="btn btn-primary" data-hi="सीधा ऑर्डर फॉर्म खोलें" data-en="Open Direct Order Form">सीधा ऑर्डर फॉर्म खोलें</a>
-            <a href="/reviews/" class="btn btn-outline" data-hi="पाठक समीक्षाएँ पढ़ें" data-en="Read Reader Reviews">पाठक समीक्षाएँ पढ़ें</a>
-            <a href="/contact/" class="btn btn-outline" data-hi="संपर्क करें (booking@manasmanuj.in)" data-en="Contact (booking@manasmanuj.in)">संपर्क करें (booking@manasmanuj.in)</a>
+            <a href="/#direct-order" class="btn btn-primary" data-hi="डायरेक्ट ऑर्डर फॉर्म खोलें" data-en="Open Direct Order Form">डायरेक्ट ऑर्डर फॉर्म खोलें</a>
+            <a href="/reviews/" class="btn btn-outline" data-hi="पाठक समीक्षाएँ देखें" data-en="Read Reader Reviews">पाठक समीक्षाएँ देखें</a>
+            <a href="/contact/" class="btn btn-outline" data-hi="लेखक से संपर्क करें" data-en="Contact Author">लेखक से संपर्क करें</a>
           </div>
         </div>
 
