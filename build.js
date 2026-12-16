@@ -727,7 +727,7 @@ function renderEmailSubscribeBoxHtml(isHomeSection = false) {
       </div>`;
 }
 
-/* कार्य 12: आधिकारिक WhatsApp Channel 1-टैप फ़ॉलो बॉक्स (होम पेज व हर लेख के नीचे) */
+/* आधिकारिक WhatsApp Channel 1-टैप फ़ॉलो बॉक्स (होम पेज व हर लेख के नीचे) */
 function renderWhatsAppFollowBoxHtml(isHomeSection = false) {
   const headingTag = isHomeSection ? "h2" : "h3";
   return `
@@ -1011,7 +1011,7 @@ function loadBooksCatalog() {
             descHi: b.description || "मानस मनुज द्वारा रचित साहित्यिक एवं शोधपरक कृति। पुस्तक के पूर्ण विवरण और प्राप्ति हेतु नीचे देखें।",
             descEn: "A literary and research work by Manas Manuj. Explore full details and ordering options below.",
             img: b.cover_image ? normalizeAssetRelPath(b.cover_image) : "../images/logo.png",
-            detailUrl: fs.existsSync(detailFile) ? `/books/${slug}` : "/#books",
+            detailUrl: fs.existsSync(detailFile) ? `/books/${slug}` : "/books/",
             orderUrl: "/#direct-order",
             detailBtnHi: "पुस्तक का विवरण पढ़ें →",
             detailBtnEn: "Read Book Details →",
@@ -1230,8 +1230,9 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
         "@type": "Person",
         "@id": `${SITE_URL}/#author`,
         name: "मानस मनुज (Manas Manuj)",
-        url: `${SITE_URL}/`,
+        url: `${SITE_URL}/about/`,
         sameAs: [
+          `${SITE_URL}/`,
           "https://www.youtube.com/@ManasManuj",
           "https://www.facebook.com/manasmanuj",
           "https://www.instagram.com/manasmanuj/",
@@ -1369,8 +1370,8 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       <nav>
         <ul id="navList">
           <li><a href="/" data-hi="मुख्य पृष्ठ" data-en="Home">मुख्य पृष्ठ</a></li>
-          <li><a href="/#about" data-hi="लेखक परिचय" data-en="About">लेखक परिचय</a></li>
-          <li><a href="/#books" data-hi="पुस्तकें" data-en="Books">पुस्तकें</a></li>
+          <li><a href="/about/" data-hi="लेखक परिचय" data-en="About">लेखक परिचय</a></li>
+          <li><a href="/books/" data-hi="पुस्तकें" data-en="Books">पुस्तकें</a></li>
           <li><a href="/articles/" class="active" data-hi="लेख" data-en="Articles">लेख</a></li>
           <li><a href="/videos/" data-hi="वीडियो" data-en="Videos">वीडियो</a></li>
           <li><a href="/podcast/" data-hi="पॉडकास्ट" data-en="Podcast">पॉडकास्ट</a></li>
@@ -1393,7 +1394,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       </div>
       <h1 class="article-detail-title">${formatSplitTitleHtml(title)}</h1>
       <p class="article-author-meta">
-        <span data-hi="लेखक:" data-en="Author:">लेखक:</span> <strong data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</strong> • <span data-hi="श्रेणी:" data-en="Category:">श्रेणी:</span> ${escapeHtml(category)}
+        <span data-hi="लेखक:" data-en="Author:">लेखक:</span> <a href="/about/" style="color:inherit; text-decoration:underline; text-underline-offset:3px;"><strong data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</strong></a> • <span data-hi="श्रेणी:" data-en="Category:">श्रेणी:</span> ${escapeHtml(category)}
       </p>
       ${coverHtml}
       ${poetryNoticeHtml}
@@ -1421,6 +1422,8 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
       <a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     </div>
     <div class="footer-links" style="margin-top:0.5rem;">
+      <a href="/about/" data-hi="लेखक परिचय (About)" data-en="About Author">लेखक परिचय (About)</a>
+      <a href="/books/" data-hi="पुस्तकें (Books)" data-en="Books">पुस्तकें (Books)</a>
       <a href="/reviews/" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
       <a href="/contact/" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
     </div>
@@ -1626,12 +1629,24 @@ function buildSearchIndex(records, booksCatalog) {
       type: "page",
       title: "मानस मनुज — लेखक एवं शोधकर्ता परिचय",
       titleEn: "Manas Manuj — Author & Researcher Biography",
-      url: "/#about",
+      url: "/about/",
       category: "परिचय",
       excerpt: "सनातन दर्शन, पौराणिक साहित्य, वैदिक ब्रह्मांड-विज्ञान, काल-गणना, मंदिर वास्तुकला और भारतीय ज्ञान परंपरा के स्वतंत्र शोधकर्ता।",
       body: "मानस मनुज मनोज कुमार कांगड़ा हिमाचल प्रदेश चंडीगढ़ शिवशक्ति त्रिदेव गाथा सनातन गौरव गाथा महाशून्य बहु-ब्रह्मांड आयुर्वेद योग",
       roman: "manas manuj manoj kumar author researcher biography about himachal chandigarh vedic cosmology science",
       image: "/images/author.jpg",
+      date: ""
+    },
+    {
+      type: "page",
+      title: "सभी पुस्तकें — मानस मनुज (Published & Upcoming Books)",
+      titleEn: "All Books by Manas Manuj",
+      url: "/books/",
+      category: "पुस्तकें",
+      excerpt: "मानस मनुज की प्रकाशित कृति 'शिवशक्ति त्रिदेव गाथा' एवं आगामी तीन-भागों की शोध त्रयी 'सनातन गौरव गाथा' का संपूर्ण संग्रह।",
+      body: "पुस्तकें books shivshakti tridev gatha sanatan gaurav gatha hardcover autograph order prebook",
+      roman: "pustakein books all books shivshakti tridev gatha sanatan gaurav gatha order",
+      image: "/images/shivshakti-front.jpg",
       date: ""
     },
     {
@@ -1763,7 +1778,8 @@ function injectSeoIntoStaticPages() {
         "@id": `${SITE_URL}/#author`,
         name: "मानस मनुज",
         alternateName: ["Manas Manuj", "Manoj Kumar"],
-        url: `${SITE_URL}/`,
+        url: `${SITE_URL}/about/`,
+        mainEntityOfPage: `${SITE_URL}/about/`,
         image: `${SITE_URL}/images/author.jpg`,
         jobTitle: "Author & Independent Researcher",
         knowsAbout: [
@@ -1775,6 +1791,7 @@ function injectSeoIntoStaticPages() {
           "Sanatan Gaurav Gatha"
         ],
         sameAs: [
+          `${SITE_URL}/`,
           "https://www.youtube.com/@ManasManuj",
           "https://www.facebook.com/manasmanuj",
           "https://www.instagram.com/manasmanuj/",
@@ -1832,7 +1849,7 @@ function injectSeoIntoStaticPages() {
       "@type": "Person",
       "@id": `${SITE_URL}/#author`,
       name: "मानस मनुज (Manas Manuj)",
-      url: `${SITE_URL}/`
+      url: `${SITE_URL}/about/`
     },
     publisher: { "@type": "Organization", name: "भारतीय साहित्य संग्रह (Bhartiya Sahitya Sangrah)" },
     inLanguage: "hi",
@@ -1863,7 +1880,7 @@ function injectSeoIntoStaticPages() {
       "@type": "Person",
       "@id": `${SITE_URL}/#author`,
       name: "मानस मनुज (Manas Manuj)",
-      url: `${SITE_URL}/`
+      url: `${SITE_URL}/about/`
     },
     inLanguage: "hi",
     image: `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`,
@@ -2194,7 +2211,7 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* सभी पेजों (Home, Books, Articles, Videos, Podcast, Reviews, Contact आदि) पर 1200x630 WhatsApp / सोशल प्रीव्यू टैग सुनिश्चित करना */
+/* सभी पेजों (Home, About, Books, Articles, Videos, Podcast, Reviews, Contact आदि) पर 1200x630 WhatsApp / सोशल प्रीव्यू टैग सुनिश्चित करना */
 function ensureSocialPreviewMetaOnAllPages(records) {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const videos = readJsonListSafe(path.join(DATA_DIR, "videos.json"));
@@ -2243,7 +2260,7 @@ function ensureSocialPreviewMetaOnAllPages(records) {
     const origHead = headMatch[0];
     const headWithoutBlock = origHead.replace(markerRe, "");
 
-    /* जिन पेजों (जैसे books/*.html या articles/*.html) में पहले से og:image है, उन्हें दोहराए बिना images/og/ पर ऑटो-अपग्रेड करें */
+    /* जिन पेजों (जैसे about/, books/, articles/*.html) में पहले से og:image है, उन्हें दोहराए बिना images/og/ पर ऑटो-अपग्रेड करें */
     if (/<meta\b[^>]*\bproperty\s*=\s*["']og:image["'][^>]*>/i.test(headWithoutBlock)) {
       const existingOgImg = extractMetaContent(headWithoutBlock, "property", "og:image");
       const ogMeta = resolveOgImageMeta(existingOgImg);
@@ -2286,7 +2303,7 @@ function ensureSocialPreviewMetaOnAllPages(records) {
       previewImg = latestPodcastImg;
     } else if (rel === "articles/index.html" && latestArticleImg) {
       previewImg = latestArticleImg;
-    } else if (rel === "books/shivshakti-tridev-gatha.html") {
+    } else if (rel === "books/index.html" || rel === "books/shivshakti-tridev-gatha.html") {
       previewImg = `${SITE_URL}/images/shivshakti-front.jpg`;
     } else if (rel === "books/sanatan-gaurav-gatha.html") {
       previewImg = `${SITE_URL}/images/sanatan-gaurav-gatha-part-1.png`;
@@ -2331,6 +2348,47 @@ function ensureSocialPreviewMetaOnAllPages(records) {
   }
 
   return updatedCount;
+}
+
+/* सभी पेजों के हेडर मेनू में 'लेखक परिचय' को /about/ और 'पुस्तकें' को /books/ से स्वतः लिंक करना */
+function syncHeaderNavLinks(html, relPath) {
+  const rel = String(relPath || "");
+  return String(html || "").replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi, (navBlock) => {
+    return navBlock.replace(/<a\b[^>]*>/gi, (openTag) => {
+      let updated = openTag;
+      const isAboutLink =
+        /\bdata-en\s*=\s*["']About["']/i.test(updated) ||
+        /\bhref\s*=\s*["'](?:\/|(?:\.\.\/)*)?(?:index\.html)?#about["']/i.test(updated);
+      const isBooksLink =
+        /\bdata-en\s*=\s*["']Books["']/i.test(updated) ||
+        /\bhref\s*=\s*["'](?:\/|(?:\.\.\/)*)?(?:index\.html)?#books["']/i.test(updated);
+
+      if (isAboutLink) {
+        updated = updated.replace(/\bhref\s*=\s*(["'])[^"']*\1/i, 'href="/about/"');
+        if (rel === "about/index.html") {
+          if (/\bclass\s*=\s*(["'])([^"']*)\1/i.test(updated)) {
+            updated = updated.replace(/\bclass\s*=\s*(["'])([^"']*)\1/i, (m, q, cls) =>
+              /\bactive\b/.test(cls) ? m : `class=${q}${cls.trim()} active${q}`
+            );
+          } else {
+            updated = updated.replace(/>$/, ' class="active">');
+          }
+        }
+      } else if (isBooksLink) {
+        updated = updated.replace(/\bhref\s*=\s*(["'])[^"']*\1/i, 'href="/books/"');
+        if (rel.startsWith("books/")) {
+          if (/\bclass\s*=\s*(["'])([^"']*)\1/i.test(updated)) {
+            updated = updated.replace(/\bclass\s*=\s*(["'])([^"']*)\1/i, (m, q, cls) =>
+              /\bactive\b/.test(cls) ? m : `class=${q}${cls.trim()} active${q}`
+            );
+          } else {
+            updated = updated.replace(/>$/, ' class="active">');
+          }
+        }
+      }
+      return updated;
+    });
+  });
 }
 
 /* हेडर लोगो को बिना काटे महरून-सुनहरे फ़्रेम में सुरक्षित रखने हेतु रैपर */
@@ -2380,7 +2438,7 @@ function injectWhatsAppSocialLinks(html, isHomePage) {
   return beforeFooter + footerPart;
 }
 
-/* कार्य 11 व 12: सभी पेजों पर PWA, लोगो फ़्रेम सुधार, प्रोफेशनल सॉलिड मेनू आइकन, हेडर 'सब्सक्राइब', हीरो/फ़ुटर WhatsApp लिंक और दाईं ओर कॉम्पैक्ट WhatsApp फ़ॉलो बटन */
+/* सभी पेजों पर PWA, हेडर नेव लिंक (/about/ व /books/), लोगो फ़्रेम, मेनू आइकन, 'सब्सक्राइब' और WhatsApp UI सुनिश्चित करना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2501,8 +2559,10 @@ function ensurePwaAndSubscribeUiOnAllPages() {
     }
     header nav ul li a[data-en="About"]::before,
     header nav ul li a[href*="#about"]::before,
+    header nav ul li a[href*="/about"]::before,
     header nav a[data-en="About"]::before,
-    header nav a[href*="#about"]::before {
+    header nav a[href*="#about"]::before,
+    header nav a[href*="/about"]::before {
       display: inline-block !important;
       -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-rule='evenodd' d='M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
@@ -3080,6 +3140,7 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       );
     }
 
+    html = syncHeaderNavLinks(html, rel);
     html = wrapHeaderBrandLogo(html);
     html = injectWhatsAppSocialLinks(html, isHomePage);
 
@@ -3117,7 +3178,7 @@ function buildSitemap(records) {
     if (rel === "index.html") {
       priority = "1.0";
     } else if (rel.endsWith("/index.html")) {
-      priority = rel.startsWith("articles/") ? "0.9" : "0.8";
+      priority = (rel.startsWith("articles/") || rel.startsWith("about/") || rel.startsWith("books/")) ? "0.9" : "0.8";
     } else if (rel.startsWith("books/")) {
       priority = "0.9";
     } else if (rel.startsWith("articles/")) {
@@ -3217,6 +3278,8 @@ function buildLlmsTxt(records, booksCatalog) {
     "",
     "## मुख्य पृष्ठ (Core Pages)",
     `- [मुख्य पृष्ठ (Home)](${SITE_URL}/): लेखक परिचय, प्रमुख पुस्तकें, डायरेक्ट बुक ऑर्डर, चुनिंदा लेख, वीडियो, पॉडकास्ट और पाठक समीक्षाएँ।`,
+    `- [लेखक परिचय (About Author)](${SITE_URL}/about/): मानस मनुज (मनोज कुमार) का संपूर्ण साहित्यिक परिचय, शोध क्षेत्र और आधिकारिक प्रोफ़ाइल।`,
+    `- [सभी पुस्तकें (All Books)](${SITE_URL}/books/): प्रकाशित कृति 'शिवशक्ति त्रिदेव गाथा' एवं आगामी तीन-भागों की शोध त्रयी 'सनातन गौरव गाथा' का मुख्य संग्रह।`,
     `- [सभी साहित्यिक लेख (All Articles)](${SITE_URL}/articles/): सनातन दर्शन, पौराणिक साहित्य और वैदिक विज्ञान पर प्रकाशित सभी शोध लेख।`,
     `- [वीडियो एवं व्याख्यान (Videos)](${SITE_URL}/videos/): पुस्तक परिचय और सनातन विज्ञान व्याख्यान वीडियो गैलरी।`,
     `- [पॉडकास्ट एवं साहित्यिक संवाद (Podcast)](${SITE_URL}/podcast/): मानस वाणी — ग्रंथ, दर्शन और आध्यात्मिक संवाद।`,
@@ -3270,4 +3333,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
