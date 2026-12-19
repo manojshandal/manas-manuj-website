@@ -2256,7 +2256,7 @@ function ensureCanonicalOnAllPages() {
   return { totalPages: htmlFiles.length, updatedCount };
 }
 
-/* सभी पेजों (Home, About, Books, Articles, Videos, Podcast, Reviews, Contact आदि) पर 1200x630 WhatsApp / सोशल प्रीव्यू टैग सुनिश्चित करना */
+/* सभी पेजों (Home, About, Books, Articles, Videos, Podcast, Reviews, Gallery, Contact आदि) पर 1200x630 WhatsApp / सोशल प्रीव्यू टैग सुनिश्चित करना */
 function ensureSocialPreviewMetaOnAllPages(records) {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const videos = readJsonListSafe(path.join(DATA_DIR, "videos.json"));
@@ -2305,7 +2305,7 @@ function ensureSocialPreviewMetaOnAllPages(records) {
     const origHead = headMatch[0];
     const headWithoutBlock = origHead.replace(markerRe, "");
 
-    /* जिन पेजों (जैसे about/, books/, articles/*.html) में पहले से og:image है, उन्हें दोहराए बिना images/og/ पर ऑटो-अपग्रेड करें */
+    /* जिन पेजों (जैसे about/, books/, gallery/, articles/*.html) में पहले से og:image है, उन्हें दोहराए बिना images/og/ पर ऑटो-अपग्रेड करें */
     if (/<meta\b[^>]*\bproperty\s*=\s*["']og:image["'][^>]*>/i.test(headWithoutBlock)) {
       const existingOgImg = extractMetaContent(headWithoutBlock, "property", "og:image");
       const ogMeta = resolveOgImageMeta(existingOgImg);
@@ -3600,16 +3600,19 @@ function buildLlmsTxt(records, booksCatalog) {
   fs.writeFileSync(path.join(ROOT_DIR, "llms.txt"), lines.join("\n"), "utf8");
 }
 
+const { buildPhotoGallery, syncGalleryMeta } = require("./gallery-builder");
 const { records, booksCatalog } = buildArticles();
 buildSearchIndex(records, booksCatalog);
 buildRssFeed(records);
 injectSeoIntoStaticPages();
 injectHomeSubscribeBox();
+const galleryItems = buildPhotoGallery(ROOT_DIR, SITE_URL, records);
 const { totalPages, updatedCount } = ensureCanonicalOnAllPages();
 const socialMetaUpdated = ensureSocialPreviewMetaOnAllPages(records);
 const uiUpdated = ensurePwaAndSubscribeUiOnAllPages();
 const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
+syncGalleryMeta(ROOT_DIR, SITE_URL, galleryItems);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, dedicated book part URLs synced, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + hero 'More Profiles' + uniform icon footer grids + PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, dedicated /about/, /books/ & /gallery/ (${galleryItems.length} photos + gallery-rss.xml) synced across all pages, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + hero 'More Profiles' + uniform icon footer grids + PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
