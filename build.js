@@ -2456,7 +2456,7 @@ function injectWhatsAppSocialLinks(html, isHomePage) {
   return beforeFooter + footerPart;
 }
 
-/* सभी पेजों पर PWA, हेडर नेव लिंक (/about/ व /books/), लोगो फ़्रेम, मेनू आइकन, 'सब्सक्राइब' और WhatsApp UI सुनिश्चित करना */
+/* सभी पेजों पर PWA, हेडर नेव लिंक (/about/ व /books/), लोगो फ़्रेम, मेनू आइकन, कॉम्पैक्ट 2-कॉलम मोबाइल मेनू, 'सब्सक्राइब' और WhatsApp UI सुनिश्चित करना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2523,7 +2523,7 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         border-radius: 9px !important;
       }
     }
-    /* मुख्य मेनू (मोबाइल व डेस्कटॉप) के सभी 8 बटनों पर एकसमान, प्रोफेशनल सॉलिड वेक्टर आइकन */
+    /* मुख्य मेनू (मोबाइल व डेस्कटॉप) के सभी बटनों पर एकसमान, प्रोफेशनल सॉलिड वेक्टर आइकन */
     header nav ul li a,
     header nav a {
       display: inline-flex !important;
@@ -2637,19 +2637,70 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z'/%3E%3Cpath d='M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z'/%3E%3C/svg%3E") !important;
       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z'/%3E%3Cpath d='M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z'/%3E%3C/svg%3E") !important;
     }
+    /* मोबाइल मेनू: कॉम्पैक्ट 2-कॉलम सुनहरी बॉर्डर वाले गोल बटन (भविष्य में नए बटन जुड़ने पर भी व्यवस्थित) */
     @media (max-width: 900px) {
+      header nav ul#navList.show,
+      header nav ul.show {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.52rem !important;
+        width: 100% !important;
+        padding: 0.7rem 0.15rem 0.45rem !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+      header nav ul#navList.show li,
+      header nav ul.show li {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        list-style: none !important;
+      }
+      header nav ul#navList.show li:last-child:nth-child(odd),
+      header nav ul.show li:last-child:nth-child(odd) {
+        grid-column: 1 / -1 !important;
+      }
       header nav ul li a,
       header nav a {
         display: flex !important;
         width: 100% !important;
+        min-height: 44px !important;
+        box-sizing: border-box !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 0.58rem !important;
+        gap: 0.42rem !important;
+        padding: 0.54rem 0.65rem !important;
+        margin: 0 !important;
+        font-size: 0.89rem !important;
+        font-weight: 600 !important;
+        border-radius: 999px !important;
+        border: 1px solid rgba(212, 169, 78, 0.52) !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        color: #FFF8EC !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16) !important;
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease !important;
+      }
+      header nav ul li a:hover,
+      header nav ul li a.active,
+      header nav a:hover,
+      header nav a.active {
+        background: rgba(200, 155, 60, 0.24) !important;
+        border-color: #E8C97A !important;
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+      }
+      header nav ul li a.nav-contact-btn,
+      header nav a.nav-contact-btn {
+        background: linear-gradient(135deg, #C25A1A 0%, #9E3F0A 100%) !important;
+        border-color: #E2BE6C !important;
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
       }
       header nav ul li a::before,
       header nav a::before {
-        width: 17px !important;
-        height: 17px !important;
+        width: 15px !important;
+        height: 15px !important;
       }
     }
     /* नया कॉम्पैक्ट दायाँ WhatsApp चैनल फ्लोटिंग बटन */
@@ -3391,4 +3442,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, dedicated book part URLs synced, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, dedicated book part URLs synced, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
