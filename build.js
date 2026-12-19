@@ -27,6 +27,38 @@ const BOOK_SHIVSHAKTI_SAME_AS = [
 ];
 const WHATSAPP_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm5.8 14.01c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.16.11-1.87-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.32-5.09-4.52-.15-.2-1.21-1.61-1.21-3.08 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.12.08.72-.16 1.4z"/></svg>';
 
+const SOCIAL_ICONS = {
+  youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
+  whatsapp: WHATSAPP_ICON_SVG,
+  facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.7 12.1A10.7 10.7 0 1 0 10.3 22.6v-7.5H7.6v-3h2.7V9.8c0-2.7 1.6-4.2 4-4.2 1.2 0 2.4.2 2.4.2v2.6h-1.4c-1.3 0-1.7.8-1.7 1.7v2h2.9l-.5 3h-2.4v7.5a10.7 10.7 0 0 0 9.1-10.5z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.9.2 2.3.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.3.1 1.3.1 1.6.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.9-.4 2.3-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.3.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.9-.2-2.3-.4a3.9 3.9 0 0 1-1.4-.9 3.9 3.9 0 0 1-.9-1.4c-.2-.4-.4-1.1-.4-2.3-.1-1.3-.1-1.6-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.9.4-2.3.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.3-.4 1.3-.1 1.6-.1 4.9-.1M12 0C8.7 0 8.3 0 7 .1 5.7.1 4.8.3 4 .6c-.8.3-1.5.7-2.2 1.4A6 6 0 0 0 .6 4C.3 4.8.1 5.7.1 7 0 8.3 0 8.7 0 12s0 3.7.1 5c.1 1.3.2 2.2.5 3 .3.8.7 1.5 1.4 2.2.7.7 1.4 1.1 2.2 1.4.8.3 1.7.5 3 .5 1.3.1 1.7.1 5 .1s3.7 0 5-.1c1.3-.1 2.2-.2 3-.5.8-.3 1.5-.7 2.2-1.4.7-.7 1.1-1.4 1.4-2.2.3-.8.5-1.7.5-3 .1-1.3.1-1.7.1-5s0-3.7-.1-5c-.1-1.3-.2-2.2-.5-3-.3-.8-.7-1.5-1.4-2.2A6 6 0 0 0 20 .6c-.8-.3-1.7-.5-3-.5C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>',
+  threads: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.2 2C6.5 2 2.5 5.9 2.5 12s4 10 9.7 10c4.1 0 7.1-1.9 8.7-5.2l-1.9-.9c-1.2 2.6-3.5 4.1-6.8 4.1-4.5 0-7.5-3.1-7.5-8s3-8 7.5-8c4.4 0 7.2 2.7 7.2 7 0 2.1-.8 3.7-2.2 3.7-.8 0-1.3-.5-1.3-1.5V9.1h-2.1v1.2c-.6-.9-1.5-1.4-2.7-1.4-2.2 0-3.9 1.8-3.9 4.2s1.6 4.2 3.8 4.2c1.4 0 2.5-.6 3.1-1.6.4 1 1.4 1.6 2.7 1.6 2.7 0 4.5-2.3 4.5-5.7C21.6 5.8 17.8 2 12.2 2zm-.8 13.4c-1.2 0-2-.9-2-2.3s.8-2.3 2-2.3 2 .9 2 2.3-.8 2.3-2 2.3z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  pinterest: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .89-.57 2.23-.86 3.47-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.7 2.22-4.7 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.25 1.04-.29 1.18-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.62-2.28 6.53-5.44 6.53-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
+  medium: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.8 6.8a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm8.5.4c-1.5 0-2.6 2.1-2.6 4.8s1.1 4.8 2.6 4.8 2.6-2.1 2.6-4.8-1.1-4.8-2.6-4.8zm4.8.6c-.6 0-1 1.9-1 4.2s.4 4.2 1 4.2 1-1.9 1-4.2-.4-4.2-1-4.2z"/></svg>',
+  quora: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11.2" cy="11" r="6.3"/><path d="M14.3 14.3l4.6 4.6"/></svg>',
+  goodreads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11.5" cy="9.8" r="4.2"/><path d="M15.7 5.6v9.4c0 2.7-1.7 4.2-4.4 4.2-1.9 0-3.3-.8-3.9-2"/></svg>',
+  openlibrary: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.25 4.533A9.707 9.707 0 0 0 6 3a9.735 9.735 0 0 0-3.25.555.75.75 0 0 0-.5.707v14.25a.75.75 0 0 0 1 .707A8.237 8.237 0 0 1 6 18.75c1.995 0 3.823.707 5.25 1.886V4.533ZM12.75 20.636A8.214 8.214 0 0 1 18 18.75c.966 0 1.89.166 2.75.47a.75.75 0 0 0 1-.708V4.262a.75.75 0 0 0-.5-.707A9.735 9.735 0 0 0 18 3a9.707 9.707 0 0 0-5.25 1.533v16.103Z"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z"/></svg>'
+};
+
+const FOOTER_SOCIAL_PROFILES = [
+  { labelHi: "YouTube", labelEn: "YouTube", url: "https://www.youtube.com/@ManasManuj", icon: "youtube" },
+  { labelHi: "WhatsApp", labelEn: "WhatsApp", url: WHATSAPP_CHANNEL_URL, icon: "whatsapp" },
+  { labelHi: "Facebook", labelEn: "Facebook", url: "https://www.facebook.com/manasmanuj", icon: "facebook" },
+  { labelHi: "Instagram", labelEn: "Instagram", url: "https://www.instagram.com/manasmanuj/", icon: "instagram" },
+  { labelHi: "Threads", labelEn: "Threads", url: "https://www.threads.com/@manasmanuj", icon: "threads" },
+  { labelHi: "X (Twitter)", labelEn: "X (Twitter)", url: "https://x.com/Manas_manuj", icon: "x" },
+  { labelHi: "Pinterest", labelEn: "Pinterest", url: "https://www.pinterest.com/manasmanuj/", icon: "pinterest" },
+  { labelHi: "LinkedIn", labelEn: "LinkedIn", url: "https://www.linkedin.com/in/manasmanuj", icon: "linkedin" },
+  { labelHi: "Medium", labelEn: "Medium", url: "https://medium.com/@manasmanuj", icon: "medium" },
+  { labelHi: "Quora (हिंदी)", labelEn: "Quora (Hindi)", url: "https://hi.quora.com/profile/Manas-Manuj", icon: "quora" },
+  { labelHi: "Quora (English)", labelEn: "Quora (English)", url: "https://www.quora.com/profile/Manas-Manuj", icon: "quora" },
+  { labelHi: "Goodreads", labelEn: "Goodreads", url: "https://www.goodreads.com/manasmanuj", icon: "goodreads" },
+  { labelHi: "Open Library", labelEn: "Open Library", url: "https://openlibrary.org/authors/OL17113939A/Manas_Manuj", icon: "openlibrary" }
+];
+
 const ROOT_DIR = __dirname;
 const CONTENT_ARTICLES_DIR = path.join(ROOT_DIR, "content", "articles");
 const CONTENT_BOOKS_DIR = path.join(ROOT_DIR, "content", "books");
@@ -1557,7 +1589,6 @@ function readJsonListSafe(filePath) {
     return [];
   }
 }
-
 function buildSearchIndex(records, booksCatalog) {
   const index = [];
 
@@ -2421,7 +2452,7 @@ function wrapHeaderBrandLogo(html) {
   );
 }
 
-/* हीरो सेक्शन (index.html) और सभी पेजों के फ़ुटर में Threads के साथ WhatsApp बटन जोड़ना */
+/* हीरो सेक्शन (index.html) में WhatsApp + 'अन्य मंच →' बटन और सभी पेजों के फ़ुटर में आइकन सहित सभी 13 मंच जोड़ना */
 function injectWhatsAppSocialLinks(html, isHomePage) {
   let out = html
     .replace(/\s*<!-- MM_WA_HERO_START -->[\s\S]*?<!-- MM_WA_HERO_END -->/gm, "")
@@ -2436,27 +2467,55 @@ function injectWhatsAppSocialLinks(html, isHomePage) {
   if (isHomePage && beforeFooter) {
     beforeFooter = beforeFooter.replace(threadsAnchorRe, (fullMatch, attrs) => {
       const clsMatch = attrs.match(/\bclass\s*=\s*(["'])([^"']*)\1/i);
-      const cls = clsMatch ? `${clsMatch[2]} mm-hero-wa-pill` : "mm-hero-wa-pill";
+      const baseCls = clsMatch ? clsMatch[2] : "prime-social-link";
+      const waCls = `${baseCls} mm-hero-wa-pill`;
+      const moreCls = `${baseCls} mm-hero-more-pill`;
       return (
         `${fullMatch}\n` +
-        `          <!-- MM_WA_HERO_START --><a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer" class="${escapeHtml(cls)}"><span class="mm-hero-wa-ico">${WHATSAPP_ICON_SVG}</span><span>WhatsApp</span></a><!-- MM_WA_HERO_END -->`
+        `          <!-- MM_WA_HERO_START --><a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer" class="${escapeHtml(waCls)}"><span class="mm-hero-wa-ico">${WHATSAPP_ICON_SVG}</span><span>WhatsApp</span></a>\n` +
+        `          <a href="/about/#official-profiles" class="${escapeHtml(moreCls)}" title="सभी आधिकारिक मंच"><span class="mm-hero-more-ico">${SOCIAL_ICONS.more}</span><span data-hi="अन्य मंच →" data-en="More Profiles →">अन्य मंच →</span></a><!-- MM_WA_HERO_END -->`
       );
     });
   }
 
-  if (footerPart && !footerPart.includes(WHATSAPP_CHANNEL_URL)) {
-    footerPart = footerPart.replace(threadsAnchorRe, (fullMatch) => {
-      return (
-        `${fullMatch}\n` +
-        `      <!-- MM_WA_FOOTER_START --><a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer">WhatsApp</a><!-- MM_WA_FOOTER_END -->`
+  if (footerPart) {
+    const footerSocialItems = FOOTER_SOCIAL_PROFILES.map((p) => {
+      const icoClass = p.icon === "whatsapp" ? "mm-ft-ico mm-ft-wa" : "mm-ft-ico";
+      const labelHtml = p.labelHi !== p.labelEn
+        ? `<span data-hi="${escapeHtml(p.labelHi)}" data-en="${escapeHtml(p.labelEn)}">${escapeHtml(p.labelHi)}</span>`
+        : `<span>${escapeHtml(p.labelHi)}</span>`;
+      return `      <a href="${escapeHtml(p.url)}" target="_blank" rel="me noopener noreferrer"><span class="${icoClass}">${SOCIAL_ICONS[p.icon] || ""}</span>${labelHtml}</a>`;
+    }).join("\n");
+
+    const footerSocialBlock =
+      `<!-- MM_FOOTER_SOCIAL_START -->\n` +
+      `    <div class="footer-links mm-footer-social-grid">\n` +
+      `${footerSocialItems}\n` +
+      `    </div>\n` +
+      `    <!-- MM_FOOTER_SOCIAL_END -->`;
+
+    const footerSocialMarkerRe = /<!-- MM_FOOTER_SOCIAL_START -->[\s\S]*?<!-- MM_FOOTER_SOCIAL_END -->/m;
+    if (footerSocialMarkerRe.test(footerPart)) {
+      footerPart = footerPart.replace(footerSocialMarkerRe, () => footerSocialBlock);
+    } else {
+      let replacedFooterSocial = false;
+      footerPart = footerPart.replace(
+        /<div\b[^>]*class\s*=\s*["'][^"']*\bfooter-links\b[^"']*["'][^>]*>[\s\S]*?<\/div>/gi,
+        (match) => {
+          if (!replacedFooterSocial && /youtube\.com|facebook\.com|instagram\.com/i.test(match)) {
+            replacedFooterSocial = true;
+            return footerSocialBlock;
+          }
+          return match;
+        }
       );
-    });
+    }
   }
 
   return beforeFooter + footerPart;
 }
 
-/* सभी पेजों पर PWA, हेडर नेव लिंक (/about/ व /books/), लोगो फ़्रेम, मेनू आइकन, कॉम्पैक्ट 2-कॉलम मोबाइल मेनू, 'सब्सक्राइब' और WhatsApp UI सुनिश्चित करना */
+/* सभी पेजों पर PWA, हेडर नेव लिंक (/about/ व /books/), लोगो फ़्रेम, मेनू आइकन, कॉम्पैक्ट 2-कॉलम मोबाइल मेनू, व्यवस्थित फ़ुटर और WhatsApp UI सुनिश्चित करना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2703,6 +2762,84 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         height: 15px !important;
       }
     }
+    /* सभी पेजों का फ़ुटर: बराबर चौड़ाई के व्यवस्थित बटन और आइकन सहित 13 आधिकारिक मंच */
+    footer .footer-links {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+      gap: 0.52rem !important;
+      max-width: 860px !important;
+      margin: 0.65rem auto 0 !important;
+      padding: 0 0.2rem !important;
+      box-sizing: border-box !important;
+    }
+    footer .footer-links.mm-footer-social-grid {
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)) !important;
+      margin-top: 0.95rem !important;
+      padding-bottom: 0.85rem !important;
+      border-bottom: 1px solid rgba(212, 169, 78, 0.25) !important;
+    }
+    footer .footer-links a {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.42rem !important;
+      width: 100% !important;
+      min-height: 40px !important;
+      padding: 0.44rem 0.72rem !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+      border-radius: 999px !important;
+      border: 1px solid rgba(212, 169, 78, 0.52) !important;
+      background: rgba(255, 255, 255, 0.05) !important;
+      color: #FFF8EC !important;
+      font-size: 0.87rem !important;
+      font-weight: 500 !important;
+      line-height: 1.28 !important;
+      text-align: center !important;
+      text-decoration: none !important;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease !important;
+    }
+    footer .footer-links a:hover {
+      background: rgba(200, 155, 60, 0.22) !important;
+      border-color: #E8C97A !important;
+      color: #FFFFFF !important;
+      transform: translateY(-1px) !important;
+    }
+    .mm-ft-ico {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      color: #E8C97A !important;
+      flex-shrink: 0 !important;
+      line-height: 1 !important;
+    }
+    .mm-ft-ico svg {
+      width: 15px !important;
+      height: 15px !important;
+      display: block !important;
+    }
+    .mm-ft-ico.mm-ft-wa svg {
+      fill: currentColor !important;
+    }
+    @media (max-width: 640px) {
+      footer .footer-links,
+      footer .footer-links.mm-footer-social-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.48rem !important;
+        max-width: 100% !important;
+      }
+      footer .footer-links a {
+        font-size: 0.82rem !important;
+        padding: 0.42rem 0.5rem !important;
+        min-height: 38px !important;
+        gap: 0.36rem !important;
+      }
+      footer .footer-links a:last-child:nth-child(odd) {
+        grid-column: 1 / -1 !important;
+        max-width: 230px !important;
+        justify-self: center !important;
+      }
+    }
     /* नया कॉम्पैक्ट दायाँ WhatsApp चैनल फ्लोटिंग बटन */
     .mm-wa-float-btn {
       position: fixed;
@@ -2737,7 +2874,7 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       fill: currentColor;
       flex-shrink: 0;
     }
-    /* हीरो सेक्शन में Threads के साथ WhatsApp बटन आइकन */
+    /* हीरो सेक्शन में WhatsApp और 'अन्य मंच →' बटन */
     .mm-hero-wa-pill {
       display: inline-flex !important;
       align-items: center !important;
@@ -2754,6 +2891,39 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       height: 16px;
       fill: #1E8E4A;
       display: block;
+    }
+    .mm-hero-more-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.38rem !important;
+      background: linear-gradient(135deg, #FBF1DC 0%, #F5E2B8 100%) !important;
+      border-color: #C89B3C !important;
+      color: #5E1419 !important;
+    }
+    .mm-hero-more-pill:hover {
+      background: #5E1419 !important;
+      color: #FFFFFF !important;
+    }
+    .mm-hero-more-ico {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+    }
+    .mm-hero-more-ico svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+      display: block;
+    }
+    @media (max-width: 480px) {
+      .prime-social-bar {
+        gap: 0.44rem !important;
+      }
+      .prime-social-link {
+        padding: 0.38rem 0.7rem !important;
+        font-size: 0.81rem !important;
+      }
     }
     #mmSubscribeModal.mm-sub-overlay {
       background: rgba(24, 6, 8, 0.72);
@@ -3442,4 +3612,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, dedicated book part URLs synced, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, dedicated book part URLs synced, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + hero 'More Profiles' + uniform icon footer grids + PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
