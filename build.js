@@ -4,6 +4,27 @@ const path = require("path");
 const SITE_URL = "https://manasmanuj.in";
 const SUBSCRIBE_API_URL = "/api/subscribe";
 const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H";
+const BOOK_SHIVSHAKTI_ISBN = "9781613018972";
+const AUTHOR_SAME_AS = [
+  `${SITE_URL}/`,
+  "https://www.youtube.com/@ManasManuj",
+  "https://www.facebook.com/manasmanuj",
+  "https://www.instagram.com/manasmanuj/",
+  "https://www.threads.com/@manasmanuj",
+  WHATSAPP_CHANNEL_URL,
+  "https://x.com/Manas_manuj",
+  "https://www.pinterest.com/manasmanuj/",
+  "https://www.linkedin.com/in/manasmanuj",
+  "https://medium.com/@manasmanuj",
+  "https://hi.quora.com/profile/Manas-Manuj",
+  "https://www.quora.com/profile/Manas-Manuj",
+  "https://www.goodreads.com/manasmanuj",
+  "https://openlibrary.org/authors/OL17113939A/Manas_Manuj"
+];
+const BOOK_SHIVSHAKTI_SAME_AS = [
+  "https://openlibrary.org/books/OL64072150M",
+  "https://openlibrary.org/works/OL47284478W"
+];
 const WHATSAPP_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm5.8 14.01c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.16.11-1.87-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.32-5.09-4.52-.15-.2-1.21-1.61-1.21-3.08 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.12.08.72-.16 1.4z"/></svg>';
 
 const ROOT_DIR = __dirname;
@@ -933,6 +954,7 @@ function markdownToHtml(md, isPoetry = false, tocItems = null) {
 function loadBooksCatalog() {
   const known = {
     "shivshakti-tridev-gatha": {
+      isbn: BOOK_SHIVSHAKTI_ISBN,
       badgeHi: "संबंधित प्रकाशित कृति • भारतीय साहित्य संग्रह",
       badgeEn: "Related Published Work • Bhartiya Sahitya Sangrah",
       titleHi: "शिवशक्ति त्रिदेव गाथा",
@@ -1231,13 +1253,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
         "@id": `${SITE_URL}/#author`,
         name: "मानस मनुज (Manas Manuj)",
         url: `${SITE_URL}/about/`,
-        sameAs: [
-          `${SITE_URL}/`,
-          "https://www.youtube.com/@ManasManuj",
-          "https://www.facebook.com/manasmanuj",
-          "https://www.instagram.com/manasmanuj/",
-          "https://www.threads.com/@manasmanuj"
-        ]
+        sameAs: AUTHOR_SAME_AS
       },
       publisher: {
         "@type": "Organization",
@@ -1587,6 +1603,7 @@ function buildSearchIndex(records, booksCatalog) {
 
   for (const key of Object.keys(booksCatalog)) {
     const b = booksCatalog[key];
+    const isbnText = b.isbn ? ` ISBN ${b.isbn}` : "";
     index.push({
       type: "book",
       title: b.titleHi,
@@ -1594,8 +1611,8 @@ function buildSearchIndex(records, booksCatalog) {
       url: normalizeWebRootPath(b.detailUrl),
       category: "पुस्तक",
       excerpt: b.descHi,
-      body: `${b.descHi} ${b.descEn || ""} ${b.badgeHi || ""} ${b.badgeEn || ""}`,
-      roman: `${devanagariToRoman(b.titleHi)} ${b.titleEn || ""} ${b.descEn || ""} book pustak order`,
+      body: `${b.descHi} ${b.descEn || ""} ${b.badgeHi || ""} ${b.badgeEn || ""}${isbnText}`,
+      roman: `${devanagariToRoman(b.titleHi)} ${b.titleEn || ""} ${b.descEn || ""}${isbnText} book pustak order`,
       image: normalizeWebRootPath(b.img),
       date: ""
     });
@@ -1657,8 +1674,8 @@ function buildSearchIndex(records, booksCatalog) {
       url: "/books/",
       category: "पुस्तकें",
       excerpt: "मानस मनुज की प्रकाशित कृति 'शिवशक्ति त्रिदेव गाथा' एवं आगामी तीन-भागों की शोध त्रयी 'सनातन गौरव गाथा' का संपूर्ण संग्रह।",
-      body: "पुस्तकें books shivshakti tridev gatha sanatan gaurav gatha hardcover autograph order prebook",
-      roman: "pustakein books all books shivshakti tridev gatha sanatan gaurav gatha order",
+      body: `पुस्तकें books shivshakti tridev gatha sanatan gaurav gatha hardcover autograph order prebook ISBN ${BOOK_SHIVSHAKTI_ISBN}`,
+      roman: `pustakein books all books shivshakti tridev gatha sanatan gaurav gatha order isbn ${BOOK_SHIVSHAKTI_ISBN}`,
       image: "/images/shivshakti-front.jpg",
       date: ""
     },
@@ -1799,7 +1816,7 @@ function injectSeoIntoStaticPages() {
         "@type": "Person",
         "@id": `${SITE_URL}/#author`,
         name: "मानस मनुज",
-        alternateName: ["Manas Manuj", "Manoj Kumar"],
+        alternateName: ["Manas Manuj", "मनोज कुमार", "Manoj Kumar"],
         url: `${SITE_URL}/about/`,
         mainEntityOfPage: `${SITE_URL}/about/`,
         image: `${SITE_URL}/images/author.jpg`,
@@ -1812,28 +1829,26 @@ function injectSeoIntoStaticPages() {
           "Shivshakti Tridev Gatha",
           "Sanatan Gaurav Gatha"
         ],
-        sameAs: [
-          `${SITE_URL}/`,
-          "https://www.youtube.com/@ManasManuj",
-          "https://www.facebook.com/manasmanuj",
-          "https://www.instagram.com/manasmanuj/",
-          "https://www.threads.com/@manasmanuj"
-        ]
+        sameAs: AUTHOR_SAME_AS
       },
       {
         "@type": "Book",
         "@id": `${shivBookUrl}#book`,
         name: "शिवशक्ति त्रिदेव गाथा",
         alternateName: "ShivShakti Tridev Gatha",
+        isbn: BOOK_SHIVSHAKTI_ISBN,
         author: { "@id": `${SITE_URL}/#author` },
         publisher: {
           "@type": "Organization",
-          name: "भारतीय साहित्य संग्रह (Bhartiya Sahitya Sangrah)"
+          name: "भारतीय साहित्य संग्रह (Bhartiya Sahitya Sangrah)",
+          url: "https://pustak.org"
         },
         inLanguage: "hi",
         bookFormat: "https://schema.org/Hardcover",
+        numberOfPages: 480,
         image: `${SITE_URL}/images/shivshakti-front.jpg`,
         url: shivBookUrl,
+        sameAs: BOOK_SHIVSHAKTI_SAME_AS,
         description: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ—श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता।",
         offers: {
           "@type": "Offer",
@@ -3257,8 +3272,9 @@ function buildLlmsTxt(records, booksCatalog) {
       const titleLabel = b.titleEn && b.titleEn !== b.titleHi
         ? `${cleanLine(b.titleHi)} (${cleanLine(b.titleEn)})`
         : cleanLine(b.titleHi);
+      const isbnNote = b.isbn ? ` [ISBN-13: ${b.isbn}]` : "";
       const desc = cleanLine(b.descHi || b.descEn || "");
-      return `- [${titleLabel}](${url}): ${desc}`;
+      return `- [${titleLabel}](${url})${isbnNote}: ${desc}`;
     })
   ];
 
@@ -3312,7 +3328,7 @@ function buildLlmsTxt(records, booksCatalog) {
     "## मुख्य पृष्ठ (Core Pages)",
     `- [मुख्य पृष्ठ (Home)](${SITE_URL}/): लेखक परिचय, प्रमुख पुस्तकें, डायरेक्ट बुक ऑर्डर, चुनिंदा लेख, वीडियो, पॉडकास्ट और पाठक समीक्षाएँ।`,
     `- [लेखक परिचय (About Author)](${SITE_URL}/about/): मानस मनुज (मनोज कुमार) का संपूर्ण साहित्यिक परिचय, शोध क्षेत्र और आधिकारिक प्रोफ़ाइल।`,
-    `- [सभी पुस्तकें (All Books)](${SITE_URL}/books/): प्रकाशित कृति 'शिवशक्ति त्रिदेव गाथा' एवं आगामी तीन-भागों की शोध त्रयी 'सनातन गौरव गाथा' का मुख्य संग्रह।`,
+    `- [सभी पुस्तकें (All Books)](${SITE_URL}/books/): प्रकाशित कृति 'शिवशक्ति त्रिदेव गाथा' (ISBN-13: ${BOOK_SHIVSHAKTI_ISBN}) एवं आगामी तीन-भागों की शोध त्रयी 'सनातन गौरव गाथा' का मुख्य संग्रह।`,
     `- [सभी साहित्यिक लेख (All Articles)](${SITE_URL}/articles/): सनातन दर्शन, पौराणिक साहित्य और वैदिक विज्ञान पर प्रकाशित सभी शोध लेख।`,
     `- [वीडियो एवं व्याख्यान (Videos)](${SITE_URL}/videos/): पुस्तक परिचय और सनातन विज्ञान व्याख्यान वीडियो गैलरी।`,
     `- [पॉडकास्ट एवं साहित्यिक संवाद (Podcast)](${SITE_URL}/podcast/): मानस वाणी — ग्रंथ, दर्शन और आध्यात्मिक संवाद।`,
@@ -3336,12 +3352,21 @@ function buildLlmsTxt(records, booksCatalog) {
   }
 
   lines.push(
-    "## आधिकारिक सोशल मीडिया (Official Social Profiles)",
+    "## आधिकारिक सोशल मीडिया एवं लेखक प्रोफ़ाइल (Official Social & Author Profiles)",
     `- [WhatsApp Channel (मानस मनुज)](${WHATSAPP_CHANNEL_URL})`,
     "- [YouTube (@ManasManuj)](https://www.youtube.com/@ManasManuj)",
     "- [Facebook (manasmanuj)](https://www.facebook.com/manasmanuj)",
     "- [Instagram (@manasmanuj)](https://www.instagram.com/manasmanuj/)",
     "- [Threads (@manasmanuj)](https://www.threads.com/@manasmanuj)",
+    "- [X / Twitter (@Manas_manuj)](https://x.com/Manas_manuj)",
+    "- [Pinterest (manasmanuj)](https://www.pinterest.com/manasmanuj/)",
+    "- [LinkedIn (manasmanuj)](https://www.linkedin.com/in/manasmanuj)",
+    "- [Medium (@manasmanuj)](https://medium.com/@manasmanuj)",
+    "- [Quora हिंदी (Manas-Manuj)](https://hi.quora.com/profile/Manas-Manuj)",
+    "- [Quora English (Manas-Manuj)](https://www.quora.com/profile/Manas-Manuj)",
+    "- [Goodreads (manasmanuj)](https://www.goodreads.com/manasmanuj)",
+    "- [Open Library Author Page (Manas Manuj)](https://openlibrary.org/authors/OL17113939A/Manas_Manuj)",
+    "- [Open Library Book Record (ShivShakti Tridev Gatha)](https://openlibrary.org/books/OL64072150M)",
     "",
     "## फ़ीड, साइटमैप एवं नीतियाँ (Feeds, Sitemap & Legal)",
     `- [XML Sitemap](${SITE_URL}/sitemap.xml): वेबसाइट के सभी अनुक्रमित पृष्ठों की सूची।`,
@@ -3366,4 +3391,4 @@ const { cleanedFiles, cleanedLinks } = cleanInternalHtmlLinks();
 buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, dedicated book part URLs synced, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, dedicated /about/ & /books/ header nav synced across all pages, dedicated book part URLs synced, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, refined solid nav icons + clean seamless logo frame + header Subscribe + hero/footer WhatsApp links + bottom-right WhatsApp float & PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
