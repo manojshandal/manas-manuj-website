@@ -2,10 +2,16 @@
    मानस मनुज - मुख्य कार्यप्रणाली (main.js)
    ========================================= */
 
-// Google Analytics (GA4) ट्रैकिंग - पूरी वेबसाइट के सभी पेजों के लिए
+// Google Analytics (GA4) ट्रैकिंग - अन्य पेजों के लिए फ़ॉलबैक (यदि <head> में पहले से लोड न हो)
 (function initGoogleAnalytics() {
   const GA_ID = "G-LQLTQRS0X0";
-  if (window.__gaInitialized) return;
+  if (
+    window.__gaInitialized ||
+    document.querySelector('script[src*="googletagmanager.com/gtag/js"]')
+  ) {
+    window.__gaInitialized = true;
+    return;
+  }
   window.__gaInitialized = true;
 
   const gaScript = document.createElement("script");
@@ -23,13 +29,15 @@
   gtag("config", GA_ID);
 })();
 
-// वास्तविक WhatsApp नंबर (91 के साथ, बिना + या स्पेस के) और आधिकारिक कस्टम ईमेल:
-const AUTHOR_WHATSAPP = "919646838289";
+// आधिकारिक कस्टम ईमेल (सीधे संपर्क व बुकिंग का एकमात्र माध्यम):
 const EMAILS = {
   booking: "booking@manasmanuj.in",
   contact: "contact@manasmanuj.in",
   guidance: "guidance@manasmanuj.in"
 };
+
+let isBookOrderSubmitting = false;
+let isContactSubmitting = false;
 
 // कवर फ़ोटो व मीडिया पाथ को रूट व सब-फ़ोल्डर दोनों के लिए सुरक्षित बनाना
 function normalizeSiteMediaPath(rawPath, prefix = "") {
@@ -88,13 +96,32 @@ function sendViaFormSubmit(targetEmail, payload) {
   });
 }
 
-// डायरेक्ट पुस्तक ऑर्डर (WhatsApp + बैकग्राउंड में booking@manasmanuj.in पर ऑटो-ईमेल)
-function sendDirectBookOrder(mode = "whatsapp") {
+// इनलाइन स्टेटस संदेश दिखाने का हेल्पर (यदि बॉक्स न हो तो alert फ़ॉलबैक)
+function showFormStatusMessage(elId, type, message) {
+  const statusEl = document.getElementById(elId);
+  if (statusEl) {
+    statusEl.className = type ? `review-status-msg ${type}` : "review-status-msg";
+    statusEl.textContent = message || "";
+    if (message) {
+      statusEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  } else if (message) {
+    alert(message);
+  }
+}
+
+// डायरेक्ट पुस्तक ऑर्डर (केवल Email — booking@manasmanuj.in, सक्सेस मैसेज व ऑटो-ब्लैंक सहित)
+async function sendDirectBookOrder() {
+  if (isBookOrderSubmitting) return;
+
   const nameEl = document.getElementById("buyerName");
   const phoneEl = document.getElementById("buyerPhone");
   const addressEl = document.getElementById("buyerAddress");
   const qtyEl = document.getElementById("bookQty");
   const bookEl = document.getElementById("bookSelect");
+  const submitBtn = document.getElementById("bookOrderSubmitBtn");
+
+  if (!nameEl || !phoneEl || !addressEl) return;
 
   const name = nameEl.value.trim();
   const phone = phoneEl.value.trim();
@@ -107,7 +134,9 @@ function sendDirectBookOrder(mode = "whatsapp") {
   const currentLang = localStorage.getItem("siteLang") || "hi";
 
   if (!name || !phone || !address) {
-    alert(
+    showFormStatusMessage(
+      "bookOrderStatus",
+      "error",
       currentLang === "en"
         ? "Please enter your full name, mobile number, and complete postal address."
         : "कृपया अपना नाम, मोबाइल नंबर और पूरा पता अवश्य लिखें।"
@@ -117,7 +146,7 @@ function sendDirectBookOrder(mode = "whatsapp") {
 
   const emailPayload = {
     _subject: `नया पुस्तक ऑर्डर: ${selectedBook} (${name})`,
-    "माध्यम (Mode)": mode === "email" ? "Direct Email Order" : "WhatsApp Order (Auto-Copy)",
+    "माध्यम (Mode)": "Website Direct Book Order (Email)",
     "पुस्तक (Book)": selectedBook,
     "नाम (Name)": name,
     "मोबाइल नंबर (Phone)": phone,
@@ -125,49 +154,73 @@ function sendDirectBookOrder(mode = "whatsapp") {
     "पूरा पता (Address)": address
   };
 
-  if (mode === "email") {
-    sendViaFormSubmit(EMAILS.booking, emailPayload)
-      .then((res) => {
-        if (!res.ok) throw new Error("Network error");
-        alert(
-          currentLang === "en"
-            ? "Thank you! Your book order has been sent directly to booking@manasmanuj.in."
-            : "धन्यवाद! आपका पुस्तक ऑर्डर सफलतापूर्वक booking@manasmanuj.in पर भेज दिया गया है।"
-        );
-        nameEl.value = "";
-        phoneEl.value = "";
-        addressEl.value = "";
-      })
-      .catch(() => {
-        alert(
-          currentLang === "en"
-            ? "Could not send email right now. Please try again or use WhatsApp."
-            : "अभी ईमेल भेजने में तकनीकी दिक्कत आई। कृपया दोबारा प्रयास करें या WhatsApp चुनें।"
-        );
-      });
-    return;
+  isBookOrderSubmitting = true;
+  showFormStatusMessage("bookOrderStatus", "", "");
+
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent =
+      currentLang === "en" ? "Submitting order..." : "ऑर्डर भेजा जा रहा है...";
   }
 
-  sendViaFormSubmit(EMAILS.booking, emailPayload).catch(() => {});
+  try {
+    const res = await sendViaFormSubmit(EMAILS.booking, emailPayload);
+    if (!res.ok) throw new Error("Network error");
+    try {
+      const data = await res.json();
+      if (data && (data.success === false || data.success === "false")) {
+        throw new Error("Submission failed");
+      }
+    } catch (parseErr) {
+      if (parseErr && parseErr.message === "Submission failed") throw parseErr;
+    }
 
-  const orderText =
-    `नमस्ते मानस मनुज जी,\n` +
-    `मैं आपकी पुस्तक की ऑटोग्राफ कॉपी मँगवाना चाहता/चाहती हूँ:\n\n` +
-    `पुस्तक: ${selectedBook}\n` +
-    `नाम: ${name}\n` +
-    `मोबाइल: ${phone}\n` +
-    `प्रतियों की संख्या: ${qty}\n` +
-    `पूरा पता: ${address}`;
+    // ऑर्डर सफलतापूर्वक जाने के बाद फ़ॉर्म ऑटोमैटिकली ब्लैंक / रीसेट करें
+    nameEl.value = "";
+    phoneEl.value = "";
+    addressEl.value = "";
+    if (qtyEl) qtyEl.selectedIndex = 0;
+    if (bookEl) bookEl.selectedIndex = 0;
 
-  const url = `https://wa.me/${AUTHOR_WHATSAPP}?text=${encodeURIComponent(orderText)}`;
-  window.open(url, "_blank");
+    showFormStatusMessage(
+      "bookOrderStatus",
+      "success",
+      currentLang === "en"
+        ? "✓ Thank you! Your book order has been successfully sent to booking@manasmanuj.in. The form has been cleared and we will contact you shortly."
+        : "✓ धन्यवाद! आपका पुस्तक ऑर्डर सफलतापूर्वक booking@manasmanuj.in पर दर्ज हो गया है। फ़ॉर्म रीसेट कर दिया गया है—हम शीघ्र ही आपसे संपर्क करेंगे।"
+    );
+  } catch (err) {
+    showFormStatusMessage(
+      "bookOrderStatus",
+      "error",
+      currentLang === "en"
+        ? "Could not submit your order right now. Please try again or email us directly at booking@manasmanuj.in."
+        : "अभी ऑर्डर भेजने में तकनीकी दिक्कत आई। कृपया दोबारा प्रयास करें या सीधे booking@manasmanuj.in पर ईमेल करें।"
+    );
+  } finally {
+    isBookOrderSubmitting = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      const activeLang = localStorage.getItem("siteLang") || "hi";
+      const label = submitBtn.getAttribute(`data-${activeLang}`);
+      submitBtn.textContent =
+        label ||
+        (activeLang === "en"
+          ? "Submit Book Order (via Email)"
+          : "ऑर्डर सबमिट करें (Email द्वारा)");
+    }
+  }
 }
 
-// सामान्य संपर्क फॉर्म (WhatsApp + बैकग्राउंड ईमेल रिकॉर्ड, या सीधा Email सबमिट)
-function sendContactMessage(mode) {
+// सामान्य संपर्क फॉर्म (केवल Email — सीधे संबंधित कस्टम Zoho इनबॉक्स पर)
+async function sendContactMessage() {
+  if (isContactSubmitting) return;
+
   const nameEl = document.getElementById("visitorName");
   const topicEl = document.getElementById("visitorTopic");
   const messageEl = document.getElementById("visitorMessage");
+
+  if (!nameEl || !topicEl || !messageEl) return;
 
   const name = nameEl.value.trim();
   const topic = topicEl.value;
@@ -175,7 +228,9 @@ function sendContactMessage(mode) {
   const currentLang = localStorage.getItem("siteLang") || "hi";
 
   if (!name || !message) {
-    alert(
+    showFormStatusMessage(
+      "contactStatus",
+      "error",
       currentLang === "en"
         ? "Please enter your name and message."
         : "कृपया अपना नाम और संदेश अवश्य लिखें।"
@@ -186,44 +241,48 @@ function sendContactMessage(mode) {
   const targetEmail = getTargetEmail(topic);
   const emailPayload = {
     _subject: `वेबसाइट संदेश: ${topic} - ${name}`,
-    "माध्यम (Mode)": mode === "whatsapp" ? "WhatsApp (Auto-Copy)" : "Website Contact Form",
+    "माध्यम (Mode)": "Website Contact Form (Email)",
     "नाम (Name)": name,
     "विषय (Topic)": topic,
     "संदेश (Message)": message
   };
 
-  if (mode === "whatsapp") {
-    sendViaFormSubmit(targetEmail, emailPayload).catch(() => {});
+  isContactSubmitting = true;
+  showFormStatusMessage("contactStatus", "", "");
 
-    const fullText =
-      `नमस्ते मानस मनुज जी,\n` +
-      `नाम: ${name}\n` +
-      `विषय: ${topic}\n` +
-      `संदेश: ${message}`;
+  try {
+    const res = await sendViaFormSubmit(targetEmail, emailPayload);
+    if (!res.ok) throw new Error("Network error");
+    try {
+      const data = await res.json();
+      if (data && (data.success === false || data.success === "false")) {
+        throw new Error("Submission failed");
+      }
+    } catch (parseErr) {
+      if (parseErr && parseErr.message === "Submission failed") throw parseErr;
+    }
 
-    window.open(
-      `https://wa.me/${AUTHOR_WHATSAPP}?text=${encodeURIComponent(fullText)}`,
-      "_blank"
+    nameEl.value = "";
+    messageEl.value = "";
+    if (topicEl) topicEl.selectedIndex = 0;
+
+    showFormStatusMessage(
+      "contactStatus",
+      "success",
+      currentLang === "en"
+        ? `✓ Thank you! Your message has been sent successfully to ${targetEmail}.`
+        : `✓ धन्यवाद! आपका संदेश सफलतापूर्वक ${targetEmail} पर भेज दिया गया है।`
     );
-  } else {
-    sendViaFormSubmit(targetEmail, emailPayload)
-      .then((res) => {
-        if (!res.ok) throw new Error("Network error");
-        alert(
-          currentLang === "en"
-            ? "Thank you! Your message has been sent successfully."
-            : "धन्यवाद! आपका संदेश सफलतापूर्वक भेज दिया गया है।"
-        );
-        nameEl.value = "";
-        messageEl.value = "";
-      })
-      .catch(() => {
-        alert(
-          currentLang === "en"
-            ? "Could not send message right now. Please try again or use WhatsApp."
-            : "अभी संदेश भेजने में दिक्कत आई। कृपया दोबारा प्रयास करें या WhatsApp चुनें।"
-        );
-      });
+  } catch (err) {
+    showFormStatusMessage(
+      "contactStatus",
+      "error",
+      currentLang === "en"
+        ? `Could not send message right now. Please try again or email directly at ${targetEmail}.`
+        : `अभी संदेश भेजने में दिक्कत आई। कृपया दोबारा प्रयास करें या सीधे ${targetEmail} पर ईमेल करें।`
+    );
+  } finally {
+    isContactSubmitting = false;
   }
 }
 

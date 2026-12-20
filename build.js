@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const SITE_URL = "https://manasmanuj.in";
+const GA_MEASUREMENT_ID = "G-LQLTQRS0X0";
 const SUBSCRIBE_API_URL = "/api/subscribe";
 const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H";
 const BOOK_SHIVSHAKTI_ISBN = "9781613018972";
@@ -66,6 +67,24 @@ const DATA_DIR = path.join(ROOT_DIR, "data");
 const ARTICLES_JSON = path.join(DATA_DIR, "articles.json");
 const SEARCH_INDEX_JSON = path.join(DATA_DIR, "search-index.json");
 const ARTICLES_DIR = path.join(ROOT_DIR, "articles");
+
+function buildGa4HeadBlock() {
+  return (
+    `<!-- MM_GA4_START -->\n` +
+    `  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />\n` +
+    `  <link rel="dns-prefetch" href="https://www.google-analytics.com" />\n` +
+    `  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}"></script>\n` +
+    `  <script>\n` +
+    `    window.__gaInitialized = true;\n` +
+    `    window.dataLayer = window.dataLayer || [];\n` +
+    `    function gtag() { dataLayer.push(arguments); }\n` +
+    `    window.gtag = gtag;\n` +
+    `    gtag("js", new Date());\n` +
+    `    gtag("config", "${GA_MEASUREMENT_ID}");\n` +
+    `  </script>\n` +
+    `  <!-- MM_GA4_END -->`
+  );
+}
 
 function escapeHtml(str) {
   return String(str || "")
@@ -1353,6 +1372,8 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)} | मानस मनुज • लेखक एवं शोधकर्ता</title>
 
+  ${buildGa4HeadBlock()}
+
   <link rel="icon" type="image/png" href="../images/logo.png" />
   <link rel="apple-touch-icon" href="../images/logo.png" />
   <link rel="manifest" href="/manifest.json" />
@@ -1589,6 +1610,7 @@ function readJsonListSafe(filePath) {
     return [];
   }
 }
+
 function buildSearchIndex(records, booksCatalog) {
   const index = [];
 
@@ -1728,9 +1750,9 @@ function buildSearchIndex(records, booksCatalog) {
       titleEn: "Contact Manas Manuj & Direct Book Order",
       url: "/contact/",
       category: "संपर्क",
-      excerpt: "पुस्तक ऑर्डर, साहित्यिक संवाद, मीडिया संपर्क या मार्गदर्शन के लिए सीधे जुड़ें।",
-      body: "संपर्क करें contact whatsapp email booking guidance order book",
-      roman: "sampark contact us whatsapp email book order guidance consultation",
+      excerpt: "पुस्तक ऑर्डर, साहित्यिक संवाद, मीडिया संपर्क या मार्गदर्शन के लिए ईमेल द्वारा सीधे जुड़ें।",
+      body: "संपर्क करें contact email booking guidance order book",
+      roman: "sampark contact us email book order guidance consultation",
       image: "",
       date: ""
     }
@@ -2515,7 +2537,7 @@ function injectWhatsAppSocialLinks(html, isHomePage) {
   return beforeFooter + footerPart;
 }
 
-/* सभी पेजों पर PWA, हेडर नेव लिंक (/about/ व /books/), लोगो फ़्रेम, मेनू आइकन, कॉम्पैक्ट 2-कॉलम मोबाइल मेनू, व्यवस्थित फ़ुटर और WhatsApp UI सुनिश्चित करना */
+/* सभी पेजों पर तेज़ GA4, PWA, हेडर नेव लिंक (/about/ व /books/), लोगो फ़्रेम, मेनू आइकन, कॉम्पैक्ट 2-कॉलम मोबाइल मेनू, व्यवस्थित फ़ुटर और WhatsApp UI सुनिश्चित करना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2523,6 +2545,8 @@ function ensurePwaAndSubscribeUiOnAllPages() {
     htmlFiles.push(notFoundPath);
   }
 
+  const gaBlock = buildGa4HeadBlock();
+  const gaMarkerRe = /<!-- MM_GA4_START -->[\s\S]*?<!-- MM_GA4_END -->/m;
   const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><!-- MM_SUB_BTN_END -->`;
 
   const pwaAndModalBlock = `<!-- MM_PWA_START -->
@@ -3362,12 +3386,30 @@ function ensurePwaAndSubscribeUiOnAllPages() {
     const origHtml = html;
 
     const headMatch = html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i);
-    if (headMatch && !/<link\b[^>]*\brel\s*=\s*["']manifest["'][^>]*>/i.test(headMatch[0])) {
-      const updatedHead = headMatch[0].replace(
-        /<\/head>/i,
-        () => `  <link rel="manifest" href="/manifest.json" />\n</head>`
-      );
-      html = html.replace(headMatch[0], () => updatedHead);
+    if (headMatch) {
+      let updatedHead = headMatch[0];
+
+      /* हर पेज के <head> में तेज़, नॉन-ब्लॉकिंग GA4 स्निपेट सुनिश्चित करना (डुप्लिकेट के बिना) */
+      if (gaMarkerRe.test(updatedHead)) {
+        updatedHead = updatedHead.replace(gaMarkerRe, () => gaBlock);
+      } else if (!/googletagmanager\.com\/gtag\/js/i.test(updatedHead)) {
+        if (/<\/title>/i.test(updatedHead)) {
+          updatedHead = updatedHead.replace(/<\/title>/i, (m) => `${m}\n\n  ${gaBlock}`);
+        } else {
+          updatedHead = updatedHead.replace(/<head\b[^>]*>/i, (m) => `${m}\n  ${gaBlock}`);
+        }
+      }
+
+      if (!/<link\b[^>]*\brel\s*=\s*["']manifest["'][^>]*>/i.test(updatedHead)) {
+        updatedHead = updatedHead.replace(
+          /<\/head>/i,
+          () => `  <link rel="manifest" href="/manifest.json" />\n</head>`
+        );
+      }
+
+      if (updatedHead !== headMatch[0]) {
+        html = html.replace(headMatch[0], () => updatedHead);
+      }
     }
 
     if (subBtnMarkerRe.test(html)) {
@@ -3615,4 +3657,4 @@ buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 syncGalleryMeta(ROOT_DIR, SITE_URL, galleryItems);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, dedicated /about/, /books/ & /gallery/ (${galleryItems.length} photos + gallery-rss.xml) synced across all pages, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + hero 'More Profiles' + uniform icon footer grids + PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, fast GA4 <head> tracking, dedicated /about/, /books/ & /gallery/ (${galleryItems.length} photos + gallery-rss.xml) synced across all pages, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + hero 'More Profiles' + uniform icon footer grids + PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);

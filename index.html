@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>मानस मनुज • लेखक एवं शोधकर्ता | आधिकारिक साहित्यिक वेबसाइट</title>
 
+  <!-- Google Analytics (GA4) — तेज़ और नॉन-ब्लॉकिंग लोडिंग हेतु सीधे head में -->
+  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+  <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LQLTQRS0X0"></script>
+  <script>
+    window.__gaInitialized = true;
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    window.gtag = gtag;
+    gtag("js", new Date());
+    gtag("config", "G-LQLTQRS0X0");
+  </script>
+
   <!-- Favicon (ब्राउज़र टैब एवं होम स्क्रीन लोगो) -->
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="apple-touch-icon" href="images/logo.png" />
@@ -821,8 +834,8 @@
       </div>
 
       <div class="card" style="max-width:740px; margin:auto;">
-        <p style="margin-bottom:1.2rem; color:var(--text-muted);" data-hi="नीचे विवरण भरकर WhatsApp या Email से ऑर्डर भेजें—आपका ऑर्डर रिकॉर्ड सीधे <strong>booking@manasmanuj.in</strong> पर सुरक्षित दर्ज हो जाएगा।" data-en="Fill in the details below and submit via WhatsApp or Email—your order record will be logged directly at <strong>booking@manasmanuj.in</strong>.">
-          नीचे विवरण भरकर WhatsApp या Email से ऑर्डर भेजें—आपका ऑर्डर रिकॉर्ड सीधे <strong>booking@manasmanuj.in</strong> पर सुरक्षित दर्ज हो जाएगा।
+        <p style="margin-bottom:1.2rem; color:var(--text-muted);" data-hi="नीचे विवरण भरकर ऑर्डर सबमिट करें—आपका ऑर्डर सीधे <strong>booking@manasmanuj.in</strong> पर सुरक्षित दर्ज हो जाएगा।" data-en="Fill in the details below and submit your order—it will be logged directly at <strong>booking@manasmanuj.in</strong>.">
+          नीचे विवरण भरकर ऑर्डर सबमिट करें—आपका ऑर्डर सीधे <strong>booking@manasmanuj.in</strong> पर सुरक्षित दर्ज हो जाएगा।
         </p>
         <div class="form-group">
           <label for="bookSelect" data-hi="पुस्तक चुनें *" data-en="Select Book *">पुस्तक चुनें *</label>
@@ -839,7 +852,7 @@
           <input type="text" id="buyerName" placeholder="अपना नाम लिखें / Enter your name" />
         </div>
         <div class="form-group">
-          <label for="buyerPhone" data-hi="मोबाइल / WhatsApp नंबर *" data-en="Mobile / WhatsApp Number *">मोबाइल / WhatsApp नंबर *</label>
+          <label for="buyerPhone" data-hi="मोबाइल नंबर *" data-en="Mobile Number *">मोबाइल नंबर *</label>
           <input type="tel" id="buyerPhone" placeholder="10 अंकों का मोबाइल नंबर / 10-digit mobile number" />
         </div>
         <div class="form-group">
@@ -856,9 +869,9 @@
           <textarea id="buyerAddress" rows="3" placeholder="मकान नंबर, शहर, राज्य और पिनकोड / Full Address with Pincode"></textarea>
         </div>
         <div class="btn-group">
-          <button type="button" class="btn btn-primary" style="flex:1;" onclick="sendDirectBookOrder('whatsapp')" data-hi="WhatsApp पर ऑर्डर भेजें" data-en="Send Order on WhatsApp">WhatsApp पर ऑर्डर भेजें</button>
-          <button type="button" class="btn btn-outline" style="flex:1;" onclick="sendDirectBookOrder('email')" data-hi="Email से ऑर्डर भेजें" data-en="Send Order via Email">Email से ऑर्डर भेजें</button>
+          <button type="button" id="bookOrderSubmitBtn" class="btn btn-primary" style="width:100%;" onclick="sendDirectBookOrder()" data-hi="ऑर्डर सबमिट करें (Email द्वारा)" data-en="Submit Book Order (via Email)">ऑर्डर सबमिट करें (Email द्वारा)</button>
         </div>
+        <div id="bookOrderStatus" class="review-status-msg" role="status" aria-live="polite"></div>
         <p style="margin-top:0.9rem; font-size:0.86rem; text-align:center; color:var(--text-muted);">
           <span data-hi="बुक ऑर्डर सहायता ईमेल:" data-en="Book Order Support Email:">बुक ऑर्डर सहायता ईमेल:</span>
           <a href="mailto:booking@manasmanuj.in" class="email-info-link">booking@manasmanuj.in</a>
