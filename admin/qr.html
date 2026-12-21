@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="hi" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="google" content="notranslate" />
+  <title>आधिकारिक QR कोड स्टूडियो | मानस एडिटोरियल स्टूडियो</title>
+  <link rel="icon" type="image/png" href="../images/logo.png" />
+  <link rel="apple-touch-icon" href="../images/logo.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#5E1419" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --subtle: #F3EFE6;
+      --maroon: #5E1419;
+      --maroon-dark: #430C10;
+      --saffron: #C85A17;
+      --saffron-hover: #A8480E;
+      --gold: #C9A24B;
+      --gold-soft: #F6E6BC;
+      --text: #1E1815;
+      --muted: #665B54;
+      --border: #E5DFD3;
+      --shadow-sm: 0 2px 6px rgba(31, 25, 22, 0.05);
+      --shadow-md: 0 10px 28px rgba(31, 25, 22, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* --- शीर्ष नेविगेशन बार --- */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 4px 16px rgba(31, 25, 22, 0.14);
+    }
+
+    .studio-header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    .studio-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      object-fit: contain;
+      border: 1.5px solid var(--gold);
+      background: #430C10;
+      padding: 2px;
+    }
+
+    .studio-brand-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      line-height: 1.25;
+      display: block;
+    }
+
+    .studio-brand-sub {
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.8);
+      display: block;
+    }
+
+    .studio-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn-primary {
+      background: var(--saffron);
+      color: #FFFFFF;
+      border-color: rgba(246, 230, 188, 0.35);
+    }
+
+    .nav-btn-primary:hover { background: var(--saffron-hover); }
+
+    .nav-btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .nav-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: var(--gold);
+    }
+
+    /* --- मुख्य लेआउट --- */
+    .main-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: grid;
+      grid-template-columns: minmax(290px, 410px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+    }
+
+    .preview-card {
+      position: sticky;
+      top: 76px;
+      text-align: center;
+    }
+
+    .preview-stage {
+      background: #F4EFE4;
+      border: 1px dashed var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 290px;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(31, 25, 22, 0.12);
+      display: block;
+    }
+
+    .preview-meta {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .download-stack {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dl-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .dl-btn:active { transform: scale(0.99); }
+
+    .dl-btn-primary {
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: #FFFFFF;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 5px 14px rgba(94, 20, 25, 0.24);
+    }
+
+    .dl-btn-primary:hover { filter: brightness(1.07); }
+
+    .dl-btn-outline {
+      background: #FFFDF8;
+      color: var(--maroon);
+      border: 1.5px solid var(--gold);
+    }
+
+    .dl-btn-outline:hover { background: #FFF5E2; }
+
+    .longpress-hint {
+      margin-top: 9px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* --- नियंत्रण सेक्शन --- */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sec-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--maroon);
+      margin-bottom: 4px;
+    }
+
+    .sec-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FAF7F0;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--gold);
+      color: var(--maroon);
+    }
+
+    .chip-btn.active {
+      background: var(--maroon);
+      color: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .field-group {
+      margin-top: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--maroon);
+      margin-bottom: 5px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #D6CEBF;
+      background: #FCFBF8;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--saffron);
+      box-shadow: 0 0 0 3px rgba(201, 162, 75, 0.22);
+    }
+
+    .warn-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .warn-box.show { display: block; }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .style-option {
+      padding: 10px 8px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #FAF7F0;
+      color: var(--text);
+      font-family: inherit;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .style-option strong {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--maroon);
+    }
+
+    .style-option span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .style-option.active {
+      background: #FFF6E3;
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 2px rgba(201, 162, 75, 0.35);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .toggle-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #FAF7F0;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .toggle-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--maroon);
+      cursor: pointer;
+    }
+
+    .tips-list {
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tips-list strong { color: var(--text); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 9999;
+      background: var(--maroon-dark);
+      color: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 820px) {
+      .main-wrap {
+        grid-template-columns: 1fr;
+      }
+      .preview-card {
+        position: static;
+      }
+      .style-grid {
+        grid-template-columns: 1fr;
+      }
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="studio-header">
+    <div class="studio-header-inner">
+      <a href="index.html" class="studio-brand">
+        <img src="../images/logo.png" alt="मानस मनुज लोगो" />
+        <span>
+          <span class="studio-brand-title">मानस मनुज — आधिकारिक QR कोड स्टूडियो</span>
+          <span class="studio-brand-sub">प्रिंट-रेडी HD PNG (2000px) एवं वेक्टर SVG जनरेटर</span>
+        </span>
+      </a>
+
+      <div class="studio-nav-actions">
+        <a href="index.html" class="nav-btn nav-btn-primary">← एडमिन पैनल</a>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="nav-btn nav-btn-ghost">↗ वेबसाइट</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- बायाँ/ऊपरी प्रीव्यू व डाउनलोड कार्ड -->
+    <section class="card preview-card" aria-label="QR कोड प्रीव्यू और डाउनलोड">
+      <div class="preview-stage">
+        <img id="qrPreviewImg" class="preview-img" alt="मानस मनुज आधिकारिक QR कोड" />
+        <canvas id="qrCanvas" style="display:none;"></canvas>
+      </div>
+      <div id="qrMetaText" class="preview-meta">आउटपुट आकार: 2000 × 2480 px (300 DPI प्रिंट क्वालिटी) • Error Correction: High (30%)</div>
+
+      <div class="download-stack">
+        <button type="button" id="downloadPngBtn" class="dl-btn dl-btn-primary">
+          ⬇ HD PNG डाउनलोड करें (2000px प्रिंट क्वालिटी)
+        </button>
+        <button type="button" id="downloadSvgBtn" class="dl-btn dl-btn-outline">
+          📐 वेक्टर SVG डाउनलोड करें (प्रिंटिंग प्रेस / बुक कवर हेतु)
+        </button>
+      </div>
+
+      <div class="longpress-hint">टिप: आप ऊपर की QR फ़ोटो पर देर तक दबाकर (Long-Press) भी सीधे गैलरी में सेव कर सकते हैं।</div>
+    </section>
+
+    <!-- दायाँ/निचला सेटिंग्स पैनल -->
+    <div class="controls-stack">
+      <!-- 1. लिंक चयन -->
+      <section class="card">
+        <h2 class="sec-title">1. लिंक चुनें (1-टैप प्रीसेट या कस्टम URL)</h2>
+        <p class="sec-sub">केवल आधिकारिक वेबसाइट, पुस्तक पेज या आधिकारिक WhatsApp चैनल लिंक का उपयोग करें।</p>
+
+        <div class="preset-grid" id="presetGrid">
+          <button type="button" class="chip-btn active" data-url="https://manasmanuj.in" data-label="manasmanuj.in" data-sub="पुस्तकें • लेख • सनातन साहित्य" data-file="manasmanuj-website-qr">🌐 मुख्य वेबसाइट</button>
+          <button type="button" class="chip-btn" data-url="https://manasmanuj.in/books/shivshakti-tridev-gatha" data-label="manasmanuj.in" data-sub="शिवशक्ति त्रिदेव गाथा • पुस्तक विवरण" data-file="shivshakti-tridev-gatha-qr">📕 शिवशक्ति त्रिदेव गाथा</button>
+          <button type="button" class="chip-btn" data-url="https://manasmanuj.in/books/sanatan-gaurav-gatha" data-label="manasmanuj.in" data-sub="सनातन गौरव गाथा • त्रयी श्रृंखला" data-file="sanatan-gaurav-gatha-qr">📚 सनातन गौरव गाथा</button>
+          <button type="button" class="chip-btn" data-url="https://manasmanuj.in/books/" data-label="manasmanuj.in/books" data-sub="सभी प्रकाशित एवं आगामी पुस्तकें" data-file="manasmanuj-books-qr">📖 सभी पुस्तकें</button>
+          <button type="button" class="chip-btn" data-url="https://manasmanuj.in/articles/" data-label="manasmanuj.in/articles" data-sub="सनातन दर्शन एवं वैदिक विज्ञान लेख" data-file="manasmanuj-articles-qr">✍️ साहित्यिक लेख</button>
+          <button type="button" class="chip-btn" data-url="https://manasmanuj.in/reviews/" data-label="manasmanuj.in/reviews" data-sub="पुस्तक पर अपनी समीक्षा लिखें" data-file="manasmanuj-reviews-qr">⭐ पाठक समीक्षाएँ</button>
+          <button type="button" class="chip-btn" data-url="https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H" data-label="WhatsApp Channel" data-sub="मानस मनुज • आधिकारिक चैनल" data-file="manasmanuj-whatsapp-channel-qr">🟢 WhatsApp चैनल</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qrUrlInput">लक्ष्य URL (QR स्कैन करने पर खुलने वाला लिंक)</label>
+          <input type="url" id="qrUrlInput" class="text-input" value="https://manasmanuj.in" placeholder="https://manasmanuj.in/..." />
+          <div id="privacyWarn" class="warn-box">⚠️ गोपनीयता चेतावनी: निजी WhatsApp चैट (wa.me) या मोबाइल नंबर का QR न बनाएँ। कृपया केवल manasmanuj.in या आधिकारिक WhatsApp चैनल लिंक का उपयोग करें।</div>
+        </div>
+      </section>
+
+      <!-- 2. डिज़ाइन और रंग -->
+      <section class="card">
+        <h2 class="sec-title">2. प्रिंट डिज़ाइन एवं ब्रांड शैली</h2>
+        <p class="sec-sub">पुस्तक के पिछले कवर, विज़िटिंग कार्ड या पोस्टर के अनुसार उपयुक्त शैली चुनें।</p>
+
+        <div class="style-grid" id="styleGrid">
+          <button type="button" class="style-option active" data-style="brand">
+            <strong>ब्रांड कार्ड</strong>
+            <span>महरून-सुनहरा फ़्रेम + नाम</span>
+          </button>
+          <button type="button" class="style-option" data-style="book">
+            <strong>बुक कवर क्लासिक</strong>
+            <span>सफ़ेद पृष्ठभूमि (प्रेस हेतु)</span>
+          </button>
+          <button type="button" class="style-option" data-style="plain">
+            <strong>विज़िटिंग कार्ड / सादा</strong>
+            <span>केवल चौकोर QR (बिना टेक्स्ट)</span>
+          </button>
+        </div>
+
+        <div class="row-2" style="margin-top:12px;">
+          <div class="field-group" style="margin-top:0;">
+            <label class="field-label" for="qrColorSelect">QR कोड का रंग</label>
+            <select id="qrColorSelect" class="text-input">
+              <option value="#5E1419">मानस महरून (#5E1419 — ब्रांड रंग)</option>
+              <option value="#111111">शुद्ध काला (#111111 — ब्लैक एंड व्हाइट प्रिंट)</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin-top:0;">
+            <label class="field-label" for="qrTopBadgeInput">ऊपरी शीर्षक (ब्रांड कार्ड हेतु)</label>
+            <input type="text" id="qrTopBadgeInput" class="text-input" value="✦ मानस मनुज ✦" />
+          </div>
+        </div>
+
+        <div class="row-2" style="margin-top:10px;">
+          <div class="field-group" style="margin-top:0;">
+            <label class="field-label" for="qrLabelInput">नीचे का मुख्य लेबल</label>
+            <input type="text" id="qrLabelInput" class="text-input" value="manasmanuj.in" />
+          </div>
+          <div class="field-group" style="margin-top:0;">
+            <label class="field-label" for="qrSubInput">उप-पंक्ति (Subtitle)</label>
+            <input type="text" id="qrSubInput" class="text-input" value="पुस्तकें • लेख • सनातन साहित्य" />
+          </div>
+        </div>
+
+        <label class="toggle-row" for="qrCenterLogoToggle">
+          <span>QR कोड के मध्य में आधिकारिक लोगो जोड़ें (केवल PNG हेतु)</span>
+          <input type="checkbox" id="qrCenterLogoToggle" />
+        </label>
+      </section>
+
+      <!-- 3. प्रिंटिंग गाइड -->
+      <section class="card">
+        <h2 class="sec-title">3. प्रिंटिंग प्रेस एवं उपयोग सुझाव</h2>
+        <ul class="tips-list">
+          <li><strong>पुस्तक के पिछले कवर हेतु:</strong> प्रकाशक को <strong>वेक्टर SVG</strong> या <strong>HD PNG</strong> भेजें—न्यूनतम प्रिंट आकार कम से कम <strong>2.5 × 2.5 सेमी (1 इंच)</strong> रखें।</li>
+          <li><strong>विज़िटिंग कार्ड / बुकमार्क हेतु:</strong> <strong>विज़िटिंग कार्ड / सादा</strong> शैली चुनें और चारों तरफ़ सफ़ेद किनारा (Quiet Zone) कटने न दें।</li>
+          <li><strong>प्रिंट से पहले जाँच:</strong> डाउनलोड की गई फ़ोटो को दूसरे फ़ोन के कैमरे से एक बार स्कैन कर लें कि वह सीधा सही लिंक खोलती है।</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <div id="qrToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var qrLibReady = false;
+      var currentStyle = "brand";
+      var currentFileBase = "manasmanuj-website-qr";
+      var lastSvgString = "";
+      var brandLogoImg = null;
+      var toastTimer = null;
+
+      var urlInput = document.getElementById("qrUrlInput");
+      var topBadgeInput = document.getElementById("qrTopBadgeInput");
+      var labelInput = document.getElementById("qrLabelInput");
+      var subInput = document.getElementById("qrSubInput");
+      var colorSelect = document.getElementById("qrColorSelect");
+      var logoToggle = document.getElementById("qrCenterLogoToggle");
+      var privacyWarn = document.getElementById("privacyWarn");
+      var previewImg = document.getElementById("qrPreviewImg");
+      var canvas = document.getElementById("qrCanvas");
+      var metaText = document.getElementById("qrMetaText");
+
+      function showToast(msg) {
+        var el = document.getElementById("qrToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 3000);
+      }
+
+      function escXml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function loadBrandLogo() {
+        var img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function () {
+          brandLogoImg = img;
+          if (logoToggle.checked) renderQr();
+        };
+        img.src = "../images/logo.png";
+      }
+
+      function checkPrivacyWarning(url) {
+        var isPrivateWa = /(?:wa\.me\/|api\.whatsapp\.com\/send|tel:)/i.test(url);
+        privacyWarn.classList.toggle("show", isPrivateWa);
+      }
+
+      function buildQrMatrix(text) {
+        var qr = window.qrcode(0, "H");
+        qr.addData(text);
+        qr.make();
+        return qr;
+      }
+
+      function renderQr() {
+        if (!qrLibReady || typeof window.qrcode !== "function") return;
+        var rawUrl = (urlInput.value || "").trim() || "https://manasmanuj.in";
+        checkPrivacyWarning(rawUrl);
+
+        var qr;
+        try {
+          qr = buildQrMatrix(rawUrl);
+        } catch (err) {
+          showToast("⚠️ लिंक बहुत लंबा है—कृपया छोटा URL लिखें।");
+          return;
+        }
+
+        var count = qr.getModuleCount();
+        var fgColor = colorSelect.value || "#5E1419";
+        var topBadge = (topBadgeInput.value || "").trim() || "✦ मानस मनुज ✦";
+        var labelTxt = (labelInput.value || "").trim() || "manasmanuj.in";
+        var subTxt = (subInput.value || "").trim() || "";
+        var includeLogo = Boolean(logoToggle.checked && brandLogoImg);
+
+        var W = 2000;
+        var H = currentStyle === "plain" ? 2000 : (currentStyle === "book" ? 2360 : 2480);
+
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext("2d");
+
+        var bgColor = currentStyle === "brand" ? "#FFFDF8" : "#FFFFFF";
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, W, H);
+
+        var svgParts = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">',
+          '  <rect width="' + W + '" height="' + H + '" fill="' + bgColor + '"/>'
+        ];
+
+        var qrTargetSize, qrTopY;
+
+        if (currentStyle === "brand") {
+          /* दोहरा सुनहरा-महरून बॉर्डर */
+          drawRoundRect(ctx, 48, 48, W - 96, H - 96, 68);
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = "#C9A24B";
+          ctx.stroke();
+
+          drawRoundRect(ctx, 76, 76, W - 152, H - 152, 50);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "rgba(94, 20, 25, 0.25)";
+          ctx.stroke();
+
+          svgParts.push(
+            '  <rect x="48" y="48" width="' + (W - 96) + '" height="' + (H - 96) + '" rx="68" fill="none" stroke="#C9A24B" stroke-width="10"/>',
+            '  <rect x="76" y="76" width="' + (W - 152) + '" height="' + (H - 152) + '" rx="50" fill="none" stroke="#5E1419" stroke-opacity="0.25" stroke-width="4"/>'
+          );
+
+          /* ऊपरी नाम */
+          ctx.fillStyle = "#5E1419";
+          ctx.font = '700 76px "Noto Serif Devanagari", Georgia, serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(topBadge, W / 2, 205);
+
+          svgParts.push(
+            '  <text x="' + (W / 2) + '" y="205" text-anchor="middle" dominant-baseline="central" font-family="Noto Serif Devanagari, Georgia, serif" font-size="76" font-weight="700" fill="#5E1419">' + escXml(topBadge) + '</text>'
+          );
+
+          qrTargetSize = 1480;
+          qrTopY = 330;
+        } else if (currentStyle === "book") {
+          drawRoundRect(ctx, 42, 42, W - 84, H - 84, 44);
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = "#D8CFC0";
+          ctx.stroke();
+
+          svgParts.push(
+            '  <rect x="42" y="42" width="' + (W - 84) + '" height="' + (H - 84) + '" rx="44" fill="none" stroke="#D8CFC0" stroke-width="6"/>'
+          );
+
+          qrTargetSize = 1580;
+          qrTopY = 175;
+        } else {
+          /* सादा चौकोर QR (विज़िटिंग कार्ड / डिज़ाइन में सीधे लगाने हेतु) */
+          qrTargetSize = 1680;
+          qrTopY = 160;
+        }
+
+        /* पूर्णांक सेल आकार ताकि Canvas और SVG दोनों में कोई खाली रेखा न आए */
+        var cell = Math.floor(qrTargetSize / count);
+        var actualQrSize = cell * count;
+        var qrLeftX = Math.round((W - actualQrSize) / 2);
+        var qrStartY = Math.round(qrTopY + (qrTargetSize - actualQrSize) / 2);
+
+        /* QR मॉड्यूल बनाएँ */
+        ctx.fillStyle = fgColor;
+        var pathCmds = [];
+
+        for (var r = 0; r < count; r++) {
+          for (var c = 0; c < count; c++) {
+            if (!qr.isDark(r, c)) continue;
+            var x = qrLeftX + c * cell;
+            var y = qrStartY + r * cell;
+            ctx.fillRect(x, y, cell, cell);
+            pathCmds.push("M" + x + " " + y + "h" + cell + "v" + cell + "h-" + cell + "z");
+          }
+        }
+
+        svgParts.push('  <path d="' + pathCmds.join("") + '" fill="' + fgColor + '" shape-rendering="crispEdges"/>');
+
+        /* वैकल्पिक मध्य लोगो (केवल PNG पर, सुरक्षित 17% आकार + सफ़ेद पैडिंग) */
+        if (includeLogo) {
+          var logoBox = Math.round(actualQrSize * 0.19);
+          var lx = Math.round(qrLeftX + (actualQrSize - logoBox) / 2);
+          var ly = Math.round(qrStartY + (actualQrSize - logoBox) / 2);
+
+          drawRoundRect(ctx, lx - 18, ly - 18, logoBox + 36, logoBox + 36, 36);
+          ctx.fillStyle = bgColor;
+          ctx.fill();
+
+          drawRoundRect(ctx, lx, ly, logoBox, logoBox, 28);
+          ctx.fillStyle = "#430C10";
+          ctx.fill();
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = "#C9A24B";
+          ctx.stroke();
+
+          ctx.save();
+          drawRoundRect(ctx, lx + 8, ly + 8, logoBox - 16, logoBox - 16, 20);
+          ctx.clip();
+          ctx.drawImage(brandLogoImg, lx + 10, ly + 10, logoBox - 20, logoBox - 20);
+          ctx.restore();
+        }
+
+        /* निचला टेक्स्ट (ब्रांड कार्ड और बुक कवर क्लासिक के लिए) */
+        if (currentStyle === "brand") {
+          var labelY = qrStartY + actualQrSize + 195;
+          ctx.fillStyle = "#430C10";
+          ctx.font = '700 84px "Noto Sans Devanagari", -apple-system, sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(labelTxt, W / 2, labelY);
+
+          svgParts.push(
+            '  <text x="' + (W / 2) + '" y="' + labelY + '" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans Devanagari, Arial, sans-serif" font-size="84" font-weight="700" fill="#430C10">' + escXml(labelTxt) + '</text>'
+          );
+
+          if (subTxt) {
+            var subY = labelY + 115;
+            ctx.fillStyle = "#665B54";
+            ctx.font = '600 50px "Noto Sans Devanagari", -apple-system, sans-serif';
+            ctx.fillText(subTxt, W / 2, subY);
+
+            svgParts.push(
+              '  <text x="' + (W / 2) + '" y="' + subY + '" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans Devanagari, Arial, sans-serif" font-size="50" font-weight="600" fill="#665B54">' + escXml(subTxt) + '</text>'
+            );
+          }
+        } else if (currentStyle === "book") {
+          var bLabelY = qrStartY + actualQrSize + 190;
+          ctx.fillStyle = fgColor;
+          ctx.font = '700 82px "Noto Sans Devanagari", -apple-system, sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(labelTxt, W / 2, bLabelY);
+
+          svgParts.push(
+            '  <text x="' + (W / 2) + '" y="' + bLabelY + '" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans Devanagari, Arial, sans-serif" font-size="82" font-weight="700" fill="' + fgColor + '">' + escXml(labelTxt) + '</text>'
+          );
+
+          var scanLine = subTxt || "स्कैन करें • Scan to Visit";
+          var bSubY = bLabelY + 110;
+          ctx.fillStyle = "#555555";
+          ctx.font = '600 48px "Noto Sans Devanagari", -apple-system, sans-serif';
+          ctx.fillText(scanLine, W / 2, bSubY);
+
+          svgParts.push(
+            '  <text x="' + (W / 2) + '" y="' + bSubY + '" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans Devanagari, Arial, sans-serif" font-size="48" font-weight="600" fill="#555555">' + escXml(scanLine) + '</text>'
+          );
+        }
+
+        svgParts.push("</svg>");
+        lastSvgString = svgParts.join("\n");
+
+        /* प्रीव्यू इमेज अपडेट (लॉन्ग-प्रेस सेव भी काम करेगा) */
+        previewImg.src = canvas.toDataURL("image/png");
+        metaText.textContent = "आउटपुट आकार: " + W + " × " + H + " px (300 DPI प्रिंट क्वालिटी) • Error Correction: High (30%)";
+      }
+
+      function triggerBlobDownload(blob, fileName, successMsg) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 5000);
+        showToast(successMsg);
+      }
+
+      document.getElementById("downloadPngBtn").addEventListener("click", function () {
+        if (!qrLibReady) return;
+        var fileName = currentFileBase + "-" + currentStyle + ".png";
+        if (canvas.toBlob) {
+          canvas.toBlob(function (blob) {
+            if (!blob) {
+              showToast("⚠️ PNG तैयार करने में त्रुटि आई।");
+              return;
+            }
+            triggerBlobDownload(blob, fileName, "✅ HD PNG डाउनलोड शुरू हो गया!");
+          }, "image/png");
+        } else {
+          var a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = fileName;
+          a.click();
+          showToast("✅ HD PNG डाउनलोड शुरू हो गया!");
+        }
+      });
+
+      document.getElementById("downloadSvgBtn").addEventListener("click", function () {
+        if (!qrLibReady || !lastSvgString) return;
+        var fileName = currentFileBase + "-" + currentStyle + ".svg";
+        var blob = new Blob([lastSvgString], { type: "image/svg+xml;charset=utf-8" });
+        triggerBlobDownload(blob, fileName, "✅ वेक्टर SVG (प्रिंटिंग प्रेस फ़ाइल) डाउनलोड हो गई!");
+      });
+
+      document.getElementById("presetGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest(".chip-btn");
+        if (!btn) return;
+        document.querySelectorAll("#presetGrid .chip-btn").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        urlInput.value = btn.getAttribute("data-url") || "https://manasmanuj.in";
+        labelInput.value = btn.getAttribute("data-label") || "manasmanuj.in";
+        subInput.value = btn.getAttribute("data-sub") || "";
+        currentFileBase = btn.getAttribute("data-file") || "manasmanuj-qr";
+        renderQr();
+      });
+
+      document.getElementById("styleGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest(".style-option");
+        if (!btn) return;
+        document.querySelectorAll("#styleGrid .style-option").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        currentStyle = btn.getAttribute("data-style") || "brand";
+        renderQr();
+      });
+
+      [urlInput, topBadgeInput, labelInput, subInput].forEach(function (inp) {
+        inp.addEventListener("input", renderQr);
+      });
+      colorSelect.addEventListener("change", renderQr);
+      logoToggle.addEventListener("change", renderQr);
+
+      function loadScriptWithFallback(urls, idx) {
+        if (idx >= urls.length) {
+          metaText.textContent = "⚠️ QR लाइब्रेरी लोड नहीं हो सकी—कृपया इंटरनेट जाँच कर पेज रिफ़्रेश करें।";
+          return;
+        }
+        var s = document.createElement("script");
+        s.src = urls[idx];
+        s.onload = function () {
+          qrLibReady = true;
+          renderQr();
+        };
+        s.onerror = function () {
+          loadScriptWithFallback(urls, idx + 1);
+        };
+        document.head.appendChild(s);
+      }
+
+      loadBrandLogo();
+      loadScriptWithFallback([
+        "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js",
+        "https://unpkg.com/qrcode-generator@1.4.4/qrcode.min.js"
+      ], 0);
+    })();
+  </script>
+</body>
+</html>
