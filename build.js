@@ -1400,7 +1400,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=optional" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261214-8" />
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
@@ -2536,7 +2536,7 @@ function injectWhatsAppSocialLinks(html, isHomePage) {
   return beforeFooter + footerPart;
 }
 
-/* सभी पेजों पर तेज़ GA4, <head> UI CSS (Zero CLS), स्थिर सर्च/सब्सक्राइब बटन, PWA, लोगो फ़्रेम, मेनू आइकन और WhatsApp UI सुनिश्चित करना */
+/* सभी पेजों पर तेज़ GA4, <head> UI CSS (Zero CLS), display=optional फ़ॉन्ट, स्थिर सर्च/सब्सक्राइब बटन, PWA, लोगो फ़्रेम, मेनू आइकन और WhatsApp UI सुनिश्चित करना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -3031,6 +3031,46 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       flex-direction: column;
       gap: 0.8rem;
     }
+    #mmSubscribeModal .mm-subscribe-form .mm-sub-submit-btn {
+      width: 100%;
+    }
+    /* होम पेज व लेखों के ईमेल सब्सक्राइब बॉक्स में डेस्कटॉप पर चौड़ा टेक्स्ट बॉक्स और संतुलित बटन */
+    .mm-subscribe-box .mm-subscribe-form {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: stretch !important;
+      justify-content: center !important;
+      gap: 0.7rem !important;
+      width: 100% !important;
+      max-width: 560px !important;
+      margin: 0 auto !important;
+      box-sizing: border-box !important;
+    }
+    .mm-subscribe-box .mm-subscribe-form input[type="email"] {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+    .mm-subscribe-box .mm-subscribe-form .mm-sub-submit-btn {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      min-width: 155px !important;
+      padding: 0.85rem 1.55rem !important;
+      font-size: 1.05rem !important;
+      white-space: nowrap !important;
+      margin: 0 !important;
+    }
+    @media (max-width: 600px) {
+      .mm-subscribe-box .mm-subscribe-form {
+        flex-direction: column !important;
+      }
+      .mm-subscribe-box .mm-subscribe-form input[type="email"],
+      .mm-subscribe-box .mm-subscribe-form .mm-sub-submit-btn {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+    }
     .mm-subscribe-form input[type="email"] {
       width: 100%;
       box-sizing: border-box;
@@ -3048,7 +3088,6 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.25);
     }
     .mm-subscribe-form .mm-sub-submit-btn {
-      width: 100%;
       padding: 0.95rem 1.4rem;
       font-size: 1.18rem !important;
       font-weight: 800 !important;
@@ -3405,6 +3444,12 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         }
       }
 
+      /* वेब फ़ॉन्ट लोड होने से आने वाले Desktop CLS को रोकने हेतु display=optional सुनिश्चित करना */
+      updatedHead = updatedHead.replace(
+        /(https:\/\/fonts\.googleapis\.com\/css2\?[^"']*?)\bdisplay=swap\b/gi,
+        "$1display=optional"
+      );
+
       if (!/<link\b[^>]*\brel\s*=\s*["']manifest["'][^>]*>/i.test(updatedHead)) {
         updatedHead = updatedHead.replace(
           /<\/head>/i,
@@ -3683,4 +3728,4 @@ buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 syncGalleryMeta(ROOT_DIR, SITE_URL, galleryItems);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, fast GA4 <head> tracking, Zero-CLS <head> UI CSS & static search button, dedicated /about/, /books/ & /gallery/ (${galleryItems.length} photos + gallery-rss.xml) synced across all pages, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + hero 'More Profiles' + uniform icon footer grids + PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, fast GA4 <head> tracking, Zero-CLS <head> UI CSS + display=optional fonts + responsive subscribe form + static search button, dedicated /about/, /books/ & /gallery/ (${galleryItems.length} photos + gallery-rss.xml) synced across all pages, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + hero 'More Profiles' + uniform icon footer grids + PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
