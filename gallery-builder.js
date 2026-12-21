@@ -377,14 +377,14 @@ function renderGalleryCardHtml(item, idx, onclickFnName) {
     : "";
 
   return `
-          <figure class="mm-gal-card" data-cat="${escHtml(item.categoryKey)}" onclick="${onclickFnName}(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${onclickFnName}(${idx});}" aria-label="${safeTitleHi}">
-            <div class="mm-gal-thumb">
-              <img src="${safeSrc}" alt="${safeTitleHi}" class="${imgClass}" loading="lazy" decoding="async" />
+          <button type="button" class="mm-gal-card" data-cat="${escHtml(item.categoryKey)}" onclick="${onclickFnName}(${idx})" aria-label="${safeTitleHi}">
+            <span class="mm-gal-thumb">
+              <img src="${safeSrc}" alt="${safeTitleHi}" class="${imgClass}" width="400" height="400" loading="lazy" decoding="async" />
               <span class="mm-gal-cat-pill" data-hi="${escHtml(item.categoryHi)}" data-en="${escHtml(item.categoryEn)}">${escHtml(item.categoryHi)}</span>
               <span class="mm-gal-zoom-pill" aria-hidden="true">🔍</span>
-            </div>
-            <figcaption class="mm-gal-caption"${titleAttrs}>${safeTitleHi}</figcaption>
-          </figure>`;
+            </span>
+            <span class="mm-gal-caption"${titleAttrs}>${safeTitleHi}</span>
+          </button>`;
 }
 
 function getSharedGalleryStyles() {
@@ -396,8 +396,15 @@ function getSharedGalleryStyles() {
     }
     .mm-gal-card {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      font-family: inherit;
+      text-align: left;
+      appearance: none;
+      -webkit-appearance: none;
       display: flex;
       flex-direction: column;
+      align-items: stretch;
       background: #FFFDF9;
       border: 1px solid rgba(200, 155, 60, 0.42);
       border-radius: 14px;
@@ -414,6 +421,7 @@ function getSharedGalleryStyles() {
       outline: none;
     }
     .mm-gal-thumb {
+      display: block;
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
@@ -468,6 +476,9 @@ function getSharedGalleryStyles() {
       opacity: 0.9;
     }
     .mm-gal-caption {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: left;
       padding: 0.68rem 0.78rem 0.75rem;
       font-size: 0.86rem;
       font-weight: 600;

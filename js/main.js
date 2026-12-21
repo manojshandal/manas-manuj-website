@@ -871,6 +871,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (document.body) mo.observe(document.body, { childList: true, subtree: true });
   });
 })();
+
 /* =========================================================
    पूरी वेबसाइट के लिए लाइव सर्च इंजन (हिंदी + अंग्रेज़ी + हिंग्लिश)
    ========================================================= */
@@ -961,15 +962,16 @@ window.addEventListener("DOMContentLoaded", () => {
           .then(function (d) {
             var arr = (d && Array.isArray(d.items)) ? d.items : [];
             searchIndexCache = arr.map(function (a) {
+              var cleanSlug = String(a.slug || "").replace(/\.html$/i, "");
               return {
                 type: "article",
                 title: a.title || "",
                 titleEn: "",
-                url: "/articles/" + (a.slug || "") + ".html",
+                url: "/articles/" + cleanSlug,
                 category: a.category || "लेख",
                 excerpt: a.excerpt || "",
                 body: a.excerpt || "",
-                roman: (a.slug || "").replace(/-/g, " "),
+                roman: cleanSlug.replace(/-/g, " "),
                 image: a.cover_image ? "/" + String(a.cover_image).replace(/^\/+/, "") : ""
               };
             });
@@ -1216,7 +1218,17 @@ window.addEventListener("DOMContentLoaded", () => {
 
   function injectHeaderSearchButton() {
     var navContainer = document.querySelector("header .nav-container");
-    if (!navContainer || document.getElementById("mmSiteSearchBtn")) return;
+    if (!navContainer) return;
+
+    var existing = document.getElementById("mmSiteSearchBtn");
+    if (existing) {
+      existing.textContent = getLang() === "en" ? "🔍 Search" : "🔍 खोजें";
+      if (!existing.getAttribute("onclick") && !existing.dataset.mmBound) {
+        existing.dataset.mmBound = "1";
+        existing.addEventListener("click", function () { openSiteSearch(); });
+      }
+      return;
+    }
 
     var btn = document.createElement("button");
     btn.type = "button";
@@ -1225,6 +1237,7 @@ window.addEventListener("DOMContentLoaded", () => {
     btn.setAttribute("aria-label", "वेबसाइट में खोजें");
     btn.setAttribute("data-hi", "🔍 खोजें");
     btn.setAttribute("data-en", "🔍 Search");
+    btn.dataset.mmBound = "1";
     btn.textContent = getLang() === "en" ? "🔍 Search" : "🔍 खोजें";
     btn.addEventListener("click", function () { openSiteSearch(); });
 

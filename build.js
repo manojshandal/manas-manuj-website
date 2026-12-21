@@ -1255,7 +1255,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   const coverHtml = coverRel
     ? `
       <figure class="article-cover-figure">
-        <img src="${escapeHtml(coverRel)}" alt="${escapeHtml(title)}" />
+        <img src="${escapeHtml(coverRel)}" alt="${escapeHtml(title)}" fetchpriority="high" decoding="async" />
       </figure>`
     : "";
 
@@ -1419,7 +1419,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
   <header>
     <div class="nav-container">
       <a href="/" class="brand-title brand-with-logo">
-        <img src="../images/logo.png" alt="मानस मनुज लोगो" class="brand-logo-img" />
+        <img src="../images/logo.png" alt="मानस मनुज लोगो" class="brand-logo-img" width="44" height="44" decoding="async" />
         <span class="brand-text-wrap">
           <span class="brand-name-row">
             <span data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</span>
@@ -1596,7 +1596,6 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords) {
 </body>
 </html>`;
 }
-
 function readJsonListSafe(filePath) {
   if (!fs.existsSync(filePath)) return [];
   try {
@@ -2537,7 +2536,7 @@ function injectWhatsAppSocialLinks(html, isHomePage) {
   return beforeFooter + footerPart;
 }
 
-/* सभी पेजों पर तेज़ GA4, PWA, हेडर नेव लिंक (/about/ व /books/), लोगो फ़्रेम, मेनू आइकन, कॉम्पैक्ट 2-कॉलम मोबाइल मेनू, व्यवस्थित फ़ुटर और WhatsApp UI सुनिश्चित करना */
+/* सभी पेजों पर तेज़ GA4, <head> UI CSS (Zero CLS), स्थिर सर्च/सब्सक्राइब बटन, PWA, लोगो फ़्रेम, मेनू आइकन और WhatsApp UI सुनिश्चित करना */
 function ensurePwaAndSubscribeUiOnAllPages() {
   const htmlFiles = collectHtmlFiles(ROOT_DIR);
   const notFoundPath = path.join(ROOT_DIR, "404.html");
@@ -2547,9 +2546,11 @@ function ensurePwaAndSubscribeUiOnAllPages() {
 
   const gaBlock = buildGa4HeadBlock();
   const gaMarkerRe = /<!-- MM_GA4_START -->[\s\S]*?<!-- MM_GA4_END -->/m;
+  const uiCssMarkerRe = /<!-- MM_UI_CSS_START -->[\s\S]*?<!-- MM_UI_CSS_END -->/m;
   const subBtnBlock = `<!-- MM_SUB_BTN_START --><button type="button" class="mm-sub-open-btn" onclick="openMmSubscribeModal()" data-hi="🔔 सब्सक्राइब" data-en="🔔 Subscribe">🔔 सब्सक्राइब</button><!-- MM_SUB_BTN_END -->`;
+  const searchBtnBlock = `<!-- MM_SEARCH_BTN_START --><button type="button" id="mmSiteSearchBtn" class="mm-search-open-btn" onclick="openSiteSearch()" aria-label="वेबसाइट में खोजें" data-hi="🔍 खोजें" data-en="🔍 Search">🔍 खोजें</button><!-- MM_SEARCH_BTN_END -->`;
 
-  const pwaAndModalBlock = `<!-- MM_PWA_START -->
+  const uiCssBlock = `<!-- MM_UI_CSS_START -->
   <style>
     /* पुराना बायाँ फ्लोटिंग संपर्क बटन छिपाएँ */
     a.floating-whatsapp,
@@ -3175,6 +3176,9 @@ function ensurePwaAndSubscribeUiOnAllPages() {
       }
     }
   </style>
+  <!-- MM_UI_CSS_END -->`;
+
+  const pwaAndModalBlock = `<!-- MM_PWA_START -->
   <a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer" class="mm-wa-float-btn" aria-label="WhatsApp Channel फ़ॉलो करें" title="WhatsApp Channel">
     ${WHATSAPP_ICON_SVG}
     <span data-hi="WhatsApp फ़ॉलो" data-en="Follow WhatsApp">WhatsApp फ़ॉलो</span>
@@ -3376,6 +3380,7 @@ function ensurePwaAndSubscribeUiOnAllPages() {
   <!-- MM_PWA_END -->`;
 
   const subBtnMarkerRe = /<!-- MM_SUB_BTN_START -->[\s\S]*?<!-- MM_SUB_BTN_END -->/m;
+  const searchBtnMarkerRe = /<!-- MM_SEARCH_BTN_START -->[\s\S]*?<!-- MM_SEARCH_BTN_END -->/m;
   const pwaMarkerRe = /<!-- MM_PWA_START -->[\s\S]*?<!-- MM_PWA_END -->/m;
   let updated = 0;
 
@@ -3407,6 +3412,13 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         );
       }
 
+      /* हेडर/फ़ुटर/मोबाइल मेनू CSS सीधे <head> में रखना ताकि Desktop CLS शून्य के करीब रहे */
+      if (uiCssMarkerRe.test(updatedHead)) {
+        updatedHead = updatedHead.replace(uiCssMarkerRe, () => uiCssBlock);
+      } else {
+        updatedHead = updatedHead.replace(/<\/head>/i, () => `  ${uiCssBlock}\n</head>`);
+      }
+
       if (updatedHead !== headMatch[0]) {
         html = html.replace(headMatch[0], () => updatedHead);
       }
@@ -3419,6 +3431,20 @@ function ensurePwaAndSubscribeUiOnAllPages() {
         /(<div\s+class="lang-switch"[^>]*>[\s\S]*?<\/div>)/i,
         (m) => `${m}\n      ${subBtnBlock}`
       );
+    }
+
+    /* 🔍 खोजें बटन को सीधे HTML में स्थिर रखना (JS से देर से जुड़ने वाला CLS खत्म करने हेतु) */
+    if (searchBtnMarkerRe.test(html)) {
+      html = html.replace(searchBtnMarkerRe, () => searchBtnBlock);
+    } else if (!/\bid\s*=\s*["']mmSiteSearchBtn["']/i.test(html)) {
+      if (subBtnMarkerRe.test(html)) {
+        html = html.replace(subBtnMarkerRe, (m) => `${m}\n      ${searchBtnBlock}`);
+      } else if (/<div\s+class="lang-switch"[^>]*>[\s\S]*?<\/div>/i.test(html)) {
+        html = html.replace(
+          /(<div\s+class="lang-switch"[^>]*>[\s\S]*?<\/div>)/i,
+          (m) => `${m}\n      ${searchBtnBlock}`
+        );
+      }
     }
 
     html = syncHeaderNavLinks(html, rel);
@@ -3657,4 +3683,4 @@ buildSitemap(records);
 buildLlmsTxt(records, booksCatalog);
 syncGalleryMeta(ROOT_DIR, SITE_URL, galleryItems);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: clean URLs, fast GA4 <head> tracking, dedicated /about/, /books/ & /gallery/ (${galleryItems.length} photos + gallery-rss.xml) synced across all pages, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + hero 'More Profiles' + uniform icon footer grids + PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: clean URLs, fast GA4 <head> tracking, Zero-CLS <head> UI CSS & static search button, dedicated /about/, /books/ & /gallery/ (${galleryItems.length} photos + gallery-rss.xml) synced across all pages, articles (TOC + progress bar + series-first footer flow + Brevo 1-click Subscribe + WhatsApp Channel follow box + FAQPage schema on ${faqArticlesCount} articles), social preview meta ensured on ${socialMetaUpdated} pages, compact 2-col mobile menu pills + hero 'More Profiles' + uniform icon footer grids + PWA enabled on ${uiUpdated} pages, canonical tags ensured on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} internal links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, SEO schemas (sameAs + ISBN ${BOOK_SHIVSHAKTI_ISBN}), sitemap.xml, and llms.txt updated.`);
