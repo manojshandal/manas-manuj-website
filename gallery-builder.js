@@ -77,7 +77,18 @@ function readReviewsSafe(rootDir) {
   }
 }
 
-function collectDiskImages(dir, rootDir, out = []) {
+function getReviewPhotoPathSet(rootDir) {
+  const set = new Set();
+  const reviews = readReviewsSafe(rootDir);
+  for (const rev of reviews) {
+    if (!rev || !rev.photo) continue;
+    const webPath = toWebImagePath(rev.photo);
+    if (webPath) set.add(webPath.toLowerCase());
+  }
+  return set;
+}
+
+function collectDiskImages(dir, rootDir, out = [], skipPaths = new Set()) {
   if (!fs.existsSync(dir)) return out;
   const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of entries) {
@@ -85,14 +96,16 @@ function collectDiskImages(dir, rootDir, out = []) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!SKIP_IMAGE_DIRS.has(entry.name.toLowerCase())) {
-        collectDiskImages(fullPath, rootDir, out);
+        collectDiskImages(fullPath, rootDir, out, skipPaths);
       }
     } else if (entry.isFile() && IMAGE_EXT_RE.test(entry.name)) {
       const lower = entry.name.toLowerCase();
       if (SKIP_IMAGE_NAMES.has(lower)) continue;
       if (/^(?:favicon|icon-|pwa-|apple-touch|review-)/i.test(lower)) continue;
       const rel = path.relative(rootDir, fullPath).split(path.sep).join("/");
-      out.push(`/${rel}`);
+      const webSrc = `/${rel}`;
+      if (skipPaths.has(webSrc.toLowerCase())) continue;
+      out.push(webSrc);
     }
   }
   return out;
@@ -101,12 +114,14 @@ function collectDiskImages(dir, rootDir, out = []) {
 function collectGalleryItems(rootDir, records) {
   const items = [];
   const seen = new Set();
+  const reviewPhotoPaths = getReviewPhotoPathSet(rootDir);
 
   function addItem(entry) {
     const src = toWebImagePath(entry.src);
     if (!src) return;
     if (!imageExistsOnDisk(rootDir, src)) return;
     const normKey = src.toLowerCase();
+    if (reviewPhotoPaths.has(normKey)) return;
     if (seen.has(normKey)) return;
     seen.add(normKey);
     items.push({
@@ -237,30 +252,8 @@ function collectGalleryItems(rootDir, records) {
     }
   }
 
-  /* 3. स्वीकृत (Approved) पाठक समीक्षाओं की फ़ोटो */
-  const reviews = readReviewsSafe(rootDir);
-  for (const rev of reviews) {
-    if (!rev || rev.approved !== true || !rev.photo) continue;
-    const name = String(rev.name || "पाठक").trim();
-    const city = String(rev.city || "").trim();
-    const book = String(rev.book || "शिवशक्ति त्रिदेव गाथा").trim();
-    const caption = `${name}${city ? ` (${city})` : ""} — ${book}`;
-    addItem({
-      src: rev.photo,
-      titleHi: caption,
-      titleEn: caption,
-      categoryKey: "reviews",
-      categoryHi: "पाठक फ़ोटो",
-      categoryEn: "Reader Photos",
-      sourceUrl: "/reviews/",
-      sourceLabelHi: "पाठक समीक्षाएँ देखें →",
-      sourceLabelEn: "View Reader Reviews →",
-      pubDate: rev.date || ""
-    });
-  }
-
-  /* 4. images/ फ़ोल्डर में सीधे अपलोड किए गए अन्य सभी चित्र */
-  const diskImages = collectDiskImages(path.join(rootDir, "images"), rootDir);
+  /* 3. images/ फ़ोल्डर में सीधे अपलोड किए गए अन्य सभी चित्र (पाठक समीक्षा फ़ोटो छोड़कर) */
+  const diskImages = collectDiskImages(path.join(rootDir, "images"), rootDir, [], reviewPhotoPaths);
   for (const webSrc of diskImages) {
     addItem({
       src: webSrc,
@@ -279,7 +272,7 @@ function collectGalleryItems(rootDir, records) {
   return items;
 }
 
-/* Pinterest एवं RSS पाठकों के लिए समर्पित gallery-rss.xml फ़ीड बनाना */
+/* Pinterest, Instagram एवं RSS पाठकों के लिए समर्पित gallery-rss.xml फ़ीड बनाना */
 function buildGalleryRssFeed(rootDir, siteUrl, allItems) {
   const nowRfc = new Date().toUTCString();
   const feedItems = (Array.isArray(allItems) ? allItems : []).slice(0, 100);
@@ -332,7 +325,7 @@ function buildGalleryRssFeed(rootDir, siteUrl, allItems) {
   <channel>
     <title>मानस मनुज — फ़ोटो गैलरी एवं सनातन चित्र संग्रह (Photo Gallery)</title>
     <link>${siteUrl}/gallery/</link>
-    <description>लेखक एवं शोधकर्ता मानस मनुज की पुस्तकों, पौराणिक साहित्य, वैदिक विज्ञान चित्रों और पाठक अनुभवों की आधिकारिक फ़ोटो फ़ीड।</description>
+    <description>लेखक एवं शोधकर्ता मानस मनुज की पुस्तकों, पौराणिक साहित्य और वैदिक विज्ञान चित्रों की आधिकारिक फ़ोटो फ़ीड।</description>
     <language>hi</language>
     <lastBuildDate>${escXml(nowRfc)}</lastBuildDate>
     <atom:link href="${siteUrl}/gallery-rss.xml" rel="self" type="application/rss+xml" />
@@ -364,11 +357,10 @@ function selectHomeGalleryItems(allItems, maxCount = 8) {
     }
   }
 
-  /* संतुलित होमपेज चयन: 2 मुख्य पुस्तक/लेखक + 4 नवीनतम साहित्यिक चित्र + 2 पाठक फ़ोटो */
+  /* संतुलित होमपेज चयन: 2 मुख्य पुस्तक आवरण + 6 नवीनतम साहित्यिक चित्र */
   takeFrom((i) => i.src === "/images/shivshakti-front.jpg", 1);
   takeFrom((i) => i.src === "/images/sanatan-gaurav-gatha-part-1.png", 1);
-  takeFrom((i) => i.categoryKey === "articles", 4);
-  takeFrom((i) => i.categoryKey === "reviews", 2);
+  takeFrom((i) => i.categoryKey === "articles", 6);
   takeFrom(() => true, maxCount - picked.length);
 
   return picked;
@@ -825,7 +817,7 @@ function renderLightboxMarkupAndScript(items, config) {
 }
 
 function renderGalleryPageHtml(siteUrl, allItems) {
-  const counts = { all: allItems.length, articles: 0, books: 0, reviews: 0, other: 0 };
+  const counts = { all: allItems.length, articles: 0, books: 0, other: 0 };
   for (const it of allItems) {
     if (counts[it.categoryKey] !== undefined) counts[it.categoryKey]++;
   }
@@ -834,7 +826,6 @@ function renderGalleryPageHtml(siteUrl, allItems) {
     { key: "all", hi: `सभी (${counts.all})`, en: `All (${counts.all})` },
     { key: "articles", hi: `साहित्यिक चित्र (${counts.articles})`, en: `Literary Art (${counts.articles})`, show: counts.articles > 0 },
     { key: "books", hi: `पुस्तकें एवं लेखक (${counts.books})`, en: `Books & Author (${counts.books})`, show: counts.books > 0 },
-    { key: "reviews", hi: `पाठक फ़ोटो (${counts.reviews})`, en: `Reader Photos (${counts.reviews})`, show: counts.reviews > 0 },
     { key: "other", hi: `विशेष संग्रह (${counts.other})`, en: `Collection (${counts.other})`, show: counts.other > 0 }
   ].filter((t) => t.key === "all" || t.show);
 
@@ -858,7 +849,7 @@ function renderGalleryPageHtml(siteUrl, allItems) {
         "@id": `${siteUrl}/gallery/#gallery`,
         url: `${siteUrl}/gallery/`,
         name: "फ़ोटो गैलरी — मानस मनुज (Photo Gallery)",
-        description: "मानस मनुज की पुस्तकों, सनातन दर्शन, पौराणिक चित्रों, साहित्यिक लेखों और पाठकों के छायाचित्रों की आधिकारिक फ़ोटो गैलरी।",
+        description: "मानस मनुज की पुस्तकों, सनातन दर्शन, पौराणिक चित्रों एवं साहित्यिक लेखों की आधिकारिक फ़ोटो गैलरी।",
         inLanguage: ["hi", "en"],
         author: { "@id": `${siteUrl}/#author` },
         associatedMedia: allItems.slice(0, 30).map((it) => ({
@@ -898,7 +889,7 @@ function renderGalleryPageHtml(siteUrl, allItems) {
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#5E1419" />
 
-  <meta name="description" content="मानस मनुज की आधिकारिक फ़ोटो गैलरी — शिवशक्ति त्रिदेव गाथा, सनातन गौरव गाथा, पौराणिक एवं वैदिक विज्ञान चित्र तथा पाठकों के छायाचित्र।" />
+  <meta name="description" content="मानस मनुज की आधिकारिक फ़ोटो गैलरी — शिवशक्ति त्रिदेव गाथा, सनातन गौरव गाथा एवं पौराणिक-वैदिक विज्ञान चित्र संग्रह।" />
   <meta name="keywords" content="मानस मनुज फ़ोटो गैलरी, Manas Manuj Photo Gallery, शिवशक्ति त्रिदेव गाथा चित्र, सनातन चित्र, पौराणिक कला" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="${siteUrl}/gallery/" />
@@ -908,7 +899,7 @@ function renderGalleryPageHtml(siteUrl, allItems) {
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="मानस मनुज | Manas Manuj" />
   <meta property="og:title" content="फ़ोटो गैलरी (Photo Gallery) | मानस मनुज" />
-  <meta property="og:description" content="पुस्तक आवरण, पौराणिक-वैदिक चित्र और पाठक अनुभवों का संपूर्ण दृश्य संग्रह।" />
+  <meta property="og:description" content="पुस्तक आवरण एवं पौराणिक-वैदिक शोध चित्रों का संपूर्ण दृश्य संग्रह।" />
   <meta property="og:url" content="${siteUrl}/gallery/" />
   <meta property="og:image" content="${escHtml(previewImg)}" />
   <meta property="og:image:secure_url" content="${escHtml(previewImg)}" />
@@ -1015,8 +1006,8 @@ function renderGalleryPageHtml(siteUrl, allItems) {
       <div class="mm-gal-hero">
         <div class="sacred-badge" data-hi="✦ दृश्य संग्रह • मानस मनुज ✦" data-en="✦ Visual Archive • Manas Manuj ✦">✦ दृश्य संग्रह • मानस मनुज ✦</div>
         <h1 data-hi="फ़ोटो गैलरी (Photo Gallery)" data-en="Photo Gallery">फ़ोटो गैलरी (Photo Gallery)</h1>
-        <p data-hi="पुस्तक आवरण, पौराणिक-वैदिक शोध चित्र एवं पाठकों द्वारा साझा की गई झलकियाँ। किसी भी चित्र को फुल-साइज़ में देखने के लिए उस पर क्लिक करें।" data-en="Explore book covers, Pauranik-Vedic illustrations, and reader moments. Click any photo to view full-size.">
-          पुस्तक आवरण, पौराणिक-वैदिक शोध चित्र एवं पाठकों द्वारा साझा की गई झलकियाँ। किसी भी चित्र को फुल-साइज़ में देखने के लिए उस पर क्लिक करें।
+        <p data-hi="पुस्तक आवरण एवं पौराणिक-वैदिक शोध चित्रों का आधिकारिक संग्रह। किसी भी चित्र को फुल-साइज़ में देखने के लिए उस पर क्लिक करें।" data-en="Explore book covers and Pauranik-Vedic illustrations. Click any photo to view full-size.">
+          पुस्तक आवरण एवं पौराणिक-वैदिक शोध चित्रों का आधिकारिक संग्रह। किसी भी चित्र को फुल-साइज़ में देखने के लिए उस पर क्लिक करें।
         </p>
       </div>
 
@@ -1256,7 +1247,7 @@ function syncGalleryMeta(rootDir, siteUrl, galleryItems) {
           titleEn: `Photo Gallery (${count} Photos) — Manas Manuj`,
           url: "/gallery/",
           category: "फ़ोटो गैलरी",
-          excerpt: "पुस्तकों के आवरण, पौराणिक एवं वैदिक विज्ञान चित्र और पाठकों द्वारा साझा की गई फ़ोटो की आधिकारिक गैलरी।",
+          excerpt: "पुस्तकों के आवरण एवं पौराणिक-वैदिक विज्ञान चित्रों की आधिकारिक गैलरी।",
           body: "फ़ोटो गैलरी photo gallery images chitra shivshakti tridev gatha sanatan gaurav gatha navdurga",
           roman: "photo gallery images pictures chitra tasveer shivshakti tridev gatha sanatan gaurav gatha",
           image: (galleryItems && galleryItems[0] && galleryItems[0].src) || "/images/shivshakti-front.jpg",
@@ -1271,8 +1262,8 @@ function syncGalleryMeta(rootDir, siteUrl, galleryItems) {
   const llmsPath = path.join(rootDir, "llms.txt");
   if (fs.existsSync(llmsPath)) {
     let txt = fs.readFileSync(llmsPath, "utf8");
-    const galleryLine = `- [फ़ोटो गैलरी (Photo Gallery)](${siteUrl}/gallery/): पुस्तकों, पौराणिक-वैदिक चित्रों और पाठक अनुभवों के ${count} चित्रों का आधिकारिक दृश्य संग्रह।`;
-    const galleryRssLine = `- [Photo Gallery RSS Feed](${siteUrl}/gallery-rss.xml): फ़ोटो गैलरी एवं Pinterest ऑटो-पब्लिश हेतु स्वचालित चित्र फ़ीड।`;
+    const galleryLine = `- [फ़ोटो गैलरी (Photo Gallery)](${siteUrl}/gallery/): पुस्तकों एवं पौराणिक-वैदिक चित्रों के ${count} चित्रों का आधिकारिक दृश्य संग्रह।`;
+    const galleryRssLine = `- [Photo Gallery RSS Feed](${siteUrl}/gallery-rss.xml): फ़ोटो गैलरी एवं सोशल ऑटो-पब्लिश हेतु स्वचालित चित्र फ़ीड।`;
 
     if (!txt.includes(`${siteUrl}/gallery/`)) {
       const reviewsAnchor = `- [पाठक समीक्षाएँ (Reader Reviews)](${siteUrl}/reviews/)`;
