@@ -61,6 +61,12 @@ collections:
         required: false
         hint: "सबसे नया प्रकाशित लेख सूची में सबसे ऊपर दिखेगा।"
       - { label: "होम पेज के प्रमुख लेखों में दिखाएँ? (Featured)", name: "featured", widget: "boolean", default: true, required: false }
+      - { label: "English Title", name: "title_en", widget: "hidden", required: false }
+      - { label: "English Excerpt", name: "excerpt_en", widget: "hidden", required: false }
+      - { label: "English Body", name: "body_en", widget: "hidden", required: false }
+      - { label: "English Published", name: "en_published", widget: "hidden", required: false }
+      - { label: "English Skip", name: "en_skip", widget: "hidden", required: false }
+      - { label: "English Updated At", name: "en_updated_at", widget: "hidden", required: false }
 
   - name: "books"
     label: "📚 पुस्तकें (Books)"
