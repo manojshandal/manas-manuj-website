@@ -119,7 +119,6 @@
       transform: translate(-50%, 0);
     }
 
-    /* दो शब्दों वाले बटनों के लिए ऊपर-नीचे सेंटर अलाइनमेंट */
     .mm-btn-stack {
       display: inline-flex;
       flex-direction: column;
@@ -161,8 +160,18 @@
       gap: 8px !important;
     }
 
-    [class*="AppHeader"] nav,
-    [class*="AppHeaderNavList"],
+    /* मूल Decap nav को विज़ुअली छिपाएँ लेकिन DOM में क्लिक-योग्य रखें (Media Library के लिए) */
+    [class*="AppHeader"] nav {
+      position: fixed !important;
+      left: -9999px !important;
+      top: 0 !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
     [class*="AppHeaderSiteLink"],
     [class*="AppHeaderQuickNewButton"],
     [class*="QuickNewButton"],
@@ -172,7 +181,6 @@
       display: none !important;
     }
 
-    /* आंतरिक फ़्लैग और मूल Publish बटन DOM में सक्रिय रहें, स्क्रीन पर न दिखें */
     .mm-sr-only-field,
     .mm-native-publish-wrap {
       position: fixed !important;
@@ -207,9 +215,7 @@
       max-width: calc(100% - 44px);
     }
 
-    .mm-studio-action-group::-webkit-scrollbar {
-      display: none;
-    }
+    .mm-studio-action-group::-webkit-scrollbar { display: none; }
 
     .mm-header-btn {
       display: inline-flex !important;
@@ -236,7 +242,6 @@
       color: #FFFFFF !important;
       border: 1px solid rgba(246, 230, 188, 0.35) !important;
     }
-
     .mm-header-btn-primary:hover { background: var(--mm-saffron-hover) !important; }
 
     .mm-header-btn-wa {
@@ -244,9 +249,16 @@
       color: #FFFFFF !important;
       border: 1px solid rgba(246, 230, 188, 0.48) !important;
     }
+    .mm-header-btn-wa:hover { background: var(--mm-wa-dark) !important; }
 
-    .mm-header-btn-wa:hover {
-      background: var(--mm-wa-dark) !important;
+    .mm-header-btn-media {
+      background: rgba(201, 162, 75, 0.22) !important;
+      color: var(--mm-gold-soft) !important;
+      border: 1px solid rgba(201, 162, 75, 0.65) !important;
+    }
+    .mm-header-btn-media:hover {
+      background: rgba(201, 162, 75, 0.36) !important;
+      color: #FFFFFF !important;
     }
 
     .mm-header-btn-ghost {
@@ -254,7 +266,6 @@
       color: #FFFFFF !important;
       border: 1px solid rgba(255, 255, 255, 0.24) !important;
     }
-
     .mm-header-btn-ghost:hover {
       background: rgba(255, 255, 255, 0.18) !important;
       border-color: var(--mm-gold) !important;
@@ -266,7 +277,7 @@
       border: 1px solid var(--mm-gold) !important;
     }
 
-    /* प्रोफ़ाइल लोगो आइकन (contain ताकि शब्द न कटें) */
+    /* प्रोफ़ाइल लोगो आइकन */
     [class*="AvatarDropdownButton"],
     button.mm-avatar-logo-btn {
       position: relative !important;
@@ -285,13 +296,11 @@
       cursor: pointer !important;
       flex-shrink: 0 !important;
     }
-
     [class*="AvatarDropdownButton"] > *,
     button.mm-avatar-logo-btn > * {
       opacity: 0 !important;
       visibility: hidden !important;
     }
-
     [class*="AvatarDropdownButton"]::after,
     button.mm-avatar-logo-btn::after {
       content: "" !important;
@@ -303,12 +312,12 @@
       pointer-events: none !important;
     }
 
-    /* --- मुख्य डैशबोर्ड और लिस्ट व्यू --- */
+    /* --- मुख्य डैशबोर्ड, वेबसाइट-शैली साइडबार मेनू और लिस्ट व्यू --- */
     [class*="AppMainContainer"] {
       max-width: 1180px !important;
       width: 100% !important;
       margin: 0 auto !important;
-      padding: 22px 16px 80px !important;
+      padding: 20px 16px 80px !important;
     }
 
     [class*="SidebarContainer"],
@@ -321,7 +330,10 @@
       box-shadow: var(--mm-shadow-sm) !important;
     }
 
-    [class*="SidebarContainer"] { padding: 16px 14px !important; }
+    [class*="SidebarContainer"] {
+      padding: 14px 12px !important;
+      border-top: 3px solid var(--mm-maroon) !important;
+    }
 
     [class*="SidebarHeading"],
     [class*="CollectionTopHeading"] {
@@ -330,15 +342,41 @@
       font-weight: 700 !important;
     }
 
+    [class*="SidebarHeading"] {
+      font-size: 1rem !important;
+      margin: 0 0 10px !important;
+      padding: 0 4px 8px !important;
+      border-bottom: 1px solid var(--mm-border) !important;
+    }
+
+    [class*="SidebarNavList"] {
+      list-style: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+    }
+
+    [class*="SidebarNavList"] li {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
     [class*="SidebarNavLink"] {
       border-radius: 10px !important;
-      margin-bottom: 6px !important;
-      padding: 11px 13px !important;
-      font-size: 0.94rem !important;
-      font-weight: 600 !important;
+      margin: 0 !important;
+      padding: 10px 12px !important;
+      font-size: 0.9rem !important;
+      font-weight: 700 !important;
       color: var(--mm-text) !important;
-      border: 1px solid #EFEAE0 !important;
-      border-left: 3px solid transparent !important;
+      background: #FCFBF8 !important;
+      border: 1px solid var(--mm-border) !important;
+      border-left: 3.5px solid transparent !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 6px !important;
       transition: all 0.16s ease !important;
     }
 
@@ -346,22 +384,30 @@
 
     [class*="SidebarNavLink"].sidebar-active,
     [class*="SidebarNavLink"]:hover {
-      background: var(--mm-subtle) !important;
+      background: linear-gradient(135deg, #FFF8EA, #F9EED7) !important;
       color: var(--mm-maroon) !important;
-      border-color: var(--mm-border) !important;
-      border-left-color: var(--mm-saffron) !important;
+      border-color: var(--mm-gold) !important;
+      border-left-color: var(--mm-maroon) !important;
     }
 
-    [class*="CollectionTopContainer"] { padding: 18px 20px !important; margin-bottom: 14px !important; }
+    [class*="SidebarNavLink"].sidebar-active {
+      background: linear-gradient(135deg, var(--mm-maroon-dark), var(--mm-maroon)) !important;
+      color: var(--mm-gold-soft) !important;
+      border-color: var(--mm-gold) !important;
+      border-left-color: var(--mm-gold) !important;
+      box-shadow: 0 3px 10px rgba(94, 20, 25, 0.2) !important;
+    }
+
+    [class*="CollectionTopContainer"] { padding: 16px 18px !important; margin-bottom: 14px !important; }
 
     [class*="CollectionTopNewButton"] {
       background: var(--mm-saffron) !important;
       color: #FFFFFF !important;
       border-radius: 10px !important;
-      font-weight: 600 !important;
-      padding: 0 18px !important;
-      height: 40px !important;
-      line-height: 40px !important;
+      font-weight: 700 !important;
+      padding: 0 16px !important;
+      height: 38px !important;
+      line-height: 38px !important;
       box-shadow: 0 3px 10px rgba(200, 90, 23, 0.24) !important;
     }
 
@@ -373,6 +419,323 @@
     [class*="ListCard-"] {
       margin-bottom: 10px !important;
       flex-shrink: 0 !important;
+    }
+
+    /* वीडियो, पॉडकास्ट, समीक्षा व गैलरी लिस्ट विजेट के एडिट/डिलीट कंट्रोल स्पष्ट रखें */
+    [class*="ListItemTopBar"],
+    [class*="TopBarContainer"] {
+      background: #FAF6EC !important;
+      border: 1px solid var(--mm-border) !important;
+      border-radius: 10px 10px 0 0 !important;
+      min-height: 40px !important;
+      padding: 4px 8px !important;
+      align-items: center !important;
+    }
+    [class*="ListItemTopBar"] button,
+    [class*="TopBarContainer"] button {
+      min-width: 30px !important;
+      min-height: 30px !important;
+      border-radius: 7px !important;
+      cursor: pointer !important;
+    }
+    [class*="ListItemTopBar"] button:last-child,
+    [class*="TopBarContainer"] button:last-child {
+      color: #A61C1C !important;
+      background: #FDECEC !important;
+      border: 1px solid #F3B8B8 !important;
+    }
+    [class*="AddButton"],
+    [class*="ListControl"] > button {
+      background: #FFF8EA !important;
+      color: var(--mm-maroon) !important;
+      border: 1.5px solid var(--mm-gold) !important;
+      border-radius: 9px !important;
+      font-weight: 700 !important;
+      padding: 8px 14px !important;
+      height: auto !important;
+    }
+
+    /* --- लाइव फ़ोटो गैलरी मैनेजर पैनल --- */
+    .mm-gal-mgr {
+      background: var(--mm-surface);
+      border: 1.5px solid var(--mm-gold);
+      border-top: 4px solid var(--mm-maroon);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--mm-shadow-md);
+    }
+    .mm-gal-mgr-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--mm-border);
+    }
+    .mm-gal-mgr-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--mm-maroon);
+      margin: 0;
+    }
+    .mm-gal-mgr-sub {
+      font-size: 0.78rem;
+      color: var(--mm-muted);
+      margin: 3px 0 0;
+    }
+    .mm-gal-mgr-head-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mm-gal-mgr-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mm-gal-mgr-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mm-gal-mgr-tab {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--mm-input-border);
+      background: #FCFBF8;
+      color: var(--mm-text);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mm-gal-mgr-tab.active {
+      background: var(--mm-maroon);
+      color: var(--mm-gold-soft);
+      border-color: var(--mm-gold);
+    }
+    .mm-gal-mgr-search {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--mm-input-border);
+      background: #FCFBF8;
+      font-family: inherit;
+      font-size: 0.82rem;
+      min-width: 190px;
+      flex: 1;
+      max-width: 280px;
+    }
+    .mm-gal-mgr-status {
+      display: none;
+      padding: 8px 12px;
+      border-radius: 9px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #EAF7EE;
+      color: #166534;
+      border: 1px solid #B7DFC2;
+    }
+    .mm-gal-mgr-status.err {
+      background: #FDECEC;
+      color: #9E1B1B;
+      border-color: #F3B8B8;
+    }
+    .mm-gal-mgr-status.show { display: block; }
+    .mm-gal-mgr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .mm-gal-mgr-card {
+      background: #FCFBF8;
+      border: 1px solid var(--mm-border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mm-gal-mgr-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #EFE7D8;
+      overflow: hidden;
+    }
+    .mm-gal-mgr-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mm-gal-mgr-cat {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(67, 12, 16, 0.86);
+      color: var(--mm-gold-soft);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(201, 162, 75, 0.55);
+    }
+    .mm-gal-mgr-body {
+      padding: 8px 9px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .mm-gal-mgr-name {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--mm-text);
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.2em;
+    }
+    .mm-gal-mgr-path {
+      font-size: 0.66rem;
+      color: var(--mm-muted);
+      word-break: break-all;
+      line-height: 1.25;
+    }
+    .mm-gal-mgr-acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .mm-gm-btn {
+      flex: 1;
+      min-width: 56px;
+      padding: 5px 6px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--mm-input-border);
+      background: #FFFFFF;
+      color: var(--mm-maroon);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .mm-gm-btn-edit {
+      background: #FFF8EA;
+      border-color: var(--mm-gold);
+    }
+    .mm-gm-btn-hide {
+      background: #FFF4E5;
+      color: #8A4300;
+      border-color: #E8BC8A;
+    }
+    .mm-gm-btn-restore {
+      background: #EAF7EE;
+      color: #166534;
+      border-color: #A7DAB5;
+    }
+    .mm-gm-btn-del {
+      background: #FDECEC;
+      color: #9E1B1B;
+      border-color: #F3B8B8;
+    }
+    .mm-gm-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    /* गैलरी एडिट पॉप-अप मॉडल */
+    .mm-gal-edit-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000004;
+      background: rgba(30, 24, 21, 0.74);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .mm-gal-edit-overlay.open { display: flex; }
+    .mm-gal-edit-box {
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border: 2px solid var(--mm-gold);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
+    }
+    .mm-gal-edit-head {
+      background: linear-gradient(90deg, var(--mm-maroon-dark), var(--mm-maroon));
+      color: var(--mm-gold-soft);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Noto Serif Devanagari', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-bottom: 2px solid var(--mm-gold);
+    }
+    .mm-gal-edit-content {
+      padding: 14px;
+      max-height: 76dvh;
+      overflow-y: auto;
+    }
+    .mm-gal-edit-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FAF6EC;
+      border: 1px solid var(--mm-border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+    .mm-gal-edit-preview img {
+      width: 68px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--mm-gold);
+      flex-shrink: 0;
+    }
+    .mm-gal-edit-field { margin-bottom: 10px; }
+    .mm-gal-edit-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--mm-maroon);
+      margin-bottom: 4px;
+    }
+    .mm-gal-edit-field input,
+    .mm-gal-edit-field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--mm-input-border);
+      background: #FCFBF8;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--mm-text);
+    }
+    .mm-gal-edit-foot {
+      padding: 10px 14px;
+      background: #FAF6EC;
+      border-top: 1px solid var(--mm-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     .mm-sort-toggle-btn {
@@ -393,9 +756,7 @@
       box-shadow: var(--mm-shadow-sm);
       transition: all 0.16s ease;
     }
-
     .mm-sort-toggle-btn:hover { background: #FCEFD2; }
-
     .mm-sort-toggle-btn.mm-sort-newest {
       background: var(--mm-maroon);
       color: var(--mm-gold-soft);
@@ -447,20 +808,17 @@
       margin-bottom: 14px;
       box-shadow: var(--mm-shadow-sm);
     }
-
     .mm-drafts-banner-title {
       font-family: 'Noto Serif Devanagari', serif;
       font-size: 1.02rem;
       font-weight: 700;
       color: var(--mm-maroon);
     }
-
     .mm-drafts-banner-sub {
       font-size: 0.82rem;
       color: var(--mm-muted);
       margin-top: 2px;
     }
-
     .mm-drafts-back-btn {
       background: var(--mm-maroon);
       color: #FFFFFF;
@@ -501,20 +859,17 @@
       font-weight: 600;
       color: #1B5E20;
     }
-
     .mm-autosave-strip.mm-is-offline {
       background: #FFF3E0;
       border-color: #E6A23C;
       color: #8A3A00;
     }
-
     .mm-autosave-actions {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
-
     .mm-mini-btn {
       padding: 4px 9px;
       border-radius: 7px;
@@ -526,7 +881,6 @@
       background: #FFFFFF;
       color: var(--mm-maroon);
     }
-
     .mm-mini-btn-primary {
       background: var(--mm-maroon);
       color: #FFFFFF;
@@ -547,13 +901,11 @@
       border-left: 5px solid var(--mm-maroon);
       box-shadow: var(--mm-shadow-sm);
     }
-
     .mm-restore-title {
       font-size: 0.88rem;
       font-weight: 700;
       color: var(--mm-maroon);
     }
-
     .mm-restore-sub {
       font-size: 0.78rem;
       color: var(--mm-muted);
@@ -643,7 +995,6 @@
       color: var(--mm-maroon);
       border: 1.5px solid var(--mm-maroon);
     }
-
     .mm-preview-live-btn:hover { background: var(--mm-subtle); }
 
     .mm-save-draft-btn {
@@ -651,7 +1002,6 @@
       color: var(--mm-maroon);
       border: 1.5px solid var(--mm-gold);
     }
-
     .mm-save-draft-btn:hover { background: #FCEFD2; }
 
     .mm-publish-live-btn {
@@ -660,7 +1010,6 @@
       border: 1.5px solid rgba(201, 162, 75, 0.55);
       box-shadow: 0 3px 10px rgba(200, 90, 23, 0.25);
     }
-
     .mm-publish-live-btn:hover { filter: brightness(1.06); }
 
     .mm-save-draft-btn:disabled,
@@ -679,13 +1028,11 @@
       border-radius: 999px;
       display: none;
     }
-
     .mm-action-status-msg.mm-status-error {
       color: #9E1B1B;
       background: #FDECEC;
       border-color: #F3B8B8;
     }
-
     .mm-action-status-msg.show { display: inline-flex; }
 
     [class*="DeleteButton"] {
@@ -709,7 +1056,6 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
-
     .mm-preview-overlay.open { display: flex; }
 
     .mm-preview-modal {
@@ -722,7 +1068,6 @@
       overflow: hidden;
       margin: auto 0;
     }
-
     .mm-preview-topbar {
       background: linear-gradient(90deg, var(--mm-maroon-dark), var(--mm-maroon));
       color: #FFFFFF;
@@ -734,21 +1079,18 @@
       flex-wrap: wrap;
       border-bottom: 2px solid var(--mm-gold);
     }
-
     .mm-preview-topbar-left {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-
     .mm-preview-topbar-title {
       font-family: 'Noto Serif Devanagari', serif;
       font-size: 0.96rem;
       font-weight: 700;
       color: var(--mm-gold-soft);
     }
-
     .mm-prev-lang-switch {
       display: inline-flex;
       border: 1px solid var(--mm-gold);
@@ -756,7 +1098,6 @@
       overflow: hidden;
       background: rgba(0, 0, 0, 0.22);
     }
-
     .mm-prev-lang-btn {
       background: transparent;
       color: #FFFFFF;
@@ -767,18 +1108,15 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .mm-prev-lang-btn.active {
       background: var(--mm-gold);
       color: var(--mm-maroon-dark);
     }
-
     .mm-preview-topbar-actions {
       display: inline-flex;
       align-items: center;
       gap: 7px;
     }
-
     .mm-preview-ext-link {
       background: var(--mm-saffron);
       color: #FFFFFF;
@@ -789,7 +1127,6 @@
       border-radius: 8px;
       border: 1px solid rgba(246, 230, 188, 0.4);
     }
-
     .mm-preview-close-btn {
       background: rgba(255, 255, 255, 0.16);
       color: #FFFFFF;
@@ -801,7 +1138,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .mm-prev-tr-status {
       display: none;
       background: #FFF3D6;
@@ -812,9 +1148,7 @@
       font-weight: 700;
       padding: 6px 12px;
     }
-
     .mm-prev-tr-status.show { display: block; }
-
     .mm-preview-paper {
       background: #FFFFFF;
       margin: 14px;
@@ -822,7 +1156,6 @@
       border: 1px solid var(--mm-border);
       border-radius: 14px;
     }
-
     .mm-preview-badge {
       display: inline-block;
       background: #FFF3D6;
@@ -834,7 +1167,6 @@
       font-weight: 700;
       margin-bottom: 10px;
     }
-
     .mm-preview-h1 {
       font-family: 'Noto Serif Devanagari', serif;
       font-size: 1.45rem;
@@ -842,7 +1174,6 @@
       color: var(--mm-maroon);
       margin: 0 0 8px;
     }
-
     .mm-preview-meta {
       font-size: 0.84rem;
       color: var(--mm-muted);
@@ -850,7 +1181,6 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--mm-border);
     }
-
     .mm-preview-cover {
       width: 100%;
       max-height: 360px;
@@ -860,7 +1190,6 @@
       margin: 0 0 16px;
       display: block;
     }
-
     .mm-prev-poetry-note {
       background: #FFF8EA;
       border: 1px solid var(--mm-gold);
@@ -871,13 +1200,11 @@
       font-weight: 600;
       margin-bottom: 14px;
     }
-
     .mm-preview-body {
       font-size: 0.98rem;
       line-height: 1.85;
       color: var(--mm-text);
     }
-
     .mm-preview-body.mm-prev-serif,
     .mm-preview-body.mm-prev-serif p,
     .mm-preview-body.mm-prev-serif li {
@@ -885,15 +1212,12 @@
       font-size: 1.03rem;
       line-height: 1.95;
     }
-
     .mm-preview-body h2, .mm-preview-body h3 {
       font-family: 'Noto Serif Devanagari', serif;
       color: var(--mm-maroon);
       margin: 1.25rem 0 0.55rem;
     }
-
     .mm-preview-body p { margin: 0 0 0.95rem; text-align: justify; }
-
     .mm-preview-body img {
       max-width: 100%;
       height: auto;
@@ -902,7 +1226,6 @@
       display: block;
       margin: 12px auto 6px;
     }
-
     .mm-prev-verse {
       margin: 16px 0;
       padding: 13px 16px;
@@ -916,16 +1239,13 @@
       color: var(--mm-maroon-dark);
       line-height: 1.9;
     }
-
     .mm-prev-verse-roman {
       display: none;
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed var(--mm-gold);
     }
-
     .mm-preview-modal[data-prev-lang="en"] .mm-prev-verse-roman { display: block; }
-
     .mm-prev-verse-label {
       display: block;
       font-family: inherit;
@@ -936,14 +1256,12 @@
       color: var(--mm-saffron);
       margin-bottom: 4px;
     }
-
     .mm-prev-verse-roman-txt {
       font-style: italic;
       font-weight: 500;
       color: #4A3529;
       font-size: 0.94rem;
     }
-
     .mm-prev-highlight {
       margin: 16px 0;
       padding: 13px 16px;
@@ -954,14 +1272,12 @@
       color: var(--mm-text);
       line-height: 1.8;
     }
-
     .mm-prev-highlight-title {
       font-family: 'Noto Serif Devanagari', serif;
       font-weight: 700;
       color: var(--mm-maroon);
       margin-bottom: 4px;
     }
-
     .mm-prev-faq {
       margin: 18px 0;
       padding: 14px 16px;
@@ -970,7 +1286,6 @@
       border-top: 4px solid var(--mm-maroon);
       border-radius: 10px;
     }
-
     .mm-prev-faq-title {
       font-family: 'Noto Serif Devanagari', serif;
       font-size: 1.02rem;
@@ -978,7 +1293,6 @@
       color: var(--mm-maroon);
       margin-bottom: 10px;
     }
-
     .mm-prev-faq-item {
       padding: 9px 11px;
       margin-bottom: 8px;
@@ -986,22 +1300,18 @@
       border: 1px solid var(--mm-border);
       border-radius: 8px;
     }
-
     .mm-prev-faq-item:last-child { margin-bottom: 0; }
-
     .mm-prev-faq-q {
       font-weight: 700;
       color: var(--mm-maroon);
       margin-bottom: 4px;
       font-size: 0.94rem;
     }
-
     .mm-prev-faq-a {
       color: var(--mm-text);
       font-size: 0.91rem;
       line-height: 1.7;
     }
-
     .mm-prev-collapsed-note {
       margin: 12px 0;
       padding: 10px 14px;
@@ -1013,7 +1323,6 @@
       text-align: center;
       font-weight: 600;
     }
-
     .mm-preview-footer-note {
       font-size: 0.8rem;
       color: var(--mm-muted);
@@ -1062,7 +1371,6 @@
       height: auto !important;
       font-size: 0.9rem !important;
     }
-
     .CodeMirror textarea,
     .CodeMirror-scroll textarea {
       border: 0 !important;
@@ -1081,10 +1389,8 @@
       min-height: 44px !important;
       box-shadow: none !important;
     }
-
     [class*="ControlContainer"] [class*="-ValueContainer"] { padding: 4px 12px !important; }
     [class*="ControlContainer"] [class*="-singleValue"] { color: var(--mm-text) !important; font-weight: 500 !important; }
-
     [class*="ControlContainer"] [class*="-Input"],
     [class*="ControlContainer"] [class*="-Input"] input,
     [class*="ControlContainer"] input[role="combobox"],
@@ -1156,10 +1462,7 @@
       outline: none !important;
       overflow-anchor: none !important;
     }
-
-    [data-slate-editor="true"] * {
-      overflow-anchor: none !important;
-    }
+    [data-slate-editor="true"] * { overflow-anchor: none !important; }
 
     [class*="EditorControlBar"] [role="menu"]:not([class*="DropdownList"]) {
       overflow: visible !important;
@@ -1226,7 +1529,6 @@
       justify-content: center !important;
       opacity: 1 !important;
     }
-
     [class*="EditorControlBar"] button:not([role="switch"]):not([class*="DropdownItem"]) svg {
       fill: currentColor !important;
       opacity: 1 !important;
@@ -1241,7 +1543,6 @@
       padding-right: 6px !important;
       border-right: 1px solid var(--mm-input-border) !important;
     }
-
     button.mm-history-btn {
       background: #FFFFFF !important;
       color: var(--mm-maroon) !important;
@@ -1249,14 +1550,12 @@
       cursor: pointer !important;
       padding: 0 !important;
     }
-
     button.mm-history-btn:active,
     button.mm-history-btn.mm-history-flash {
       background: var(--mm-maroon) !important;
       color: #FFFFFF !important;
       border-color: var(--mm-saffron) !important;
     }
-
     button.mm-history-btn svg {
       width: 17px !important;
       height: 17px !important;
@@ -1273,7 +1572,6 @@
       color: #FFFFFF !important;
       box-shadow: 0 0 0 2px rgba(200, 90, 23, 0.25) !important;
     }
-
     [class*="EditorControlBar"] button.mm-tool-active svg {
       color: #FFFFFF !important;
       fill: #FFFFFF !important;
@@ -1301,20 +1599,43 @@
       font-weight: 700 !important;
     }
 
+    /* --- मोबाइल रिस्पॉन्सिव (वेबसाइट की तर्ज़ पर 2-कॉलम मेनू ग्रिड) --- */
     @media (max-width: 850px) {
       [class*="AppHeaderContent"] { padding: 6px 8px !important; }
       .mm-studio-action-group { gap: 4px; max-width: calc(100% - 40px); }
       .mm-header-btn { padding: 5px 7px !important; font-size: 0.72rem !important; min-height: 33px !important; }
       [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; }
-      [class*="AppMainContainer"] { padding: 14px 10px 70px !important; }
-      [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 14px !important; }
-      [class*="SidebarContainer"] { position: relative !important; top: auto !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+      [class*="AppMainContainer"] { padding: 12px 10px 70px !important; }
+      [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 12px !important; }
+      [class*="SidebarContainer"] {
+        position: relative !important;
+        top: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 11px 10px !important;
+      }
+      [class*="SidebarNavList"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+      }
+      [class*="SidebarNavLink"] {
+        padding: 9px 10px !important;
+        font-size: 0.82rem !important;
+        border-left-width: 3px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
       [class*="ControlPaneContainer"] { margin: 10px 10px 80px !important; width: calc(100% - 20px) !important; padding: 16px 14px 26px !important; }
       [class*="ToolbarSectionMeta"] { display: none !important; }
       .mm-preview-live-btn, .mm-save-draft-btn, .mm-publish-live-btn { padding: 6px 10px; font-size: 0.77rem; min-height: 36px; }
       [class*="EditorControlBar"] + div,
       .mm-scroll-editor-area { height: 400px !important; max-height: 420px !important; }
+      .mm-gal-mgr { padding: 12px 10px; }
+      .mm-gal-mgr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     }
 
     @media (max-width: 440px) {
@@ -1330,6 +1651,50 @@
   </div>
   <div id="mmBackToast" class="mm-back-toast" role="status" aria-live="polite"></div>
 
+  <!-- गैलरी फ़ोटो एडिट पॉप-अप मॉडल -->
+  <div id="mmGalEditOverlay" class="mm-gal-edit-overlay" role="dialog" aria-modal="true" aria-label="गैलरी फ़ोटो एडिट">
+    <div class="mm-gal-edit-box">
+      <div class="mm-gal-edit-head">
+        <span>✏️ गैलरी फ़ोटो एडिट करें</span>
+        <button type="button" id="mmGalEditCloseBtn" class="mm-preview-close-btn">✕</button>
+      </div>
+      <div class="mm-gal-edit-content">
+        <div class="mm-gal-edit-preview">
+          <img id="mmGalEditThumb" src="" alt="" />
+          <div style="min-width:0;">
+            <div style="font-size:0.75rem;font-weight:700;color:#5E1419;">इमेज फ़ाइल पथ</div>
+            <div id="mmGalEditPath" class="mm-gal-mgr-path"></div>
+          </div>
+        </div>
+        <div class="mm-gal-edit-field">
+          <label for="mmGalEditTitleHi">हिंदी शीर्षक (Title)</label>
+          <input type="text" id="mmGalEditTitleHi" placeholder="फ़ोटो का हिंदी शीर्षक" />
+        </div>
+        <div class="mm-gal-edit-field">
+          <label for="mmGalEditTitleEn">अंग्रेज़ी शीर्षक (वैकल्पिक)</label>
+          <input type="text" id="mmGalEditTitleEn" placeholder="English title (optional)" />
+        </div>
+        <div class="mm-gal-edit-field">
+          <label for="mmGalEditCat">गैलरी श्रेणी (Category)</label>
+          <select id="mmGalEditCat">
+            <option value="articles">साहित्यिक चित्र (Literary Art)</option>
+            <option value="books">पुस्तकें एवं लेखक (Books &amp; Author)</option>
+            <option value="other">विशेष संग्रह (Featured Collection)</option>
+          </select>
+        </div>
+        <div class="mm-gal-edit-field">
+          <label for="mmGalEditLink">संबंधित पेज लिंक (वैकल्पिक)</label>
+          <input type="text" id="mmGalEditLink" placeholder="जैसे: /books/shivshakti-tridev-gatha" />
+        </div>
+        <div id="mmGalEditStatus" class="mm-gal-mgr-status"></div>
+      </div>
+      <div class="mm-gal-edit-foot">
+        <button type="button" id="mmGalEditCancelBtn" class="mm-mini-btn">रद्द करें</button>
+        <button type="button" id="mmGalEditSaveBtn" class="mm-mini-btn mm-mini-btn-primary">💾 सेव करें</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       var scheduled = false;
@@ -1343,6 +1708,8 @@
       var mmSiteOrderMap = {};
       var mmSiteOrderLoaded = false;
 
+      var GH_REPO = "manojshandal/manas-manuj-website";
+      var GH_BRANCH = "main";
       var WA_ICON_SVG = '<svg class="mm-wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.84 11.84 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42Zm-8.45 18.3h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>';
       var QR_ICON_SVG = '<svg class="mm-wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10 0h2v2h-2v-2zm2 2h2v2h-2v-2zm2-4h2v2h-2v-2zm-6 0h2v2h-2v-2zm0 4h2v4h-2v-4zm4 2h4v2h-4v-2zm2-4h2v2h-2v-2z"/></svg>';
       var SAVE_DRAFT_BTN_HTML = '💾 <span class="mm-btn-stack"><span>Save</span><span>Draft</span></span>';
@@ -2077,7 +2444,6 @@
           clearStoredBackup();
         });
       }
-
       function normalizeKey(str) {
         return String(str || "")
           .replace(/\s*\[\[draft:[^\]]*\]\]/g, "")
@@ -2173,7 +2539,679 @@
         return h === "#/collections/articles" || h.indexOf("#/collections/articles?") === 0;
       }
 
-      /* प्रोफेशनल इंग्लिश टॉप मेन्यू */
+      function isGalleryCollectionPage() {
+        var h = window.location.hash || "";
+        return h === "#/collections/gallery" || h.indexOf("#/collections/gallery?") === 0;
+      }
+
+      function openNativeMediaLibrary() {
+        var navEl = document.querySelector('[class*="AppHeader"] nav');
+        if (navEl) {
+          var btns = navEl.querySelectorAll('button, a, [role="button"]');
+          for (var i = 0; i < btns.length; i++) {
+            var txt = (btns[i].textContent || "").replace(/\s+/g, " ").trim();
+            if (/^media$/i.test(txt) || /media/i.test(txt)) {
+              btns[i].click();
+              return true;
+            }
+          }
+        }
+        showBackToast("Media Library खोलने के लिए पहले लॉगिन करें");
+        return false;
+      }
+
+      /* --- लाइव फ़ोटो गैलरी मैनेजर (1-टैप Edit / Hide / Restore / Delete) --- */
+      var mmGalState = {
+        loaded: false,
+        loading: false,
+        filter: "all",
+        query: "",
+        liveItems: [],
+        settings: { custom_items: [], hidden: [], overrides: [] },
+        settingsSha: "",
+        editingItem: null
+      };
+
+      function getCmsGitHubToken() {
+        var keys = ["decap-cms-user", "netlify-cms-user"];
+        for (var i = 0; i < keys.length; i++) {
+          try {
+            var raw = localStorage.getItem(keys[i]);
+            if (!raw) continue;
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.token) return String(parsed.token);
+          } catch (e) {}
+        }
+        return "";
+      }
+
+      function utf8ToBase64(str) {
+        var bytes = new TextEncoder().encode(String(str || ""));
+        var bin = "";
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        var bin = atob(String(b64 || "").replace(/\s+/g, ""));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function normImgWebPath(p) {
+        var s = String(p || "").trim();
+        if (!s) return "";
+        if (/^https?:\/\//i.test(s)) return s;
+        return "/" + s.replace(/^(\.\.\/|\.\/|\/)+/, "");
+      }
+
+      function setGalMgrStatus(msg, isErr) {
+        var el = document.getElementById("mmGalMgrStatus");
+        if (!el) return;
+        if (!msg) {
+          el.classList.remove("show", "err");
+          el.textContent = "";
+          return;
+        }
+        el.textContent = msg;
+        el.classList.toggle("err", Boolean(isErr));
+        el.classList.add("show");
+      }
+
+      function setGalEditStatus(msg, isErr) {
+        var el = document.getElementById("mmGalEditStatus");
+        if (!el) return;
+        if (!msg) {
+          el.classList.remove("show", "err");
+          el.textContent = "";
+          return;
+        }
+        el.textContent = msg;
+        el.classList.toggle("err", Boolean(isErr));
+        el.classList.add("show");
+      }
+
+      async function ghFetchSettingsFile(token) {
+        var url = "https://api.github.com/repos/" + GH_REPO + "/contents/data/gallery-settings.json?ref=" + GH_BRANCH + "&t=" + Date.now();
+        var headers = { Accept: "application/vnd.github+json" };
+        if (token) headers.Authorization = "token " + token;
+        var res = await fetch(url, { headers: headers, cache: "no-store" });
+        if (res.status === 404) {
+          return { sha: "", data: { custom_items: [], hidden: [], overrides: [] } };
+        }
+        if (!res.ok) throw new Error("GitHub read error (" + res.status + ")");
+        var json = await res.json();
+        var parsed = JSON.parse(base64ToUtf8(json.content || ""));
+        return {
+          sha: json.sha || "",
+          data: {
+            custom_items: Array.isArray(parsed.custom_items) ? parsed.custom_items : [],
+            hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
+            overrides: Array.isArray(parsed.overrides) ? parsed.overrides : []
+          }
+        };
+      }
+
+      async function ghSaveSettingsFile(nextData, commitMsg) {
+        var token = getCmsGitHubToken();
+        if (!token) throw new Error("कृपया पहले एडमिन पैनल में GitHub से लॉगिन करें।");
+
+        var latest = await ghFetchSettingsFile(token);
+        var payload = {
+          message: commitMsg,
+          content: utf8ToBase64(JSON.stringify(nextData, null, 2) + "\n"),
+          branch: GH_BRANCH
+        };
+        if (latest.sha) payload.sha = latest.sha;
+
+        var res = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/data/gallery-settings.json", {
+          method: "PUT",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: "token " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          var errTxt = "";
+          try { errTxt = await res.text(); } catch (e) {}
+          throw new Error("सेव विफल (" + res.status + ") " + errTxt.slice(0, 80));
+        }
+        var saved = await res.json();
+        mmGalState.settings = nextData;
+        mmGalState.settingsSha = (saved && saved.content && saved.content.sha) ? saved.content.sha : "";
+      }
+
+      async function ghDeleteRepoImage(webPath) {
+        var token = getCmsGitHubToken();
+        if (!token) throw new Error("कृपया पहले एडमिन पैनल में GitHub से लॉगिन करें।");
+
+        var repoRel = normImgWebPath(webPath).replace(/^\/+/, "");
+        if (repoRel.indexOf("images/uploads/") !== 0) {
+          throw new Error("सुरक्षा कारणों से केवल images/uploads/ की फ़ोटो ही डिलीट की जा सकती हैं।");
+        }
+
+        var encodedPath = repoRel.split("/").map(encodeURIComponent).join("/");
+        var getRes = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + encodedPath + "?ref=" + GH_BRANCH, {
+          headers: { Accept: "application/vnd.github+json", Authorization: "token " + token },
+          cache: "no-store"
+        });
+
+        if (getRes.ok) {
+          var info = await getRes.json();
+          if (info && info.sha) {
+            var delRes = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + encodedPath, {
+              method: "DELETE",
+              headers: {
+                Accept: "application/vnd.github+json",
+                Authorization: "token " + token,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                message: "Delete gallery image: " + repoRel,
+                sha: info.sha,
+                branch: GH_BRANCH
+              })
+            });
+            if (!delRes.ok) throw new Error("फ़ाइल डिलीट विफल (" + delRes.status + ")");
+          }
+        }
+
+        /* यदि इसका OG प्रीव्यू बना हो तो उसे भी साफ़ करें */
+        var ogRel = "images/og/" + repoRel.replace(/^images\//, "").replace(/\.[^.]+$/, ".jpg");
+        var encOg = ogRel.split("/").map(encodeURIComponent).join("/");
+        try {
+          var ogGet = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + encOg + "?ref=" + GH_BRANCH, {
+            headers: { Accept: "application/vnd.github+json", Authorization: "token " + token },
+            cache: "no-store"
+          });
+          if (ogGet.ok) {
+            var ogInfo = await ogGet.json();
+            if (ogInfo && ogInfo.sha) {
+              await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + encOg, {
+                method: "DELETE",
+                headers: {
+                  Accept: "application/vnd.github+json",
+                  Authorization: "token " + token,
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message: "Clean OG preview: " + ogRel, sha: ogInfo.sha, branch: GH_BRANCH })
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      async function loadGalleryManagerData(force) {
+        if (mmGalState.loading) return;
+        if (mmGalState.loaded && !force) {
+          paintGalleryManagerCards();
+          return;
+        }
+        mmGalState.loading = true;
+        setGalMgrStatus("⏳ लाइव फ़ोटो गैलरी लोड हो रही है...", false);
+
+        try {
+          var token = getCmsGitHubToken();
+          var galRes = await fetch("/data/gallery.json?v=" + Date.now(), { cache: "no-store" });
+          var liveItems = [];
+          if (galRes.ok) {
+            var galJson = await galRes.json();
+            if (galJson && Array.isArray(galJson.items)) liveItems = galJson.items;
+          }
+
+          var settingsObj = { custom_items: [], hidden: [], overrides: [] };
+          var settingsSha = "";
+          try {
+            var ghSet = await ghFetchSettingsFile(token);
+            settingsObj = ghSet.data;
+            settingsSha = ghSet.sha;
+          } catch (e1) {
+            try {
+              var localSetRes = await fetch("/data/gallery-settings.json?v=" + Date.now(), { cache: "no-store" });
+              if (localSetRes.ok) {
+                var parsedLocal = await localSetRes.json();
+                settingsObj = {
+                  custom_items: Array.isArray(parsedLocal.custom_items) ? parsedLocal.custom_items : [],
+                  hidden: Array.isArray(parsedLocal.hidden) ? parsedLocal.hidden : [],
+                  overrides: Array.isArray(parsedLocal.overrides) ? parsedLocal.overrides : []
+                };
+              }
+            } catch (e2) {}
+          }
+
+          mmGalState.liveItems = liveItems;
+          mmGalState.settings = settingsObj;
+          mmGalState.settingsSha = settingsSha;
+          mmGalState.loaded = true;
+          setGalMgrStatus("", false);
+        } catch (err) {
+          setGalMgrStatus("⚠️ गैलरी डेटा लोड करने में समस्या: " + (err && err.message ? err.message : ""), true);
+        } finally {
+          mmGalState.loading = false;
+          paintGalleryManagerCards();
+        }
+      }
+
+      function openGalEditModal(item) {
+        mmGalState.editingItem = item;
+        var overlay = document.getElementById("mmGalEditOverlay");
+        if (!overlay) return;
+        var thumb = document.getElementById("mmGalEditThumb");
+        var pathEl = document.getElementById("mmGalEditPath");
+        var hiIn = document.getElementById("mmGalEditTitleHi");
+        var enIn = document.getElementById("mmGalEditTitleEn");
+        var catSel = document.getElementById("mmGalEditCat");
+        var linkIn = document.getElementById("mmGalEditLink");
+
+        if (thumb) thumb.src = encodeURI(item.src);
+        if (pathEl) pathEl.textContent = item.src;
+        if (hiIn) hiIn.value = item.titleHi || "";
+        if (enIn) enIn.value = item.titleEn || "";
+        if (catSel) catSel.value = item.categoryKey || "other";
+        if (linkIn) linkIn.value = item.sourceUrl || "";
+        setGalEditStatus("", false);
+
+        overlay.classList.add("open");
+        try { history.pushState({ mmGalEditOpen: true, mmGuardHash: window.location.hash }, "", window.location.hash); } catch (e) {}
+      }
+
+      function closeGalEditModal() {
+        var overlay = document.getElementById("mmGalEditOverlay");
+        if (overlay) overlay.classList.remove("open");
+        mmGalState.editingItem = null;
+      }
+
+      async function saveGalEditModal() {
+        var item = mmGalState.editingItem;
+        if (!item) return;
+        var saveBtn = document.getElementById("mmGalEditSaveBtn");
+        var titleHi = (document.getElementById("mmGalEditTitleHi").value || "").trim();
+        var titleEn = (document.getElementById("mmGalEditTitleEn").value || "").trim();
+        var catKey = (document.getElementById("mmGalEditCat").value || "other").trim();
+        var sourceUrl = (document.getElementById("mmGalEditLink").value || "").trim();
+
+        if (!titleHi) {
+          setGalEditStatus("कृपया हिंदी शीर्षक लिखें।", true);
+          return;
+        }
+
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "सेव हो रहा है..."; }
+        setGalEditStatus("⏳ GitHub पर सेव किया जा रहा है...", false);
+
+        try {
+          var next = JSON.parse(JSON.stringify(mmGalState.settings));
+          var normSrc = normImgWebPath(item.src).toLowerCase();
+
+          var updatedCustom = false;
+          for (var c = 0; c < next.custom_items.length; c++) {
+            if (normImgWebPath(next.custom_items[c].image).toLowerCase() === normSrc) {
+              next.custom_items[c].title = titleHi;
+              next.custom_items[c].title_en = titleEn || titleHi;
+              next.custom_items[c].source_url = sourceUrl;
+              next.custom_items[c].category = catKey === "books" ? "पुस्तकें एवं लेखक" : (catKey === "articles" ? "साहित्यिक चित्र" : "विशेष संग्रह");
+              updatedCustom = true;
+              break;
+            }
+          }
+
+          if (!updatedCustom) {
+            var ovIdx = -1;
+            for (var o = 0; o < next.overrides.length; o++) {
+              if (normImgWebPath(next.overrides[o].src).toLowerCase() === normSrc) {
+                ovIdx = o;
+                break;
+              }
+            }
+            var ovObj = {
+              src: normImgWebPath(item.src),
+              titleHi: titleHi,
+              titleEn: titleEn || titleHi,
+              categoryKey: catKey,
+              sourceUrl: sourceUrl
+            };
+            if (ovIdx >= 0) next.overrides[ovIdx] = ovObj;
+            else next.overrides.push(ovObj);
+          }
+
+          await ghSaveSettingsFile(next, "Edit gallery item metadata: " + titleHi.slice(0, 40));
+
+          for (var li = 0; li < mmGalState.liveItems.length; li++) {
+            if (normImgWebPath(mmGalState.liveItems[li].src).toLowerCase() === normSrc) {
+              mmGalState.liveItems[li].titleHi = titleHi;
+              mmGalState.liveItems[li].titleEn = titleEn || titleHi;
+              mmGalState.liveItems[li].categoryKey = catKey;
+              mmGalState.liveItems[li].categoryHi = catKey === "books" ? "पुस्तकें एवं लेखक" : (catKey === "articles" ? "साहित्यिक चित्र" : "विशेष संग्रह");
+              mmGalState.liveItems[li].sourceUrl = sourceUrl;
+              break;
+            }
+          }
+
+          closeGalEditModal();
+          setGalMgrStatus("✅ फ़ोटो विवरण सेव हो गया! 1–2 मिनट में लाइव गैलरी व RSS अपडेट हो जाएगी।", false);
+          paintGalleryManagerCards();
+        } catch (err) {
+          setGalEditStatus("❌ " + (err && err.message ? err.message : "सेव नहीं हो सका"), true);
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "💾 सेव करें"; }
+        }
+      }
+
+      async function toggleHideGalleryItem(src, shouldHide, titleHint) {
+        var normSrc = normImgWebPath(src).toLowerCase();
+        var msg = shouldHide
+          ? "क्या आप इस फ़ोटो को लाइव गैलरी, होम पेज और Pinterest RSS से छुपाना चाहते हैं? (आपके लेखों में फ़ोटो सुरक्षित रहेगी)"
+          : "क्या आप इस फ़ोटो को वापस लाइव गैलरी में दिखाना चाहते हैं?";
+        if (!window.confirm(msg)) return;
+
+        setGalMgrStatus("⏳ अपडेट किया जा रहा है...", false);
+        try {
+          var next = JSON.parse(JSON.stringify(mmGalState.settings));
+          next.hidden = next.hidden.filter(function (h) {
+            var hs = typeof h === "string" ? h : (h && h.src ? h.src : "");
+            return normImgWebPath(hs).toLowerCase() !== normSrc;
+          });
+          if (shouldHide) {
+            next.hidden.push({ src: normImgWebPath(src), note: titleHint || "" });
+          }
+
+          await ghSaveSettingsFile(next, (shouldHide ? "Hide" : "Restore") + " gallery image: " + normImgWebPath(src));
+          setGalMgrStatus(
+            shouldHide
+              ? "✅ फ़ोटो गैलरी से छुपा दी गई! 1–2 मिनट में लाइव साइट पर हट जाएगी।"
+              : "✅ फ़ोटो वापस गैलरी में जोड़ दी गई! 1–2 मिनट में लाइव साइट पर दिखेगी।",
+            false
+          );
+          paintGalleryManagerCards();
+        } catch (err) {
+          setGalMgrStatus("❌ " + (err && err.message ? err.message : "अपडेट विफल"), true);
+        }
+      }
+
+      async function deleteGalleryUploadPermanently(src) {
+        var normSrc = normImgWebPath(src).toLowerCase();
+        var ok = window.confirm(
+          "⚠️ चेतावनी: यह फ़ोटो फ़ाइल (" + normImgWebPath(src) + ") सर्वर से स्थायी रूप से डिलीट हो जाएगी।\n\n" +
+          "यदि यह फ़ोटो किसी लेख में लगी है, तो डिलीट के बजाय '🙈 छुपाएँ' चुनें।\n\nक्या आप वाकई स्थायी डिलीट करना चाहते हैं?"
+        );
+        if (!ok) return;
+
+        setGalMgrStatus("⏳ फ़ोटो फ़ाइल स्थायी रूप से डिलीट की जा रही है...", false);
+        try {
+          await ghDeleteRepoImage(src);
+
+          var next = JSON.parse(JSON.stringify(mmGalState.settings));
+          var changed = false;
+          var oldC = next.custom_items.length;
+          var oldH = next.hidden.length;
+          var oldO = next.overrides.length;
+
+          next.custom_items = next.custom_items.filter(function (x) {
+            return normImgWebPath(x && x.image).toLowerCase() !== normSrc;
+          });
+          next.hidden = next.hidden.filter(function (x) {
+            var hs = typeof x === "string" ? x : (x && x.src ? x.src : "");
+            return normImgWebPath(hs).toLowerCase() !== normSrc;
+          });
+          next.overrides = next.overrides.filter(function (x) {
+            return normImgWebPath(x && x.src).toLowerCase() !== normSrc;
+          });
+
+          if (next.custom_items.length !== oldC || next.hidden.length !== oldH || next.overrides.length !== oldO) {
+            changed = true;
+          }
+          if (changed) {
+            await ghSaveSettingsFile(next, "Remove deleted image from gallery settings: " + normImgWebPath(src));
+          }
+
+          mmGalState.liveItems = mmGalState.liveItems.filter(function (x) {
+            return normImgWebPath(x && x.src).toLowerCase() !== normSrc;
+          });
+
+          setGalMgrStatus("🗑️ फ़ोटो सर्वर से स्थायी रूप से डिलीट हो गई! 1–2 मिनट में लाइव गैलरी अपडेट हो जाएगी।", false);
+          paintGalleryManagerCards();
+        } catch (err) {
+          setGalMgrStatus("❌ " + (err && err.message ? err.message : "डिलीट विफल"), true);
+        }
+      }
+
+      function paintGalleryManagerCards() {
+        var grid = document.getElementById("mmGalMgrGrid");
+        var tabsWrap = document.getElementById("mmGalMgrTabs");
+        if (!grid || !tabsWrap) return;
+
+        var hiddenMap = {};
+        for (var h = 0; h < mmGalState.settings.hidden.length; h++) {
+          var hItem = mmGalState.settings.hidden[h];
+          var hSrc = typeof hItem === "string" ? hItem : (hItem && hItem.src ? hItem.src : "");
+          if (hSrc) hiddenMap[normImgWebPath(hSrc).toLowerCase()] = hItem;
+        }
+
+        var overrideMap = {};
+        for (var o = 0; o < mmGalState.settings.overrides.length; o++) {
+          var ov = mmGalState.settings.overrides[o];
+          if (ov && ov.src) overrideMap[normImgWebPath(ov.src).toLowerCase()] = ov;
+        }
+
+        var activeItems = [];
+        var seen = {};
+        for (var i = 0; i < mmGalState.liveItems.length; i++) {
+          var it = mmGalState.liveItems[i];
+          if (!it || !it.src) continue;
+          var k = normImgWebPath(it.src).toLowerCase();
+          if (hiddenMap[k] || seen[k]) continue;
+          seen[k] = true;
+          var ovHit = overrideMap[k];
+          activeItems.push({
+            src: normImgWebPath(it.src),
+            titleHi: (ovHit && ovHit.titleHi) || it.titleHi || "",
+            titleEn: (ovHit && ovHit.titleEn) || it.titleEn || it.titleHi || "",
+            categoryKey: (ovHit && ovHit.categoryKey) || it.categoryKey || "other",
+            categoryHi: (ovHit && ovHit.categoryKey)
+              ? (ovHit.categoryKey === "books" ? "पुस्तकें एवं लेखक" : (ovHit.categoryKey === "articles" ? "साहित्यिक चित्र" : "विशेष संग्रह"))
+              : (it.categoryHi || "विशेष संग्रह"),
+            sourceUrl: (ovHit && typeof ovHit.sourceUrl === "string" && ovHit.sourceUrl.trim()) ? ovHit.sourceUrl.trim() : (it.sourceUrl || "")
+          });
+        }
+
+        /* हाल में जोड़ी गई कस्टम फ़ोटो जो अभी बिल्ड न हुई हों */
+        for (var ci = 0; ci < mmGalState.settings.custom_items.length; ci++) {
+          var cItem = mmGalState.settings.custom_items[ci];
+          if (!cItem || !cItem.image) continue;
+          var ck = normImgWebPath(cItem.image).toLowerCase();
+          if (hiddenMap[ck] || seen[ck]) continue;
+          seen[ck] = true;
+          activeItems.unshift({
+            src: normImgWebPath(cItem.image),
+            titleHi: cItem.title || "नई फ़ोटो",
+            titleEn: cItem.title_en || cItem.title || "",
+            categoryKey: cItem.category === "पुस्तकें एवं लेखक" ? "books" : (cItem.category === "साहित्यिक चित्र" ? "articles" : "other"),
+            categoryHi: cItem.category || "विशेष संग्रह",
+            sourceUrl: cItem.source_url || ""
+          });
+        }
+
+        var hiddenList = Object.keys(hiddenMap).map(function (k) {
+          var hObj = hiddenMap[k];
+          var s = typeof hObj === "string" ? hObj : (hObj && hObj.src ? hObj.src : k);
+          var note = typeof hObj === "object" && hObj && hObj.note ? hObj.note : "";
+          return { src: normImgWebPath(s), titleHi: note || normImgWebPath(s).split("/").pop(), categoryKey: "hidden", categoryHi: "छुपाई गई" };
+        });
+
+        var counts = { all: activeItems.length, articles: 0, books: 0, other: 0, hidden: hiddenList.length };
+        for (var a = 0; a < activeItems.length; a++) {
+          if (counts[activeItems[a].categoryKey] !== undefined) counts[activeItems[a].categoryKey]++;
+        }
+
+        var tabDefs = [
+          { key: "all", label: "सभी (" + counts.all + ")" },
+          { key: "articles", label: "साहित्यिक (" + counts.articles + ")" },
+          { key: "books", label: "पुस्तकें (" + counts.books + ")" },
+          { key: "other", label: "अन्य (" + counts.other + ")" },
+          { key: "hidden", label: "🙈 छुपाई गई (" + counts.hidden + ")" }
+        ];
+
+        tabsWrap.innerHTML = "";
+        for (var t = 0; t < tabDefs.length; t++) {
+          (function (td) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "mm-gal-mgr-tab" + (mmGalState.filter === td.key ? " active" : "");
+            b.textContent = td.label;
+            b.addEventListener("click", function () {
+              mmGalState.filter = td.key;
+              paintGalleryManagerCards();
+            });
+            tabsWrap.appendChild(b);
+          })(tabDefs[t]);
+        }
+
+        var listToShow = mmGalState.filter === "hidden"
+          ? hiddenList
+          : activeItems.filter(function (x) {
+              return mmGalState.filter === "all" || x.categoryKey === mmGalState.filter;
+            });
+
+        var q = String(mmGalState.query || "").trim().toLowerCase();
+        if (q) {
+          listToShow = listToShow.filter(function (x) {
+            return (x.titleHi || "").toLowerCase().indexOf(q) !== -1 ||
+              (x.titleEn || "").toLowerCase().indexOf(q) !== -1 ||
+              (x.src || "").toLowerCase().indexOf(q) !== -1;
+          });
+        }
+
+        grid.innerHTML = "";
+        if (!listToShow.length) {
+          grid.innerHTML = '<div class="mm-empty-filter-box" style="grid-column:1/-1;margin:0;">इस श्रेणी में कोई फ़ोटो नहीं मिली।</div>';
+          return;
+        }
+
+        for (var m = 0; m < listToShow.length; m++) {
+          (function (item) {
+            var isHidden = mmGalState.filter === "hidden";
+            var isUpload = item.src.indexOf("/images/uploads/") === 0;
+            var card = document.createElement("div");
+            card.className = "mm-gal-mgr-card";
+
+            card.innerHTML =
+              '<div class="mm-gal-mgr-thumb">' +
+                '<img src="' + escPrev(encodeURI(item.src)) + '" alt="' + escPrev(item.titleHi) + '" loading="lazy" />' +
+                '<span class="mm-gal-mgr-cat">' + escPrev(item.categoryHi) + '</span>' +
+              '</div>' +
+              '<div class="mm-gal-mgr-body">' +
+                '<div class="mm-gal-mgr-name">' + escPrev(item.titleHi) + '</div>' +
+                '<div class="mm-gal-mgr-path">' + escPrev(item.src.replace(/^\/images\//, "")) + '</div>' +
+                '<div class="mm-gal-mgr-acts"></div>' +
+              '</div>';
+
+            var acts = card.querySelector(".mm-gal-mgr-acts");
+            if (!isHidden) {
+              var editBtn = document.createElement("button");
+              editBtn.type = "button";
+              editBtn.className = "mm-gm-btn mm-gm-btn-edit";
+              editBtn.textContent = "✏️ एडिट";
+              editBtn.addEventListener("click", function () { openGalEditModal(item); });
+              acts.appendChild(editBtn);
+
+              var hideBtn = document.createElement("button");
+              hideBtn.type = "button";
+              hideBtn.className = "mm-gm-btn mm-gm-btn-hide";
+              hideBtn.textContent = "🙈 छुपाएँ";
+              hideBtn.addEventListener("click", function () { toggleHideGalleryItem(item.src, true, item.titleHi); });
+              acts.appendChild(hideBtn);
+            } else {
+              var restBtn = document.createElement("button");
+              restBtn.type = "button";
+              restBtn.className = "mm-gm-btn mm-gm-btn-restore";
+              restBtn.textContent = "👁️ वापस दिखाएँ";
+              restBtn.addEventListener("click", function () { toggleHideGalleryItem(item.src, false, item.titleHi); });
+              acts.appendChild(restBtn);
+            }
+
+            if (isUpload) {
+              var delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "mm-gm-btn mm-gm-btn-del";
+              delBtn.textContent = "🗑️ डिलीट";
+              delBtn.addEventListener("click", function () { deleteGalleryUploadPermanently(item.src); });
+              acts.appendChild(delBtn);
+            }
+
+            grid.appendChild(card);
+          })(listToShow[m]);
+        }
+      }
+
+      function renderGalleryManagerPanel() {
+        var existing = document.getElementById("mmGalMgrPanel");
+        if (!isGalleryCollectionPage()) {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        var colTop = document.querySelector('[class*="CollectionTopContainer"]');
+        if (!colTop || !colTop.parentElement) return;
+
+        var panel = document.createElement("div");
+        panel.id = "mmGalMgrPanel";
+        panel.className = "mm-gal-mgr";
+        panel.innerHTML =
+          '<div class="mm-gal-mgr-head">' +
+            '<div>' +
+              '<h3 class="mm-gal-mgr-title">🖼️ लाइव फ़ोटो गैलरी नियंत्रण (Edit / Hide / Delete)</h3>' +
+              '<p class="mm-gal-mgr-sub">किसी भी फ़ोटो का शीर्षक बदलें, गैलरी से छुपाएँ, या अपलोड फ़ाइल स्थायी डिलीट करें।</p>' +
+            '</div>' +
+            '<div class="mm-gal-mgr-head-btns">' +
+              '<button type="button" id="mmGalAddNewBtn" class="mm-mini-btn mm-mini-btn-primary">➕ नई फ़ोटो जोड़ें</button>' +
+              '<button type="button" id="mmGalOpenMediaBtn" class="mm-mini-btn">🖼️ Media लाइब्रेरी</button>' +
+              '<button type="button" id="mmGalRefreshBtn" class="mm-mini-btn">↻ रिफ्रेश</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mm-gal-mgr-controls">' +
+            '<div id="mmGalMgrTabs" class="mm-gal-mgr-tabs"></div>' +
+            '<input type="search" id="mmGalMgrSearch" class="mm-gal-mgr-search" placeholder="🔍 फ़ोटो या फ़ाइल खोजें..." />' +
+          '</div>' +
+          '<div id="mmGalMgrStatus" class="mm-gal-mgr-status"></div>' +
+          '<div id="mmGalMgrGrid" class="mm-gal-mgr-grid"></div>';
+
+        colTop.parentElement.insertBefore(panel, colTop.nextSibling);
+
+        document.getElementById("mmGalAddNewBtn").addEventListener("click", function () {
+          window.location.hash = "#/collections/gallery/entries/gallery_settings";
+        });
+        document.getElementById("mmGalOpenMediaBtn").addEventListener("click", openNativeMediaLibrary);
+        document.getElementById("mmGalRefreshBtn").addEventListener("click", function () {
+          loadGalleryManagerData(true);
+        });
+        document.getElementById("mmGalMgrSearch").addEventListener("input", function (ev) {
+          mmGalState.query = ev.target.value || "";
+          paintGalleryManagerCards();
+        });
+
+        loadGalleryManagerData(false);
+      }
+
+      /* गैलरी एडिट मॉडल बटन इवेंट्स */
+      (function bindGalEditModalEvents() {
+        var overlay = document.getElementById("mmGalEditOverlay");
+        var closeBtn = document.getElementById("mmGalEditCloseBtn");
+        var cancelBtn = document.getElementById("mmGalEditCancelBtn");
+        var saveBtn = document.getElementById("mmGalEditSaveBtn");
+        if (overlay) {
+          overlay.addEventListener("click", function (ev) {
+            if (ev.target === overlay) closeGalEditModal();
+          });
+        }
+        if (closeBtn) closeBtn.addEventListener("click", closeGalEditModal);
+        if (cancelBtn) cancelBtn.addEventListener("click", closeGalEditModal);
+        if (saveBtn) saveBtn.addEventListener("click", saveGalEditModal);
+      })();
+
+      /* प्रोफेशनल टॉप स्टूडियो मेन्यू (नए Media लाइब्रेरी बटन सहित) */
       function createHeaderActionsGroup() {
         var group = document.createElement("div");
         group.id = "mmStudioHeaderActions";
@@ -2183,6 +3221,14 @@
         analyticsLink.href = "analytics.html";
         analyticsLink.className = "mm-header-btn mm-header-btn-primary";
         analyticsLink.innerHTML = '📊 <span>Analytics</span>';
+
+        var mediaBtn = document.createElement("button");
+        mediaBtn.type = "button";
+        mediaBtn.id = "mmMediaLibBtn";
+        mediaBtn.className = "mm-header-btn mm-header-btn-media";
+        mediaBtn.innerHTML = '🖼️ <span>Media</span>';
+        mediaBtn.setAttribute("title", "All Uploaded Images (Upload / Delete)");
+        mediaBtn.addEventListener("click", openNativeMediaLibrary);
 
         var newsletterLink = document.createElement("a");
         newsletterLink.href = "newsletter.html";
@@ -2201,13 +3247,6 @@
         qrLink.innerHTML = QR_ICON_SVG + '<span>QR</span>';
         qrLink.setAttribute("title", "Official QR Code Studio");
 
-        var siteLink = document.createElement("a");
-        siteLink.href = "/";
-        siteLink.target = "_blank";
-        siteLink.rel = "noopener noreferrer";
-        siteLink.className = "mm-header-btn mm-header-btn-ghost";
-        siteLink.innerHTML = '↗ <span>Website</span>';
-
         var draftsBtn = document.createElement("button");
         draftsBtn.type = "button";
         draftsBtn.id = "mmDraftsNavBtn";
@@ -2222,12 +3261,20 @@
           scheduleCustomize();
         });
 
+        var siteLink = document.createElement("a");
+        siteLink.href = "/";
+        siteLink.target = "_blank";
+        siteLink.rel = "noopener noreferrer";
+        siteLink.className = "mm-header-btn mm-header-btn-ghost";
+        siteLink.innerHTML = '↗ <span>Website</span>';
+
         group.appendChild(analyticsLink);
-        group.appendChild(newsletterLink);
+        group.appendChild(mediaBtn);
+        group.appendChild(draftsBtn);
         group.appendChild(whatsappLink);
+        group.appendChild(newsletterLink);
         group.appendChild(qrLink);
         group.appendChild(siteLink);
-        group.appendChild(draftsBtn);
         return group;
       }
 
@@ -2590,7 +3637,7 @@
         var toasts = document.querySelectorAll('.notif__container, [class*="Toast"], [role="alert"]');
         var combined = "";
         for (var i = 0; i < toasts.length; i++) {
-          if (toasts[i].closest("#mmArticleActionGroup, #mmAutosaveStrip, #mmRestoreBanner, #mmBackToast")) continue;
+          if (toasts[i].closest("#mmArticleActionGroup, #mmAutosaveStrip, #mmRestoreBanner, #mmBackToast, #mmGalMgrPanel")) continue;
           var t = (toasts[i].textContent || "").trim();
           if (t) combined += " " + t;
         }
@@ -3550,7 +4597,7 @@
           var el = t && t.nodeType === 1 ? t : (t && t.parentElement ? t.parentElement : null);
           if (!el) return false;
           if (el.closest('[class*="DropdownList"]')) return false;
-          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area, [class*="EditorControlBar"], #mmAutosaveStrip, #mmPtrBar, #mmBackToast, textarea, input')) {
+          if (!el.closest('[data-slate-editor="true"], .CodeMirror, .mm-scroll-editor-area, [class*="EditorControlBar"], #mmAutosaveStrip, #mmPtrBar, #mmBackToast, #mmGalMgrPanel, #mmGalEditOverlay, textarea, input')) {
             return false;
           }
         }
@@ -3569,6 +4616,7 @@
         }
 
         applyArticlesListFilter();
+        renderGalleryManagerPanel();
         setupArticleDirectButtons();
         syncSeriesFields();
         sortPrevArticleDropdown();
@@ -3582,7 +4630,7 @@
           var clickables = headerRoot.querySelectorAll('button, [role="button"], a');
           for (var i = 0; i < clickables.length; i++) {
             var el = clickables[i];
-            if (el.closest("#mmStudioHeaderActions")) continue;
+            if (el.closest("#mmStudioHeaderActions") || el.closest("nav")) continue;
             var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
             if (/quick\s*add/i.test(txt)) {
               el.classList.add("mm-hidden-item");
@@ -3675,7 +4723,7 @@
           if (!e.touches || e.touches.length !== 1) return;
           if (window.scrollY > 2) return;
           var t = e.target;
-          if (t && t.closest && t.closest('.mm-scroll-editor-area, [data-slate-editor="true"], .CodeMirror, textarea, input, .mm-preview-overlay.open, [class*="DropdownList"]')) {
+          if (t && t.closest && t.closest('.mm-scroll-editor-area, [data-slate-editor="true"], .CodeMirror, textarea, input, .mm-preview-overlay.open, .mm-gal-edit-overlay.open, [class*="DropdownList"]')) {
             return;
           }
           startY = e.touches[0].clientY;
@@ -3739,7 +4787,12 @@
           return;
         }
 
-        /* 1. यदि प्रीव्यू खुला है, तो बैक दबाते ही पहले प्रीव्यू बंद हो */
+        var galEditOv = document.getElementById("mmGalEditOverlay");
+        if (galEditOv && galEditOv.classList.contains("open")) {
+          closeGalEditModal();
+          return;
+        }
+
         var overlay = document.getElementById("mmPreviewOverlay");
         if (overlay && overlay.classList.contains("open")) {
           previewTrRunId++;
@@ -3747,7 +4800,6 @@
           return;
         }
 
-        /* 2. यदि यूज़र आर्टिकल एडिटर में था और स्वाइप/बैक किया */
         if (isEditorRouteHash(mmLastKnownHash)) {
           if (hasUnsavedEditorChanges()) {
             var leaveOk = window.confirm("बदलाव सेव नहीं हैं। क्या आप बिना सेव किए मुख्य सूची पर वापस जाना चाहते हैं?\n\nUnsaved changes will be kept in local backup. Leave editor?");
@@ -3769,7 +4821,6 @@
           return;
         }
 
-        /* 3. यदि Drafts व्यू खुला था, तो बैक करने पर Published Articles पर लौटें */
         if (isArticlesListPage() && mmDraftsMode) {
           setDraftsMode(false);
           scheduleCustomize();
@@ -3777,7 +4828,6 @@
           return;
         }
 
-        /* 4. मुख्य होम/लिस्ट स्क्रीन पर गलती से बाहर निकलने से डबल-बैक सुरक्षा */
         var curHash = window.location.hash || "#/collections/articles";
         if (!isEditorRouteHash(curHash)) {
           var now = Date.now();

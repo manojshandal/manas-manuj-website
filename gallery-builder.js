@@ -5,6 +5,17 @@ const IMAGE_EXT_RE = /\.(jpe?g|png|webp|avif)$/i;
 const SKIP_IMAGE_DIRS = new Set(["og", ".git", "temp", "thumbnails"]);
 const SKIP_IMAGE_NAMES = new Set(["logo.png", "favicon.png", "favicon.ico", "apple-touch-icon.png"]);
 
+const CUSTOM_CAT_MAP = {
+  "पुस्तकें एवं लेखक": { key: "books", hi: "पुस्तकें एवं लेखक", en: "Books & Author" },
+  "साहित्यिक चित्र": { key: "articles", hi: "साहित्यिक चित्र", en: "Literary Art" },
+  "पुस्तक विमोचन": { key: "books", hi: "पुस्तक विमोचन", en: "Book Launch" },
+  "साहित्यिक आयोजन": { key: "other", hi: "साहित्यिक आयोजन", en: "Literary Event" },
+  "पाठक मिलन": { key: "other", hi: "पाठक मिलन", en: "Reader Meet" },
+  "रचना-यात्रा": { key: "other", hi: "रचना-यात्रा", en: "Creative Journey" },
+  "विशेष संग्रह": { key: "other", hi: "विशेष संग्रह", en: "Featured Collection" },
+  "विविध": { key: "other", hi: "विविध", en: "Miscellaneous" }
+};
+
 function escHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -77,6 +88,23 @@ function readReviewsSafe(rootDir) {
   }
 }
 
+function readGallerySettingsSafe(rootDir) {
+  const filePath = path.join(rootDir, "data", "gallery-settings.json");
+  const fallback = { custom_items: [], hidden: [], overrides: [] };
+  if (!fs.existsSync(filePath)) return fallback;
+  try {
+    const raw = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    if (!raw || typeof raw !== "object") return fallback;
+    return {
+      custom_items: Array.isArray(raw.custom_items) ? raw.custom_items : [],
+      hidden: Array.isArray(raw.hidden) ? raw.hidden : [],
+      overrides: Array.isArray(raw.overrides) ? raw.overrides : []
+    };
+  } catch (e) {
+    return fallback;
+  }
+}
+
 function getReviewPhotoPathSet(rootDir) {
   const set = new Set();
   const reviews = readReviewsSafe(rootDir);
@@ -115,6 +143,21 @@ function collectGalleryItems(rootDir, records) {
   const items = [];
   const seen = new Set();
   const reviewPhotoPaths = getReviewPhotoPathSet(rootDir);
+  const settings = readGallerySettingsSafe(rootDir);
+
+  const hiddenSet = new Set();
+  for (const h of settings.hidden) {
+    const rawSrc = typeof h === "string" ? h : (h && h.src ? h.src : "");
+    const norm = toWebImagePath(rawSrc).toLowerCase();
+    if (norm) hiddenSet.add(norm);
+  }
+
+  const overrideMap = new Map();
+  for (const ov of settings.overrides) {
+    if (!ov || !ov.src) continue;
+    const norm = toWebImagePath(ov.src).toLowerCase();
+    if (norm) overrideMap.set(norm, ov);
+  }
 
   function addItem(entry) {
     const src = toWebImagePath(entry.src);
@@ -122,19 +165,48 @@ function collectGalleryItems(rootDir, records) {
     if (!imageExistsOnDisk(rootDir, src)) return;
     const normKey = src.toLowerCase();
     if (reviewPhotoPaths.has(normKey)) return;
+    if (hiddenSet.has(normKey)) return;
     if (seen.has(normKey)) return;
     seen.add(normKey);
+
+    const ov = overrideMap.get(normKey);
+    let categoryKey = entry.categoryKey || "other";
+    let categoryHi = entry.categoryHi || "विशेष संग्रह";
+    let categoryEn = entry.categoryEn || "Featured Collection";
+
+    if (ov && ov.categoryKey) {
+      if (ov.categoryKey === "books") {
+        categoryKey = "books";
+        categoryHi = "पुस्तकें एवं लेखक";
+        categoryEn = "Books & Author";
+      } else if (ov.categoryKey === "articles") {
+        categoryKey = "articles";
+        categoryHi = "साहित्यिक चित्र";
+        categoryEn = "Literary Art";
+      } else {
+        categoryKey = "other";
+        categoryHi = "विशेष संग्रह";
+        categoryEn = "Featured Collection";
+      }
+    }
+
+    const customSourceUrl = ov && typeof ov.sourceUrl === "string" ? ov.sourceUrl.trim() : "";
+    const finalSourceUrl = customSourceUrl || entry.sourceUrl || "";
+    const finalLabelHi = entry.sourceLabelHi || (customSourceUrl ? "संबंधित पृष्ठ देखें →" : "");
+    const finalLabelEn = entry.sourceLabelEn || (customSourceUrl ? "View Related Page →" : "");
+
     items.push({
       src,
-      titleHi: String(entry.titleHi || "").trim() || filenameToTitle(src),
-      titleEn: String(entry.titleEn || entry.titleHi || "").trim() || filenameToTitle(src),
-      categoryKey: entry.categoryKey || "other",
-      categoryHi: entry.categoryHi || "विशेष संग्रह",
-      categoryEn: entry.categoryEn || "Featured Collection",
-      sourceUrl: entry.sourceUrl || "",
-      sourceLabelHi: entry.sourceLabelHi || "",
-      sourceLabelEn: entry.sourceLabelEn || "",
-      pubDate: entry.pubDate || ""
+      titleHi: String((ov && ov.titleHi) || entry.titleHi || "").trim() || filenameToTitle(src),
+      titleEn: String((ov && ov.titleEn) || (ov && ov.titleHi) || entry.titleEn || entry.titleHi || "").trim() || filenameToTitle(src),
+      categoryKey,
+      categoryHi,
+      categoryEn,
+      sourceUrl: finalSourceUrl,
+      sourceLabelHi: finalLabelHi,
+      sourceLabelEn: finalLabelEn,
+      pubDate: entry.pubDate || "",
+      isCustom: Boolean(entry.isCustom)
     });
   }
 
@@ -202,6 +274,26 @@ function collectGalleryItems(rootDir, records) {
       categoryKey: "books",
       categoryHi: "पुस्तकें एवं लेखक",
       categoryEn: "Books & Author"
+    });
+  }
+
+  /* 1.5. एडमिन पैनल (data/gallery-settings.json) से जोड़ी गई कस्टम फ़ोटो */
+  for (const ci of settings.custom_items) {
+    if (!ci || !ci.image) continue;
+    const rawCat = String(ci.category || "विशेष संग्रह").trim() || "विशेष संग्रह";
+    const catInfo = CUSTOM_CAT_MAP[rawCat] || { key: "other", hi: rawCat, en: rawCat };
+    addItem({
+      src: ci.image,
+      titleHi: ci.title || "",
+      titleEn: ci.title_en || ci.title || "",
+      categoryKey: catInfo.key,
+      categoryHi: catInfo.hi,
+      categoryEn: catInfo.en,
+      sourceUrl: ci.source_url || "",
+      sourceLabelHi: ci.source_url ? "संबंधित पृष्ठ देखें →" : "",
+      sourceLabelEn: ci.source_url ? "View Related Page →" : "",
+      pubDate: ci.date || "",
+      isCustom: true
     });
   }
 

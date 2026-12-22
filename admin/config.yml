@@ -15,26 +15,8 @@ media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
 collections:
-  - name: "books"
-    label: "📚 पुस्तकें (Books)"
-    label_singular: "पुस्तक"
-    folder: "content/books"
-    create: true
-    delete: true
-    format: "json"
-    extension: "json"
-    slug: "{{fields.slug}}"
-    identifier_field: "title"
-    summary: "{{title}} • {{book_type}}"
-    editor:
-      preview: false
-    fields:
-      - { label: "पुस्तक का नाम (Title)", name: "title", widget: "string" }
-      - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string" }
-      - { label: "पुस्तक का प्रकार", name: "book_type", widget: "select", options: ["एकल पुस्तक", "भागों में (श्रृंखला)"], default: "एकल पुस्तक" }
-
   - name: "articles"
-    label: "✍️ साहित्यिक लेख (Articles)"
+    label: "✍️ लेख (Articles)"
     label_singular: "लेख"
     folder: "content/articles"
     create: true
@@ -80,64 +62,92 @@ collections:
         hint: "सबसे नया प्रकाशित लेख सूची में सबसे ऊपर दिखेगा।"
       - { label: "होम पेज के प्रमुख लेखों में दिखाएँ? (Featured)", name: "featured", widget: "boolean", default: true, required: false }
 
-  - name: "videos"
-    label: "🎬 वीडियो एवं व्याख्यान (Videos)"
-    label_singular: "वीडियो"
-    folder: "content/videos"
+  - name: "books"
+    label: "📚 पुस्तकें (Books)"
+    label_singular: "पुस्तक"
+    folder: "content/books"
     create: true
     delete: true
     format: "json"
     extension: "json"
-    slug: "{{year}}-{{month}}-{{day}}-{{fields.slug}}"
+    slug: "{{fields.slug}}"
     identifier_field: "title"
-    summary: "{{title}} ({{platform}})"
+    summary: "{{title}} • {{book_type}}"
     editor:
       preview: false
     fields:
-      - { label: "वीडियो का शीर्षक (Title)", name: "title", widget: "string" }
+      - { label: "पुस्तक का नाम (Title)", name: "title", widget: "string" }
       - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string" }
-      - { label: "प्लेटफ़ॉर्म", name: "platform", widget: "select", options: ["YouTube", "Facebook"], default: "YouTube" }
-      - { label: "वीडियो लिंक (URL)", name: "url", widget: "string" }
+      - { label: "पुस्तक का प्रकार", name: "book_type", widget: "select", options: ["एकल पुस्तक", "भागों में (श्रृंखला)"], default: "एकल पुस्तक" }
+      - { label: "प्रकाशन स्थिति (वैकल्पिक)", name: "status", widget: "select", options: ["प्रकाशित / उपलब्ध", "आगामी", "शीघ्र उपलब्ध"], required: false }
+      - { label: "कवर फ़ोटो (वैकल्पिक)", name: "cover_image", widget: "image", required: false }
+      - { label: "ISBN-13 (वैकल्पिक)", name: "isbn", widget: "string", required: false }
+      - { label: "मूल्य / छूट विवरण (वैकल्पिक)", name: "price_note", widget: "string", required: false }
+      - { label: "संक्षिप्त विवरण (वैकल्पिक)", name: "summary", widget: "text", required: false }
+      - { label: "खरीद / विवरण लिंक (वैकल्पिक)", name: "buy_url", widget: "string", required: false }
+
+  - name: "videos"
+    label: "🎬 वीडियो (Videos)"
+    editor:
+      preview: false
+    files:
+      - label: "सभी वीडियो प्रबंधित करें (जोड़ें / एडिट / डिलीट)"
+        name: "videos_list"
+        file: "data/videos.json"
+        editor:
+          preview: false
+        fields:
+          - label: "वीडियो सूची (ऊपर वाला पहले दिखेगा)"
+            name: "items"
+            widget: "list"
+            label_singular: "वीडियो"
+            collapsed: true
+            minimize_collapsed: true
+            allow_add: true
+            summary: "{{fields.title}} ({{fields.platform}})"
+            fields:
+              - { label: "🏠 होम पेज पर प्रमुख रूप से दिखाएँ? (Featured)", name: "featured", widget: "boolean", default: true, required: false }
+              - { label: "वीडियो का शीर्षक (Title)", name: "title", widget: "string" }
+              - { label: "अंग्रेज़ी शीर्षक (वैकल्पिक)", name: "title_en", widget: "string", required: false }
+              - { label: "प्लेटफ़ॉर्म", name: "platform", widget: "select", options: ["YouTube", "Facebook", "Instagram", "Other"], default: "YouTube" }
+              - { label: "वीडियो लिंक (URL)", name: "url", widget: "string", hint: "YouTube वीडियो, Shorts या Facebook लिंक पेस्ट करें।" }
+              - { label: "संक्षिप्त विवरण (वैकल्पिक)", name: "desc", widget: "text", required: false }
+              - { label: "श्रेणी (वैकल्पिक)", name: "category", widget: "string", required: false }
+              - { label: "थंबनेल फ़ोटो (वैकल्पिक)", name: "thumbnail", widget: "image", required: false, hint: "YouTube के लिए खाली छोड़ने पर भी ऑटो थंबनेल बन जाता है।" }
+              - { label: "दिनांक (वैकल्पिक)", name: "date", widget: "string", required: false }
 
   - name: "podcasts"
-    label: "🎙️ पॉडकास्ट एवं संवाद (Podcast)"
-    label_singular: "पॉडकास्ट"
-    folder: "content/podcasts"
-    create: true
-    delete: true
-    format: "json"
-    extension: "json"
-    slug: "{{year}}-{{month}}-{{day}}-{{fields.slug}}"
-    identifier_field: "title"
-    summary: "{{title}}"
+    label: "🎙️ पॉडकास्ट (Podcast)"
     editor:
       preview: false
-    fields:
-      - { label: "एपिसोड का शीर्षक (Title)", name: "title", widget: "string" }
-      - { label: "वेब पेज लिंक नाम (SEO Slug)", name: "slug", widget: "string" }
-      - { label: "ऑडियो / वीडियो लिंक", name: "mediaUrl", widget: "string" }
-
-  - name: "gallery"
-    label: "🖼️ फोटो गैलरी (Photo Gallery)"
-    label_singular: "फ़ोटो"
-    folder: "content/gallery"
-    create: true
-    delete: true
-    format: "json"
-    extension: "json"
-    slug: "{{year}}-{{month}}-{{day}}-{{fields.slug}}"
-    identifier_field: "title"
-    summary: "{{title}} • {{category}}"
-    editor:
-      preview: false
-    fields:
-      - { label: "फ़ोटो का शीर्षक (Title)", name: "title", widget: "string" }
-      - { label: "लिंक नाम (Slug)", name: "slug", widget: "string" }
-      - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["पुस्तक विमोचन", "साहित्यिक आयोजन", "पाठक मिलन", "रचना-यात्रा", "विविध"], default: "रचना-यात्रा" }
-      - { label: "फ़ोटो चुनें", name: "image", widget: "image" }
+    files:
+      - label: "सभी पॉडकास्ट प्रबंधित करें (जोड़ें / एडिट / डिलीट)"
+        name: "podcasts_list"
+        file: "data/podcasts.json"
+        editor:
+          preview: false
+        fields:
+          - label: "पॉडकास्ट एपिसोड सूची (ऊपर वाला पहले दिखेगा)"
+            name: "items"
+            widget: "list"
+            label_singular: "पॉडकास्ट"
+            collapsed: true
+            minimize_collapsed: true
+            allow_add: true
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "🏠 होम पेज पर प्रमुख रूप से दिखाएँ? (Featured)", name: "featured", widget: "boolean", default: true, required: false }
+              - { label: "एपिसोड का शीर्षक (Title)", name: "title", widget: "string" }
+              - { label: "अंग्रेज़ी शीर्षक (वैकल्पिक)", name: "title_en", widget: "string", required: false }
+              - { label: "ऑडियो / वीडियो लिंक (mediaUrl)", name: "mediaUrl", widget: "string", hint: "YouTube, Spotify या सीधे MP3 ऑडियो का लिंक डालें।" }
+              - { label: "संक्षिप्त विवरण (वैकल्पिक)", name: "desc", widget: "text", required: false }
+              - { label: "श्रेणी (वैकल्पिक)", name: "category", widget: "string", required: false }
+              - { label: "कवर फ़ोटो (वैकल्पिक)", name: "cover_image", widget: "image", required: false }
+              - { label: "दिनांक (वैकल्पिक)", name: "date", widget: "string", required: false }
+              - { label: "लिंक नाम / Slug (वैकल्पिक)", name: "slug", widget: "string", required: false }
 
   - name: "reviews"
-    label: "⭐ पाठक समीक्षाएँ (Reviews)"
+    label: "⭐ समीक्षाएँ (Reviews)"
     editor:
       preview: false
     files:
@@ -150,6 +160,10 @@ collections:
           - label: "पाठक समीक्षा सूची"
             name: "items"
             widget: "list"
+            label_singular: "समीक्षा"
+            collapsed: true
+            minimize_collapsed: true
+            allow_add: true
             summary: "{{fields.name}} — {{fields.book}} ({{fields.rating}}★) | Approved: {{fields.approved}}"
             fields:
               - { label: "✅ वेबसाइट पर प्रकाशित करें? (Approve)", name: "approved", widget: "boolean", default: false }
@@ -161,3 +175,66 @@ collections:
               - { label: "समीक्षा संदेश", name: "message", widget: "text" }
               - { label: "पाठक या पुस्तक की फ़ोटो (वैकल्पिक)", name: "photo", widget: "image", required: false }
               - { label: "दिनांक (वैकल्पिक)", name: "date", widget: "string", required: false }
+
+  - name: "gallery"
+    label: "🖼️ गैलरी (Gallery)"
+    editor:
+      preview: false
+    files:
+      - label: "गैलरी सेटिंग्स (नई फ़ोटो जोड़ें / शीर्षक सुधारें / छुपाएँ)"
+        name: "gallery_settings"
+        file: "data/gallery-settings.json"
+        editor:
+          preview: false
+        fields:
+          - label: "➕ नई / विशेष गैलरी फ़ोटो (Custom Items)"
+            name: "custom_items"
+            widget: "list"
+            label_singular: "फ़ोटो"
+            required: false
+            collapsed: true
+            minimize_collapsed: true
+            allow_add: true
+            summary: "{{fields.title}} • {{fields.category}}"
+            fields:
+              - { label: "फ़ोटो चुनें / अपलोड करें", name: "image", widget: "image" }
+              - { label: "हिंदी शीर्षक (Title)", name: "title", widget: "string" }
+              - { label: "अंग्रेज़ी शीर्षक (वैकल्पिक)", name: "title_en", widget: "string", required: false }
+              - { label: "श्रेणी (Category)", name: "category", widget: "select", options: ["रचना-यात्रा", "पुस्तक विमोचन", "साहित्यिक आयोजन", "पाठक मिलन", "साहित्यिक चित्र", "पुस्तकें एवं लेखक", "विशेष संग्रह", "विविध"], default: "रचना-यात्रा" }
+              - { label: "संबंधित पेज लिंक (वैकल्पिक)", name: "source_url", widget: "string", required: false, hint: "जैसे: /books/shivshakti-tridev-gatha या /articles/..." }
+              - { label: "दिनांक (वैकल्पिक)", name: "date", widget: "string", required: false }
+          - label: "🙈 गैलरी से छुपाई गई फ़ोटो (Hidden Images)"
+            name: "hidden"
+            widget: "list"
+            label_singular: "छुपी फ़ोटो"
+            required: false
+            collapsed: true
+            minimize_collapsed: true
+            allow_add: true
+            summary: "{{fields.src}} {{fields.note}}"
+            hint: "यहाँ दर्ज फ़ोटो /gallery/, होम पेज और gallery-rss.xml से हट जाएगी (लेख सुरक्षित रहेंगे)।"
+            fields:
+              - { label: "इमेज पथ (Path)", name: "src", widget: "string", hint: "जैसे: /images/uploads/photo.jpg" }
+              - { label: "नोट / कारण (वैकल्पिक)", name: "note", widget: "string", required: false }
+          - label: "✏️ ऑटो-गैलरी फ़ोटो शीर्षक/श्रेणी सुधार (Overrides)"
+            name: "overrides"
+            widget: "list"
+            label_singular: "सुधार"
+            required: false
+            collapsed: true
+            minimize_collapsed: true
+            allow_add: true
+            summary: "{{fields.titleHi}} • {{fields.src}}"
+            fields:
+              - { label: "इमेज पथ (Path)", name: "src", widget: "string" }
+              - { label: "नया हिंदी शीर्षक", name: "titleHi", widget: "string", required: false }
+              - { label: "नया अंग्रेज़ी शीर्षक (वैकल्पिक)", name: "titleEn", widget: "string", required: false }
+              - label: "श्रेणी बदलें (वैकल्पिक)"
+                name: "categoryKey"
+                widget: "select"
+                required: false
+                options:
+                  - { label: "पुस्तकें एवं लेखक", value: "books" }
+                  - { label: "साहित्यिक चित्र", value: "articles" }
+                  - { label: "विशेष संग्रह", value: "other" }
+              - { label: "संबंधित पेज लिंक (वैकल्पिक)", name: "sourceUrl", widget: "string", required: false }
