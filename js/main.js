@@ -131,7 +131,7 @@ async function sendDirectBookOrder() {
     bookEl && bookEl.value
       ? bookEl.value
       : "शिवशक्ति त्रिदेव गाथा (डायरेक्ट सेल - 10% छूट / ₹720)";
-  const currentLang = localStorage.getItem("siteLang") || "hi";
+  const currentLang = document.documentElement.getAttribute("data-site-lang") || localStorage.getItem("siteLang") || "hi";
 
   if (!name || !phone || !address) {
     showFormStatusMessage(
@@ -175,7 +175,6 @@ async function sendDirectBookOrder() {
       if (parseErr && parseErr.message === "Submission failed") throw parseErr;
     }
 
-    // ऑर्डर सफलतापूर्वक जाने के बाद फ़ॉर्म ऑटोमैटिकली ब्लैंक / रीसेट करें
     nameEl.value = "";
     phoneEl.value = "";
     addressEl.value = "";
@@ -201,7 +200,7 @@ async function sendDirectBookOrder() {
     isBookOrderSubmitting = false;
     if (submitBtn) {
       submitBtn.disabled = false;
-      const activeLang = localStorage.getItem("siteLang") || "hi";
+      const activeLang = document.documentElement.getAttribute("data-site-lang") || localStorage.getItem("siteLang") || "hi";
       const label = submitBtn.getAttribute(`data-${activeLang}`);
       submitBtn.textContent =
         label ||
@@ -225,7 +224,7 @@ async function sendContactMessage() {
   const name = nameEl.value.trim();
   const topic = topicEl.value;
   const message = messageEl.value.trim();
-  const currentLang = localStorage.getItem("siteLang") || "hi";
+  const currentLang = document.documentElement.getAttribute("data-site-lang") || localStorage.getItem("siteLang") || "hi";
 
   if (!name || !message) {
     showFormStatusMessage(
@@ -296,9 +295,27 @@ function syncBrowserTranslationState() {
   htmlEl.classList.toggle("page-auto-translated", isBrowserTranslated);
 }
 
-// भाषा बदलने का कोड (Hindi / English)
-function setLanguage(lang) {
+// भाषा बदलने का कोड (Hindi / English — स्थायी /en/articles/ स्मार्ट स्विच सहित)
+function setLanguage(lang, opts) {
   const safeLang = lang === "en" ? "en" : "hi";
+  const allowRedirect = !opts || opts.allowRedirect !== false;
+  const htmlEl = document.documentElement;
+  const isStaticEn = htmlEl.getAttribute("data-static-en") === "1";
+  const altEn = (htmlEl.getAttribute("data-alt-en") || "").trim();
+  const altHi = (htmlEl.getAttribute("data-alt-hi") || "").trim();
+
+  if (allowRedirect) {
+    if (safeLang === "en" && !isStaticEn && altEn) {
+      localStorage.setItem("siteLang", "en");
+      window.location.href = altEn;
+      return;
+    }
+    if (safeLang === "hi" && isStaticEn && altHi) {
+      localStorage.setItem("siteLang", "hi");
+      window.location.href = altHi;
+      return;
+    }
+  }
 
   document.querySelectorAll("[data-hi]").forEach((el) => {
     const text = el.getAttribute(`data-${safeLang}`);
@@ -319,31 +336,64 @@ function setLanguage(lang) {
   if (btnHi) btnHi.classList.toggle("active", safeLang === "hi");
   if (btnEn) btnEn.classList.toggle("active", safeLang === "en");
 
-  const htmlEl = document.documentElement;
   htmlEl.setAttribute("data-site-lang", safeLang);
   if (!htmlEl.classList.contains("translated-ltr") && !htmlEl.classList.contains("translated-rtl")) {
     htmlEl.lang = safeLang;
   }
 
-  localStorage.setItem("siteLang", safeLang);
+  if (!opts || opts.save !== false) {
+    localStorage.setItem("siteLang", safeLang);
+  }
   syncBrowserTranslationState();
 }
 
 // डायनामिक कार्ड्स लोड होने के बाद सहेजी गई भाषा लागू करने का हेल्पर
 function applySavedLanguage() {
+  const isStaticEn = document.documentElement.getAttribute("data-static-en") === "1";
+  if (isStaticEn) {
+    setLanguage("en", { allowRedirect: false, save: false });
+    return;
+  }
   const savedLang = localStorage.getItem("siteLang") || "hi";
-  setLanguage(savedLang);
+  setLanguage(savedLang, { allowRedirect: false, save: false });
 }
 
-// पेज लोड होने पर सहेजी गई भाषा, ट्रांसलेशन ऑब्ज़र्वर और मोबाइल मेनू सेट करना
+// पेज लोड होने पर सहेजी गई भाषा, स्मार्ट रीडायरेक्ट, ट्रांसलेशन ऑब्ज़र्वर और मोबाइल मेनू सेट करना
 window.addEventListener("DOMContentLoaded", () => {
+  const htmlEl = document.documentElement;
+  const isStaticEn = htmlEl.getAttribute("data-static-en") === "1";
+  const altEn = (htmlEl.getAttribute("data-alt-en") || "").trim();
+  const altHi = (htmlEl.getAttribute("data-alt-hi") || "").trim();
   const savedLang = localStorage.getItem("siteLang") || "hi";
-  if (savedLang !== "hi") {
-    setLanguage(savedLang);
+
+  const isIndividualHindiArticle =
+    !isStaticEn &&
+    altEn &&
+    altEn.indexOf("/en/articles/") === 0 &&
+    altEn !== "/en/articles/";
+
+  if (isStaticEn) {
+    setLanguage("en", { allowRedirect: false, save: false });
+  } else if (savedLang === "en" && isIndividualHindiArticle) {
+    window.location.replace(altEn);
+    return;
+  } else if (savedLang !== "hi") {
+    setLanguage(savedLang, { allowRedirect: false, save: false });
   } else {
-    document.documentElement.setAttribute("data-site-lang", "hi");
+    htmlEl.setAttribute("data-site-lang", "hi");
     syncBrowserTranslationState();
   }
+
+  document.addEventListener("click", (e) => {
+    const link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!link) return;
+    const href = (link.getAttribute("href") || "").trim();
+    if (altHi && href === altHi) {
+      localStorage.setItem("siteLang", "hi");
+    } else if (altEn && href === altEn) {
+      localStorage.setItem("siteLang", "en");
+    }
+  });
 
   const htmlObserver = new MutationObserver(() => {
     syncBrowserTranslationState();
@@ -366,7 +416,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 /* =========================================================
    दो-पंक्ति लेख शीर्षक ऑटो-स्प्लिट एवं
-   ऑटो हिंदी → अंग्रेज़ी अनुवाद (लेख पेज, होम पेज एवं लेख सूची)
+   ऑटो हिंदी → अंग्रेज़ी अनुवाद (जिन लेखों का स्थायी अंग्रेज़ी पेज नहीं बना है)
    ========================================================= */
 (function () {
   var CATEGORY_EN_MAP = {
@@ -380,11 +430,14 @@ window.addEventListener("DOMContentLoaded", () => {
   var runId = 0;
   var dynamicWatchTimer = null;
 
+  function isStaticEnglishPage() {
+    return document.documentElement.getAttribute("data-static-en") === "1";
+  }
+
   function hasDevanagari(str) {
     return /[\u0900-\u097F]/.test(String(str || ""));
   }
 
-  /* अंग्रेज़ी मुख्य हेडिंग के लिए स्मार्ट Title Case (जैसे: Glory of Navadurga) */
   function toSmartTitleCase(str) {
     var minor = {
       a: 1, an: 1, the: 1, and: 1, or: 1, but: 1, nor: 1,
@@ -406,14 +459,12 @@ window.addEventListener("DOMContentLoaded", () => {
     }).join(" ");
   }
 
-  /* उप-शीर्षक और उप-हेडिंग का पहला अक्षर हमेशा बड़ा रखना */
   function ensureFirstCapital(str) {
     return String(str || "").replace(/^([^A-Za-z]*)([A-Za-z])/, function (_, pre, ch) {
       return pre + ch.toUpperCase();
     });
   }
 
-  /* कोलन (:) वाले लेख शीर्षकों को मुख्य हेडिंग + उप-शीर्षक में बाँटना */
   function splitTitleNode(el) {
     if (!el || el.querySelector(".title-main") || el.dataset.mmTitleChecked === "1") return;
     if (el.hasAttribute("data-hi") || el.hasAttribute("data-en")) return;
@@ -476,7 +527,7 @@ window.addEventListener("DOMContentLoaded", () => {
     var st = document.createElement("style");
     st.id = "mmAutoTranslateStyles";
     st.textContent =
-      '[data-site-lang="en"] .en-bracket-term { display: none !important; }' +
+      '[data-site-lang="en"]:not([data-static-en="1"]) .en-bracket-term { display: none !important; }' +
       '#mmTranslateToast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 99999; background: #430C10; color: #F6E6BC; border: 1.5px solid #C9A24B; padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.28); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; white-space: nowrap; }' +
       '#mmTranslateToast.show { opacity: 1; }';
     document.head.appendChild(st);
@@ -606,7 +657,7 @@ window.addEventListener("DOMContentLoaded", () => {
   function isSkippedNode(el) {
     if (!el || el.nodeType !== 1) return true;
     if (el.hasAttribute("data-en") || el.hasAttribute("data-hi")) return true;
-    if (el.closest(".notranslate, [translate='no'], [data-en], [data-hi], header, footer, header nav, form, script, style, .article-verse-box, .article-poetry-body, .article-share-bar, .article-book-cta")) {
+    if (el.closest(".notranslate, [translate='no'], [data-en], [data-hi], header, footer, header nav, form, script, style, .article-verse-box, .article-poetry-body, .article-share-bar, .article-book-cta, .mm-lang-hub-tabs")) {
       return true;
     }
     return false;
@@ -676,7 +727,6 @@ window.addEventListener("DOMContentLoaded", () => {
       el.dataset.mmOrigHtml = el.innerHTML;
     }
 
-    /* लिंक वाले पैराग्राफ़ में लिंक सुरक्षित रखते हुए अनुवाद करें */
     if (el.querySelector("a")) {
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
       var textNodes = [];
@@ -699,7 +749,6 @@ window.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    /* बुलेट सूची (<li>) में शुरुआती बोल्ड शीर्षक सुरक्षित रखें */
     if (
       el.tagName === "LI" &&
       el.firstElementChild &&
@@ -731,7 +780,6 @@ window.addEventListener("DOMContentLoaded", () => {
     var enText = await translateLongHiToEn(cleanHi);
     if (myRunId !== runId) return;
 
-    /* मुख्य शीर्षक को स्मार्ट Title Case और उप-शीर्षक का पहला अक्षर बड़ा रखें */
     if (
       el.classList.contains("title-main") ||
       el.classList.contains("article-detail-title") ||
@@ -751,6 +799,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   async function translatePageToEnglish() {
+    if (isStaticEnglishPage()) return;
     var myRunId = ++runId;
     document.documentElement.setAttribute("data-site-lang", "en");
 
@@ -787,6 +836,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function restorePageToHindi() {
+    if (isStaticEnglishPage()) return;
     runId++;
     setTranslateToast("");
     document.documentElement.setAttribute("data-site-lang", "hi");
@@ -812,6 +862,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function detectActiveLang() {
+    if (isStaticEnglishPage()) return "en";
     var attr = document.documentElement.getAttribute("data-site-lang");
     if (attr === "en" || attr === "hi") return attr;
     var btnEn = document.getElementById("btn-en");
@@ -824,6 +875,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function syncDynamicTranslation(lang) {
+    if (isStaticEnglishPage()) return;
     if (lang === "en") translatePageToEnglish();
     else restorePageToHindi();
   }
@@ -853,17 +905,16 @@ window.addEventListener("DOMContentLoaded", () => {
     if (btnEn) btnEn.addEventListener("click", function () { setTimeout(function () { syncDynamicTranslation("en"); }, 60); });
     if (btnHi) btnHi.addEventListener("click", function () { setTimeout(function () { syncDynamicTranslation("hi"); }, 60); });
 
-    if (detectActiveLang() === "en") {
+    if (!isStaticEnglishPage() && detectActiveLang() === "en") {
       setTimeout(translatePageToEnglish, 150);
     }
 
-    /* होम पेज और /articles/ पर JSON से लोड होने वाले कार्ड्स का शीर्षक स्प्लिट व अनुवाद */
     var mo = new MutationObserver(function () {
       formatSplitArticleTitles();
-      if (detectActiveLang() !== "en") return;
+      if (isStaticEnglishPage() || detectActiveLang() !== "en") return;
       if (dynamicWatchTimer) clearTimeout(dynamicWatchTimer);
       dynamicWatchTimer = setTimeout(function () {
-        if (detectActiveLang() === "en" && collectTranslatableTargets().length > 0) {
+        if (!isStaticEnglishPage() && detectActiveLang() === "en" && collectTranslatableTargets().length > 0) {
           translatePageToEnglish();
         }
       }, 280);
@@ -966,7 +1017,7 @@ window.addEventListener("DOMContentLoaded", () => {
               return {
                 type: "article",
                 title: a.title || "",
-                titleEn: "",
+                titleEn: a.title_en || "",
                 url: "/articles/" + cleanSlug,
                 category: a.category || "लेख",
                 excerpt: a.excerpt || "",
@@ -982,6 +1033,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function scoreItems(items, rawQuery, filterType) {
+    var lang = getLang();
     var q = String(rawQuery || "").trim().toLowerCase();
     var tokens = q.split(/\s+/).filter(Boolean);
 
@@ -991,7 +1043,13 @@ window.addEventListener("DOMContentLoaded", () => {
       return it.type === filterType;
     });
 
-    if (!tokens.length) return filtered.slice(0, 8);
+    if (!tokens.length) {
+      var langPref = filtered.filter(function (it) {
+        if (it.type !== "article") return true;
+        return lang === "en" ? (it.lang === "en" || !it.enUrl) : it.lang !== "en";
+      });
+      return langPref.slice(0, 8);
+    }
 
     var scored = [];
     for (var i = 0; i < filtered.length; i++) {
@@ -1020,6 +1078,7 @@ window.addEventListener("DOMContentLoaded", () => {
       if (matchedCount > 0) {
         if (matchedCount === tokens.length) score += 20;
         if (titleL.indexOf(q) !== -1 || romL.indexOf(q) !== -1) score += 15;
+        if (item.lang === lang) score += 4;
         scored.push({ item: item, score: score, allMatched: matchedCount === tokens.length });
       }
     }
@@ -1252,7 +1311,6 @@ window.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("DOMContentLoaded", function () {
     injectHeaderSearchButton();
 
-    /* कीबोर्ड शॉर्टकट '/' से सीधे खोज खोलें */
     document.addEventListener("keydown", function (e) {
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       var tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
@@ -1261,7 +1319,6 @@ window.addEventListener("DOMContentLoaded", () => {
       openSiteSearch();
     });
 
-    /* Google Sitelinks SearchBox (?q=...) से आने पर सीधे परिणाम दिखाएँ */
     try {
       var params = new URLSearchParams(window.location.search);
       var qParam = (params.get("q") || "").trim();
