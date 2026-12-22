@@ -1,6 +1,8 @@
 const ARTICLES_DIR = "content/articles";
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-const MODEL_TIMEOUT_MS = 26000;
+const FALLBACK_MODELS = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const GLOBAL_DEADLINE_MS = 78000;
+const PRO_TIMEOUT_MS = 42000;
+const FLASH_TIMEOUT_MS = 26000;
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -280,10 +282,102 @@ function parseGeminiJsonText(rawText) {
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/i, "")
     .trim();
-  return JSON.parse(cleaned);
+  try {
+    return JSON.parse(cleaned);
+  } catch (e) {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw e;
+  }
+}
+
+function classifyAndScoreModel(name) {
+  const n = String(name || "").toLowerCase();
+  if (!n.includes("gemini")) return null;
+  if (/(?:tts|audio|image|imagen|veo|lyria|live|embed|vision|robotics|computer|aqa|bison|gecko|gemma|1\.0|1\.5|2\.0|-001|-002)/.test(n)) {
+    return null;
+  }
+
+  if (n.includes("pro")) {
+    let score = 70;
+    if (/^gemini-3[\d.]*-pro$/.test(n)) score = 120;
+    else if (n === "gemini-2.5-pro") score = 115;
+    else if (/^gemini-3[\d.]*-pro/.test(n)) score = 112;
+    else if (n === "gemini-pro-latest") score = 108;
+    return { name, tier: "pro", score };
+  }
+
+  if (n.includes("flash-lite")) {
+    let score = 60;
+    if (/^gemini-3[\d.]*-flash-lite$/.test(n)) score = 88;
+    else if (n === "gemini-2.5-flash-lite") score = 84;
+    else if (/^gemini-3[\d.]*-flash-lite/.test(n)) score = 80;
+    return { name, tier: "lite", score };
+  }
+
+  if (n.includes("flash")) {
+    let score = 65;
+    if (/^gemini-3[\d.]*-flash$/.test(n)) score = 104;
+    else if (n === "gemini-2.5-flash") score = 100;
+    else if (/^gemini-3[\d.]*-flash/.test(n)) score = 96;
+    else if (n === "gemini-flash-latest") score = 92;
+    return { name, tier: "flash", score };
+  }
+
+  return null;
+}
+
+async function getSmartPriorityModels(apiKey) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`,
+      { method: "GET", signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (!res.ok) return FALLBACK_MODELS;
+
+    const data = await res.json();
+    const list = Array.isArray(data && data.models) ? data.models : [];
+    const pros = [];
+    const flashes = [];
+    const lites = [];
+
+    for (const m of list) {
+      const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+      if (!methods.includes("generateContent")) continue;
+      const shortName = String(m.name || "").replace(/^models\//, "").trim();
+      const info = classifyAndScoreModel(shortName);
+      if (!info) continue;
+      if (info.tier === "pro") pros.push(info);
+      else if (info.tier === "flash") flashes.push(info);
+      else if (info.tier === "lite") lites.push(info);
+    }
+
+    const byScore = (a, b) => b.score - a.score || b.name.localeCompare(a.name);
+    pros.sort(byScore);
+    flashes.sort(byScore);
+    lites.sort(byScore);
+
+    const queue = [];
+    if (pros.length) queue.push(pros[0].name);
+    for (const f of flashes.slice(0, 2)) queue.push(f.name);
+    if (lites.length) queue.push(lites[0].name);
+
+    const unique = Array.from(new Set(queue));
+    return unique.length ? unique : FALLBACK_MODELS;
+  } catch (e) {
+    clearTimeout(timer);
+    return FALLBACK_MODELS;
+  }
 }
 
 async function translateWithGemini(apiKey, article) {
+  const startedAt = Date.now();
   const titleHi = String(article.title || "").trim();
   const excerptHi = String(article.excerpt || "").trim();
   const bodyHi = String(article.body || "").trim();
@@ -292,12 +386,12 @@ async function translateWithGemini(apiKey, article) {
   const { protectedText, verses, imgUrls } = protectBlocksForTranslation(bodyHi);
 
   const systemInstruction = [
-    "You are an editorial translator for 'Manas Manuj' (manasmanuj.in), a scholarly Hindi-English platform dedicated to Sanatan Philosophy, Puranic Literature, and Vedic Science.",
-    "Translate the provided Hindi article into refined, dignified, publication-grade English while strictly following these rules:",
+    "You are the senior editorial translator for 'Manas Manuj' (manasmanuj.in), a scholarly Hindi-English platform dedicated to Sanatan Philosophy, Puranic Literature, and Vedic Science.",
+    "Translate the provided Hindi article into refined, dignified, publication-grade English with utmost fidelity to philosophical nuance while strictly following these rules:",
     "1. PRESERVE PLACEHOLDERS EXACTLY: Never modify, translate, or remove any [[MM_VERSE_N]] or MM_IMG_URL_N placeholder. Keep them on their exact lines.",
-    "2. NO BRACKET DUPLICATION: When the Hindi text has English glosses in parentheses such as 'ब्रह्मांड (Universe)', NEVER repeat words like 'Universe (Universe)'. Use natural scholarly phrasing; retain meaningful Sanskrit/philosophical terms cleanly like 'Brahmanda (Cosmic Egg)', 'Parabrahman', 'Adishakti', 'Kalpa', 'Nada-Brahma', 'Sanatana Dharma', 'Prakriti', 'Purusha', 'Vedic Science'.",
+    "2. NO BRACKET DUPLICATION: When the Hindi text contains English glosses in parentheses such as 'ब्रह्मांड (Universe)', NEVER write 'Universe (Universe)'. Use natural scholarly phrasing; retain authentic Sanskrit/philosophical terms cleanly like 'Brahmanda (Cosmic Egg)', 'Parabrahman', 'Adishakti', 'Kalpa', 'Nada-Brahma', 'Sanatana Dharma', 'Prakriti', 'Purusha', 'Vedic Science'.",
     "3. PRESERVE ALL MARKDOWN & CUSTOM BLOCKS: Keep all headings (##, ###), bold (**), italic (*), bullet/numbered lists, image captions, and custom container delimiters exactly intact: ':::highlight <English Heading> ... :::' and ':::faq <English Heading> ... :::'. Inside :::faq blocks, format every question starting with 'Q: ' and every answer starting with 'A: '.",
-    "4. SCHOLARLY TONE & COMPLETENESS: Translate every paragraph faithfully without summarizing, omitting points, or adding outside commentary.",
+    "4. COMPLETENESS & PRECISION: Translate every paragraph faithfully without summarizing, omitting points, or adding outside commentary.",
     "Return ONLY valid JSON with keys: title_en, excerpt_en, body_en."
   ].join("\n");
 
@@ -308,13 +402,20 @@ async function translateWithGemini(apiKey, article) {
     body_hi: protectedText
   });
 
-  let lastError = "Gemini API से उत्तर नहीं मिला।";
+  const modelsToTry = await getSmartPriorityModels(apiKey);
+  const attemptErrors = [];
 
-  for (const model of GEMINI_MODELS) {
+  for (const model of modelsToTry) {
+    const remainingMs = GLOBAL_DEADLINE_MS - (Date.now() - startedAt);
+    if (remainingMs < 7000) break;
+
+    const isPro = model.toLowerCase().includes("pro");
+    const timeoutMs = Math.min(isPro ? PRO_TIMEOUT_MS : FLASH_TIMEOUT_MS, remainingMs - 1500);
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
     const genConfig = {
-      temperature: 0.3,
-      maxOutputTokens: 8192,
+      temperature: 0.25,
+      maxOutputTokens: 16384,
       responseMimeType: "application/json",
       responseSchema: {
         type: "OBJECT",
@@ -327,12 +428,14 @@ async function translateWithGemini(apiKey, article) {
       }
     };
 
-    if (model.startsWith("gemini-2.5")) {
+    if (model.startsWith("gemini-2.5-pro")) {
+      genConfig.thinkingConfig = { thinkingBudget: 512 };
+    } else if (/^gemini-2\.5-flash(?!-lite)/.test(model)) {
       genConfig.thinkingConfig = { thinkingBudget: 0 };
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), MODEL_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     let res;
     try {
@@ -348,49 +451,55 @@ async function translateWithGemini(apiKey, article) {
       });
     } catch (fetchErr) {
       clearTimeout(timer);
-      lastError = fetchErr && fetchErr.name === "AbortError"
-        ? `Gemini (${model}) समय सीमा (timeout) पार हो गई।`
-        : `Gemini (${model}) नेटवर्क त्रुटि।`;
+      attemptErrors.push(`${model}: ${fetchErr && fetchErr.name === "AbortError" ? "timeout" : "network error"}`);
       continue;
     }
     clearTimeout(timer);
 
     if (!res.ok) {
-      const errTxt = await res.text();
-      lastError = `Gemini (${model}) त्रुटि (${res.status}): ${errTxt.slice(0, 180)}`;
-      if (res.status === 404 || res.status === 429 || res.status === 500 || res.status === 503) {
-        continue;
-      }
-      throw new Error(lastError);
+      let msg = `HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        if (errJson && errJson.error && errJson.error.message) {
+          msg = `${res.status} (${String(errJson.error.message).slice(0, 90)})`;
+        }
+      } catch (e) {}
+      attemptErrors.push(`${model}: ${msg}`);
+      continue;
     }
 
     const data = await res.json();
     const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
     const rawText = Array.isArray(parts) ? parts.map((p) => p.text || "").join("") : "";
     if (!rawText) {
-      lastError = `Gemini (${model}) ने खाली उत्तर दिया।`;
+      attemptErrors.push(`${model}: empty response`);
       continue;
     }
 
-    const parsed = parseGeminiJsonText(rawText);
-    const titleEn = String(parsed.title_en || "").trim();
-    const excerptEn = String(parsed.excerpt_en || "").trim();
-    const bodyEn = restoreProtectedBlocks(parsed.body_en || "", verses, imgUrls);
+    try {
+      const parsed = parseGeminiJsonText(rawText);
+      const titleEn = String(parsed.title_en || "").trim();
+      const excerptEn = String(parsed.excerpt_en || "").trim();
+      const bodyEn = restoreProtectedBlocks(parsed.body_en || "", verses, imgUrls);
 
-    if (!titleEn || !bodyEn) {
-      lastError = `Gemini (${model}) से अधूरा अनुवाद मिला।`;
+      if (!titleEn || !bodyEn) {
+        attemptErrors.push(`${model}: incomplete JSON`);
+        continue;
+      }
+
+      return {
+        model,
+        title_en: titleEn,
+        excerpt_en: excerptEn,
+        body_en: bodyEn
+      };
+    } catch (parseErr) {
+      attemptErrors.push(`${model}: JSON parse error`);
       continue;
     }
-
-    return {
-      model,
-      title_en: titleEn,
-      excerpt_en: excerptEn,
-      body_en: bodyEn
-    };
   }
 
-  throw new Error(lastError);
+  throw new Error(`Gemini अनुवाद विफल — ${attemptErrors.join(" | ")}`);
 }
 
 export async function onRequestPost(context) {
