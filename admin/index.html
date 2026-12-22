@@ -160,7 +160,6 @@
       gap: 8px !important;
     }
 
-    /* मूल Decap nav को विज़ुअली छिपाएँ लेकिन DOM में क्लिक-योग्य रखें (गैलरी से Media Library खोलने हेतु) */
     [class*="AppHeader"] nav {
       position: fixed !important;
       left: -9999px !important;
@@ -263,7 +262,6 @@
       border: 1px solid var(--mm-gold) !important;
     }
 
-    /* प्रोफ़ाइल लोगो आइकन */
     [class*="AvatarDropdownButton"],
     button.mm-avatar-logo-btn {
       position: relative !important;
@@ -394,7 +392,7 @@
       box-shadow: 0 3px 10px rgba(94, 20, 25, 0.2) !important;
     }
 
-    [class*="CollectionTopContainer"] { padding: 16px 18px !important; margin-bottom: 14px !important; }
+    [class*="CollectionTopContainer"] { padding: 16px 18px !important; margin-bottom: 12px !important; }
 
     [class*="CollectionTopNewButton"] {
       background: var(--mm-saffron) !important;
@@ -407,7 +405,62 @@
       box-shadow: 0 3px 10px rgba(200, 90, 23, 0.24) !important;
     }
 
-    /* सभी लिस्ट कार्ड्स में दाएँ ओवरफ़्लो / कटने की समस्या का स्थायी समाधान */
+    /* English Studio शॉर्टकट पट्टी */
+    .mm-en-studio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--mm-maroon-dark), var(--mm-maroon));
+      color: var(--mm-gold-soft);
+      border: 1.5px solid var(--mm-gold);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(94, 20, 25, 0.16);
+      transition: filter 0.16s ease, transform 0.16s ease;
+    }
+    .mm-en-studio-bar:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .mm-en-studio-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .mm-en-studio-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .mm-en-studio-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--mm-gold-soft);
+      line-height: 1.25;
+    }
+    .mm-en-studio-sub {
+      font-size: 0.72rem;
+      color: rgba(246, 230, 188, 0.86);
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+    .mm-en-studio-cta {
+      background: var(--mm-saffron);
+      color: #FFFFFF;
+      border: 1px solid rgba(246, 230, 188, 0.45);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .mm-sortable-list {
       display: flex !important;
       flex-direction: column !important;
@@ -1802,6 +1855,10 @@
         text-overflow: ellipsis !important;
       }
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
+      .mm-en-studio-bar { padding: 9px 11px; }
+      .mm-en-studio-title { font-size: 0.84rem; }
+      .mm-en-studio-sub { font-size: 0.69rem; }
+      .mm-en-studio-cta { padding: 5px 9px; font-size: 0.72rem; }
       .mm-compact-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 9px !important;
@@ -3419,6 +3476,34 @@
         loadGalleryManagerData(false);
       }
 
+      function renderEnglishStudioBar() {
+        var existing = document.getElementById("mmEnStudioBar");
+        if (!isArticlesListPage()) {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        var colTop = document.querySelector('[class*="CollectionTopContainer"]');
+        if (!colTop || !colTop.parentElement) return;
+
+        var bar = document.createElement("a");
+        bar.id = "mmEnStudioBar";
+        bar.href = "english.html";
+        bar.className = "mm-en-studio-bar";
+        bar.innerHTML =
+          '<div class="mm-en-studio-left">' +
+            '<span class="mm-en-studio-icon">🌐</span>' +
+            '<div>' +
+              '<div class="mm-en-studio-title">English Studio (1-Click AI Translation)</div>' +
+              '<div class="mm-en-studio-sub">स्थायी अंग्रेज़ी लेख बनाएँ, प्रीव्यू देखें और पब्लिश करें</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="mm-en-studio-cta">खोलें →</span>';
+
+        colTop.parentElement.insertBefore(bar, colTop.nextSibling);
+      }
+
       (function bindGalEditModalEvents() {
         var overlay = document.getElementById("mmGalEditOverlay");
         var closeBtn = document.getElementById("mmGalEditCloseBtn");
@@ -3706,7 +3791,6 @@
           });
         }
 
-        /* कालानुक्रमिक संख्या (सबसे पुराना = #1, सबसे नया = #N) */
         var pubChron = items.filter(function (x) { return !x.isDraft; }).slice().sort(compareNewestFirst).reverse();
         for (var p = 0; p < pubChron.length; p++) pubChron[p].chronNum = p + 1;
 
@@ -4993,6 +5077,7 @@
 
         cleanupCompactGridIfNeeded();
         applyArticlesListFilter();
+        renderEnglishStudioBar();
         applyBooksCompactGrid();
         renderGalleryManagerPanel();
         setupArticleDirectButtons();
