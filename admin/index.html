@@ -129,13 +129,13 @@
     }
 
     .mm-wa-svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       flex-shrink: 0;
       display: block;
     }
 
-    /* --- एक-पंक्ति साफ़ स्टूडियो हेडर --- */
+    /* --- व्यवस्थित स्टूडियो हेडर (मोबाइल पर 2-पंक्ति ग्रिड) --- */
     [class*="AppHeader-"] {
       background: linear-gradient(90deg, var(--mm-maroon-dark), var(--mm-maroon)) !important;
       border-bottom: 2px solid var(--mm-gold) !important;
@@ -160,7 +160,7 @@
       gap: 8px !important;
     }
 
-    /* मूल Decap nav को विज़ुअली छिपाएँ लेकिन DOM में क्लिक-योग्य रखें (Media Library के लिए) */
+    /* मूल Decap nav को विज़ुअली छिपाएँ लेकिन DOM में क्लिक-योग्य रखें (गैलरी से Media Library खोलने हेतु) */
     [class*="AppHeader"] nav {
       position: fixed !important;
       left: -9999px !important;
@@ -205,25 +205,21 @@
     }
 
     .mm-studio-action-group {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      max-width: calc(100% - 44px);
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
     }
-
-    .mm-studio-action-group::-webkit-scrollbar { display: none; }
 
     .mm-header-btn {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       gap: 5px !important;
-      padding: 5px 10px !important;
-      min-height: 35px !important;
+      padding: 6px 11px !important;
+      min-height: 34px !important;
       border-radius: 8px !important;
       font-family: inherit !important;
       font-size: 0.78rem !important;
@@ -251,16 +247,6 @@
     }
     .mm-header-btn-wa:hover { background: var(--mm-wa-dark) !important; }
 
-    .mm-header-btn-media {
-      background: rgba(201, 162, 75, 0.22) !important;
-      color: var(--mm-gold-soft) !important;
-      border: 1px solid rgba(201, 162, 75, 0.65) !important;
-    }
-    .mm-header-btn-media:hover {
-      background: rgba(201, 162, 75, 0.36) !important;
-      color: #FFFFFF !important;
-    }
-
     .mm-header-btn-ghost {
       background: rgba(255, 255, 255, 0.1) !important;
       color: #FFFFFF !important;
@@ -281,9 +267,9 @@
     [class*="AvatarDropdownButton"],
     button.mm-avatar-logo-btn {
       position: relative !important;
-      width: 38px !important;
-      height: 38px !important;
-      min-width: 38px !important;
+      width: 40px !important;
+      height: 40px !important;
+      min-width: 40px !important;
       padding: 0 !important;
       border-radius: 50% !important;
       background: #430C10 !important;
@@ -312,12 +298,22 @@
       pointer-events: none !important;
     }
 
-    /* --- मुख्य डैशबोर्ड, वेबसाइट-शैली साइडबार मेनू और लिस्ट व्यू --- */
+    /* --- मुख्य डैशबोर्ड, वेबसाइट-शैली साइडबार मेनू और लिस्ट/ग्रिड व्यू --- */
     [class*="AppMainContainer"] {
       max-width: 1180px !important;
       width: 100% !important;
       margin: 0 auto !important;
       padding: 20px 16px 80px !important;
+    }
+
+    [class*="CollectionMain"],
+    [class*="CardsGrid"],
+    [class*="CardGrid"] {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
     }
 
     [class*="SidebarContainer"],
@@ -411,14 +407,200 @@
       box-shadow: 0 3px 10px rgba(200, 90, 23, 0.24) !important;
     }
 
+    /* सभी लिस्ट कार्ड्स में दाएँ ओवरफ़्लो / कटने की समस्या का स्थायी समाधान */
     .mm-sortable-list {
       display: flex !important;
       flex-direction: column !important;
+      width: 100% !important;
+      max-width: 100% !important;
     }
 
-    [class*="ListCard-"] {
-      margin-bottom: 10px !important;
+    [class*="ListCard-"],
+    [class*="GridCard-"] {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 0 10px 0 !important;
       flex-shrink: 0 !important;
+      overflow: hidden !important;
+    }
+
+    [class*="ListCardLink"],
+    [class*="GridCardLink"] {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      padding: 14px 16px !important;
+      font-size: 0.94rem !important;
+      font-weight: 600 !important;
+      color: var(--mm-text) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+      white-space: normal !important;
+      overflow: visible !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+    }
+
+    [class*="ListCardTitle"],
+    [class*="ListCardLink"] h2,
+    [class*="GridCard-"] h2,
+    [class*="CardHeading"] {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+    }
+
+    /* --- लेख एवं पुस्तकें: कॉम्पैक्ट 2-कॉलम (मोबाइल) / 3-कॉलम (डेस्कटॉप) ग्रिड कार्ड --- */
+    .mm-compact-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+      align-items: stretch !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    .mm-compact-grid > [class*="ListCard-"],
+    .mm-compact-grid > [class*="GridCard-"] {
+      margin: 0 !important;
+      padding: 0 !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      border-radius: 13px !important;
+      border: 1.5px solid rgba(201, 162, 75, 0.5) !important;
+      background: #FFFDF9 !important;
+      box-shadow: 0 3px 10px rgba(94, 20, 25, 0.06) !important;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+    }
+
+    .mm-compact-grid > [class*="ListCard-"]:hover,
+    .mm-compact-grid > [class*="GridCard-"]:hover {
+      transform: translateY(-2px);
+      border-color: var(--mm-maroon) !important;
+      box-shadow: 0 8px 20px rgba(94, 20, 25, 0.12) !important;
+    }
+
+    .mm-compact-grid [class*="GridCard-"] [class*="CardImage"],
+    .mm-compact-grid [class*="CardImageWrapper"] {
+      display: none !important;
+    }
+
+    .mm-compact-grid [class*="ListCardLink"],
+    .mm-compact-grid [class*="GridCardLink"] {
+      padding: 0 !important;
+      gap: 0 !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      text-decoration: none !important;
+    }
+
+    .mm-card-cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #430C10, #6B1A20);
+      border-bottom: 1.5px solid rgba(201, 162, 75, 0.42);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .mm-compact-books .mm-card-cover-wrap {
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(145deg, #FAF3E6 0%, #EFE1C4 100%);
+      padding: 6px;
+    }
+
+    .mm-card-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .mm-compact-books .mm-card-cover-img {
+      object-fit: contain;
+      object-position: center;
+      border-radius: 5px;
+    }
+
+    .mm-card-cover-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--mm-gold-soft);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .mm-card-cover-fallback span {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .mm-card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 7px 9px 3px;
+    }
+
+    .mm-card-num-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #FFF3D6;
+      color: var(--mm-maroon);
+      border: 1px solid rgba(201, 162, 75, 0.75);
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .mm-compact-grid [class*="ListCardTitle"],
+    .mm-compact-grid [class*="ListCardLink"] h2,
+    .mm-compact-grid [class*="GridCard-"] h2,
+    .mm-compact-grid [class*="CardHeading"] {
+      padding: 3px 9px 10px !important;
+      font-size: 0.82rem !important;
+      font-weight: 700 !important;
+      line-height: 1.46 !important;
+      color: var(--mm-maroon-dark) !important;
+      display: block !important;
+      flex: 1 !important;
+      width: 100% !important;
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+    }
+
+    .mm-compact-grid .mm-draft-pill {
+      font-size: 0.66rem;
+      padding: 2px 6px;
     }
 
     /* वीडियो, पॉडकास्ट, समीक्षा व गैलरी लिस्ट विजेट के एडिट/डिलीट कंट्रोल स्पष्ट रखें */
@@ -633,25 +815,10 @@
       text-align: center;
       white-space: nowrap;
     }
-    .mm-gm-btn-edit {
-      background: #FFF8EA;
-      border-color: var(--mm-gold);
-    }
-    .mm-gm-btn-hide {
-      background: #FFF4E5;
-      color: #8A4300;
-      border-color: #E8BC8A;
-    }
-    .mm-gm-btn-restore {
-      background: #EAF7EE;
-      color: #166534;
-      border-color: #A7DAB5;
-    }
-    .mm-gm-btn-del {
-      background: #FDECEC;
-      color: #9E1B1B;
-      border-color: #F3B8B8;
-    }
+    .mm-gm-btn-edit { background: #FFF8EA; border-color: var(--mm-gold); }
+    .mm-gm-btn-hide { background: #FFF4E5; color: #8A4300; border-color: #E8BC8A; }
+    .mm-gm-btn-restore { background: #EAF7EE; color: #166534; border-color: #A7DAB5; }
+    .mm-gm-btn-del { background: #FDECEC; color: #9E1B1B; border-color: #F3B8B8; }
     .mm-gm-btn:disabled { opacity: 0.55; cursor: wait; }
 
     /* गैलरी एडिट पॉप-अप मॉडल */
@@ -767,18 +934,6 @@
       display: flex;
       justify-content: flex-end;
       margin: 0 0 10px;
-    }
-
-    [class*="ListCardLink"] {
-      padding: 15px 18px !important;
-      font-size: 0.95rem !important;
-      font-weight: 600 !important;
-      color: var(--mm-text) !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 10px !important;
-      flex-wrap: wrap !important;
     }
 
     .mm-draft-pill {
@@ -1599,12 +1754,30 @@
       font-weight: 700 !important;
     }
 
-    /* --- मोबाइल रिस्पॉन्सिव (वेबसाइट की तर्ज़ पर 2-कॉलम मेनू ग्रिड) --- */
+    /* --- मोबाइल रिस्पॉन्सिव (2-पंक्ति हेडर + 2-कॉलम मेनू + 2-कॉलम कॉम्पैक्ट ग्रिड) --- */
     @media (max-width: 850px) {
-      [class*="AppHeaderContent"] { padding: 6px 8px !important; }
-      .mm-studio-action-group { gap: 4px; max-width: calc(100% - 40px); }
-      .mm-header-btn { padding: 5px 7px !important; font-size: 0.72rem !important; min-height: 33px !important; }
-      [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; }
+      [class*="AppHeaderContent"] { padding: 7px 8px !important; }
+      [class*="AppHeaderActions"] { gap: 7px !important; align-items: center !important; }
+      .mm-studio-action-group {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+        width: calc(100% - 45px) !important;
+        max-width: none !important;
+        overflow: visible !important;
+      }
+      .mm-header-btn {
+        width: 100% !important;
+        padding: 5px 4px !important;
+        font-size: 0.72rem !important;
+        min-height: 31px !important;
+        gap: 4px !important;
+      }
+      [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+      }
       [class*="AppMainContainer"] { padding: 12px 10px 70px !important; }
       [class*="CollectionContainer"] { display: flex !important; flex-direction: column !important; gap: 12px !important; }
       [class*="SidebarContainer"] {
@@ -1629,6 +1802,20 @@
         text-overflow: ellipsis !important;
       }
       [class*="CollectionMain"] { width: 100% !important; max-width: 100% !important; padding-left: 0 !important; margin: 0 !important; }
+      .mm-compact-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+      }
+      .mm-compact-grid [class*="ListCardTitle"],
+      .mm-compact-grid [class*="ListCardLink"] h2,
+      .mm-compact-grid [class*="GridCard-"] h2,
+      .mm-compact-grid [class*="CardHeading"] {
+        font-size: 0.78rem !important;
+        line-height: 1.42 !important;
+        padding: 3px 8px 9px !important;
+      }
+      .mm-card-meta-row { padding: 6px 8px 2px; }
+      .mm-card-num-badge { font-size: 0.65rem; padding: 2px 6px; }
       [class*="ControlPaneContainer"] { margin: 10px 10px 80px !important; width: calc(100% - 20px) !important; padding: 16px 14px 26px !important; }
       [class*="ToolbarSectionMeta"] { display: none !important; }
       .mm-preview-live-btn, .mm-save-draft-btn, .mm-publish-live-btn { padding: 6px 10px; font-size: 0.77rem; min-height: 36px; }
@@ -1638,9 +1825,9 @@
       .mm-gal-mgr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     }
 
-    @media (max-width: 440px) {
-      .mm-header-btn { padding: 4px 6px !important; font-size: 0.68rem !important; gap: 3px !important; }
-      .mm-studio-action-group { gap: 3px; }
+    @media (max-width: 400px) {
+      .mm-header-btn { padding: 4px 3px !important; font-size: 0.67rem !important; gap: 3px !important; }
+      .mm-studio-action-group { gap: 4px !important; }
     }
   </style>
 </head>
@@ -1706,6 +1893,7 @@
       var mmSortMode = "newest";
       var previewTrRunId = 0;
       var mmSiteOrderMap = {};
+      var mmGalleryCoverMap = {};
       var mmSiteOrderLoaded = false;
 
       var GH_REPO = "manojshandal/manas-manuj-website";
@@ -2448,7 +2636,7 @@
         return String(str || "")
           .replace(/\s*\[\[draft:[^\]]*\]\]/g, "")
           .replace(/📝\s*(ड्राफ्ट|Draft)/gi, "")
-          .replace(/\s*[•·]\s*(सनातन दर्शन|भारतीय ज्ञान परंपरा|साहित्यिक चिंतन|समकालीन चिंतन|विविध).*$/u, "")
+          .replace(/\s*[•·]\s*(सनातन दर्शन|भारतीय ज्ञान परंपरा|साहित्यिक चिंतन|समकालीन चिंतन|विविध|एकल पुस्तक|भागों में.*).*$/u, "")
           .replace(/\s+/g, " ")
           .trim()
           .toLowerCase();
@@ -2472,6 +2660,13 @@
         } catch (e) {}
       }
 
+      function normImgWebPath(p) {
+        var s = String(p || "").trim();
+        if (!s) return "";
+        if (/^https?:\/\//i.test(s)) return s;
+        return "/" + s.replace(/^(\.\.\/|\.\/|\/)+/, "");
+      }
+
       function loadPublishedArticlesOrder() {
         if (mmSiteOrderLoaded) return;
         mmSiteOrderLoaded = true;
@@ -2493,14 +2688,47 @@
                   var dt = Date.parse(item.date);
                   if (!isNaN(dt)) parsedTime = dt;
                 }
-                var info = { time: parsedTime, rank: list.length - i };
-                if (item.slug) mmSiteOrderMap["s:" + String(item.slug).toLowerCase().replace(/\.html$/i, "")] = info;
+                var coverVal = item.cover_image || item.coverImage || item.image || item.thumbnail || "";
+                var info = {
+                  time: parsedTime,
+                  rank: list.length - i,
+                  cover: coverVal ? normImgWebPath(coverVal) : "",
+                  seriesPart: item.series_part || item.seriesPart || ""
+                };
+                if (item.slug) {
+                  var sClean = String(item.slug).toLowerCase().replace(/\.html$/i, "");
+                  mmSiteOrderMap["s:" + sClean] = info;
+                }
                 if (item.title) mmSiteOrderMap["t:" + normalizeKey(item.title)] = info;
               }
               scheduleCustomize();
-              return;
+              break;
             } catch (e) {}
           }
+
+          try {
+            var gRes = await fetch("/data/gallery.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+            if (gRes.ok) {
+              var gData = await gRes.json();
+              var gList = gData && Array.isArray(gData.items) ? gData.items : [];
+              for (var g = 0; g < gList.length; g++) {
+                var gi = gList[g];
+                if (!gi || !gi.src) continue;
+                var srcNorm = normImgWebPath(gi.src);
+                if (gi.sourceUrl) {
+                  var mArt = String(gi.sourceUrl).match(/\/(?:articles|books)\/([^/?#]+)/i);
+                  if (mArt && !mmGalleryCoverMap["s:" + mArt[1].toLowerCase()]) {
+                    mmGalleryCoverMap["s:" + mArt[1].toLowerCase()] = srcNorm;
+                  }
+                }
+                if (gi.titleHi) {
+                  var nk = normalizeKey(gi.titleHi);
+                  if (nk && !mmGalleryCoverMap["t:" + nk]) mmGalleryCoverMap["t:" + nk] = srcNorm;
+                }
+              }
+              scheduleCustomize();
+            }
+          } catch (e2) {}
         })();
       }
 
@@ -2513,7 +2741,7 @@
       function computeItemNewestScore(entrySlug, titleText, origIdx) {
         var localMap = getLocalTimestamps();
         var normTitle = normalizeKey(titleText);
-        var cleanSlug = String(entrySlug || "").toLowerCase().replace(/^\d{4}-\d{2}-\d{2}-/, "");
+        var cleanSlug = String(entrySlug || "").toLowerCase().replace(/^\d{4}-\d{2}-\d{2}-(?:\d{4}-)?/, "");
 
         var localTs = localMap["s:" + String(entrySlug || "").toLowerCase()] || localMap["s:" + cleanSlug] || localMap["t:" + normTitle] || 0;
         if (localTs > 0) return { tier: 3, primary: localTs, secondary: origIdx };
@@ -2537,6 +2765,11 @@
       function isArticlesListPage() {
         var h = window.location.hash || "";
         return h === "#/collections/articles" || h.indexOf("#/collections/articles?") === 0;
+      }
+
+      function isBooksListPage() {
+        var h = window.location.hash || "";
+        return h === "#/collections/books" || h.indexOf("#/collections/books?") === 0;
       }
 
       function isGalleryCollectionPage() {
@@ -2597,13 +2830,6 @@
         var bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return new TextDecoder().decode(bytes);
-      }
-
-      function normImgWebPath(p) {
-        var s = String(p || "").trim();
-        if (!s) return "";
-        if (/^https?:\/\//i.test(s)) return s;
-        return "/" + s.replace(/^(\.\.\/|\.\/|\/)+/, "");
       }
 
       function setGalMgrStatus(msg, isErr) {
@@ -2719,7 +2945,6 @@
           }
         }
 
-        /* यदि इसका OG प्रीव्यू बना हो तो उसे भी साफ़ करें */
         var ogRel = "images/og/" + repoRel.replace(/^images\//, "").replace(/\.[^.]+$/, ".jpg");
         var encOg = ogRel.split("/").map(encodeURIComponent).join("/");
         try {
@@ -3016,7 +3241,6 @@
           });
         }
 
-        /* हाल में जोड़ी गई कस्टम फ़ोटो जो अभी बिल्ड न हुई हों */
         for (var ci = 0; ci < mmGalState.settings.custom_items.length; ci++) {
           var cItem = mmGalState.settings.custom_items[ci];
           if (!cItem || !cItem.image) continue;
@@ -3195,7 +3419,6 @@
         loadGalleryManagerData(false);
       }
 
-      /* गैलरी एडिट मॉडल बटन इवेंट्स */
       (function bindGalEditModalEvents() {
         var overlay = document.getElementById("mmGalEditOverlay");
         var closeBtn = document.getElementById("mmGalEditCloseBtn");
@@ -3211,7 +3434,7 @@
         if (saveBtn) saveBtn.addEventListener("click", saveGalEditModal);
       })();
 
-      /* प्रोफेशनल टॉप स्टूडियो मेन्यू (नए Media लाइब्रेरी बटन सहित) */
+      /* 2-पंक्ति व्यवस्थित टॉप स्टूडियो मेन्यू (6 बटन: 3 + 3 ग्रिड; Media बटन गैलरी के अंदर) */
       function createHeaderActionsGroup() {
         var group = document.createElement("div");
         group.id = "mmStudioHeaderActions";
@@ -3221,31 +3444,6 @@
         analyticsLink.href = "analytics.html";
         analyticsLink.className = "mm-header-btn mm-header-btn-primary";
         analyticsLink.innerHTML = '📊 <span>Analytics</span>';
-
-        var mediaBtn = document.createElement("button");
-        mediaBtn.type = "button";
-        mediaBtn.id = "mmMediaLibBtn";
-        mediaBtn.className = "mm-header-btn mm-header-btn-media";
-        mediaBtn.innerHTML = '🖼️ <span>Media</span>';
-        mediaBtn.setAttribute("title", "All Uploaded Images (Upload / Delete)");
-        mediaBtn.addEventListener("click", openNativeMediaLibrary);
-
-        var newsletterLink = document.createElement("a");
-        newsletterLink.href = "newsletter.html";
-        newsletterLink.className = "mm-header-btn mm-header-btn-ghost";
-        newsletterLink.innerHTML = '✉️ <span>Email</span>';
-
-        var whatsappLink = document.createElement("a");
-        whatsappLink.href = "whatsapp.html";
-        whatsappLink.className = "mm-header-btn mm-header-btn-wa";
-        whatsappLink.innerHTML = WA_ICON_SVG + '<span>WhatsApp</span>';
-        whatsappLink.setAttribute("title", "1-Tap WhatsApp Channel Poster");
-
-        var qrLink = document.createElement("a");
-        qrLink.href = "qr.html";
-        qrLink.className = "mm-header-btn mm-header-btn-ghost";
-        qrLink.innerHTML = QR_ICON_SVG + '<span>QR</span>';
-        qrLink.setAttribute("title", "Official QR Code Studio");
 
         var draftsBtn = document.createElement("button");
         draftsBtn.type = "button";
@@ -3261,6 +3459,23 @@
           scheduleCustomize();
         });
 
+        var whatsappLink = document.createElement("a");
+        whatsappLink.href = "whatsapp.html";
+        whatsappLink.className = "mm-header-btn mm-header-btn-wa";
+        whatsappLink.innerHTML = WA_ICON_SVG + '<span>WhatsApp</span>';
+        whatsappLink.setAttribute("title", "1-Tap WhatsApp Channel Poster");
+
+        var newsletterLink = document.createElement("a");
+        newsletterLink.href = "newsletter.html";
+        newsletterLink.className = "mm-header-btn mm-header-btn-ghost";
+        newsletterLink.innerHTML = '✉️ <span>Email</span>';
+
+        var qrLink = document.createElement("a");
+        qrLink.href = "qr.html";
+        qrLink.className = "mm-header-btn mm-header-btn-ghost";
+        qrLink.innerHTML = QR_ICON_SVG + '<span>QR</span>';
+        qrLink.setAttribute("title", "Official QR Code Studio");
+
         var siteLink = document.createElement("a");
         siteLink.href = "/";
         siteLink.target = "_blank";
@@ -3269,7 +3484,6 @@
         siteLink.innerHTML = '↗ <span>Website</span>';
 
         group.appendChild(analyticsLink);
-        group.appendChild(mediaBtn);
         group.appendChild(draftsBtn);
         group.appendChild(whatsappLink);
         group.appendChild(newsletterLink);
@@ -3283,7 +3497,7 @@
         if (!btn) return;
         var active = isArticlesListPage() && mmDraftsMode;
         var htmlLabel = active
-          ? '← <span class="mm-btn-stack"><span>Published</span><span>Articles</span></span>'
+          ? '← <span>Published</span>'
           : (typeof draftCount === "number" && draftCount > 0
               ? '📝 <span>Drafts (' + draftCount + ')</span>'
               : '📝 <span>Drafts</span>');
@@ -3299,6 +3513,94 @@
           if (node.nodeValue && node.nodeValue.indexOf("[[draft:") !== -1) {
             node.nodeValue = node.nodeValue.replace(/\s*\[\[draft:[^\]]*\]\]/g, "");
           }
+        }
+      }
+
+      function resolveArticleCardMeta(entrySlug, titleText) {
+        var rawSlug = String(entrySlug || "").toLowerCase();
+        var cleanSlug = rawSlug.replace(/^\d{4}-\d{2}-\d{2}-(?:\d{4}-)?/, "");
+        var normTitle = normalizeKey(titleText);
+
+        var siteHit = mmSiteOrderMap["s:" + rawSlug] || mmSiteOrderMap["s:" + cleanSlug] || mmSiteOrderMap["t:" + normTitle] || null;
+        var cover = (siteHit && siteHit.cover) ||
+          mmGalleryCoverMap["s:" + cleanSlug] ||
+          mmGalleryCoverMap["s:" + rawSlug] ||
+          mmGalleryCoverMap["t:" + normTitle] ||
+          "";
+        var seriesPart = (siteHit && siteHit.seriesPart) ? String(siteHit.seriesPart).replace(/\s*\(.*?\)/g, "").trim() : "";
+        return { cover: cover, seriesPart: seriesPart };
+      }
+
+      function resolveBookCover(entrySlug, titleText) {
+        var s = String(entrySlug || "").toLowerCase();
+        var t = String(titleText || "").toLowerCase();
+
+        if (s.indexOf("shivshakti") !== -1 || t.indexOf("शिवशक्ति") !== -1) return "/images/shivshakti-front.jpg";
+        if (s.indexOf("part-1") !== -1 || t.indexOf("भाग 1") !== -1) return "/images/sanatan-gaurav-gatha-part-1.png";
+        if (s.indexOf("part-2") !== -1 || t.indexOf("भाग 2") !== -1) return "/images/sanatan-gaurav-gatha-part-2.png";
+        if (s.indexOf("part-3") !== -1 || t.indexOf("भाग 3") !== -1) return "/images/sanatan-gaurav-gatha-part-3.png";
+        if (s.indexOf("sanatan-gaurav") !== -1 || t.indexOf("सनातन गौरव") !== -1) return "/images/sanatan-gaurav-gatha-part-1.png";
+
+        var normTitle = normalizeKey(titleText);
+        return mmGalleryCoverMap["s:" + s] || mmGalleryCoverMap["t:" + normTitle] || "";
+      }
+
+      function decorateCompactGridCard(card, opts) {
+        var linkEl = card.querySelector('[class*="ListCardLink"], [class*="GridCardLink"], a');
+        if (!linkEl) return;
+
+        var coverWrap = linkEl.querySelector(".mm-card-cover-wrap");
+        if (!coverWrap) {
+          coverWrap = document.createElement("div");
+          coverWrap.className = "mm-card-cover-wrap";
+          coverWrap.style.order = "-2";
+          linkEl.appendChild(coverWrap);
+        }
+
+        var nextCover = opts.cover || "";
+        if (coverWrap.dataset.mmCoverSrc !== nextCover || !coverWrap.firstChild) {
+          coverWrap.dataset.mmCoverSrc = nextCover;
+          if (nextCover) {
+            coverWrap.innerHTML = '<img class="mm-card-cover-img" src="' + escPrev(encodeURI(nextCover)) + '" alt="" loading="lazy" decoding="async" />';
+            var imgEl = coverWrap.querySelector("img");
+            if (imgEl) {
+              imgEl.onerror = function () {
+                coverWrap.innerHTML = '<div class="mm-card-cover-fallback"><span>' + opts.fallbackIcon + '</span><div>' + escPrev(opts.fallbackText) + '</div></div>';
+              };
+            }
+          } else {
+            coverWrap.innerHTML = '<div class="mm-card-cover-fallback"><span>' + opts.fallbackIcon + '</span><div>' + escPrev(opts.fallbackText) + '</div></div>';
+          }
+        }
+
+        var metaRow = linkEl.querySelector(".mm-card-meta-row");
+        if (!metaRow) {
+          metaRow = document.createElement("div");
+          metaRow.className = "mm-card-meta-row";
+          metaRow.style.order = "-1";
+          linkEl.appendChild(metaRow);
+        }
+
+        var numBadge = metaRow.querySelector(".mm-card-num-badge");
+        if (!numBadge) {
+          numBadge = document.createElement("span");
+          numBadge.className = "mm-card-num-badge";
+          metaRow.appendChild(numBadge);
+        }
+        if (numBadge.textContent !== opts.badgeText) {
+          numBadge.textContent = opts.badgeText;
+        }
+
+        var draftPill = metaRow.querySelector(".mm-draft-pill");
+        if (opts.isDraft) {
+          if (!draftPill) {
+            draftPill = document.createElement("span");
+            draftPill.className = "mm-draft-pill";
+            draftPill.textContent = "📝 Draft";
+            metaRow.appendChild(draftPill);
+          }
+        } else if (draftPill) {
+          draftPill.remove();
         }
       }
 
@@ -3360,9 +3662,9 @@
 
         var parent = cards[0].parentElement;
         if (parent) {
-          var disp = window.getComputedStyle(parent).display;
-          if (disp !== "grid" && disp !== "inline-grid" && !parent.classList.contains("mm-sortable-list")) {
-            parent.classList.add("mm-sortable-list");
+          parent.classList.remove("mm-sortable-list", "mm-compact-books");
+          if (!parent.classList.contains("mm-compact-grid")) {
+            parent.classList.add("mm-compact-grid");
           }
         }
 
@@ -3375,17 +3677,88 @@
           var href = linkEl ? (linkEl.getAttribute("href") || "") : "";
           var slugMatch = href.match(/\/entries\/([^/?#]+)/);
           var entrySlug = slugMatch ? decodeURIComponent(slugMatch[1]) : "";
-          var titleText = card.textContent || "";
+          var titleNode = card.querySelector('[class*="ListCardTitle"], [class*="CardHeading"], h2');
+          var titleText = titleNode ? (titleNode.textContent || "") : (card.textContent || "");
+          var isDraft = card.dataset.mmStatus === "draft";
 
-          items.push({ el: card, origIdx: origIdx, score: computeItemNewestScore(entrySlug, titleText, origIdx) });
+          items.push({
+            el: card,
+            origIdx: origIdx,
+            entrySlug: entrySlug,
+            titleText: titleText,
+            isDraft: isDraft,
+            score: computeItemNewestScore(entrySlug, titleText, origIdx)
+          });
         }
+
+        /* कालानुक्रमिक संख्या (सबसे पुराना = #1, सबसे नया = #N) */
+        var pubChron = items.filter(function (x) { return !x.isDraft; }).slice().sort(compareNewestFirst).reverse();
+        for (var p = 0; p < pubChron.length; p++) pubChron[p].chronNum = p + 1;
+
+        var draftChron = items.filter(function (x) { return x.isDraft; }).slice().sort(compareNewestFirst).reverse();
+        for (var d = 0; d < draftChron.length; d++) draftChron[d].chronNum = d + 1;
 
         items.sort(compareNewestFirst);
         if (mmSortMode === "oldest") items.reverse();
 
         for (var k = 0; k < items.length; k++) {
+          var it = items[k];
           var ord = String(k + 1);
-          if (items[k].el.style.order !== ord) items[k].el.style.order = ord;
+          if (it.el.style.order !== ord) it.el.style.order = ord;
+
+          var meta = resolveArticleCardMeta(it.entrySlug, it.titleText);
+          var badge = it.isDraft
+            ? ("ड्राफ्ट #" + it.chronNum)
+            : ("लेख #" + it.chronNum + (meta.seriesPart ? " • " + meta.seriesPart : ""));
+
+          decorateCompactGridCard(it.el, {
+            cover: meta.cover,
+            badgeText: badge,
+            isDraft: it.isDraft,
+            fallbackIcon: "✍️",
+            fallbackText: "साहित्यिक लेख"
+          });
+        }
+      }
+
+      function applyBooksCompactGrid() {
+        if (!isBooksListPage()) return;
+        var cards = document.querySelectorAll('[class*="ListCard-"], [class*="GridCard-"]');
+        if (!cards.length) return;
+
+        var parent = cards[0].parentElement;
+        if (parent) {
+          parent.classList.remove("mm-sortable-list");
+          parent.classList.add("mm-compact-grid", "mm-compact-books");
+        }
+
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          var linkEl = card.querySelector('a[href*="/entries/"]') || card.querySelector("a");
+          var href = linkEl ? (linkEl.getAttribute("href") || "") : "";
+          var slugMatch = href.match(/\/entries\/([^/?#]+)/);
+          var entrySlug = slugMatch ? decodeURIComponent(slugMatch[1]) : "";
+          var titleNode = card.querySelector('[class*="ListCardTitle"], [class*="CardHeading"], h2');
+          var titleText = titleNode ? (titleNode.textContent || "") : (card.textContent || "");
+
+          var partMatch = titleText.match(/भाग\s*\d+/);
+          var badge = "पुस्तक #" + (i + 1) + (partMatch ? " • " + partMatch[0] : "");
+
+          decorateCompactGridCard(card, {
+            cover: resolveBookCover(entrySlug, titleText),
+            badgeText: badge,
+            isDraft: false,
+            fallbackIcon: "📚",
+            fallbackText: "पुस्तक"
+          });
+        }
+      }
+
+      function cleanupCompactGridIfNeeded() {
+        if (isArticlesListPage() || isBooksListPage()) return;
+        var grids = document.querySelectorAll(".mm-compact-grid");
+        for (var i = 0; i < grids.length; i++) {
+          grids[i].classList.remove("mm-compact-grid", "mm-compact-books");
         }
       }
 
@@ -3472,16 +3845,7 @@
           }
 
           var isDraftCard = card.dataset.mmStatus === "draft";
-          if (isDraftCard) {
-            draftCount++;
-            if (!card.querySelector(".mm-draft-pill")) {
-              var linkEl = card.querySelector('[class*="ListCardLink"], a') || card;
-              var pill = document.createElement("span");
-              pill.className = "mm-draft-pill";
-              pill.textContent = "📝 Draft";
-              linkEl.appendChild(pill);
-            }
-          }
+          if (isDraftCard) draftCount++;
 
           var shouldShow = mmDraftsMode ? isDraftCard : !isDraftCard;
           if (shouldShow) {
@@ -4615,7 +4979,9 @@
           headerActions.insertBefore(createHeaderActionsGroup(), headerActions.firstChild);
         }
 
+        cleanupCompactGridIfNeeded();
         applyArticlesListFilter();
+        applyBooksCompactGrid();
         renderGalleryManagerPanel();
         setupArticleDirectButtons();
         syncSeriesFields();
