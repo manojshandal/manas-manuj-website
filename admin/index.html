@@ -3573,7 +3573,18 @@
           }
         }
 
+        var hasMeta = Boolean(opts.badgeText) || Boolean(opts.isDraft);
         var metaRow = linkEl.querySelector(".mm-card-meta-row");
+        var titleEl = linkEl.querySelector('[class*="ListCardTitle"], [class*="CardHeading"], h2');
+
+        if (!hasMeta) {
+          if (metaRow) metaRow.remove();
+          if (titleEl) titleEl.style.setProperty("padding-top", "8px", "important");
+          return;
+        }
+
+        if (titleEl) titleEl.style.removeProperty("padding-top");
+
         if (!metaRow) {
           metaRow = document.createElement("div");
           metaRow.className = "mm-card-meta-row";
@@ -3582,13 +3593,17 @@
         }
 
         var numBadge = metaRow.querySelector(".mm-card-num-badge");
-        if (!numBadge) {
-          numBadge = document.createElement("span");
-          numBadge.className = "mm-card-num-badge";
-          metaRow.appendChild(numBadge);
-        }
-        if (numBadge.textContent !== opts.badgeText) {
-          numBadge.textContent = opts.badgeText;
+        if (opts.badgeText) {
+          if (!numBadge) {
+            numBadge = document.createElement("span");
+            numBadge.className = "mm-card-num-badge";
+            metaRow.appendChild(numBadge);
+          }
+          if (numBadge.textContent !== opts.badgeText) {
+            numBadge.textContent = opts.badgeText;
+          }
+        } else if (numBadge) {
+          numBadge.remove();
         }
 
         var draftPill = metaRow.querySelector(".mm-draft-pill");
@@ -3741,12 +3756,9 @@
           var titleNode = card.querySelector('[class*="ListCardTitle"], [class*="CardHeading"], h2');
           var titleText = titleNode ? (titleNode.textContent || "") : (card.textContent || "");
 
-          var partMatch = titleText.match(/भाग\s*\d+/);
-          var badge = "पुस्तक #" + (i + 1) + (partMatch ? " • " + partMatch[0] : "");
-
           decorateCompactGridCard(card, {
             cover: resolveBookCover(entrySlug, titleText),
-            badgeText: badge,
+            badgeText: "",
             isDraft: false,
             fallbackIcon: "📚",
             fallbackText: "पुस्तक"
