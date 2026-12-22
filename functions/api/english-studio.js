@@ -1,6 +1,6 @@
 const ARTICLES_DIR = "content/articles";
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-flash-latest"];
-
+const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+const MODEL_TIMEOUT_MS = 26000;
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -243,14 +243,12 @@ function protectBlocksForTranslation(markdown) {
 
   let text = String(markdown || "").replace(/\r\n/g, "\n");
 
-  /* 1. :::verse ब्लॉक के मूल श्लोक/चौपाई 100% सुरक्षित रखें */
   text = text.replace(/^:::verse[ \t]*\n[\s\S]*?\n:::[ \t]*$/gm, (match) => {
     const idx = verses.length;
     verses.push(match);
     return `[[MM_VERSE_${idx}]]`;
   });
 
-  /* 2. Markdown इमेज URL सुरक्षित रखें, alt/caption का अनुवाद होने दें */
   text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g, (full, alt, url, titlePart) => {
     const idx = imgUrls.length;
     imgUrls.push(url);
@@ -314,33 +312,53 @@ async function translateWithGemini(apiKey, article) {
 
   for (const model of GEMINI_MODELS) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 8192,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              title_en: { type: "STRING" },
-              excerpt_en: { type: "STRING" },
-              body_en: { type: "STRING" }
-            },
-            required: ["title_en", "excerpt_en", "body_en"]
-          }
-        }
-      })
-    });
+    const genConfig = {
+      temperature: 0.3,
+      maxOutputTokens: 8192,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          title_en: { type: "STRING" },
+          excerpt_en: { type: "STRING" },
+          body_en: { type: "STRING" }
+        },
+        required: ["title_en", "excerpt_en", "body_en"]
+      }
+    };
+
+    if (model.startsWith("gemini-2.5")) {
+      genConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), MODEL_TIMEOUT_MS);
+
+    let res;
+    try {
+      res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: genConfig
+        })
+      });
+    } catch (fetchErr) {
+      clearTimeout(timer);
+      lastError = fetchErr && fetchErr.name === "AbortError"
+        ? `Gemini (${model}) समय सीमा (timeout) पार हो गई।`
+        : `Gemini (${model}) नेटवर्क त्रुटि।`;
+      continue;
+    }
+    clearTimeout(timer);
 
     if (!res.ok) {
       const errTxt = await res.text();
       lastError = `Gemini (${model}) त्रुटि (${res.status}): ${errTxt.slice(0, 180)}`;
-      if (res.status === 404 || res.status === 429 || res.status === 503) {
+      if (res.status === 404 || res.status === 429 || res.status === 500 || res.status === 503) {
         continue;
       }
       throw new Error(lastError);
@@ -360,7 +378,8 @@ async function translateWithGemini(apiKey, article) {
     const bodyEn = restoreProtectedBlocks(parsed.body_en || "", verses, imgUrls);
 
     if (!titleEn || !bodyEn) {
-      throw new Error("Gemini से अधूरा अंग्रेज़ी अनुवाद प्राप्त हुआ। कृपया पुनः प्रयास करें।");
+      lastError = `Gemini (${model}) से अधूरा अनुवाद मिला।`;
+      continue;
     }
 
     return {
