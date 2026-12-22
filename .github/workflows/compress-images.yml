@@ -188,7 +188,7 @@ jobs:
                   if [ "$best_size" -gt 280000 ]; then
                     convert "${file}[0]" -auto-orient -strip -resize "1000x1000>" -quality 72 "$tmp2" || true
                     if [ -f "$tmp2" ]; then
-                      cand_size=$(stat -c%s "$cand")
+                      cand_size=$(stat -c%s "$tmp2")
                       if [ "$cand_size" -lt "$best_size" ]; then
                         best="$tmp2"
                         best_size="$cand_size"
