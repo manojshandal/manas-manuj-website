@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="hi" data-alt-hi="/articles/" data-alt-en="/en/articles/">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,14 +15,43 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=optional" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css" />
 
   <style>
     .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
-    .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
+    .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:contain; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
     .brand-text-wrap { display:flex; flex-direction:column; line-height:1.25; }
     @media (max-width:640px) { .brand-logo-img { width:38px; height:38px; border-radius:8px; } }
+    .mm-lang-hub-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      max-width: 540px;
+      margin: 0 auto 1.4rem;
+    }
+    .mm-lang-hub-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid #D4A94E;
+      background: #FFFDF9;
+      color: #5E1419;
+      text-decoration: none;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(94, 20, 25, 0.06);
+      transition: all 0.18s ease;
+    }
+    .mm-lang-hub-tab:hover { border-color: #5E1419; transform: translateY(-1px); }
+    .mm-lang-hub-tab span { font-size: 0.76rem; font-weight: 500; opacity: 0.86; margin-top: 2px; }
+    .mm-lang-hub-tab.active {
+      background: linear-gradient(135deg, #430C10, #5E1419);
+      color: #F6E6BC;
+      border-color: #C89B3C;
+    }
     .articles-toolbar { max-width: 960px; margin: 0 auto 1.6rem; }
     .article-search-wrap { max-width: 520px; margin: 0 auto 1.1rem; }
     .article-search-input {
@@ -78,8 +107,8 @@
       <nav>
         <ul id="navList">
           <li><a href="/" data-hi="मुख्य पृष्ठ" data-en="Home">मुख्य पृष्ठ</a></li>
-          <li><a href="/#about" data-hi="लेखक परिचय" data-en="About">लेखक परिचय</a></li>
-          <li><a href="/#books" data-hi="पुस्तकें" data-en="Books">पुस्तकें</a></li>
+          <li><a href="/about/" data-hi="लेखक परिचय" data-en="About">लेखक परिचय</a></li>
+          <li><a href="/books/" data-hi="पुस्तकें" data-en="Books">पुस्तकें</a></li>
           <li><a href="/articles/" class="active" data-hi="लेख" data-en="Articles">लेख</a></li>
           <li><a href="/videos/" data-hi="वीडियो" data-en="Videos">वीडियो</a></li>
           <li><a href="/podcast/" data-hi="पॉडकास्ट" data-en="Podcast">पॉडकास्ट</a></li>
@@ -101,6 +130,17 @@
   </div>
 
   <section style="padding-top: 1.2rem;">
+    <div class="mm-lang-hub-tabs" role="navigation" aria-label="लेख भाषा संस्करण">
+      <a href="/articles/" class="mm-lang-hub-tab active" aria-current="page">
+        <strong>हिंदी लेख</strong>
+        <span id="hiCountBadge">प्रकाशित लेख</span>
+      </a>
+      <a href="/en/articles/" class="mm-lang-hub-tab">
+        <strong>English Articles</strong>
+        <span id="enCountBadge">Permanent Editions</span>
+      </a>
+    </div>
+
     <div id="articlesListWrap">
       <div class="articles-toolbar">
         <div class="article-search-wrap">
@@ -142,13 +182,15 @@
       <a href="https://www.threads.com/@manasmanuj" target="_blank" rel="noopener noreferrer">Threads</a>
     </div>
     <div class="footer-links" style="margin-top:0.5rem;">
+      <a href="/about/" data-hi="लेखक परिचय (About)" data-en="About Author">लेखक परिचय (About)</a>
+      <a href="/books/" data-hi="पुस्तकें (Books)" data-en="Books">पुस्तकें (Books)</a>
       <a href="/reviews/" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
       <a href="/contact/" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
     </div>
     <div class="footer-links" style="margin-top:0.4rem;">
-      <a href="/legal/privacy-policy.html" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
-      <a href="/legal/terms.html" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
-      <a href="/legal/disclaimer.html" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
+      <a href="/legal/privacy-policy" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
+      <a href="/legal/terms" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
+      <a href="/legal/disclaimer" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
     </div>
     <p style="font-size:0.88rem; margin-top:0.8rem;" data-hi="© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।" data-en="© 2026 Manas Manuj. All rights reserved.">© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।</p>
   </footer>
@@ -173,7 +215,7 @@
         .replace(/\.html$/i, "")
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
-      return clean ? `${clean}.html` : `article-${idx + 1}.html`;
+      return clean ? `/articles/${clean}` : `/articles/article-${idx + 1}`;
     }
 
     function getArticleCoverPath(rawPath) {
@@ -184,6 +226,15 @@
       if (!p) return "";
       if (/^(https?:\/\/|data:|\/)/i.test(p)) return p;
       return `../${p.replace(/^\.\//, "")}`;
+    }
+
+    function updateLanguageHubCounts() {
+      const hiEl = document.getElementById("hiCountBadge");
+      const enEl = document.getElementById("enCountBadge");
+      const hiCount = ARTICLES_LIST.filter((a) => a && a.title && a.title.trim()).length;
+      const enCount = ARTICLES_LIST.filter((a) => a && a.en_published).length;
+      if (hiEl) hiEl.textContent = `${hiCount} प्रकाशित लेख`;
+      if (enEl) enEl.textContent = enCount > 0 ? `${enCount} Published` : "Permanent Editions";
     }
 
     function renderArticles() {
@@ -259,6 +310,7 @@
       } catch (err) {
         ARTICLES_LIST = [];
       }
+      updateLanguageHubCounts();
       renderArticles();
     }
 
