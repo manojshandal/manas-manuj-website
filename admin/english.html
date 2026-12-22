@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="hi" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="google" content="notranslate" />
+  <title>English Studio | Manas Editorial Studio</title>
+  <link rel="icon" type="image/png" href="../images/logo.png" />
+  <link rel="apple-touch-icon" href="../images/logo.png" />
+  <meta name="theme-color" content="#5E1419" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --subtle: #FAF6EC;
+      --maroon: #5E1419;
+      --maroon-dark: #430C10;
+      --saffron: #C85A17;
+      --saffron-hover: #A8480E;
+      --gold: #C9A24B;
+      --gold-soft: #F6E6BC;
+      --green: #166534;
+      --green-bg: #EAF7EE;
+      --green-border: #B7DFC2;
+      --red: #9E1B1B;
+      --red-bg: #FDECEC;
+      --red-border: #F3B8B8;
+      --text: #1E1815;
+      --muted: #665B54;
+      --border: #E5DFD3;
+      --input-border: #D6CEBF;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 4px 16px rgba(31, 25, 22, 0.16);
+    }
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: var(--maroon-dark);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 11px;
+      min-height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .top-btn:hover { background: rgba(255, 255, 255, 0.2); border-color: var(--gold); }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 12px 64px;
+    }
+
+    .status-bar {
+      display: none;
+      padding: 10px 13px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+      line-height: 1.5;
+    }
+    .status-bar.err {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+    .status-bar.warn {
+      background: #FFF6E5;
+      color: #8A4300;
+      border-color: #E8C07D;
+    }
+    .status-bar.show { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(31, 25, 22, 0.05);
+      margin-bottom: 14px;
+    }
+
+    .auth-box {
+      text-align: center;
+      padding: 28px 18px;
+      border: 1.5px solid var(--gold);
+    }
+    .auth-box h2 {
+      margin: 0 0 8px;
+      font-family: 'Noto Serif Devanagari', serif;
+      color: var(--maroon);
+      font-size: 1.15rem;
+    }
+    .auth-box p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--input-border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--maroon);
+      color: var(--gold-soft);
+      border-color: var(--gold);
+    }
+    .search-input {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--input-border);
+      background: #FCFBF8;
+      font-family: inherit;
+      font-size: 0.84rem;
+      min-width: 200px;
+      flex: 1;
+      max-width: 300px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .art-card {
+      background: #FFFDF9;
+      border: 1.5px solid rgba(201, 162, 75, 0.5);
+      border-radius: 13px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      text-align: left;
+      padding: 0;
+      font-family: inherit;
+      width: 100%;
+    }
+    .art-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--maroon);
+      box-shadow: 0 8px 20px rgba(94, 20, 25, 0.12);
+    }
+    .art-cover {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, var(--maroon-dark), #6B1A20);
+      border-bottom: 1.5px solid rgba(201, 162, 75, 0.4);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-soft);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .art-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .art-body {
+      padding: 9px 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: #FFF3D6;
+      color: var(--maroon);
+      border: 1px solid rgba(201, 162, 75, 0.75);
+    }
+    .pill-live {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+    .pill-draft {
+      background: #EEF2FF;
+      color: #3730A3;
+      border-color: #C7D2FE;
+    }
+    .pill-poetry {
+      background: #FDF2F8;
+      color: #9D174D;
+      border-color: #FBCFE8;
+    }
+    .art-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.44;
+      color: var(--maroon-dark);
+    }
+    .art-en-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.38;
+      margin-top: auto;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .empty-box {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1.5px dashed var(--gold);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* --- Editor Panel --- */
+    .editor-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .editor-title {
+      margin: 0;
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 1.08rem;
+      color: var(--maroon);
+      line-height: 1.4;
+    }
+    .editor-slug {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+      word-break: break-all;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      min-height: 39px;
+      border-radius: 9px;
+      border: 1.5px solid var(--gold);
+      background: #FFF8EA;
+      color: var(--maroon);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-ai {
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: var(--gold-soft);
+      border-color: var(--gold);
+    }
+    .btn-publish {
+      background: linear-gradient(135deg, var(--saffron), #B24B0E);
+      color: #FFFFFF;
+      border-color: rgba(201, 162, 75, 0.65);
+    }
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+    .btn-ghost {
+      background: #FFFFFF;
+      color: var(--text);
+      border-color: var(--input-border);
+    }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .hi-ref-box {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .hi-ref-box summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--maroon);
+    }
+    .hi-ref-content {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      line-height: 1.7;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--maroon);
+      margin-bottom: 6px;
+    }
+    .field-hint {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--input-border);
+      background: #FCFBF8;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.93rem;
+      line-height: 1.65;
+    }
+    .field textarea.body-area {
+      min-height: 340px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.68;
+      resize: vertical;
+    }
+
+    .secondary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* --- Preview Modal --- */
+    .preview-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(30, 24, 21, 0.76);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14px 10px 26px;
+      overflow-y: auto;
+    }
+    .preview-overlay.open { display: flex; }
+    .preview-modal {
+      width: 100%;
+      max-width: 800px;
+      background: var(--subtle);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      overflow: hidden;
+      margin: auto 0;
+    }
+    .preview-top {
+      background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
+      color: var(--gold-soft);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    .preview-paper {
+      background: #FFFFFF;
+      margin: 14px;
+      padding: 20px 18px 26px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: Georgia, 'Noto Serif Devanagari', serif;
+    }
+    .preview-badge {
+      display: inline-block;
+      background: #FFF3D6;
+      color: var(--maroon);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: sans-serif;
+      margin-bottom: 10px;
+    }
+    .preview-h1 {
+      margin: 0 0 8px;
+      font-size: 1.48rem;
+      line-height: 1.38;
+      color: var(--maroon);
+    }
+    .preview-excerpt {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.65;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-family: sans-serif;
+    }
+    .preview-cover {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .preview-body {
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--text);
+    }
+    .preview-body h2, .preview-body h3 {
+      color: var(--maroon);
+      margin: 1.25rem 0 0.55rem;
+    }
+    .preview-body p { margin: 0 0 0.95rem; text-align: justify; }
+    .preview-body ul, .preview-body ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+    .preview-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 12px auto 6px;
+    }
+    .prev-verse {
+      margin: 16px 0;
+      padding: 13px 15px;
+      background: #FFF8EA;
+      border: 1px solid var(--gold);
+      border-left: 4px solid var(--maroon);
+      border-radius: 9px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--maroon-dark);
+      line-height: 1.9;
+    }
+    .prev-verse-roman {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--gold);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 0.92rem;
+      color: #4A3529;
+    }
+    .prev-verse-label {
+      display: block;
+      font-style: normal;
+      font-family: sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--saffron);
+      margin-bottom: 4px;
+    }
+    .prev-highlight {
+      margin: 16px 0;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #FDF4E3, #FFFDF8);
+      border: 1.5px solid rgba(200, 90, 23, 0.45);
+      border-left: 5px solid var(--saffron);
+      border-radius: 9px;
+    }
+    .prev-highlight-title {
+      font-weight: 700;
+      color: var(--maroon);
+      margin-bottom: 5px;
+    }
+    .prev-faq {
+      margin: 18px 0;
+      padding: 14px 16px;
+      background: #FFFDF8;
+      border: 1.5px solid var(--gold);
+      border-top: 4px solid var(--maroon);
+      border-radius: 10px;
+    }
+    .prev-faq-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--maroon);
+      margin-bottom: 10px;
+    }
+    .prev-faq-item {
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: sans-serif;
+    }
+    .prev-faq-item:last-child { margin-bottom: 0; }
+    .prev-faq-q { font-weight: 700; color: var(--maroon); margin-bottom: 4px; font-size: 0.92rem; }
+    .prev-faq-a { font-size: 0.9rem; line-height: 1.65; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .card { padding: 13px 11px; }
+      .art-title { font-size: 0.78rem; }
+      .btn { flex: 1; min-width: 130px; padding: 8px 10px; font-size: 0.79rem; }
+      .field textarea.body-area { min-height: 290px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="../images/logo.png" alt="Manas Manuj" />
+        <div class="brand-title">🌐 English Studio</div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="refreshBtn" class="top-btn">↻ Refresh</button>
+        <a href="/admin/" class="top-btn">← Studio</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
+
+    <section id="authCard" class="card auth-box hidden">
+      <h2>एडमिन लॉगिन आवश्यक है</h2>
+      <p>English Studio का उपयोग करने के लिए पहले मुख्य एडमिन पैनल में GitHub से लॉगिन करें।</p>
+      <a href="/admin/" class="btn btn-publish">🔐 एडमिन पैनल पर जाएँ</a>
+    </section>
+
+    <section id="listView" class="hidden">
+      <div class="card">
+        <div class="controls-row">
+          <div id="tabsWrap" class="tabs"></div>
+          <input type="search" id="searchInput" class="search-input" placeholder="🔍 लेख खोजें..." />
+        </div>
+        <div id="articlesGrid" class="grid"></div>
+      </div>
+    </section>
+
+    <section id="editorView" class="card hidden">
+      <div class="editor-head">
+        <div>
+          <h2 id="edHiTitle" class="editor-title"></h2>
+          <div id="edSlugInfo" class="editor-slug"></div>
+        </div>
+        <button type="button" id="backToListBtn" class="btn btn-ghost">← सभी लेख</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="aiTranslateBtn" class="btn btn-ai">✨ AI से अंग्रेज़ी बनाएँ</button>
+        <button type="button" id="previewBtn" class="btn">👁️ Preview</button>
+        <button type="button" id="saveDraftBtn" class="btn">💾 Save Draft</button>
+        <button type="button" id="publishBtn" class="btn btn-publish">🚀 Publish English</button>
+      </div>
+
+      <details class="hi-ref-box">
+        <summary>📜 मूल हिंदी लेख संदर्भ देखें (Title, Excerpt व Body)</summary>
+        <div id="hiRefContent" class="hi-ref-content"></div>
+      </details>
+
+      <div class="field">
+        <label for="enTitleInput">
+          <span>English Title</span>
+          <span class="field-hint">SEO Title &amp; Heading</span>
+        </label>
+        <input type="text" id="enTitleInput" placeholder="English title will appear here..." />
+      </div>
+
+      <div class="field">
+        <label for="enExcerptInput">
+          <span>English Excerpt (2–3 lines)</span>
+          <span class="field-hint">Meta Description &amp; Card Summary</span>
+        </label>
+        <textarea id="enExcerptInput" rows="3" placeholder="English summary will appear here..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="enBodyInput">
+          <span>English Article Body (Markdown)</span>
+          <span id="wordCountHint" class="field-hint">0 words</span>
+        </label>
+        <textarea id="enBodyInput" class="body-area" placeholder="Click '✨ AI से अंग्रेज़ी बनाएँ' to generate publication-grade English..."></textarea>
+      </div>
+
+      <div class="secondary-bar">
+        <div id="liveLinkWrap"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="unpublishBtn" class="btn btn-danger hidden">⏸ Unpublish</button>
+          <button type="button" id="skipBtn" class="btn btn-ghost hidden">🚫 केवल हिंदी रखें</button>
+          <button type="button" id="unskipBtn" class="btn hidden">↩️ अंग्रेज़ी के लिए खोलें</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="previewOverlay" class="preview-overlay" role="dialog" aria-modal="true" aria-label="English Preview">
+    <div class="preview-modal">
+      <div class="preview-top">
+        <span>👁️ English Article Preview</span>
+        <button type="button" id="closePreviewBtn" class="top-btn">✕ Close</button>
+      </div>
+      <div id="previewPaper" class="preview-paper"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var CAT_EN = {
+        "सनातन दर्शन": "Sanatan Philosophy",
+        "भारतीय ज्ञान परंपरा": "Indian Knowledge Systems",
+        "साहित्यिक चिंतन": "Literary Reflections",
+        "समकालीन चिंतन": "Contemporary Thought",
+        "विविध": "Miscellaneous"
+      };
+
+      var state = {
+        token: "",
+        geminiReady: true,
+        items: [],
+        tab: "pending",
+        query: "",
+        currentFilename: "",
+        currentArticle: null,
+        busy: false
+      };
+
+      function getToken() {
+        var keys = ["decap-cms-user", "netlify-cms-user"];
+        for (var i = 0; i < keys.length; i++) {
+          try {
+            var raw = localStorage.getItem(keys[i]);
+            if (!raw) continue;
+            var obj = JSON.parse(raw);
+            if (obj && obj.token) return String(obj.token);
+          } catch (e) {}
+        }
+        return "";
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function normImg(p) {
+        var s = String(p || "").trim();
+        if (!s) return "";
+        if (/^https?:\/\//i.test(s)) return s;
+        return "/" + s.replace(/^(\.\.\/|\.\/|\/)+/, "");
+      }
+
+      function setStatus(msg, type) {
+        var bar = document.getElementById("statusBar");
+        bar.className = "status-bar";
+        if (!msg) {
+          bar.textContent = "";
+          return;
+        }
+        bar.textContent = msg;
+        if (type === "err") bar.classList.add("err");
+        else if (type === "warn") bar.classList.add("warn");
+        bar.classList.add("show");
+      }
+
+      async function apiCall(payload) {
+        var res = await fetch("/api/english-studio", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + state.token
+          },
+          body: JSON.stringify(payload)
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || ("Server error (" + res.status + ")"));
+        }
+        return data;
+      }
+
+      function setBusy(on, labelBtn, busyText, idleText) {
+        state.busy = on;
+        ["aiTranslateBtn", "saveDraftBtn", "publishBtn", "unpublishBtn", "skipBtn", "unskipBtn", "refreshBtn"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.disabled = on;
+        });
+        if (labelBtn) {
+          labelBtn.textContent = on ? busyText : idleText;
+        }
+      }
+
+      function updateWordCount() {
+        var val = (document.getElementById("enBodyInput").value || "").trim();
+        var words = val ? val.split(/\s+/).length : 0;
+        document.getElementById("wordCountHint").textContent = words + " words";
+      }
+
+      function renderTabsAndGrid() {
+        var publishedHindi = state.items.filter(function (x) { return !x.is_draft; });
+        var pendingList = publishedHindi.filter(function (x) { return !x.en_published && !x.en_skip; });
+        var liveList = publishedHindi.filter(function (x) { return x.en_published; });
+        var skippedList = publishedHindi.filter(function (x) { return x.en_skip && !x.en_published; });
+
+        var tabs = [
+          { key: "pending", label: "⏳ Pending (" + pendingList.length + ")" },
+          { key: "live", label: "✅ Live (" + liveList.length + ")" },
+          { key: "skipped", label: "🚫 Hindi-Only (" + skippedList.length + ")" }
+        ];
+
+        var tabsWrap = document.getElementById("tabsWrap");
+        tabsWrap.innerHTML = "";
+        tabs.forEach(function (t) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn" + (state.tab === t.key ? " active" : "");
+          btn.textContent = t.label;
+          btn.addEventListener("click", function () {
+            state.tab = t.key;
+            renderTabsAndGrid();
+          });
+          tabsWrap.appendChild(btn);
+        });
+
+        var list = state.tab === "live" ? liveList : (state.tab === "skipped" ? skippedList : pendingList);
+        var q = state.query.trim().toLowerCase();
+        if (q) {
+          list = list.filter(function (x) {
+            return (x.title || "").toLowerCase().indexOf(q) !== -1 ||
+              (x.title_en || "").toLowerCase().indexOf(q) !== -1 ||
+              (x.slug || "").toLowerCase().indexOf(q) !== -1;
+          });
+        }
+
+        var grid = document.getElementById("articlesGrid");
+        grid.innerHTML = "";
+        if (!list.length) {
+          grid.innerHTML = '<div class="empty-box">इस श्रेणी में अभी कोई लेख नहीं है।</div>';
+          return;
+        }
+
+        list.forEach(function (item) {
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "art-card";
+
+          var coverSrc = normImg(item.cover_image);
+          var coverHtml = coverSrc
+            ? '<img src="' + esc(encodeURI(coverSrc)) + '" alt="" loading="lazy" />'
+            : '<span>✍️</span>';
+
+          var pills = [];
+          if (item.en_published) pills.push('<span class="pill pill-live">✅ English Live</span>');
+          else if (item.en_skip) pills.push('<span class="pill">🚫 Hindi Only</span>');
+          else if (item.has_en_content) pills.push('<span class="pill pill-draft">💾 Draft Ready</span>');
+          else pills.push('<span class="pill">⏳ Pending</span>');
+
+          if (item.is_poetry) pills.push('<span class="pill pill-poetry">काव्य</span>');
+
+          card.innerHTML =
+            '<div class="art-cover">' + coverHtml + '</div>' +
+            '<div class="art-body">' +
+              '<div class="pills">' + pills.join("") + '</div>' +
+              '<div class="art-title">' + esc(item.title || item.filename) + '</div>' +
+              (item.title_en ? '<div class="art-en-sub">' + esc(item.title_en) + '</div>' : '') +
+            '</div>';
+
+          card.addEventListener("click", function () { openArticleEditor(item.filename); });
+          grid.appendChild(card);
+        });
+      }
+
+      async function loadList() {
+        setStatus("⏳ प्रकाशित लेख लोड हो रहे हैं...", "warn");
+        try {
+          var data = await apiCall({ action: "list" });
+          state.items = Array.isArray(data.items) ? data.items : [];
+          state.geminiReady = Boolean(data.geminiReady);
+          document.getElementById("listView").classList.remove("hidden");
+          document.getElementById("editorView").classList.add("hidden");
+          renderTabsAndGrid();
+          if (!state.geminiReady) {
+            setStatus("⚠️ Cloudflare में GEMINI_API_KEY नहीं मिली। कृपया Settings चेक करें।", "err");
+          } else {
+            setStatus("", "");
+          }
+        } catch (err) {
+          setStatus("❌ " + err.message, "err");
+        }
+      }
+
+      function syncSecondaryButtons(art) {
+        var liveWrap = document.getElementById("liveLinkWrap");
+        var unpubBtn = document.getElementById("unpublishBtn");
+        var skipBtn = document.getElementById("skipBtn");
+        var unskipBtn = document.getElementById("unskipBtn");
+
+        liveWrap.innerHTML = "";
+        if (art.en_published && art.slug) {
+          liveWrap.innerHTML = '<a href="/en/articles/' + esc(art.slug) + '" target="_blank" rel="noopener noreferrer" class="btn">🌐 Live English Page ↗</a>';
+        }
+        unpubBtn.classList.toggle("hidden", !art.en_published);
+        skipBtn.classList.toggle("hidden", Boolean(art.en_skip));
+        unskipBtn.classList.toggle("hidden", !art.en_skip);
+      }
+
+      async function openArticleEditor(filename) {
+        if (state.busy) return;
+        setStatus("⏳ लेख लोड हो रहा है...", "warn");
+        try {
+          var data = await apiCall({ action: "get", filename: filename });
+          var art = data.article || {};
+          state.currentFilename = filename;
+          state.currentArticle = art;
+
+          document.getElementById("edHiTitle").textContent = art.title || filename;
+          document.getElementById("edSlugInfo").textContent =
+            "URL: /en/articles/" + (art.slug || "") + (art.is_poetry ? " • काव्य रचना" : "");
+
+          document.getElementById("hiRefContent").textContent =
+            "शीर्षक: " + (art.title || "") +
+            "\n\nसारांश:\n" + (art.excerpt || "") +
+            "\n\nलेख:\n" + (art.body || "");
+
+          document.getElementById("enTitleInput").value = art.title_en || "";
+          document.getElementById("enExcerptInput").value = art.excerpt_en || "";
+          document.getElementById("enBodyInput").value = art.body_en || "";
+          updateWordCount();
+          syncSecondaryButtons(art);
+
+          document.getElementById("listView").classList.add("hidden");
+          document.getElementById("editorView").classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setStatus("", "");
+        } catch (err) {
+          setStatus("❌ " + err.message, "err");
+        }
+      }
+
+      function upsertSummaryItem(updatedItem) {
+        if (!updatedItem) return;
+        var found = false;
+        for (var i = 0; i < state.items.length; i++) {
+          if (state.items[i].filename === updatedItem.filename) {
+            state.items[i] = updatedItem;
+            found = true;
+            break;
+          }
+        }
+        if (!found) state.items.unshift(updatedItem);
+      }
+
+      async function runAiTranslate() {
+        if (state.busy || !state.currentFilename) return;
+        var existingBody = document.getElementById("enBodyInput").value.trim();
+        if (existingBody && !window.confirm("मौजूदा अंग्रेज़ी पाठ को नए AI अनुवाद से बदलें?")) return;
+
+        var btn = document.getElementById("aiTranslateBtn");
+        setBusy(true, btn, "⏳ Gemini अनुवाद कर रहा है...", "✨ AI से अंग्रेज़ी बनाएँ");
+        setStatus("⏳ Gemini AI स्तरीय अंग्रेज़ी अनुवाद तैयार कर रहा है (10–25 सेकंड लग सकते हैं)...", "warn");
+
+        try {
+          var data = await apiCall({ action: "translate", filename: state.currentFilename });
+          document.getElementById("enTitleInput").value = data.title_en || "";
+          document.getElementById("enExcerptInput").value = data.excerpt_en || "";
+          document.getElementById("enBodyInput").value = data.body_en || "";
+          updateWordCount();
+          setStatus("✅ अनुवाद तैयार है (" + (data.model || "Gemini") + ")। कृपया जाँचें, Preview देखें और Publish English दबाएँ।", "");
+        } catch (err) {
+          setStatus("❌ " + err.message, "err");
+        } finally {
+          setBusy(false, btn, "", "✨ AI से अंग्रेज़ी बनाएँ");
+        }
+      }
+
+      async function saveOrPublish(action) {
+        if (state.busy || !state.currentFilename) return;
+        var titleEn = document.getElementById("enTitleInput").value.trim();
+        var excerptEn = document.getElementById("enExcerptInput").value.trim();
+        var bodyEn = document.getElementById("enBodyInput").value.trim();
+
+        if (!titleEn || !bodyEn) {
+          setStatus("⚠️ पहले English Title और Body भरें या '✨ AI से अंग्रेज़ी बनाएँ' दबाएँ।", "err");
+          return;
+        }
+
+        var btn = document.getElementById(action === "publish" ? "publishBtn" : "saveDraftBtn");
+        var idleTxt = action === "publish" ? "🚀 Publish English" : "💾 Save Draft";
+        setBusy(true, btn, action === "publish" ? "⏳ Publishing..." : "⏳ Saving...", idleTxt);
+        setStatus("⏳ GitHub पर सेव किया जा रहा है...", "warn");
+
+        try {
+          var data = await apiCall({
+            action: action,
+            filename: state.currentFilename,
+            title_en: titleEn,
+            excerpt_en: excerptEn,
+            body_en: bodyEn
+          });
+          state.currentArticle = data.article;
+          upsertSummaryItem(data.item);
+          syncSecondaryButtons(data.article);
+          setStatus(
+            action === "publish"
+              ? "✅ अंग्रेज़ी लेख GitHub पर पब्लिश हो गया! 1–2 मिनट में लाइव पेज अपडेट हो जाएगा।"
+              : "💾 अंग्रेज़ी ड्राफ्ट सुरक्षित सेव हो गया।",
+            ""
+          );
+        } catch (err) {
+          setStatus("❌ " + err.message, "err");
+        } finally {
+          setBusy(false, btn, "", idleTxt);
+        }
+      }
+
+      async function updateFlagAction(action, confirmMsg, doneMsg) {
+        if (state.busy || !state.currentFilename) return;
+        if (confirmMsg && !window.confirm(confirmMsg)) return;
+        setBusy(true);
+        setStatus("⏳ स्थिति अपडेट हो रही है...", "warn");
+        try {
+          var data = await apiCall({ action: action, filename: state.currentFilename });
+          state.currentArticle = data.article;
+          upsertSummaryItem(data.item);
+          syncSecondaryButtons(data.article);
+          setStatus(doneMsg, "");
+        } catch (err) {
+          setStatus("❌ " + err.message, "err");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function devanagariToRoman(input) {
+        var vowels = { "अ":"a","आ":"aa","इ":"i","ई":"i","उ":"u","ऊ":"u","ऋ":"ri","ॠ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ॐ":"Om","ऑ":"o" };
+        var consonants = { "क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","ळ":"l" };
+        var nukta = { "क":"q","ख":"kh","ग":"gh","ज":"z","ड":"r","ढ":"rh","फ":"f" };
+        var matras = { "ा":"a","ि":"i","ी":"i","ु":"u","ू":"u","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","ॉ":"o" };
+        var specials = { "ं":"m","ँ":"n","ः":"h","ऽ":"'","।":"|","॥":"||","०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
+        var str = String(input || ""), out = "";
+        for (var i = 0; i < str.length; i++) {
+          var ch = str[i], next = str[i + 1];
+          if (consonants[ch]) {
+            var base = consonants[ch];
+            if (next === "़" && nukta[ch]) { base = nukta[ch]; i++; }
+            var after = str[i + 1];
+            if (after === "्") { out += base; i++; }
+            else if (matras[after]) { out += base + matras[after]; i++; }
+            else out += base + "a";
+          } else if (vowels[ch]) out += vowels[ch];
+          else if (specials[ch]) out += specials[ch];
+          else if (ch !== "़" && ch !== "्") out += ch;
+        }
+        return out.replace(/\s+/g, " ").trim().replace(/^([a-z])/, function (_, c) { return c.toUpperCase(); });
+      }
+
+      function fmtInline(txt) {
+        return esc(txt)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+      }
+
+      function renderPreviewMd(md) {
+        var lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+        var out = [], mode = "", title = "", buf = [], listTag = "";
+
+        function closeList() {
+          if (listTag) { out.push("</" + listTag + ">"); listTag = ""; }
+        }
+
+        function flushCustom() {
+          if (mode === "verse") {
+            var vLines = buf.map(function (l) { return l.trim(); }).filter(Boolean);
+            var hasDev = /[\u0900-\u097F]/.test(vLines.join(" "));
+            var roman = hasDev
+              ? '<div class="prev-verse-roman"><span class="prev-verse-label">Transliteration</span>' +
+                  vLines.map(function (l) { return esc(devanagariToRoman(l.replace(/\*\*/g, "").replace(/\*/g, ""))); }).join("<br/>") +
+                '</div>'
+              : "";
+            out.push('<div class="prev-verse">' + vLines.map(fmtInline).join("<br/>") + roman + '</div>');
+          } else if (mode === "highlight") {
+            out.push('<div class="prev-highlight">' +
+              (title ? '<div class="prev-highlight-title">✦ ' + fmtInline(title) + '</div>' : '') +
+              buf.filter(Boolean).map(function (l) { return '<p>' + fmtInline(l) + '</p>'; }).join("") +
+            '</div>');
+          } else if (mode === "faq") {
+            var qRe = /^(?:[-*]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?(?:(?:Question|Q\d*)\s*[:：\-–—\.\)])\s*(?:\*{1,2})?/i;
+            var aRe = /^(?:[-*]\s+)?(?:\*{1,2})?(?:(?:Answer|Ans\.?|A\d*)\s*[:：\-–—\.\)])\s*(?:\*{1,2})?/i;
+            var qa = [], cq = "", ca = [];
+            function pushQa() { if (cq && ca.length) qa.push({ q: cq, a: ca.join(" ") }); cq = ""; ca = []; }
+            buf.forEach(function (ln) {
+              var s = ln.trim();
+              if (!s) return;
+              if (qRe.test(s)) { pushQa(); cq = s.replace(qRe, "").replace(/^\*{1,2}|\*{1,2}$/g, "").trim(); }
+              else if (aRe.test(s)) { ca.push(s.replace(aRe, "").trim()); }
+              else if (/\?$/.test(s) && (!cq || ca.length)) { pushQa(); cq = s.replace(/^#+\s*/, "").replace(/^\*{1,2}|\*{1,2}$/g, "").trim(); }
+              else if (cq) { ca.push(s); }
+            });
+            pushQa();
+            var itemsHtml = qa.length
+              ? qa.map(function (x) {
+                  return '<div class="prev-faq-item"><div class="prev-faq-q">❓ ' + fmtInline(x.q) + '</div><div class="prev-faq-a">' + fmtInline(x.a) + '</div></div>';
+                }).join("")
+              : buf.filter(Boolean).map(function (l) { return '<p>' + fmtInline(l) + '</p>'; }).join("");
+            out.push('<div class="prev-faq"><div class="prev-faq-title">❓ ' + esc(title || "Frequently Asked Questions") + '</div>' + itemsHtml + '</div>');
+          }
+          mode = ""; title = ""; buf = [];
+        }
+
+        for (var i = 0; i < lines.length; i++) {
+          var ln = lines[i].trim();
+          if (mode) {
+            if (ln === ":::") flushCustom();
+            else buf.push(ln);
+            continue;
+          }
+          if (/^:::verse\b/i.test(ln)) { closeList(); mode = "verse"; buf = []; continue; }
+          var hm = ln.match(/^:::highlight(?:[ \t]+(.*))?$/i);
+          if (hm) { closeList(); mode = "highlight"; title = (hm[1] || "").trim(); buf = []; continue; }
+          var fm = ln.match(/^:::faq(?:[ \t]+(.*))?$/i);
+          if (fm) { closeList(); mode = "faq"; title = (fm[1] || "").trim(); buf = []; continue; }
+          if (!ln) { closeList(); continue; }
+
+          var imgM = ln.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+          if (imgM) {
+            closeList();
+            var cap = imgM[3] || imgM[1] || "";
+            out.push('<figure style="margin:14px 0;text-align:center;"><img src="' + esc(normImg(imgM[2])) + '" alt="' + esc(cap) + '"/>' +
+              (cap ? '<figcaption style="font-size:0.84rem;color:#665B54;margin-top:4px;font-family:sans-serif;">' + esc(cap) + '</figcaption>' : '') +
+            '</figure>');
+            continue;
+          }
+          if (/^[-*]\s+/.test(ln)) {
+            if (listTag !== "ul") { closeList(); listTag = "ul"; out.push("<ul>"); }
+            out.push("<li>" + fmtInline(ln.replace(/^[-*]\s+/, "")) + "</li>");
+            continue;
+          }
+          if (/^\d+\.\s+/.test(ln)) {
+            if (listTag !== "ol") { closeList(); listTag = "ol"; out.push("<ol>"); }
+            out.push("<li>" + fmtInline(ln.replace(/^\d+\.\s+/, "")) + "</li>");
+            continue;
+          }
+          closeList();
+          if (ln.indexOf("### ") === 0) out.push("<h3>" + fmtInline(ln.slice(4)) + "</h3>");
+          else if (ln.indexOf("## ") === 0) out.push("<h2>" + fmtInline(ln.slice(3)) + "</h2>");
+          else if (ln.indexOf("# ") === 0) out.push("<h2>" + fmtInline(ln.slice(2)) + "</h2>");
+          else if (ln.indexOf("> ") === 0) out.push('<div class="prev-verse">' + fmtInline(ln.slice(2)) + '</div>');
+          else out.push("<p>" + fmtInline(ln) + "</p>");
+        }
+        closeList();
+        return out.join("");
+      }
+
+      function openPreview() {
+        var art = state.currentArticle || {};
+        var catEn = CAT_EN[art.category] || art.category || "Article";
+        var titleEn = document.getElementById("enTitleInput").value.trim() || "Untitled English Article";
+        var excerptEn = document.getElementById("enExcerptInput").value.trim();
+        var bodyEn = document.getElementById("enBodyInput").value.trim();
+        var cover = normImg(art.cover_image);
+
+        document.getElementById("previewPaper").innerHTML =
+          '<span class="preview-badge">' + esc(catEn) + '</span>' +
+          '<h1 class="preview-h1">' + esc(titleEn) + '</h1>' +
+          (excerptEn ? '<p class="preview-excerpt">' + esc(excerptEn) + '</p>' : '') +
+          (cover ? '<img class="preview-cover" src="' + esc(encodeURI(cover)) + '" alt="' + esc(titleEn) + '" />' : '') +
+          '<div class="preview-body">' + (bodyEn ? renderPreviewMd(bodyEn) : '<p style="color:#665B54;">English body is empty.</p>') + '</div>';
+
+        document.getElementById("previewOverlay").classList.add("open");
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", function () {
+        if (!document.getElementById("editorView").classList.contains("hidden") && state.currentFilename) {
+          openArticleEditor(state.currentFilename);
+        } else {
+          loadList();
+        }
+      });
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        state.query = e.target.value || "";
+        renderTabsAndGrid();
+      });
+      document.getElementById("backToListBtn").addEventListener("click", function () {
+        document.getElementById("editorView").classList.add("hidden");
+        document.getElementById("listView").classList.remove("hidden");
+        renderTabsAndGrid();
+        setStatus("", "");
+      });
+      document.getElementById("enBodyInput").addEventListener("input", updateWordCount);
+      document.getElementById("aiTranslateBtn").addEventListener("click", runAiTranslate);
+      document.getElementById("previewBtn").addEventListener("click", openPreview);
+      document.getElementById("saveDraftBtn").addEventListener("click", function () { saveOrPublish("save_draft"); });
+      document.getElementById("publishBtn").addEventListener("click", function () { saveOrPublish("publish"); });
+      document.getElementById("unpublishBtn").addEventListener("click", function () {
+        updateFlagAction("unpublish", "क्या आप इस लेख का स्थायी अंग्रेज़ी पेज अनपब्लिश करना चाहते हैं?", "⏸ अंग्रेज़ी पेज अनपब्लिश कर दिया गया।");
+      });
+      document.getElementById("skipBtn").addEventListener("click", function () {
+        updateFlagAction("skip", "इस लेख को केवल हिंदी (Hindi-Only) चिह्नित करें?", "🚫 लेख को केवल हिंदी सूची में रखा गया।");
+      });
+      document.getElementById("unskipBtn").addEventListener("click", function () {
+        updateFlagAction("unskip", "", "↩️ लेख पुनः अंग्रेज़ी अनुवाद के लिए उपलब्ध है।");
+      });
+
+      var prevOv = document.getElementById("previewOverlay");
+      document.getElementById("closePreviewBtn").addEventListener("click", function () { prevOv.classList.remove("open"); });
+      prevOv.addEventListener("click", function (e) { if (e.target === prevOv) prevOv.classList.remove("open"); });
+
+      state.token = getToken();
+      if (!state.token) {
+        document.getElementById("authCard").classList.remove("hidden");
+      } else {
+        loadList();
+      }
+    })();
+  </script>
+</body>
+</html>
