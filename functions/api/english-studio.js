@@ -260,6 +260,48 @@ function protectBlocksForTranslation(markdown) {
   return { protectedText: text, verses, imgUrls };
 }
 
+function stripDuplicateBracketGlosses(text) {
+  const preserveTerms = new Set([
+    "brahmanda", "cosmic egg", "sanskrit", "veda", "vedas", "upanishad", "upanishads",
+    "purana", "puranas", "dharma", "karma", "bhakti", "jnana", "yoga", "mantra", "mantras",
+    "shloka", "doha", "chaupai", "pada", "tapovana", "vangmaya", "nada", "kalpa",
+    "rishis", "rishi", "prakriti", "purusha", "adishakti", "parabrahman", "sanatana",
+    "sanatan", "bharat", "mahabharata", "ramayana"
+  ]);
+
+  const normalizeWords = (s) =>
+    String(s || "")
+      .toLowerCase()
+      .replace(/[^a-z\s-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  return String(text || "").replace(
+    /([A-Za-z][A-Za-z\s'-]{1,60}?)\s*\(([A-Za-z][A-Za-z\s'/-]{1,60}?)\)/g,
+    (fullMatch, before, inside) => {
+      const cleanBefore = normalizeWords(before);
+      const cleanInside = normalizeWords(inside);
+      if (!cleanBefore || !cleanInside) return fullMatch;
+
+      if (preserveTerms.has(cleanInside) && cleanInside !== cleanBefore) {
+        return fullMatch;
+      }
+
+      if (cleanBefore === cleanInside) {
+        return before.trim();
+      }
+
+      const beforeTokens = cleanBefore.split(" ").filter((w) => w.length > 2);
+      const insideTokens = cleanInside.split(" ").filter((w) => w.length > 2);
+      if (insideTokens.length > 0 && insideTokens.every((w) => beforeTokens.includes(w))) {
+        return before.trim();
+      }
+
+      return fullMatch;
+    }
+  );
+}
+
 function restoreProtectedBlocks(translated, verses, imgUrls) {
   let out = String(translated || "").replace(/\r\n/g, "\n");
 
@@ -272,6 +314,14 @@ function restoreProtectedBlocks(translated, verses, imgUrls) {
     const idx = Number(num);
     return verses[idx] !== undefined ? verses[idx] : m;
   });
+
+  out = out
+    .split("\n")
+    .map((line) => {
+      if (line.trim().startsWith(":::verse") || line.trim() === ":::") return line;
+      return stripDuplicateBracketGlosses(line);
+    })
+    .join("\n");
 
   return out.trim();
 }
@@ -389,7 +439,7 @@ async function translateWithGemini(apiKey, article) {
     "You are the senior editorial translator for 'Manas Manuj' (manasmanuj.in), a scholarly Hindi-English platform dedicated to Sanatan Philosophy, Puranic Literature, and Vedic Science.",
     "Translate the provided Hindi article into refined, dignified, publication-grade English with utmost fidelity to philosophical nuance while strictly following these rules:",
     "1. PRESERVE PLACEHOLDERS EXACTLY: Never modify, translate, or remove any [[MM_VERSE_N]] or MM_IMG_URL_N placeholder. Keep them on their exact lines.",
-    "2. NO BRACKET DUPLICATION: When the Hindi text contains English glosses in parentheses such as 'ब्रह्मांड (Universe)', NEVER write 'Universe (Universe)'. Use natural scholarly phrasing; retain authentic Sanskrit/philosophical terms cleanly like 'Brahmanda (Cosmic Egg)', 'Parabrahman', 'Adishakti', 'Kalpa', 'Nada-Brahma', 'Sanatana Dharma', 'Prakriti', 'Purusha', 'Vedic Science'.",
+    "2. NO BRACKET DUPLICATION: When the Hindi text contains English glosses in parentheses such as 'चेतना (Consciousness)', 'लय (Rhythm)', or 'ब्रह्मांड (Universe)', NEVER write redundant duplicates like 'consciousness (Consciousness)' or 'rhythm (Rhythm)'. Use natural scholarly phrasing; retain authentic Sanskrit/philosophical terms cleanly when appropriate like 'Brahmanda (Cosmic Egg)', 'Parabrahman', 'Adishakti', 'Kalpa', 'Nada-Brahma', 'Sanatana Dharma', 'Tapovana'.",
     "3. PRESERVE ALL MARKDOWN & CUSTOM BLOCKS: Keep all headings (##, ###), bold (**), italic (*), bullet/numbered lists, image captions, and custom container delimiters exactly intact: ':::highlight <English Heading> ... :::' and ':::faq <English Heading> ... :::'. Inside :::faq blocks, format every question starting with 'Q: ' and every answer starting with 'A: '.",
     "4. COMPLETENESS & PRECISION: Translate every paragraph faithfully without summarizing, omitting points, or adding outside commentary.",
     "Return ONLY valid JSON with keys: title_en, excerpt_en, body_en."
@@ -478,8 +528,8 @@ async function translateWithGemini(apiKey, article) {
 
     try {
       const parsed = parseGeminiJsonText(rawText);
-      const titleEn = String(parsed.title_en || "").trim();
-      const excerptEn = String(parsed.excerpt_en || "").trim();
+      const titleEn = stripDuplicateBracketGlosses(String(parsed.title_en || "").trim());
+      const excerptEn = stripDuplicateBracketGlosses(String(parsed.excerpt_en || "").trim());
       const bodyEn = restoreProtectedBlocks(parsed.body_en || "", verses, imgUrls);
 
       if (!titleEn || !bodyEn) {

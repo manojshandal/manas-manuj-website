@@ -1695,15 +1695,20 @@ function renderEnglishArticlesIndexPage(enRecords, totalHindiCount) {
         const catEn = translateCategoryEn(rec.art.category);
         const excerptEn = String(rec.art.excerpt_en || "").trim() || stripMarkdownToPlain(rec.art.body_en || "").slice(0, 170);
         const coverRel = normalizeAssetRelPath(rec.art.cover_image, "../../");
+        const partTag = rec.art.is_series && rec.art.series_part
+          ? String(rec.art.series_part).replace(/\s*\([^)]*\)/g, "").replace(/भाग\s*/g, "Part ").trim()
+          : "";
         const coverHtml = coverRel
-          ? `<div class="article-card-thumb"><a href="${escapeHtml(rec.enPath)}"><img src="${escapeHtml(coverRel)}" alt="${escapeHtml(titleEn)}" loading="lazy" /></a></div>`
+          ? `<div class="article-card-thumb"><a href="${escapeHtml(rec.enPath)}"><img src="${escapeHtml(coverRel)}" alt="${escapeHtml(titleEn)}" loading="lazy" decoding="async" /></a>${partTag ? `<span class="article-series-pill">${escapeHtml(partTag)}</span>` : ""}</div>`
           : "";
         return `
       <article class="card article-card">
-        ${coverHtml}
-        <span class="book-badge">${escapeHtml(catEn)}</span>
-        <h3><a href="${escapeHtml(rec.enPath)}" style="color:inherit; text-decoration:none;">${escapeHtml(titleEn)}</a></h3>
-        <p>${escapeHtml(excerptEn)}</p>
+        <div class="article-card-top">
+          ${coverHtml}
+          <span class="book-badge">${escapeHtml(catEn)}</span>
+          <h3><a href="${escapeHtml(rec.enPath)}">${formatSplitTitleHtml(titleEn)}</a></h3>
+          <p class="article-excerpt">${escapeHtml(excerptEn)}</p>
+        </div>
         <div class="article-card-footer">
           <a href="${escapeHtml(rec.enPath)}" class="btn btn-primary">Read Article →</a>
         </div>
@@ -1774,14 +1779,34 @@ function renderEnglishArticlesIndexPage(enRecords, totalHindiCount) {
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=optional" rel="stylesheet">
   <link rel="stylesheet" href="../../css/style.css?v=20261214-8" />
   <style>
-    .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; }
+    html, body { max-width: 100%; overflow-x: clip; }
+    .brand-title.brand-with-logo { display:inline-flex; flex-direction:row; align-items:center; gap:0.65rem; min-width:0; }
     .brand-logo-img { width:44px; height:44px; border-radius:10px; object-fit:contain; border:1.5px solid #C89B3C; background:#430C10; flex-shrink:0; display:block; }
-    .brand-text-wrap { display:flex; flex-direction:column; line-height:1.25; }
-    .mm-lang-hub-tabs { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.75rem; max-width:540px; margin:0 auto 1.8rem; }
-    .mm-lang-hub-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0.85rem 1rem; border-radius:12px; border:1.5px solid #D4A94E; background:#FFFDF9; color:#5E1419; text-decoration:none; font-weight:700; box-shadow:0 3px 10px rgba(94,20,25,0.06); transition:all 0.18s ease; }
+    .brand-text-wrap { display:flex; flex-direction:column; line-height:1.25; min-width:0; }
+    .mm-lang-hub-tabs { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.75rem; max-width:540px; width:100%; margin:0 auto 1.8rem; }
+    .mm-lang-hub-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0.85rem 1rem; border-radius:12px; border:1.5px solid #D4A94E; background:#FFFDF9; color:#5E1419; text-decoration:none; font-weight:700; box-shadow:0 3px 10px rgba(94,20,25,0.06); transition:all 0.18s ease; text-align:center; }
+    .mm-lang-hub-tab:hover { border-color:#5E1419; transform:translateY(-1px); }
     .mm-lang-hub-tab span { font-size:0.76rem; font-weight:500; opacity:0.85; margin-top:2px; }
     .mm-lang-hub-tab.active { background:linear-gradient(135deg,#430C10,#5E1419); color:#F6E6BC; border-color:#C89B3C; }
-    @media (max-width:640px) { .brand-logo-img { width:38px; height:38px; border-radius:8px; } }
+    .cards-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(295px, 1fr)); gap:1.35rem; width:100%; max-width:1120px; margin:0 auto; box-sizing:border-box; }
+    .article-card { display:flex; flex-direction:column; justify-content:space-between; min-width:0; width:100%; max-width:100%; overflow:hidden; box-sizing:border-box; transition:transform 0.2s ease, box-shadow 0.2s ease; }
+    .article-card:hover { transform:translateY(-3px); }
+    .article-card-top { display:flex; flex-direction:column; min-width:0; }
+    .article-card-thumb { position:relative; display:block; width:100%; aspect-ratio:16 / 10; overflow:hidden; border-radius:10px; margin-bottom:0.9rem; background:#430C10; border:1px solid rgba(200,155,60,0.35); }
+    .article-card-thumb a { display:block; width:100%; height:100%; }
+    .article-card-thumb img { width:100% !important; height:100% !important; max-width:100% !important; object-fit:cover !important; object-position:center 20%; display:block; }
+    .article-card .book-badge { align-self:flex-start; margin:0 0 0.5rem; }
+    .article-card h3 { margin:0.2rem 0 0.55rem; line-height:1.42; word-wrap:break-word; overflow-wrap:break-word; }
+    .article-card h3 a { color:inherit; text-decoration:none; }
+    .article-card h3 a:hover { color:var(--maroon, #5E1419); }
+    .article-card .article-excerpt { margin:0 0 1.1rem; color:var(--text-muted, #5c4b43); font-size:0.94rem; line-height:1.65; word-wrap:break-word; }
+    .article-card-footer { margin-top:auto; padding-top:0.35rem; }
+    @media (max-width:640px) {
+      .brand-logo-img { width:38px; height:38px; border-radius:8px; }
+      .cards-grid { grid-template-columns:minmax(0, 1fr); gap:1rem; }
+      .mm-lang-hub-tabs { gap:0.55rem; margin-bottom:1.35rem; }
+      .mm-lang-hub-tab { padding:0.72rem 0.65rem; }
+    }
   </style>
   <script type="application/ld+json">${schemaGraph}</script>
 </head>
