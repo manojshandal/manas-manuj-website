@@ -1,30 +1,40 @@
-const CACHE_NAME = "manasmanuj-pwa-v1";
+const CACHE_NAME = "mm-site-v20261224-1";
 const CORE_ASSETS = [
   "/",
   "/manifest.json",
-  "/css/style.css",
-  "/js/main.js",
-  "/images/logo.png"
+  "/images/logo.png",
+  "/js/main.js"
 ];
 
+function isBypassPath(pathname) {
+  return (
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/auth") ||
+    pathname.startsWith("/callback") ||
+    pathname === "/sw.js"
+  );
+}
+
 self.addEventListener("install", (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : Promise.resolve()))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -33,41 +43,50 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (/^\/(?:admin|api|functions|netlify|\.netlify)(?:\/|$)/i.test(url.pathname)) return;
 
-  // छवियों के लिए कैश प्राथमिकता (तेज़ लोडिंग)
-  if (url.pathname.startsWith("/images/")) {
+  // एडमिन पैनल, सभी API और sw.js को हमेशा सीधे नेटवर्क से लोड करें (कभी कैश न करें)
+  if (isBypassPath(url.pathname)) {
+    event.respondWith(fetch(req, { cache: "no-store" }));
+    return;
+  }
+
+  // HTML पेज, JSON डेटा और RSS/Sitemap के लिए Network-First (ऑफ़लाइन होने पर ही कैश)
+  const isDocOrData =
+    req.mode === "navigate" ||
+    (req.headers.get("accept") || "").includes("text/html") ||
+    url.pathname.startsWith("/data/") ||
+    url.pathname.endsWith(".xml") ||
+    url.pathname.endsWith(".json");
+
+  if (isDocOrData) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
-          if (res && res.status === 200) {
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok && res.type === "basic") {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return res;
-        });
-      })
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match("/")))
     );
     return;
   }
 
-  // HTML, CSS, JS व JSON के लिए नेटवर्क प्राथमिकता (ताकि नए लेख और अपडेट तुरंत दिखें)
+  // पब्लिक CSS, JS और इमेज के लिए Stale-While-Revalidate (तेज़ लोडिंग + बैकग्राउंड अपडेट)
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.status === 200 && res.type === "basic") {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() =>
-        caches.match(req).then((cached) => {
-          if (cached) return cached;
-          if (req.mode === "navigate") return caches.match("/");
-          return new Response("", { status: 503, statusText: "Offline" });
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
+        .then((res) => {
+          if (res && res.ok && res.type === "basic") {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
         })
-      )
+        .catch(() => cached);
+
+      return cached || networkFetch;
+    })
   );
 });

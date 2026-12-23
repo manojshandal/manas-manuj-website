@@ -1,0 +1,13 @@
+/admin
+  Cache-Control: no-store, no-cache, must-revalidate
+  X-Robots-Tag: noindex, nofollow
+
+/admin/*
+  Cache-Control: no-store, no-cache, must-revalidate
+  X-Robots-Tag: noindex, nofollow
+
+/api/*
+  Cache-Control: no-store
+
+/sw.js
+  Cache-Control: no-store, no-cache, must-revalidate
