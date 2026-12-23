@@ -163,7 +163,6 @@
       font-weight: 700;
     }
 
-    /* फ्लोटिंग टोस्ट (हमेशा स्क्रीन पर स्पष्ट दिखेगा) */
     .toast {
       position: fixed;
       left: 50%;
@@ -390,10 +389,11 @@
       line-height: 1.4;
     }
     .editor-slug {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-top: 3px;
       word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     .btn-row {
@@ -472,6 +472,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
       font-size: 0.84rem;
       font-weight: 700;
       color: var(--maroon);
@@ -493,6 +495,35 @@
       font-family: inherit;
       font-size: 0.93rem;
       line-height: 1.65;
+    }
+    .slug-input-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1.5px solid var(--input-border);
+      border-radius: 10px;
+      background: #FCFBF8;
+      overflow: hidden;
+    }
+    .slug-prefix {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      background: #F2ECE0;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      border-right: 1px solid var(--input-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .slug-input-wrap input {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      padding: 10px 11px;
+      outline: none;
     }
     .field textarea.body-area {
       min-height: 340px;
@@ -687,6 +718,7 @@
       .art-title { font-size: 0.78rem; }
       .btn { flex: 1; min-width: 130px; padding: 8px 10px; font-size: 0.79rem; }
       .field textarea.body-area { min-height: 290px; }
+      .slug-prefix { font-size: 0.72rem; padding: 0 8px; }
     }
   </style>
 </head>
@@ -743,6 +775,17 @@
         <summary>📜 मूल हिंदी लेख संदर्भ देखें (Title, Excerpt व Body)</summary>
         <div id="hiRefContent" class="hi-ref-content"></div>
       </details>
+
+      <div class="field">
+        <label for="enSlugInput">
+          <span>English URL Slug (SEO)</span>
+          <span class="field-hint">उदा. ancient-indian-science</span>
+        </label>
+        <div class="slug-input-wrap">
+          <span class="slug-prefix">/en/articles/</span>
+          <input type="text" id="enSlugInput" placeholder="ancient-indian-science" autocomplete="off" spellcheck="false" />
+        </div>
+      </div>
 
       <div class="field">
         <label for="enTitleInput">
@@ -835,6 +878,17 @@
           .replace(/"/g, "&quot;");
       }
 
+      function cleanSlugBase(raw) {
+        return String(raw || "")
+          .toLowerCase()
+          .trim()
+          .replace(/\.html$/i, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 80)
+          .replace(/-+$/g, "");
+      }
+
       function normImg(p) {
         var s = String(p || "").trim();
         if (!s) return "";
@@ -872,12 +926,22 @@
         bar.classList.add("show");
       }
 
+      function updateSlugPreview() {
+        var art = state.currentArticle || {};
+        var customSlug = cleanSlugBase(document.getElementById("enSlugInput").value);
+        var fallbackSlug = cleanSlugBase(art.slug || "");
+        var finalSlug = customSlug || fallbackSlug;
+        document.getElementById("edSlugInfo").textContent =
+          "URL: /en/articles/" + finalSlug + (art.is_poetry ? " • काव्य रचना" : "");
+      }
+
       function clearEditorForm() {
         state.currentFilename = "";
         state.currentArticle = null;
         document.getElementById("edHiTitle").textContent = "";
         document.getElementById("edSlugInfo").textContent = "";
         document.getElementById("hiRefContent").textContent = "";
+        document.getElementById("enSlugInput").value = "";
         document.getElementById("enTitleInput").value = "";
         document.getElementById("enExcerptInput").value = "";
         document.getElementById("enBodyInput").value = "";
@@ -953,7 +1017,8 @@
           list = list.filter(function (x) {
             return (x.title || "").toLowerCase().indexOf(q) !== -1 ||
               (x.title_en || "").toLowerCase().indexOf(q) !== -1 ||
-              (x.slug || "").toLowerCase().indexOf(q) !== -1;
+              (x.slug || "").toLowerCase().indexOf(q) !== -1 ||
+              (x.slug_en || "").toLowerCase().indexOf(q) !== -1;
           });
         }
 
@@ -1022,8 +1087,9 @@
         var unskipBtn = document.getElementById("unskipBtn");
 
         liveWrap.innerHTML = "";
-        if (art.en_published && art.slug) {
-          liveWrap.innerHTML = '<a href="/en/articles/' + esc(art.slug) + '" target="_blank" rel="noopener noreferrer" class="btn">🌐 Live English Page ↗</a>';
+        var liveSlug = cleanSlugBase(art.slug_en || art.slug || "");
+        if (art.en_published && liveSlug) {
+          liveWrap.innerHTML = '<a href="/en/articles/' + esc(liveSlug) + '" target="_blank" rel="noopener noreferrer" class="btn">🌐 Live English Page ↗</a>';
         }
         unpubBtn.classList.toggle("hidden", !art.en_published);
         skipBtn.classList.toggle("hidden", Boolean(art.en_skip));
@@ -1040,17 +1106,20 @@
           state.currentArticle = art;
 
           document.getElementById("edHiTitle").textContent = art.title || filename;
-          document.getElementById("edSlugInfo").textContent =
-            "URL: /en/articles/" + (art.slug || "") + (art.is_poetry ? " • काव्य रचना" : "");
 
           document.getElementById("hiRefContent").textContent =
             "शीर्षक: " + (art.title || "") +
             "\n\nसारांश:\n" + (art.excerpt || "") +
             "\n\nलेख:\n" + (art.body || "");
 
+          var slugInput = document.getElementById("enSlugInput");
+          slugInput.value = cleanSlugBase(art.slug_en || "");
+          slugInput.placeholder = cleanSlugBase(art.slug || "") || "ancient-indian-science";
+
           document.getElementById("enTitleInput").value = art.title_en || "";
           document.getElementById("enExcerptInput").value = art.excerpt_en || "";
           document.getElementById("enBodyInput").value = art.body_en || "";
+          updateSlugPreview();
           updateWordCount();
           syncSecondaryButtons(art);
 
@@ -1084,16 +1153,20 @@
 
         var btn = document.getElementById("aiTranslateBtn");
         setBusy(true, btn, "⏳ Gemini अनुवाद कर रहा है...", "✨ AI से अंग्रेज़ी बनाएँ");
-        setStatus("⏳ Gemini AI स्तरीय अंग्रेज़ी अनुवाद तैयार कर रहा है (10–40 सेकंड लग सकते हैं)...", "warn");
+        setStatus("⏳ Gemini AI स्तरीय अंग्रेज़ी अनुवाद व SEO स्लग तैयार कर रहा है (10–40 सेकंड लग सकते हैं)...", "warn");
         showToast("⏳ Gemini AI अनुवाद तैयार हो रहा है...", "", 0);
 
         try {
           var data = await apiCall({ action: "translate", filename: state.currentFilename });
+          if (data.slug_en) {
+            document.getElementById("enSlugInput").value = cleanSlugBase(data.slug_en);
+          }
           document.getElementById("enTitleInput").value = data.title_en || "";
           document.getElementById("enExcerptInput").value = data.excerpt_en || "";
           document.getElementById("enBodyInput").value = data.body_en || "";
+          updateSlugPreview();
           updateWordCount();
-          setStatus("✅ अनुवाद तैयार है (" + (data.model || "Gemini") + ")। कृपया जाँचें, Preview देखें और Publish English दबाएँ।", "");
+          setStatus("✅ अनुवाद तैयार है (" + (data.model || "Gemini") + ")। कृपया URL Slug व पाठ जाँचें, Preview देखें और Publish English दबाएँ।", "");
           showToast("✅ अनुवाद तैयार है! Preview देखें और Publish दबाएँ।", "ok");
           window.scrollTo({ top: 0, behavior: "smooth" });
         } catch (err) {
@@ -1107,6 +1180,7 @@
 
       async function saveOrPublish(action) {
         if (state.busy || !state.currentFilename) return;
+        var slugEn = cleanSlugBase(document.getElementById("enSlugInput").value);
         var titleEn = document.getElementById("enTitleInput").value.trim();
         var excerptEn = document.getElementById("enExcerptInput").value.trim();
         var bodyEn = document.getElementById("enBodyInput").value.trim();
@@ -1117,6 +1191,9 @@
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
+
+        document.getElementById("enSlugInput").value = slugEn;
+        updateSlugPreview();
 
         var isPublish = action === "publish";
         var btn = document.getElementById(isPublish ? "publishBtn" : "saveDraftBtn");
@@ -1129,6 +1206,7 @@
           var data = await apiCall({
             action: action,
             filename: state.currentFilename,
+            slug_en: slugEn,
             title_en: titleEn,
             excerpt_en: excerptEn,
             body_en: bodyEn
@@ -1137,9 +1215,13 @@
           upsertSummaryItem(data.item);
 
           if (isPublish) {
-            var publishedSlug = (data.article && data.article.slug) || (data.item && data.item.slug) || "";
+            var publishedSlug = cleanSlugBase(
+              (data.article && (data.article.slug_en || data.article.slug)) ||
+              (data.item && (data.item.slug_en || data.item.slug)) ||
+              slugEn
+            );
             var liveBtnHtml = publishedSlug
-              ? '<div class="status-actions"><a href="/en/articles/' + esc(publishedSlug) + '" target="_blank" rel="noopener noreferrer" class="status-live-link">🌐 Live English Page देखें ↗</a></div>'
+              ? '<div class="status-actions"><a href="/en/articles/' + esc(publishedSlug) + '" target="_blank" rel="noopener noreferrer" class="status-live-link">🌐 /en/articles/' + esc(publishedSlug) + ' ↗</a></div>'
               : "";
 
             clearEditorForm();
@@ -1347,6 +1429,11 @@
         document.getElementById("listView").classList.remove("hidden");
         renderTabsAndGrid();
         setStatus("", "");
+      });
+      document.getElementById("enSlugInput").addEventListener("input", updateSlugPreview);
+      document.getElementById("enSlugInput").addEventListener("blur", function (e) {
+        e.target.value = cleanSlugBase(e.target.value);
+        updateSlugPreview();
       });
       document.getElementById("enBodyInput").addEventListener("input", updateWordCount);
       document.getElementById("aiTranslateBtn").addEventListener("click", runAiTranslate);

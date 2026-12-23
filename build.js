@@ -1350,7 +1350,7 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords, options = 
   const safeUrlJs = JSON.stringify(canonicalUrl).replace(/<\//g, "<\\/");
 
   const seoKeywords = isEn
-    ? [category, "Manas Manuj", "Sanatan Philosophy", "Vedic Science", rec.slugKey.replace(/-/g, " ")].filter(Boolean).join(", ")
+    ? [category, "Manas Manuj", "Sanatan Philosophy", "Vedic Science", rec.enCleanSlug.replace(/-/g, " ")].filter(Boolean).join(", ")
     : [categoryHi, "मानस मनुज", "Manas Manuj", "सनातन दर्शन", rec.slugKey.replace(/-/g, " ")].filter(Boolean).join(", ");
 
   const faqItems = extractFaqItems(isEn ? { body: rawBody } : art);
@@ -1955,7 +1955,7 @@ function buildSearchIndex(records, booksCatalog) {
         category: translateCategoryEn(category),
         excerpt: excerptEn || plainBodyEn.slice(0, 180),
         body: plainBodyEn.slice(0, 1800),
-        roman: `${titleEn} ${rec.slugKey.replace(/-/g, " ")} english article`,
+        roman: `${titleEn} ${rec.enCleanSlug.replace(/-/g, " ")} ${rec.slugKey.replace(/-/g, " ")} english article`,
         image: normalizeWebRootPath(art.cover_image),
         date: rec.pubMeta.shortDate
       });
@@ -2359,15 +2359,39 @@ function buildArticles() {
       return diff !== 0 ? diff : b.sourceName.localeCompare(a.sourceName);
     });
 
+  const usedEnSlugs = new Set();
   const records = loaded.map((item, idx) => {
     const fileName = makeSlug(item.art.slug, idx);
     const cleanSlug = fileName.replace(/\.html$/i, "");
     const cleanPath = `/articles/${cleanSlug}`;
-    const enPath = `/en/articles/${cleanSlug}`;
     const hasEn = isArticleEnglishPublished(item.art);
+
+    let enCleanSlug = cleanSlugBase(item.art.slug_en || "") || cleanSlug;
+    if (hasEn) {
+      if (usedEnSlugs.has(enCleanSlug)) {
+        enCleanSlug = !usedEnSlugs.has(cleanSlug) ? cleanSlug : `${enCleanSlug}-${idx + 1}`;
+      }
+      usedEnSlugs.add(enCleanSlug);
+    }
+    const enFileName = `${enCleanSlug}.html`;
+    const enPath = `/en/articles/${enCleanSlug}`;
+
     const slugKey = cleanSlugBase(item.art.slug || fileName);
     const titleKey = String(item.art.title || "").trim().toLowerCase();
-    return { ...item, idx, fileName, cleanSlug, cleanPath, enPath, hasEn, slugKey, titleKey, faqCount: 0 };
+    return {
+      ...item,
+      idx,
+      fileName,
+      cleanSlug,
+      cleanPath,
+      enFileName,
+      enCleanSlug,
+      enPath,
+      hasEn,
+      slugKey,
+      titleKey,
+      faqCount: 0
+    };
   });
 
   const activeHtmlSet = new Set(records.map((r) => r.fileName));
@@ -2377,7 +2401,7 @@ function buildArticles() {
     }
   }
 
-  const activeEnHtmlSet = new Set(records.filter((r) => r.hasEn).map((r) => r.fileName));
+  const activeEnHtmlSet = new Set(records.filter((r) => r.hasEn).map((r) => r.enFileName));
   for (const existing of fs.readdirSync(EN_ARTICLES_DIR)) {
     if (existing.endsWith(".html") && existing !== "index.html" && !activeEnHtmlSet.has(existing)) {
       fs.unlinkSync(path.join(EN_ARTICLES_DIR, existing));
@@ -2434,7 +2458,7 @@ function buildArticles() {
     fs.writeFileSync(outPath, renderArticlePage(rec, seriesLinks[i], booksCatalog, records, { isEn: false }), "utf8");
 
     if (rec.hasEn) {
-      const enOutPath = path.join(EN_ARTICLES_DIR, rec.fileName);
+      const enOutPath = path.join(EN_ARTICLES_DIR, rec.enFileName);
       fs.writeFileSync(enOutPath, renderArticlePage(rec, seriesLinks[i], booksCatalog, records, { isEn: true }), "utf8");
     }
   });
@@ -2449,6 +2473,7 @@ function buildArticles() {
   const publicItems = records.map((rec) => ({
     title: rec.art.title || "",
     slug: rec.slugKey,
+    slug_en: rec.hasEn ? rec.enCleanSlug : "",
     category: rec.art.category || "साहित्यिक चिंतन",
     category_en: translateCategoryEn(rec.art.category),
     cover_image: rec.art.cover_image || "",
@@ -3860,7 +3885,7 @@ function buildSitemap(records) {
   const enArticleMap = new Map();
   for (const r of records) {
     articleMap.set(`articles/${r.fileName}`, r);
-    if (r.hasEn) enArticleMap.set(`en/articles/${r.fileName}`, r);
+    if (r.hasEn) enArticleMap.set(`en/articles/${r.enFileName}`, r);
   }
 
   const bookImageMap = {
@@ -4122,4 +4147,4 @@ buildSitemap(records);
 buildLlmsTxt(records, enRecords, booksCatalog);
 syncGalleryMeta(ROOT_DIR, SITE_URL, galleryItems);
 const faqArticlesCount = records.filter((r) => r.faqCount > 0).length;
-console.log(`Build complete: ${records.length} Hindi articles, ${enRecords.length} permanent English articles (/en/articles/ + bidirectional hreflang SEO), FAQPage schema on ${faqArticlesCount} articles, /gallery/ (${galleryItems.length} photos), social preview meta on ${socialMetaUpdated} pages, UI/PWA on ${uiUpdated} pages, canonical on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, sitemap.xml, and llms.txt updated.`);
+console.log(`Build complete: ${records.length} Hindi articles, ${enRecords.length} permanent English articles (custom English SEO slugs + bidirectional hreflang), FAQPage schema on ${faqArticlesCount} articles, /gallery/ (${galleryItems.length} photos), social preview meta on ${socialMetaUpdated} pages, UI/PWA on ${uiUpdated} pages, canonical on ${totalPages} pages (${updatedCount} updated), ${cleanedLinks} links cleaned across ${cleanedFiles} files, search-index.json, rss.xml, sitemap.xml, and llms.txt updated.`);

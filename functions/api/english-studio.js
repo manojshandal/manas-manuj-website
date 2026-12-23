@@ -1,7 +1,7 @@
 const ARTICLES_DIR = "content/articles";
-const FALLBACK_MODELS = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
 const GLOBAL_DEADLINE_MS = 78000;
-const PRO_TIMEOUT_MS = 42000;
+const PRO_TIMEOUT_MS = 40000;
 const FLASH_TIMEOUT_MS = 26000;
 
 const JSON_HEADERS = {
@@ -33,6 +33,21 @@ function base64ToUtf8(b64) {
 
 function isValidFilename(name) {
   return /^[A-Za-z0-9._-]+\.json$/.test(String(name || "")) && !String(name || "").includes("..");
+}
+
+function cleanSlugBase(rawSlug) {
+  return String(rawSlug || "")
+    .toLowerCase()
+    .trim()
+    .replace(/\.html$/i, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/g, "");
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 async function getTrustedRepoConfig(request, env) {
@@ -85,12 +100,14 @@ async function verifyGitHubAdmin(repo, token) {
 
 function summarizeArticle(filename, art) {
   const title = String(art.title || "").trim();
-  const slug = String(art.slug || "").trim();
+  const slug = cleanSlugBase(art.slug || "");
+  const slugEn = cleanSlugBase(art.slug_en || "");
   const titleEn = String(art.title_en || "").trim();
   const bodyEn = String(art.body_en || "").trim();
   return {
     filename,
     slug,
+    slug_en: slugEn,
     title,
     category: String(art.category || "").trim(),
     cover_image: String(art.cover_image || "").trim(),
@@ -266,7 +283,7 @@ function stripDuplicateBracketGlosses(text) {
     "purana", "puranas", "dharma", "karma", "bhakti", "jnana", "yoga", "mantra", "mantras",
     "shloka", "doha", "chaupai", "pada", "tapovana", "vangmaya", "nada", "kalpa",
     "rishis", "rishi", "prakriti", "purusha", "adishakti", "parabrahman", "sanatana",
-    "sanatan", "bharat", "mahabharata", "ramayana"
+    "sanatan", "bharat", "mahabharata", "ramayana", "aachhadane", "chhanda"
   ]);
 
   const normalizeWords = (s) =>
@@ -277,7 +294,7 @@ function stripDuplicateBracketGlosses(text) {
       .trim();
 
   return String(text || "").replace(
-    /([A-Za-z][A-Za-z\s'-]{1,60}?)\s*\(([A-Za-z][A-Za-z\s'/-]{1,60}?)\)/g,
+    /([A-Za-z][A-Za-z\s'-]{1,65}?)\s*\(([A-Za-z][A-Za-z\s&'/-]{1,65}?)\)/g,
     (fullMatch, before, inside) => {
       const cleanBefore = normalizeWords(before);
       const cleanInside = normalizeWords(inside);
@@ -293,7 +310,17 @@ function stripDuplicateBracketGlosses(text) {
 
       const beforeTokens = cleanBefore.split(" ").filter((w) => w.length > 2);
       const insideTokens = cleanInside.split(" ").filter((w) => w.length > 2);
+
       if (insideTokens.length > 0 && insideTokens.every((w) => beforeTokens.includes(w))) {
+        return before.trim();
+      }
+
+      // जैसे: gravitational attraction (gravity) या digital computing (Binary & Computing)
+      const stemMatch = insideTokens.length > 0 && insideTokens.some((iw) => {
+        const stem = iw.length >= 6 ? iw.slice(0, 5) : iw;
+        return stem.length >= 5 && beforeTokens.some((bw) => bw.startsWith(stem) || iw.startsWith(bw.slice(0, 5)));
+      });
+      if (stemMatch && !preserveTerms.has(cleanInside)) {
         return before.trim();
       }
 
@@ -303,7 +330,10 @@ function stripDuplicateBracketGlosses(text) {
 }
 
 function restoreProtectedBlocks(translated, verses, imgUrls) {
-  let out = String(translated || "").replace(/\r\n/g, "\n");
+  let out = String(translated || "").replace(/\r\n/g, "\n").trim();
+
+  // यदि अंत में अतिरिक्त '}' छूट गया हो तो हटाएँ
+  out = out.replace(/\n*\s*\}\s*$/, "");
 
   out = out.replace(/MM_IMG_URL_(\d+)/g, (m, num) => {
     const idx = Number(num);
@@ -315,15 +345,27 @@ function restoreProtectedBlocks(translated, verses, imgUrls) {
     return verses[idx] !== undefined ? verses[idx] : m;
   });
 
+  let inVerse = false;
   out = out
     .split("\n")
     .map((line) => {
-      if (line.trim().startsWith(":::verse") || line.trim() === ":::") return line;
-      return stripDuplicateBracketGlosses(line);
+      const trimmed = line.trim();
+      if (/^:::verse\b/i.test(trimmed)) {
+        inVerse = true;
+        return line;
+      }
+      if (inVerse) {
+        if (trimmed === ":::") inVerse = false;
+        return line;
+      }
+      // हेडिंग के अंदर अनावश्यक **...** साफ़ करें
+      let cleanedLine = line.replace(/^(#{1,4})\s+\*\*(.+?)\*\*\s*$/, "$1 $2");
+      cleanedLine = stripDuplicateBracketGlosses(cleanedLine);
+      return cleanedLine;
     })
     .join("\n");
 
-  return out.trim();
+  return out.replace(/\n*\s*\}\s*$/, "").trim();
 }
 
 function parseGeminiJsonText(rawText) {
@@ -350,11 +392,12 @@ function classifyAndScoreModel(name) {
   if (/(?:tts|audio|image|imagen|veo|lyria|live|embed|vision|robotics|computer|aqa|bison|gecko|gemma|1\.0|1\.5|2\.0|-001|-002)/.test(n)) {
     return null;
   }
+  // gemini-2.5-pro नए API उपयोगकर्ताओं के लिए 404 देता है
+  if (n === "gemini-2.5-pro") return null;
 
   if (n.includes("pro")) {
     let score = 70;
     if (/^gemini-3[\d.]*-pro$/.test(n)) score = 120;
-    else if (n === "gemini-2.5-pro") score = 115;
     else if (/^gemini-3[\d.]*-pro/.test(n)) score = 112;
     else if (n === "gemini-pro-latest") score = 108;
     return { name, tier: "pro", score };
@@ -370,7 +413,7 @@ function classifyAndScoreModel(name) {
 
   if (n.includes("flash")) {
     let score = 65;
-    if (/^gemini-3[\d.]*-flash$/.test(n)) score = 104;
+    if (/^gemini-3[\d.]*-flash$/.test(n)) score = 106;
     else if (n === "gemini-2.5-flash") score = 100;
     else if (/^gemini-3[\d.]*-flash/.test(n)) score = 96;
     else if (n === "gemini-flash-latest") score = 92;
@@ -437,12 +480,14 @@ async function translateWithGemini(apiKey, article) {
 
   const systemInstruction = [
     "You are the senior editorial translator for 'Manas Manuj' (manasmanuj.in), a scholarly Hindi-English platform dedicated to Sanatan Philosophy, Puranic Literature, and Vedic Science.",
-    "Translate the provided Hindi article into refined, dignified, publication-grade English with utmost fidelity to philosophical nuance while strictly following these rules:",
+    "Translate the provided Hindi article into refined, dignified, publication-grade English with utmost factual and philosophical accuracy while strictly following these rules:",
     "1. PRESERVE PLACEHOLDERS EXACTLY: Never modify, translate, or remove any [[MM_VERSE_N]] or MM_IMG_URL_N placeholder. Keep them on their exact lines.",
-    "2. NO BRACKET DUPLICATION: When the Hindi text contains English glosses in parentheses such as 'चेतना (Consciousness)', 'लय (Rhythm)', or 'ब्रह्मांड (Universe)', NEVER write redundant duplicates like 'consciousness (Consciousness)' or 'rhythm (Rhythm)'. Use natural scholarly phrasing; retain authentic Sanskrit/philosophical terms cleanly when appropriate like 'Brahmanda (Cosmic Egg)', 'Parabrahman', 'Adishakti', 'Kalpa', 'Nada-Brahma', 'Sanatana Dharma', 'Tapovana'.",
-    "3. PRESERVE ALL MARKDOWN & CUSTOM BLOCKS: Keep all headings (##, ###), bold (**), italic (*), bullet/numbered lists, image captions, and custom container delimiters exactly intact: ':::highlight <English Heading> ... :::' and ':::faq <English Heading> ... :::'. Inside :::faq blocks, format every question starting with 'Q: ' and every answer starting with 'A: '.",
-    "4. COMPLETENESS & PRECISION: Translate every paragraph faithfully without summarizing, omitting points, or adding outside commentary.",
-    "Return ONLY valid JSON with keys: title_en, excerpt_en, body_en."
+    "2. STRICT NUMERICAL, DATE & HISTORICAL ACCURACY: Carefully verify every number, century, year, and quantity in the Hindi text before writing it in English. For example, 'सोलह सौ वर्ष' MUST be translated as 'sixteen hundred years' (or '1,600 years'), NEVER 'sixteen years'. Use standard scholarly English spellings for Indian names and places (e.g., 'Maharshi Kanada', 'Acharya Aryabhata', 'Acharya Charaka', 'Acharya Sushruta', 'Zawar').",
+    "3. NATURAL ENGLISH CAPITALIZATION & NO BRACKET DUPLICATION: When Hindi prose has English terms in parentheses such as 'चेतना (Consciousness)', 'त्रिकोणमिति (Trigonometry)', 'धातु विज्ञान (Metallurgy)', 'प्रतिरोधक क्षमता (Immunity)', or 'गुरुत्वाकर्षण (Gravity)', integrate them smoothly into natural English sentence case (lowercase mid-sentence: 'consciousness', 'trigonometry', 'metallurgy', 'immunity', 'gravity') without repeating the term in parentheses. Keep authentic Sanskrit/philosophical terms cleanly where appropriate (e.g., 'Brahmanda (Cosmic Egg)', 'Vangmaya', 'pada', 'Tapovana', 'Nada-Brahma', 'Parabrahman', 'Adishakti').",
+    "4. ACCURATE SHLOKA & METAPHOR TRANSLATION: Translate prose explanations of Sanskrit shlokas and Hindi dohas with exact precision—never merge distinct metaphors (for example, keep 'the crest of a peacock' and 'the jewel of a serpent' distinct).",
+    "5. CLEAN MARKDOWN & CUSTOM BLOCKS: Keep all headings (##, ###) clean WITHOUT wrapping heading text in **bold**. Preserve bold (**), italic (*), bullet/numbered lists, image captions, and custom container delimiters exactly intact: ':::highlight <English Heading> ... :::' and ':::faq <English Heading> ... :::'. Inside :::faq blocks, format every question starting with 'Q: ' and every answer starting with 'A: '. Never add stray braces or markdown fences inside fields.",
+    "6. ENGLISH SEO SLUG (slug_en): Generate a concise, clear, lowercase ASCII URL slug (3 to 6 words separated by hyphens, e.g., 'ancient-indian-science' or 'spiritual-consciousness-metrical-poetry') that matches the core English topic for Google search.",
+    "Return ONLY valid JSON with keys: slug_en, title_en, excerpt_en, body_en."
   ].join("\n");
 
   const userPrompt = JSON.stringify({
@@ -456,96 +501,106 @@ async function translateWithGemini(apiKey, article) {
   const attemptErrors = [];
 
   for (const model of modelsToTry) {
-    const remainingMs = GLOBAL_DEADLINE_MS - (Date.now() - startedAt);
-    if (remainingMs < 7000) break;
+    const isLite = model.toLowerCase().includes("flash-lite");
+    const maxTriesForModel = isLite ? 1 : 2;
 
-    const isPro = model.toLowerCase().includes("pro");
-    const timeoutMs = Math.min(isPro ? PRO_TIMEOUT_MS : FLASH_TIMEOUT_MS, remainingMs - 1500);
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    for (let attempt = 1; attempt <= maxTriesForModel; attempt++) {
+      const remainingMs = GLOBAL_DEADLINE_MS - (Date.now() - startedAt);
+      if (remainingMs < 7000) break;
 
-    const genConfig = {
-      temperature: 0.25,
-      maxOutputTokens: 16384,
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: "OBJECT",
-        properties: {
-          title_en: { type: "STRING" },
-          excerpt_en: { type: "STRING" },
-          body_en: { type: "STRING" }
-        },
-        required: ["title_en", "excerpt_en", "body_en"]
-      }
-    };
+      const isPro = model.toLowerCase().includes("pro");
+      const timeoutMs = Math.min(isPro ? PRO_TIMEOUT_MS : FLASH_TIMEOUT_MS, remainingMs - 1500);
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-    if (model.startsWith("gemini-2.5-pro")) {
-      genConfig.thinkingConfig = { thinkingBudget: 512 };
-    } else if (/^gemini-2\.5-flash(?!-lite)/.test(model)) {
-      genConfig.thinkingConfig = { thinkingBudget: 0 };
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-    let res;
-    try {
-      res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-          generationConfig: genConfig
-        })
-      });
-    } catch (fetchErr) {
-      clearTimeout(timer);
-      attemptErrors.push(`${model}: ${fetchErr && fetchErr.name === "AbortError" ? "timeout" : "network error"}`);
-      continue;
-    }
-    clearTimeout(timer);
-
-    if (!res.ok) {
-      let msg = `HTTP ${res.status}`;
-      try {
-        const errJson = await res.json();
-        if (errJson && errJson.error && errJson.error.message) {
-          msg = `${res.status} (${String(errJson.error.message).slice(0, 90)})`;
+      const genConfig = {
+        temperature: 0.2,
+        maxOutputTokens: 16384,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "OBJECT",
+          properties: {
+            slug_en: { type: "STRING" },
+            title_en: { type: "STRING" },
+            excerpt_en: { type: "STRING" },
+            body_en: { type: "STRING" }
+          },
+          required: ["slug_en", "title_en", "excerpt_en", "body_en"]
         }
-      } catch (e) {}
-      attemptErrors.push(`${model}: ${msg}`);
-      continue;
-    }
+      };
 
-    const data = await res.json();
-    const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-    const rawText = Array.isArray(parts) ? parts.map((p) => p.text || "").join("") : "";
-    if (!rawText) {
-      attemptErrors.push(`${model}: empty response`);
-      continue;
-    }
-
-    try {
-      const parsed = parseGeminiJsonText(rawText);
-      const titleEn = stripDuplicateBracketGlosses(String(parsed.title_en || "").trim());
-      const excerptEn = stripDuplicateBracketGlosses(String(parsed.excerpt_en || "").trim());
-      const bodyEn = restoreProtectedBlocks(parsed.body_en || "", verses, imgUrls);
-
-      if (!titleEn || !bodyEn) {
-        attemptErrors.push(`${model}: incomplete JSON`);
-        continue;
+      if (/^gemini-2\.5-flash(?!-lite)/.test(model)) {
+        genConfig.thinkingConfig = { thinkingBudget: 0 };
       }
 
-      return {
-        model,
-        title_en: titleEn,
-        excerpt_en: excerptEn,
-        body_en: bodyEn
-      };
-    } catch (parseErr) {
-      attemptErrors.push(`${model}: JSON parse error`);
-      continue;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            generationConfig: genConfig
+          })
+        });
+      } catch (fetchErr) {
+        clearTimeout(timer);
+        attemptErrors.push(`${model}: ${fetchErr && fetchErr.name === "AbortError" ? "timeout" : "network error"}`);
+        break;
+      }
+      clearTimeout(timer);
+
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          if (errJson && errJson.error && errJson.error.message) {
+            msg = `${res.status} (${String(errJson.error.message).slice(0, 90)})`;
+          }
+        } catch (e) {}
+        if (res.status === 503 && attempt < maxTriesForModel && (GLOBAL_DEADLINE_MS - (Date.now() - startedAt)) > 22000) {
+          await sleep(1400);
+          continue;
+        }
+        attemptErrors.push(`${model}: ${msg}`);
+        break;
+      }
+
+      const data = await res.json();
+      const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+      const rawText = Array.isArray(parts) ? parts.map((p) => p.text || "").join("") : "";
+      if (!rawText) {
+        attemptErrors.push(`${model}: empty response`);
+        break;
+      }
+
+      try {
+        const parsed = parseGeminiJsonText(rawText);
+        const titleEn = stripDuplicateBracketGlosses(String(parsed.title_en || "").trim());
+        const excerptEn = stripDuplicateBracketGlosses(String(parsed.excerpt_en || "").trim());
+        const bodyEn = restoreProtectedBlocks(parsed.body_en || "", verses, imgUrls);
+        const slugEn = cleanSlugBase(parsed.slug_en || titleEn.split(/[:—-]/)[0] || article.slug || "");
+
+        if (!titleEn || !bodyEn) {
+          attemptErrors.push(`${model}: incomplete JSON`);
+          break;
+        }
+
+        return {
+          model,
+          slug_en: slugEn,
+          title_en: titleEn,
+          excerpt_en: excerptEn,
+          body_en: bodyEn
+        };
+      } catch (parseErr) {
+        attemptErrors.push(`${model}: JSON parse error`);
+        break;
+      }
     }
   }
 
@@ -612,7 +667,8 @@ export async function onRequestPost(context) {
           title: body.title || "",
           excerpt: body.excerpt || "",
           body: body.body || "",
-          category: body.category || ""
+          category: body.category || "",
+          slug: body.slug || ""
         };
       }
 
@@ -638,7 +694,8 @@ export async function onRequestPost(context) {
       if (action === "publish" || action === "save_draft") {
         const titleEn = String(body.title_en || "").trim();
         const excerptEn = String(body.excerpt_en || "").trim();
-        const bodyEn = String(body.body_en || "").trim();
+        const bodyEn = String(body.body_en || "").trim().replace(/\n*\s*\}\s*$/, "");
+        const slugEn = cleanSlugBase(body.slug_en || "");
 
         if (!titleEn || !bodyEn) {
           return jsonResponse({ ok: false, error: "अंग्रेज़ी शीर्षक (Title) और मुख्य पाठ (Body) खाली नहीं हो सकते।" }, 400);
@@ -647,16 +704,21 @@ export async function onRequestPost(context) {
         updated.title_en = titleEn;
         updated.excerpt_en = excerptEn;
         updated.body_en = bodyEn;
+        if (slugEn) {
+          updated.slug_en = slugEn;
+        } else {
+          delete updated.slug_en;
+        }
         updated.en_published = action === "publish";
         updated.en_skip = false;
         updated.en_updated_at = nowIso;
         commitMessage = action === "publish"
-          ? `Publish English article: ${article.slug || filename}`
-          : `Save English draft: ${article.slug || filename}`;
+          ? `Publish English article: ${slugEn || article.slug || filename}`
+          : `Save English draft: ${slugEn || article.slug || filename}`;
       } else if (action === "unpublish") {
         updated.en_published = false;
         updated.en_updated_at = nowIso;
-        commitMessage = `Unpublish English article: ${article.slug || filename}`;
+        commitMessage = `Unpublish English article: ${article.slug_en || article.slug || filename}`;
       } else if (action === "skip") {
         updated.en_skip = true;
         updated.en_published = false;
