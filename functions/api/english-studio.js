@@ -310,8 +310,12 @@ function stripDuplicateBracketGlosses(text) {
     "rishis", "rishi", "prakriti", "purusha", "adishakti", "parabrahman", "sanatana",
     "sanatan", "bharat", "mahabharata", "ramayana", "aachhadane", "chhanda",
     "mahashunya", "mahapralaya", "srishti khand", "the creation section",
-    "sadashiva", "tridev", "nishkama karma", "tapas", "sadhana", "laya", "samhara",
-    "subuddhi", "khadga", "parama-aushadhi", "nava-nidhi", "abhaya varadan", "bhava-shool"
+    "sadashiva", "tridev", "nishkama karma", "tapas", "tapasya", "sadhana", "laya",
+    "samhara", "subuddhi", "khadga", "trishul", "trident", "sword", "kamandalu",
+    "vanamala", "rudraksha", "parama-aushadhi", "nava-nidhi", "abhaya", "abhaya varadan",
+    "boon of fearlessness", "nine treasures", "bhava-shool", "lila", "maya", "moksha",
+    "samsara", "brahmavidya", "samskara", "purushartha", "triguna", "jyotirlinga",
+    "ksheersagar", "right discernment", "ultimate medicine", "supreme remedy"
   ]);
 
   const stopWords = new Set(["that", "this", "with", "from", "into", "over", "their", "your", "have", "been", "true"]);
@@ -324,7 +328,6 @@ function stripDuplicateBracketGlosses(text) {
       .replace(/\s+/g, " ")
       .trim();
 
-  // बोल्ड (**word**) व इटैलिक (*word*) के बाद आने वाले दोहराए गए ब्रैकेट को भी पकड़ेगा
   return String(text || "").replace(
     /([A-Za-z*][A-Za-z\s'*_-]{1,75}?)\s*\(([A-Za-z][A-Za-z\s&'/-]{1,65}?)\)/g,
     (fullMatch, before, inside) => {
@@ -360,21 +363,32 @@ function stripDuplicateBracketGlosses(text) {
   );
 }
 
-function normalizeManasManujTerminology(text) {
+function fixDivinePronounConsistency(text) {
   return String(text || "")
-    .replace(/\bSadasiva\b/g, "Sadashiva")
-    .replace(/\bsadasiva\b/g, "sadashiva")
-    .replace(/\bShivashakti\b/g, "Shivshakti")
-    .replace(/\bshivashakti\b/g, "shivshakti")
-    .replace(/\bMaharishi\s+Kanad(?:a)?\b/g, "Maharshi Kanada")
-    .replace(/\bMaharshi\s+Kanad\b(?!a)/g, "Maharshi Kanada")
-    .replace(/\bparmanu\b/g, "paramanu")
-    .replace(/\bParmanu\b/g, "Paramanu")
-    .replace(/\bJawar\s+region\b/g, "Zawar region")
-    .replace(/\bgreat deluge(?:\s*\(Mahapralaya\))?/gi, "great dissolution (Mahapralaya)")
-    .replace(/\bTrimurti\b/g, "Tridev")
-    .replace(/\bself-strength\b/gi, "inner strength")
-    .replace(/([?!])(['"”’])\./g, "$1$2");
+    .replace(/\b(frighten|protect|protects|bless|blesses|guide|guides|sustain|sustains|shield|shields|for|of)\s+her\s+(devotees?)\b/g, "$1 Her $2")
+    .replace(/\b(In\s+Her\s+hands,\s+)she\b/g, "$1She")
+    .replace(/\b(the\s+Mother\b[^.\n]*?)\bshe\s+herself\b/g, "$1She Herself")
+    .replace(/\b(the\s+Mother\b[^.\n]*?\btake\s+)her(\s+child's\s+hand)\b/g, "$1Her$2")
+    .replace(/\b(wiping\s+the\s+sweat\s+from\s+)her(\s+child's\s+(?:forehead|brow),\s+She)\b/g, "$1Her$2");
+}
+
+function normalizeManasManujTerminology(text) {
+  return fixDivinePronounConsistency(
+    String(text || "")
+      .replace(/\bSadasiva\b/g, "Sadashiva")
+      .replace(/\bsadasiva\b/g, "sadashiva")
+      .replace(/\bShivashakti\b/g, "Shivshakti")
+      .replace(/\bshivashakti\b/g, "shivshakti")
+      .replace(/\bMaharishi\s+Kanad(?:a)?\b/g, "Maharshi Kanada")
+      .replace(/\bMaharshi\s+Kanad\b(?!a)/g, "Maharshi Kanada")
+      .replace(/\bparmanu\b/g, "paramanu")
+      .replace(/\bParmanu\b/g, "Paramanu")
+      .replace(/\bJawar\s+region\b/g, "Zawar region")
+      .replace(/\bgreat deluge(?:\s*\(Mahapralaya\))?/gi, "great dissolution (Mahapralaya)")
+      .replace(/\bTrimurti\b/g, "Tridev")
+      .replace(/\bself-strength\b/gi, "inner strength")
+      .replace(/([?!])(['"”’])\./g, "$1$2")
+  );
 }
 
 function cleanEnglishProseField(text) {
@@ -581,10 +595,10 @@ async function translateWithGemini(apiKey, article, preferredModel = "") {
     "Produce a FINAL, publication-ready, self-proofread English translation in one pass—so polished that zero further copyediting is required—strictly obeying these rules:",
     "1. PRESERVE PLACEHOLDERS EXACTLY: Never modify, translate, indent, or remove any [[MM_VERSE_N]] or MM_IMG_URL_N placeholder. Keep [[MM_VERSE_N]] on its own flush-left line.",
     "2. STRICT FACTUAL & NUMERICAL ACCURACY: Double-check every number, year, century, and metaphor against the Hindi original (e.g., 'सोलह सौ वर्ष' MUST be 'sixteen hundred years', never 'sixteen years'; keep 'the crest of a peacock' and 'the jewel of a serpent' distinct). Preserve nuances like 'मानो' ('as if').",
-    "3. REVERENT, PUBLICATION-GRADE LITERARY ENGLISH: Avoid literal Hindi-to-English calques. Use dignified, idiomatic prose suited to sacred Indian literature: e.g., translate 'ममता की छाया' as 'the shelter of motherly love' (never 'shadow'), 'कथा कहती है' as 'sacred tradition tells us' (not 'legend says'), 'माध्यम' as 'ways/paths' (not 'mediums'), 'पूर्णता' in spiritual contexts as 'completeness/fulfillment', 'अचल संपदा' as 'enduring prosperity', 'आत्मबल' as 'inner strength', 'दुष्ट' as 'malevolent', and 'माँ की तरह' as 'like a loving mother'.",
-    "4. PRONOUN & BRAND SPELLING CONSISTENCY: Capitalize reverent deity pronouns consistently everywhere including image captions ('She/Her' for Devi/Adishakti/Navdurga; 'He/His' for Shiva/Vishnu/Brahma; 'It/Its' for formless Parabrahman). Use exact spellings: 'Shivshakti Tridev Gatha', 'Sanatan Gaurav Gatha', 'Sadashiva', 'Adishakti', 'Tridev', 'Srishti Khand', 'Maharshi Kanada', 'Acharya Aryabhata', 'Acharya Brahmagupta', 'Acharya Charaka', 'Acharya Sushruta', 'paramanu', 'Zawar', and 'great dissolution (Mahapralaya)'.",
-    "5. SANSKRIT TERMS YES, ENGLISH BRACKET DUPLICATES NO: Retain authentic Sanskrit/philosophical terms cleanly (e.g., 'Nishkama Karma', 'Purusha', 'Prakriti', 'Mahashunya', 'Mahapralaya', 'Brahmanda (Cosmic Egg)', 'tapas', 'sadhana', 'subuddhi', 'khadga', 'parama-aushadhi', 'nava-nidhi', 'abhaya varadan', 'bhava-shool', 'Vangmaya', 'Tapovana'). Conversely, when the Hindi original has common English glosses in parentheses like 'मजबूत आधार (Solid Foundation)', 'संयम और तप (Inner Discipline)', or 'चेतना (Consciousness)', integrate them naturally in lowercase mid-sentence WITHOUT repeating them in parentheses (never write '**foundation** (solid foundation)' or 'consciousness (Consciousness)').",
-    "6. CLEAN MARKDOWN & CUSTOM BLOCKS: Keep headings (##, ###) clean without **bold** inside them. Preserve :::highlight <English Heading> ... ::: (never start the first item with a leading '→') and :::faq ... ::: with blank lines between each Q:/A: pair, always closing with ':::'. Never emit stray braces or code fences.",
+    "3. REVERENT, IDIOMATIC LITERARY ENGLISH (BODY & HEADINGS): Avoid clunky literal Hindi-to-English calques in both body prose and headings. Use dignified prose suited to sacred Indian literature: e.g., 'ममता की छाया' -> 'the shelter of motherly love' (never 'shadow'), 'कथा कहती है' -> 'sacred tradition tells us' (not 'legend says'), 'माध्यम' -> 'ways/paths' (not 'mediums'), 'पूर्णता' -> 'completeness/fulfillment', 'हर कमी की पूर्ति' -> 'Fulfillment of Every Need' (not 'Every Lack'), 'मन का हल्कापन' -> 'Lightness of Mind', 'अचल संपदा' -> 'enduring prosperity', 'आत्मबल' -> 'inner strength', 'दुष्ट' -> 'malevolent', 'माँ की तरह' -> 'like a loving mother'.",
+    "4. STRICT DIVINE PRONOUN & BRAND SPELLING CONSISTENCY: Use consistent capitalization for divine pronouns across every sentence, heading, highlight, FAQ, and image caption—NEVER mix uppercase and lowercase for the same deity (e.g., NEVER write 'In Her hands, she holds...' or 'frighten her devotee... for Her devotee' or 'she herself'). Always use 'She/Her/Hers/Herself' for Devi/Adishakti/Navdurga, 'He/His/Him/Himself' for Shiva/Vishnu/Brahma, and 'It/Its' for formless Parabrahman. Keep lowercase 'she/her' ONLY for ordinary human analogies (e.g., 'when danger befalls a child, a mother saves her child'). Use exact spellings: 'Shivshakti Tridev Gatha', 'Sanatan Gaurav Gatha', 'Sadashiva', 'Adishakti', 'Tridev', 'Srishti Khand', 'Maharshi Kanada', 'Acharya Aryabhata', 'Acharya Brahmagupta', 'Acharya Charaka', 'Acharya Sushruta', 'paramanu', 'Zawar', and 'great dissolution (Mahapralaya)'.",
+    "5. FIRST-MENTION GLOSS FOR SANSKRIT TERMS, NO DUPLICATE ENGLISH BRACKETS: Retain authentic Sanskrit/Indic terms, and ALWAYS provide a concise English gloss in parentheses on their FIRST occurrence (including in image alt text and FAQs if introduced there) so non-Hindi readers immediately understand them—e.g., 'abhaya varadan (boon of fearlessness)', 'nava-nidhi (nine treasures)', 'khadga (sword)', 'trishul (trident)', 'abhaya (fearlessness)', 'parama-aushadhi (supreme remedy)', 'subuddhi (right discernment)', 'tapas (austerity)', 'bhava-shool (thorns of worldly suffering)', 'Nishkama Karma (selfless action without anxiety over outcomes)'. Conversely, when the Hindi original has common English glosses in parentheses like 'मजबूत आधार (Solid Foundation)', 'संयम और तप (Inner Discipline)', or 'चेतना (Consciousness)', integrate them naturally in lowercase mid-sentence WITHOUT repeating them in parentheses (never write '**foundation** (solid foundation)' or 'consciousness (Consciousness)').",
+    "6. PRESERVE INLINE BOLD/ITALICS & CLEAN MARKDOWN BLOCKS: STRICTLY preserve inline Markdown bold (**...**) and italics (*...*) from the Hindi source on the corresponding English key terms, deity names, and important phrases inside paragraphs and bullet lists—do NOT drop inline bolding. Keep ## and ### headings clean WITHOUT wrapping heading text in **bold**. Preserve :::highlight <English Heading> ... ::: (never start the first item with a leading '→') and :::faq ... ::: with blank lines between each Q:/A: pair, always closing with ':::'. Never emit stray braces or code fences.",
     "7. CONCISE ENGLISH SEO SLUG (slug_en): Generate a crisp lowercase ASCII URL slug of STRICTLY 3 to 5 words (max 6 words, omitting filler words like 'of', 'the', 'and', e.g., 'navdurga-nine-forms-adishakti', 'ancient-indian-science').",
     "Return ONLY valid JSON with keys: slug_en, title_en, excerpt_en, body_en."
   ].join("\n");
@@ -629,7 +643,6 @@ async function translateWithGemini(apiKey, article, preferredModel = "") {
         }
       };
 
-      // Flash में हल्का Thinking चालू रखें ताकि मॉडल अनुवाद के साथ-साथ स्वयं प्रूफ़रीडिंग भी करे
       if (/^gemini-2\.5-flash(?!-lite)/.test(lowerModel)) {
         genConfig.thinkingConfig = { thinkingBudget: 1024 };
       }
