@@ -1,876 +1,700 @@
 <!DOCTYPE html>
-<html lang="hi" translate="no" class="notranslate">
+<html lang="hi">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="google" content="notranslate" />
-  <title>English Studio | Manas Editorial Studio</title>
+  <title>English Studio | मानस मनुज</title>
   <link rel="icon" type="image/png" href="../images/logo.png" />
-  <link rel="apple-touch-icon" href="../images/logo.png" />
-  <meta name="theme-color" content="#5E1419" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
-
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F6F3EC;
-      --surface: #FFFFFF;
-      --subtle: #FAF6EC;
       --maroon: #5E1419;
       --maroon-dark: #430C10;
-      --saffron: #C85A17;
-      --saffron-hover: #A8480E;
-      --gold: #C9A24B;
-      --gold-soft: #F6E6BC;
-      --green: #166534;
-      --green-bg: #EAF7EE;
-      --green-border: #86CF9E;
-      --red: #9E1B1B;
-      --red-bg: #FDECEC;
-      --red-border: #F3B8B8;
-      --text: #1E1815;
-      --muted: #665B54;
-      --border: #E5DFD3;
-      --input-border: #D6CEBF;
+      --saffron: #C25A1A;
+      --saffron-dark: #9E3F0A;
+      --gold: #C89B3C;
+      --gold-light: #E8C97A;
+      --cream: #FAF5EB;
+      --card: #FFFDF9;
+      --border: #E2D1B3;
+      --text: #2C1810;
+      --muted: #6B5548;
+      --ok-bg: #ECFDF5;
+      --ok-border: #86EFAC;
+      --ok-text: #166534;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FCD34D;
+      --warn-text: #92400E;
+      --err-bg: #FEF2F2;
+      --err-border: #FCA5A5;
+      --err-text: #991B1B;
     }
 
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      background: var(--bg);
+      padding: 0;
+      background: var(--cream);
       color: var(--text);
-      font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      font-family: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      max-width: 100%;
+      overflow-x: clip;
     }
 
-    .topbar {
+    .top-bar {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
+      z-index: 50;
+      background: linear-gradient(135deg, var(--maroon-dark) 0%, var(--maroon) 100%);
+      color: #FFF8EC;
       border-bottom: 2px solid var(--gold);
-      box-shadow: 0 4px 16px rgba(31, 25, 22, 0.16);
-    }
-    .topbar-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 10px 12px;
+      padding: 0.7rem 0.95rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 0.65rem;
+      box-shadow: 0 4px 14px rgba(67, 12, 16, 0.22);
     }
-    .brand {
-      display: inline-flex;
+    .brand-left {
+      display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 0.55rem;
       min-width: 0;
     }
-    .brand img {
-      width: 34px;
-      height: 34px;
+    .brand-left img {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: 1.5px solid var(--gold);
       background: var(--maroon-dark);
       object-fit: contain;
       flex-shrink: 0;
     }
-    .brand-title {
-      font-family: 'Noto Serif Devanagari', serif;
-      font-size: 1rem;
+    .brand-left h1 {
+      margin: 0;
+      font-size: 1.08rem;
       font-weight: 700;
-      color: var(--gold-soft);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .top-actions {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 0.45rem;
       flex-shrink: 0;
     }
-    .top-btn {
+    .hdr-btn {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 6px 11px;
-      min-height: 34px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.12);
-      color: #FFFFFF;
+      gap: 0.3rem;
+      padding: 0.44rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 201, 122, 0.72);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFF8EC;
       font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-size: 0.85rem;
+      font-weight: 600;
       text-decoration: none;
       cursor: pointer;
     }
-    .top-btn:hover { background: rgba(255, 255, 255, 0.2); border-color: var(--gold); }
+    .hdr-btn:hover { background: rgba(200, 155, 60, 0.26); }
 
-    .wrap {
-      max-width: 1100px;
+    .container {
+      max-width: 920px;
       margin: 0 auto;
-      padding: 16px 12px 76px;
+      padding: 1rem 0.85rem 3.5rem;
     }
 
-    .status-bar {
+    .banner {
       display: none;
-      padding: 12px 14px;
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.93rem;
+      font-weight: 600;
+      line-height: 1.5;
+      border: 1.5px solid transparent;
+    }
+    .banner.show { display: block; }
+    .banner.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .banner.err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .banner.info { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .banner a { color: inherit; font-weight: 700; text-decoration: underline; word-break: break-all; }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 1.05rem;
+      box-shadow: 0 6px 20px rgba(94, 20, 25, 0.06);
+      margin-bottom: 1rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+    .tab-btn {
+      padding: 0.62rem 0.45rem;
       border-radius: 12px;
-      margin-bottom: 14px;
+      border: 1.5px solid var(--border);
+      background: #FFFDF9;
+      color: var(--maroon);
+      font-family: inherit;
       font-size: 0.86rem;
       font-weight: 700;
-      background: var(--green-bg);
-      color: var(--green);
-      border: 1.5px solid var(--green-border);
-      line-height: 1.55;
-      box-shadow: 0 4px 12px rgba(22, 101, 52, 0.1);
+      cursor: pointer;
+      text-align: center;
     }
-    .status-bar.err {
-      background: var(--red-bg);
-      color: var(--red);
-      border-color: var(--red-border);
-      box-shadow: 0 4px 12px rgba(158, 27, 27, 0.1);
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: #F6E6BC;
+      border-color: var(--gold);
     }
-    .status-bar.warn {
-      background: #FFF6E5;
-      color: #8A4300;
-      border-color: #E8C07D;
-      box-shadow: 0 4px 12px rgba(138, 67, 0, 0.08);
+
+    .search-box {
+      width: 100%;
+      padding: 0.68rem 0.9rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin-bottom: 0.9rem;
+      outline: none;
     }
-    .status-bar.show { display: block; }
-    .status-actions {
-      margin-top: 8px;
+    .search-box:focus { border-color: var(--maroon); }
+
+    .article-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.85rem;
+    }
+    .art-item {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .art-badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 0.35rem;
+      align-items: center;
     }
-    .status-live-link {
+    .pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: var(--green);
-      color: #FFFFFF;
-      text-decoration: none;
-      font-size: 0.78rem;
+      padding: 0.18rem 0.58rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
       font-weight: 700;
+      background: #FBF1DC;
+      color: var(--maroon);
+      border: 1px solid #DFB969;
+    }
+    .pill.live { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .pill.draft { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .pill.skip { background: #F3F4F6; color: #4B5563; border-color: #D1D5DB; }
+
+    .art-title {
+      margin: 0;
+      font-family: "Noto Serif Devanagari", serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--maroon-dark);
+      line-height: 1.4;
+    }
+    .art-sub {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .art-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.66rem 0.9rem;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--maroon-dark);
+      font-family: inherit;
+      font-size: 0.89rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.58; cursor: not-allowed; }
+    .btn-maroon {
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: #FFF8EC;
+      border-color: var(--gold);
+    }
+    .btn-saffron {
+      background: linear-gradient(135deg, #D0631E, var(--saffron-dark));
+      color: #FFFFFF;
+      border-color: #E2BE6C;
+    }
+    .btn-outline {
+      background: #FFFDF8;
+      border-color: #C8A878;
+      color: var(--maroon-dark);
+    }
+    .btn-sm {
+      padding: 0.44rem 0.72rem;
+      font-size: 0.81rem;
+      border-radius: 9px;
+    }
+
+    .editor-head h2 {
+      margin: 0 0 0.3rem;
+      font-family: "Noto Serif Devanagari", serif;
+      font-size: 1.18rem;
+      color: var(--maroon-dark);
+      line-height: 1.4;
+    }
+    .url-preview {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0 0 0.85rem;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin: 0.75rem 0 0.85rem;
+    }
+    .secondary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+
+    details.hi-ref {
+      background: #FAF3E6;
+      border: 1.5px solid #DFC9A4;
+      border-radius: 12px;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.95rem;
+    }
+    details.hi-ref summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--maroon);
+    }
+    .hi-ref-body {
+      margin-top: 0.75rem;
+      font-size: 0.87rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      max-height: 300px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.7rem;
+    }
+
+    .validator-card {
+      border-radius: 13px;
+      padding: 0.8rem 0.9rem;
+      margin-bottom: 0.95rem;
+      border: 1.5px solid var(--border);
+      background: #FFFDF9;
+    }
+    .validator-card.pass {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+    .validator-card.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .validator-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .validator-list {
+      margin: 0.5rem 0 0;
+      padding-left: 1.15rem;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    .validator-list li { margin-bottom: 0.25rem; }
+    .validator-list li.ok-item { color: var(--ok-text); list-style: "✓ "; }
+    .validator-list li.bad-item { color: var(--err-text); font-weight: 600; list-style: "⚠ "; }
+
+    .field-group { margin-bottom: 0.9rem; }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--maroon-dark);
+    }
+    .field-hint {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .slug-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.14rem 0.52rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .slug-badge.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .slug-badge.warn { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+
+    .slug-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .slug-wrap:focus-within { border-color: var(--maroon); }
+    .slug-prefix {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 0.7rem;
+      background: #F7EFE0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .slug-wrap input {
+      border: 0;
+      outline: none;
+      padding: 0.68rem 0.75rem;
+      width: 100%;
+      font-size: 0.9rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    input.text-input, textarea.text-area {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.72rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #FFFFFF;
+      outline: none;
+      line-height: 1.6;
+    }
+    input.text-input:focus, textarea.text-area:focus { border-color: var(--maroon); }
+    textarea.body-area {
+      min-height: 360px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.65;
     }
 
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 20px;
-      transform: translate(-50%, 24px);
-      z-index: 10000;
-      max-width: calc(100vw - 24px);
-      padding: 10px 16px;
-      border-radius: 999px;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
       background: var(--maroon-dark);
-      color: var(--gold-soft);
+      color: #FFF8EC;
       border: 1.5px solid var(--gold);
-      font-size: 0.84rem;
+      border-radius: 999px;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.88rem;
       font-weight: 700;
-      text-align: center;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-    .toast.ok {
-      background: #14532D;
-      color: #FFFFFF;
-      border-color: #86EFAC;
-    }
-    .toast.err {
-      background: #7F1D1D;
-      color: #FFFFFF;
-      border-color: #FCA5A5;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 3px 12px rgba(31, 25, 22, 0.05);
-      margin-bottom: 14px;
-    }
-
-    .auth-box {
+      z-index: 120;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: 92vw;
       text-align: center;
-      padding: 28px 18px;
-      border: 1.5px solid var(--gold);
     }
-    .auth-box h2 {
-      margin: 0 0 8px;
-      font-family: 'Noto Serif Devanagari', serif;
-      color: var(--maroon);
-      font-size: 1.15rem;
-    }
-    .auth-box p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .tab-btn {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--input-border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--maroon);
-      color: var(--gold-soft);
-      border-color: var(--gold);
-    }
-    .search-input {
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid var(--input-border);
-      background: #FCFBF8;
-      font-family: inherit;
-      font-size: 0.84rem;
-      min-width: 200px;
-      flex: 1;
-      max-width: 300px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .art-card {
-      background: #FFFDF9;
-      border: 1.5px solid rgba(201, 162, 75, 0.5);
-      border-radius: 13px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-      text-align: left;
-      padding: 0;
-      font-family: inherit;
-      width: 100%;
-    }
-    .art-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--maroon);
-      box-shadow: 0 8px 20px rgba(94, 20, 25, 0.12);
-    }
-    .art-cover {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: linear-gradient(135deg, var(--maroon-dark), #6B1A20);
-      border-bottom: 1.5px solid rgba(201, 162, 75, 0.4);
-      overflow: hidden;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--gold-soft);
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .art-cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 20%;
-      display: block;
-    }
-    .art-body {
-      padding: 9px 10px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      flex: 1;
-    }
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      background: #FFF3D6;
-      color: var(--maroon);
-      border: 1px solid rgba(201, 162, 75, 0.75);
-    }
-    .pill-live {
-      background: var(--green-bg);
-      color: var(--green);
-      border-color: var(--green-border);
-    }
-    .pill-draft {
-      background: #EEF2FF;
-      color: #3730A3;
-      border-color: #C7D2FE;
-    }
-    .pill-poetry {
-      background: #FDF2F8;
-      color: #9D174D;
-      border-color: #FBCFE8;
-    }
-    .art-title {
-      font-size: 0.84rem;
-      font-weight: 700;
-      line-height: 1.44;
-      color: var(--maroon-dark);
-    }
-    .art-en-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      line-height: 1.38;
-      margin-top: auto;
-      padding-top: 4px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .empty-box {
-      grid-column: 1 / -1;
-      background: var(--surface);
-      border: 1.5px dashed var(--gold);
-      border-radius: 14px;
-      padding: 28px 16px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    /* --- Editor Panel --- */
-    .editor-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-    .editor-title {
-      margin: 0;
-      font-family: 'Noto Serif Devanagari', serif;
-      font-size: 1.08rem;
-      color: var(--maroon);
-      line-height: 1.4;
-    }
-    .editor-slug {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 3px;
-      word-break: break-all;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      min-height: 39px;
-      border-radius: 9px;
-      border: 1.5px solid var(--gold);
-      background: #FFF8EA;
-      color: var(--maroon);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-ai {
-      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
-      color: var(--gold-soft);
-      border-color: var(--gold);
-    }
-    .btn-publish {
-      background: linear-gradient(135deg, var(--saffron), #B24B0E);
-      color: #FFFFFF;
-      border-color: rgba(201, 162, 75, 0.65);
-    }
-    .btn-danger {
-      background: var(--red-bg);
-      color: var(--red);
-      border-color: var(--red-border);
-    }
-    .btn-ghost {
-      background: #FFFFFF;
-      color: var(--text);
-      border-color: var(--input-border);
-    }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-
-    .hi-ref-box {
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--gold);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-    }
-    .hi-ref-box summary {
-      cursor: pointer;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--maroon);
-    }
-    .hi-ref-content {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      font-size: 0.84rem;
-      line-height: 1.7;
-      max-height: 280px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-    }
-
-    .field { margin-bottom: 14px; }
-    .field label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 4px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--maroon);
-      margin-bottom: 6px;
-    }
-    .field-hint {
-      font-size: 0.74rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-    .field input,
-    .field textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1.5px solid var(--input-border);
-      background: #FCFBF8;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.93rem;
-      line-height: 1.65;
-    }
-    .slug-input-wrap {
-      display: flex;
-      align-items: stretch;
-      border: 1.5px solid var(--input-border);
-      border-radius: 10px;
-      background: #FCFBF8;
-      overflow: hidden;
-    }
-    .slug-prefix {
-      display: inline-flex;
-      align-items: center;
-      padding: 0 10px;
-      background: #F2ECE0;
-      color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.8rem;
-      border-right: 1px solid var(--input-border);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .slug-input-wrap input {
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.88rem;
-      padding: 10px 11px;
-      outline: none;
-    }
-    .field textarea.body-area {
-      min-height: 340px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.86rem;
-      line-height: 1.68;
-      resize: vertical;
-    }
-
-    .secondary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* --- Preview Modal --- */
-    .preview-overlay {
+    .modal-bg {
+      display: none;
       position: fixed;
       inset: 0;
-      z-index: 9999;
-      background: rgba(30, 24, 21, 0.76);
-      display: none;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 14px 10px 26px;
+      z-index: 100;
+      background: rgba(24, 6, 8, 0.72);
+      padding: 0.9rem;
       overflow-y: auto;
     }
-    .preview-overlay.open { display: flex; }
-    .preview-modal {
+    .modal-bg.open { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-box {
       width: 100%;
-      max-width: 800px;
-      background: var(--subtle);
-      border: 2px solid var(--gold);
+      max-width: 780px;
+      background: var(--card);
+      border: 1.5px solid var(--gold);
       border-radius: 16px;
-      overflow: hidden;
-      margin: auto 0;
+      padding: 1.15rem;
+      margin: 1rem auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
-    .preview-top {
-      background: linear-gradient(90deg, var(--maroon-dark), var(--maroon));
-      color: var(--gold-soft);
-      padding: 11px 14px;
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 2px solid var(--gold);
-      font-weight: 700;
-      font-size: 0.94rem;
-    }
-    .preview-paper {
-      background: #FFFFFF;
-      margin: 14px;
-      padding: 20px 18px 26px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-family: Georgia, 'Noto Serif Devanagari', serif;
-    }
-    .preview-badge {
-      display: inline-block;
-      background: #FFF3D6;
-      color: var(--maroon);
-      border: 1px solid var(--gold);
-      border-radius: 999px;
-      padding: 3px 11px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      font-family: sans-serif;
-      margin-bottom: 10px;
-    }
-    .preview-h1 {
-      margin: 0 0 8px;
-      font-size: 1.48rem;
-      line-height: 1.38;
-      color: var(--maroon);
-    }
-    .preview-excerpt {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 0.94rem;
-      line-height: 1.65;
-      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
-      font-family: sans-serif;
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.9rem;
     }
-    .preview-cover {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-      display: block;
-    }
-    .preview-body {
-      font-size: 1rem;
-      line-height: 1.85;
+    .preview-content {
+      font-size: 0.96rem;
+      line-height: 1.75;
       color: var(--text);
     }
-    .preview-body h2, .preview-body h3 {
-      color: var(--maroon);
-      margin: 1.25rem 0 0.55rem;
-    }
-    .preview-body p { margin: 0 0 0.95rem; text-align: justify; }
-    .preview-body ul, .preview-body ol { margin: 0 0 1rem; padding-left: 1.4rem; }
-    .preview-body img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      display: block;
-      margin: 12px auto 6px;
-    }
-    .prev-verse {
-      margin: 16px 0;
-      padding: 13px 15px;
-      background: #FFF8EA;
-      border: 1px solid var(--gold);
-      border-left: 4px solid var(--maroon);
-      border-radius: 9px;
-      text-align: center;
-      font-weight: 600;
-      color: var(--maroon-dark);
-      line-height: 1.9;
-    }
-    .prev-verse-roman {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--gold);
-      font-style: italic;
-      font-weight: 500;
-      font-size: 0.92rem;
-      color: #4A3529;
-    }
-    .prev-verse-label {
-      display: block;
-      font-style: normal;
-      font-family: sans-serif;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--saffron);
-      margin-bottom: 4px;
-    }
-    .prev-highlight {
-      margin: 16px 0;
-      padding: 13px 16px;
-      background: linear-gradient(135deg, #FDF4E3, #FFFDF8);
-      border: 1.5px solid rgba(200, 90, 23, 0.45);
-      border-left: 5px solid var(--saffron);
-      border-radius: 9px;
-    }
-    .prev-highlight-title {
-      font-weight: 700;
-      color: var(--maroon);
-      margin-bottom: 5px;
-    }
-    .prev-faq {
-      margin: 18px 0;
-      padding: 14px 16px;
-      background: #FFFDF8;
-      border: 1.5px solid var(--gold);
-      border-top: 4px solid var(--maroon);
-      border-radius: 10px;
-    }
-    .prev-faq-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--maroon);
-      margin-bottom: 10px;
-    }
-    .prev-faq-item {
-      padding: 9px 11px;
-      margin-bottom: 8px;
-      background: var(--subtle);
-      border: 1px solid var(--border);
+    .preview-content h1 { font-size: 1.38rem; color: var(--maroon-dark); margin: 0 0 0.5rem; }
+    .preview-content h2 { font-size: 1.15rem; color: var(--maroon); margin: 1.25rem 0 0.5rem; }
+    .preview-content h3 { font-size: 1.02rem; color: var(--maroon-dark); margin: 1rem 0 0.4rem; }
+    .preview-content img { max-width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; margin: 0.7rem auto; }
+    .preview-content figure { margin: 1rem 0; text-align: center; }
+    .preview-content figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
+    .pv-verse {
+      background: #FBF4E4;
+      border-left: 4px solid var(--gold);
       border-radius: 8px;
-      font-family: sans-serif;
+      padding: 0.8rem 1rem;
+      margin: 0.9rem 0;
+      font-family: "Noto Serif Devanagari", serif;
+      white-space: pre-wrap;
+      text-align: center;
+      color: var(--maroon-dark);
     }
-    .prev-faq-item:last-child { margin-bottom: 0; }
-    .prev-faq-q { font-weight: 700; color: var(--maroon); margin-bottom: 4px; font-size: 0.92rem; }
-    .prev-faq-a { font-size: 0.9rem; line-height: 1.65; }
+    .pv-highlight {
+      background: #FFF8EC;
+      border: 1.5px solid #DFB969;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+    }
+    .pv-faq {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+    }
+    .pv-faq-item { margin-bottom: 0.75rem; padding-bottom: 0.65rem; border-bottom: 1px dashed var(--border); }
+    .pv-faq-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+    .pv-q { font-weight: 700; color: var(--maroon-dark); margin-bottom: 0.25rem; }
 
     .hidden { display: none !important; }
-
-    @media (max-width: 780px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-      .card { padding: 13px 11px; }
-      .art-title { font-size: 0.78rem; }
-      .btn { flex: 1; min-width: 130px; padding: 8px 10px; font-size: 0.79rem; }
-      .field textarea.body-area { min-height: 290px; }
-      .slug-prefix { font-size: 0.72rem; padding: 0 8px; }
+    @media (max-width: 520px) {
+      .brand-left h1 { font-size: 0.98rem; }
+      .hdr-btn { padding: 0.4rem 0.65rem; font-size: 0.8rem; }
+      .btn { font-size: 0.84rem; padding: 0.62rem 0.7rem; }
+      .slug-prefix { padding: 0 0.5rem; font-size: 0.78rem; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <img src="../images/logo.png" alt="Manas Manuj" />
-        <div class="brand-title">🌐 English Studio</div>
-      </div>
-      <div class="top-actions">
-        <button type="button" id="refreshBtn" class="top-btn">↻ Refresh</button>
-        <a href="/admin/" class="top-btn">← Studio</a>
-      </div>
+  <header class="top-bar">
+    <div class="brand-left">
+      <img src="../images/logo.png" alt="Manas Manuj" />
+      <h1>🌐 English Studio</h1>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="hdr-btn" id="btnRefresh" onclick="loadArticleList(true)">↻ Refresh</button>
+      <a href="/admin/" class="hdr-btn">← Studio</a>
     </div>
   </header>
 
-  <main class="wrap">
-    <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
+  <main class="container">
+    <div id="topBanner" class="banner" role="status" aria-live="polite"></div>
 
-    <section id="authCard" class="card auth-box hidden">
-      <h2>एडमिन लॉगिन आवश्यक है</h2>
-      <p>English Studio का उपयोग करने के लिए पहले मुख्य एडमिन पैनल में GitHub से लॉगिन करें।</p>
-      <a href="/admin/" class="btn btn-publish">🔐 एडमिन पैनल पर जाएँ</a>
+    <section id="loginCard" class="card hidden" style="text-align:center; padding:1.6rem 1.1rem;">
+      <h2 style="margin-top:0; color:var(--maroon-dark);">🔐 एडमिन लॉगिन आवश्यक है</h2>
+      <p style="color:var(--muted); margin-bottom:1.1rem;">English Studio उपयोग करने के लिए कृपया पहले मानस एडिटोरियल स्टूडियो में GitHub से लॉगिन करें।</p>
+      <a href="/admin/" class="btn btn-maroon">मानस एडिटोरियल स्टूडियो खोलें →</a>
     </section>
 
-    <section id="listView" class="hidden">
-      <div class="card">
-        <div class="controls-row">
-          <div id="tabsWrap" class="tabs"></div>
-          <input type="search" id="searchInput" class="search-input" placeholder="🔍 लेख खोजें..." />
-        </div>
-        <div id="articlesGrid" class="grid"></div>
+    <section id="listSection" class="card">
+      <div class="tabs">
+        <button type="button" id="tabPending" class="tab-btn active" onclick="switchTab('pending')">Pending (<span id="cntPending">0</span>)</button>
+        <button type="button" id="tabLive" class="tab-btn" onclick="switchTab('live')">Live (<span id="cntLive">0</span>)</button>
+        <button type="button" id="tabSkip" class="tab-btn" onclick="switchTab('skip')">Hindi-Only (<span id="cntSkip">0</span>)</button>
       </div>
+      <input type="search" id="searchInput" class="search-box" placeholder="🔍 शीर्षक या स्लग से खोजें..." oninput="renderList()" />
+      <div id="listLoader" style="text-align:center; padding:1.5rem; color:var(--muted); font-weight:600;">लेख सूची लोड हो रही है...</div>
+      <div id="articleList" class="article-list"></div>
     </section>
 
-    <section id="editorView" class="card hidden">
+    <section id="editorSection" class="card hidden">
       <div class="editor-head">
-        <div>
-          <h2 id="edHiTitle" class="editor-title"></h2>
-          <div id="edSlugInfo" class="editor-slug"></div>
-        </div>
-        <button type="button" id="backToListBtn" class="btn btn-ghost">← सभी लेख</button>
+        <h2 id="edHindiTitle">—</h2>
+        <p class="url-preview" id="edUrlPreview">URL: /en/articles/</p>
+        <button type="button" class="btn btn-outline" style="width:100%;" onclick="closeEditor()">← सभी लेख</button>
       </div>
 
-      <div class="btn-row">
-        <button type="button" id="aiTranslateBtn" class="btn btn-ai">✨ AI से अंग्रेज़ी बनाएँ</button>
-        <button type="button" id="previewBtn" class="btn">👁️ Preview</button>
-        <button type="button" id="saveDraftBtn" class="btn">💾 Save Draft</button>
-        <button type="button" id="publishBtn" class="btn btn-publish">🚀 Publish English</button>
+      <div class="action-grid">
+        <button type="button" id="btnAiTranslate" class="btn btn-maroon" onclick="runAiTranslate()">✨ AI से अंग्रेज़ी बनाएँ</button>
+        <button type="button" id="btnPreview" class="btn btn-outline" onclick="openPreview()">👁️ Preview</button>
+        <button type="button" id="btnSaveDraft" class="btn btn-outline" onclick="saveEnglish('save_draft')">💾 Save Draft</button>
+        <button type="button" id="btnPublish" class="btn btn-saffron" onclick="saveEnglish('publish')">🚀 Publish English</button>
       </div>
 
-      <details class="hi-ref-box">
+      <div class="secondary-actions">
+        <button type="button" id="btnAutoFixTop" class="btn btn-outline btn-sm" onclick="runClientAutoFix()">🛠️ 1-Click Auto-Fix</button>
+        <button type="button" id="btnUnpublish" class="btn btn-outline btn-sm hidden" onclick="updateStatus('unpublish')">⏸️ Unpublish</button>
+        <button type="button" id="btnMarkSkip" class="btn btn-outline btn-sm" onclick="updateStatus('skip')">🇮🇳 Hindi-Only रखें</button>
+        <button type="button" id="btnUnskip" class="btn btn-outline btn-sm hidden" onclick="updateStatus('unskip')">🌐 अंग्रेज़ी चालू करें</button>
+      </div>
+
+      <details class="hi-ref">
         <summary>📜 मूल हिंदी लेख संदर्भ देखें (Title, Excerpt व Body)</summary>
-        <div id="hiRefContent" class="hi-ref-content"></div>
+        <div id="hiRefContent" class="hi-ref-body"></div>
       </details>
 
-      <div class="field">
-        <label for="enSlugInput">
-          <span>English URL Slug (SEO)</span>
-          <span class="field-hint">उदा. ancient-indian-science</span>
-        </label>
-        <div class="slug-input-wrap">
-          <span class="slug-prefix">/en/articles/</span>
-          <input type="text" id="enSlugInput" placeholder="ancient-indian-science" autocomplete="off" spellcheck="false" />
+      <div id="validatorBox" class="validator-card hidden">
+        <div class="validator-top">
+          <span id="validatorHeading">प्री-पब्लिश गुणवत्ता जाँच</span>
+          <button type="button" id="btnValidatorFix" class="btn btn-outline btn-sm hidden" onclick="runClientAutoFix()">🛠️ Auto-Fix करें</button>
         </div>
+        <ul id="validatorList" class="validator-list"></ul>
       </div>
 
-      <div class="field">
-        <label for="enTitleInput">
+      <div class="field-group">
+        <div class="field-label">
+          <span>English URL Slug (SEO)</span>
+          <span id="slugWordBadge" class="slug-badge ok">0 शब्द</span>
+        </div>
+        <div class="slug-wrap">
+          <span class="slug-prefix">/en/articles/</span>
+          <input type="text" id="inSlugEn" placeholder="ancient-indian-science" oninput="onEditorFieldChange()" onblur="sanitizeSlugInput()" />
+        </div>
+        <div class="field-hint" style="margin-top:0.28rem;">मानक: 3 से 6 अंग्रेज़ी शब्द (छोटे अक्षर, केवल a-z, 0-9 व हाइफ़न)। उदा. <code>ancient-indian-science</code></div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">
           <span>English Title</span>
           <span class="field-hint">SEO Title &amp; Heading</span>
-        </label>
-        <input type="text" id="enTitleInput" placeholder="English title will appear here..." />
+        </div>
+        <input type="text" id="inTitleEn" class="text-input" placeholder="English title will appear here..." oninput="onEditorFieldChange()" />
       </div>
 
-      <div class="field">
-        <label for="enExcerptInput">
+      <div class="field-group">
+        <div class="field-label">
           <span>English Excerpt (2–3 lines)</span>
           <span class="field-hint">Meta Description &amp; Card Summary</span>
-        </label>
-        <textarea id="enExcerptInput" rows="3" placeholder="English summary will appear here..."></textarea>
-      </div>
-
-      <div class="field">
-        <label for="enBodyInput">
-          <span>English Article Body (Markdown)</span>
-          <span id="wordCountHint" class="field-hint">0 words</span>
-        </label>
-        <textarea id="enBodyInput" class="body-area" placeholder="Click '✨ AI से अंग्रेज़ी बनाएँ' to generate publication-grade English..."></textarea>
-      </div>
-
-      <div class="secondary-bar">
-        <div id="liveLinkWrap"></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" id="unpublishBtn" class="btn btn-danger hidden">⏸ Unpublish</button>
-          <button type="button" id="skipBtn" class="btn btn-ghost hidden">🚫 केवल हिंदी रखें</button>
-          <button type="button" id="unskipBtn" class="btn hidden">↩️ अंग्रेज़ी के लिए खोलें</button>
         </div>
+        <textarea id="inExcerptEn" class="text-area" rows="3" placeholder="English summary will appear here..." oninput="onEditorFieldChange()"></textarea>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span>English Article Body (Markdown)</span>
+          <span class="field-hint" id="bodyWordCount">0 words</span>
+        </div>
+        <textarea id="inBodyEn" class="text-area body-area" placeholder="Translated English Markdown will appear here..." oninput="onEditorFieldChange()"></textarea>
       </div>
     </section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <div id="previewOverlay" class="preview-overlay" role="dialog" aria-modal="true" aria-label="English Preview">
-    <div class="preview-modal">
-      <div class="preview-top">
-        <span>👁️ English Article Preview</span>
-        <button type="button" id="closePreviewBtn" class="top-btn">✕ Close</button>
+  <div id="previewModal" class="modal-bg" role="dialog" aria-modal="true" onclick="if(event.target.id==='previewModal') closePreview()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong style="color:var(--maroon-dark);">👁️ English Article Preview</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closePreview()">✕ बंद करें</button>
       </div>
-      <div id="previewPaper" class="preview-paper"></div>
+      <div id="previewBody" class="preview-content"></div>
     </div>
   </div>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
     (function () {
-      var CAT_EN = {
-        "सनातन दर्शन": "Sanatan Philosophy",
-        "भारतीय ज्ञान परंपरा": "Indian Knowledge Systems",
-        "साहित्यिक चिंतन": "Literary Reflections",
-        "समकालीन चिंतन": "Contemporary Thought",
-        "विविध": "Miscellaneous"
-      };
-
-      var state = {
-        token: "",
-        geminiReady: true,
-        items: [],
-        tab: "pending",
-        query: "",
-        currentFilename: "",
-        currentArticle: null,
-        busy: false
-      };
-
+      var API_URL = "/api/english-studio";
+      var allItems = [];
+      var activeTab = "pending";
+      var currentFilename = "";
+      var currentArticle = null;
+      var lastValidation = { ok: true, checks: [], warnings: [] };
       var toastTimer = null;
 
-      function getToken() {
-        var keys = ["decap-cms-user", "netlify-cms-user"];
-        for (var i = 0; i < keys.length; i++) {
+      function getGitHubToken() {
+        var directKeys = ["mm_gh_token", "github_token", "gh_token", "manas_gh_token", "cms_token"];
+        for (var i = 0; i < directKeys.length; i++) {
+          var v = localStorage.getItem(directKeys[i]) || sessionStorage.getItem(directKeys[i]);
+          if (v && v.trim().length > 10 && !v.trim().startsWith("{")) return v.trim();
+        }
+        var jsonKeys = ["netlify-cms-user", "decap-cms-user", "sveltia-cms.user", "mm_cms_user", "github_user"];
+        for (var j = 0; j < jsonKeys.length; j++) {
+          var raw = localStorage.getItem(jsonKeys[j]) || sessionStorage.getItem(jsonKeys[j]);
+          if (!raw) continue;
           try {
-            var raw = localStorage.getItem(keys[i]);
-            if (!raw) continue;
-            var obj = JSON.parse(raw);
-            if (obj && obj.token) return String(obj.token);
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.token === "string" && parsed.token.trim()) return parsed.token.trim();
+            if (parsed && parsed.user && typeof parsed.user.token === "string") return parsed.user.token.trim();
           } catch (e) {}
         }
+        try {
+          for (var k = 0; k < localStorage.length; k++) {
+            var key = localStorage.key(k);
+            var val = localStorage.getItem(key);
+            if (!val || val.indexOf("token") === -1) continue;
+            try {
+              var obj = JSON.parse(val);
+              if (obj && typeof obj.token === "string" && obj.token.trim().length > 15) {
+                return obj.token.trim();
+              }
+            } catch (e2) {}
+          }
+        } catch (e3) {}
         return "";
       }
 
-      function esc(str) {
+      function escapeHtml(str) {
         return String(str || "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
@@ -878,588 +702,779 @@
           .replace(/"/g, "&quot;");
       }
 
-      function cleanSlugBase(raw) {
-        return String(raw || "")
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3600);
+      }
+
+      function showBanner(type, htmlMsg) {
+        var el = document.getElementById("topBanner");
+        if (!el) return;
+        el.className = "banner show " + (type || "info");
+        el.innerHTML = htmlMsg;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function hideBanner() {
+        var el = document.getElementById("topBanner");
+        if (!el) return;
+        el.className = "banner";
+        el.innerHTML = "";
+      }
+
+      function stripInvisible(s) {
+        return String(s || "").replace(/[\u200B-\u200D\uFEFF]/g, "");
+      }
+
+      function sanitizeEnglishSlug(rawSlug) {
+        return String(rawSlug || "")
           .toLowerCase()
           .trim()
           .replace(/\.html$/i, "")
-          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/sadasiva/gi, "sadashiva")
+          .replace(/shivashakti/gi, "shivshakti")
+          .replace(/trimurti/gi, "tridev")
+          .replace(/kshirsagar|kshirasagara/gi, "ksheersagar")
+          .replace(/hateshvara/gi, "hatakeshvara")
+          .replace(/svargaloka/gi, "swargaloka")
+          .replace(/tapoloka/gi, "tapaloka")
+          .replace(/chaturjugis?/gi, "chaturyugas")
+          .replace(/brahm-khand/gi, "brahma-khand")
+          .replace(/upvedas/gi, "upavedas")
+          .replace(/upveda(?!s)/gi, "upaveda")
+          .replace(/naad-brahma/gi, "nada-brahma")
+          .replace(/nivritkavach/gi, "nivrittakavacha")
+          .replace(/narayanan/gi, "narayana")
+          .replace(/[\s_]+/g, "-")
+          .replace(/[^a-z0-9-]+/g, "-")
+          .replace(/-{2,}/g, "-")
           .replace(/^-+|-+$/g, "")
           .slice(0, 80)
           .replace(/-+$/g, "");
       }
 
-      function normImg(p) {
-        var s = String(p || "").trim();
-        if (!s) return "";
-        if (/^https?:\/\//i.test(s)) return s;
-        return "/" + s.replace(/^(\.\.\/|\.\/|\/)+/, "");
-      }
-
-      function showToast(msg, type, durationMs) {
-        var el = document.getElementById("toast");
-        if (!el) return;
-        if (toastTimer) clearTimeout(toastTimer);
-        if (!msg) {
-          el.className = "toast";
-          return;
-        }
-        el.textContent = msg;
-        el.className = "toast show" + (type === "ok" ? " ok" : (type === "err" ? " err" : ""));
-        if (durationMs !== 0) {
-          toastTimer = setTimeout(function () {
-            el.classList.remove("show");
-          }, durationMs || 4200);
-        }
-      }
-
-      function setStatus(msg, type, extraHtml) {
-        var bar = document.getElementById("statusBar");
-        bar.className = "status-bar";
-        if (!msg) {
-          bar.innerHTML = "";
-          return;
-        }
-        bar.innerHTML = "<div>" + esc(msg) + "</div>" + (extraHtml || "");
-        if (type === "err") bar.classList.add("err");
-        else if (type === "warn") bar.classList.add("warn");
-        bar.classList.add("show");
-      }
-
-      function updateSlugPreview() {
-        var art = state.currentArticle || {};
-        var customSlug = cleanSlugBase(document.getElementById("enSlugInput").value);
-        var fallbackSlug = cleanSlugBase(art.slug || "");
-        var finalSlug = customSlug || fallbackSlug;
-        document.getElementById("edSlugInfo").textContent =
-          "URL: /en/articles/" + finalSlug + (art.is_poetry ? " • काव्य रचना" : "");
-      }
-
-      function clearEditorForm() {
-        state.currentFilename = "";
-        state.currentArticle = null;
-        document.getElementById("edHiTitle").textContent = "";
-        document.getElementById("edSlugInfo").textContent = "";
-        document.getElementById("hiRefContent").textContent = "";
-        document.getElementById("enSlugInput").value = "";
-        document.getElementById("enTitleInput").value = "";
-        document.getElementById("enExcerptInput").value = "";
-        document.getElementById("enBodyInput").value = "";
-        document.getElementById("liveLinkWrap").innerHTML = "";
-        document.getElementById("unpublishBtn").classList.add("hidden");
-        document.getElementById("skipBtn").classList.add("hidden");
-        document.getElementById("unskipBtn").classList.add("hidden");
-        updateWordCount();
-      }
-
       async function apiCall(payload) {
-        var res = await fetch("/api/english-studio", {
+        var token = getGitHubToken();
+        if (!token) {
+          document.getElementById("loginCard").classList.remove("hidden");
+          document.getElementById("listSection").classList.add("hidden");
+          document.getElementById("editorSection").classList.add("hidden");
+          throw new Error("कृपया पहले एडमिन पैनल में लॉगिन करें।");
+        }
+        var res = await fetch(API_URL, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: "Bearer " + state.token
+            "Authorization": "Bearer " + token
           },
           body: JSON.stringify(payload)
         });
-        var data = await res.json().catch(function () { return {}; });
+        var data = await res.json().catch(function () { return { ok: false, error: "अमान्य सर्वर उत्तर।" }; });
         if (!res.ok || !data.ok) {
-          throw new Error(data.error || ("Server error (" + res.status + ")"));
+          if (res.status === 401 || res.status === 403) {
+            document.getElementById("loginCard").classList.remove("hidden");
+          }
+          throw new Error(data.error || ("HTTP " + res.status));
         }
         return data;
       }
 
-      function setBusy(on, labelBtn, busyText, idleText) {
-        state.busy = on;
-        ["aiTranslateBtn", "saveDraftBtn", "publishBtn", "unpublishBtn", "skipBtn", "unskipBtn", "refreshBtn"].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) el.disabled = on;
-        });
-        if (labelBtn) {
-          labelBtn.textContent = on ? busyText : idleText;
-        }
-      }
-
-      function updateWordCount() {
-        var val = (document.getElementById("enBodyInput").value || "").trim();
-        var words = val ? val.split(/\s+/).length : 0;
-        document.getElementById("wordCountHint").textContent = words + " words";
-      }
-
-      function renderTabsAndGrid() {
-        var publishedHindi = state.items.filter(function (x) { return !x.is_draft; });
-        var pendingList = publishedHindi.filter(function (x) { return !x.en_published && !x.en_skip; });
-        var liveList = publishedHindi.filter(function (x) { return x.en_published; });
-        var skippedList = publishedHindi.filter(function (x) { return x.en_skip && !x.en_published; });
-
-        var tabs = [
-          { key: "pending", label: "⏳ Pending (" + pendingList.length + ")" },
-          { key: "live", label: "✅ Live (" + liveList.length + ")" },
-          { key: "skipped", label: "🚫 Hindi-Only (" + skippedList.length + ")" }
-        ];
-
-        var tabsWrap = document.getElementById("tabsWrap");
-        tabsWrap.innerHTML = "";
-        tabs.forEach(function (t) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "tab-btn" + (state.tab === t.key ? " active" : "");
-          btn.textContent = t.label;
-          btn.addEventListener("click", function () {
-            state.tab = t.key;
-            renderTabsAndGrid();
-          });
-          tabsWrap.appendChild(btn);
-        });
-
-        var list = state.tab === "live" ? liveList : (state.tab === "skipped" ? skippedList : pendingList);
-        var q = state.query.trim().toLowerCase();
-        if (q) {
-          list = list.filter(function (x) {
-            return (x.title || "").toLowerCase().indexOf(q) !== -1 ||
-              (x.title_en || "").toLowerCase().indexOf(q) !== -1 ||
-              (x.slug || "").toLowerCase().indexOf(q) !== -1 ||
-              (x.slug_en || "").toLowerCase().indexOf(q) !== -1;
-          });
-        }
-
-        var grid = document.getElementById("articlesGrid");
-        grid.innerHTML = "";
-        if (!list.length) {
-          grid.innerHTML = '<div class="empty-box">इस श्रेणी में अभी कोई लेख नहीं है।</div>';
-          return;
-        }
-
-        list.forEach(function (item) {
-          var card = document.createElement("button");
-          card.type = "button";
-          card.className = "art-card";
-
-          var coverSrc = normImg(item.cover_image);
-          var coverHtml = coverSrc
-            ? '<img src="' + esc(encodeURI(coverSrc)) + '" alt="" loading="lazy" />'
-            : '<span>✍️</span>';
-
-          var pills = [];
-          if (item.en_published) pills.push('<span class="pill pill-live">✅ English Live</span>');
-          else if (item.en_skip) pills.push('<span class="pill">🚫 Hindi Only</span>');
-          else if (item.has_en_content) pills.push('<span class="pill pill-draft">💾 Draft Ready</span>');
-          else pills.push('<span class="pill">⏳ Pending</span>');
-
-          if (item.is_poetry) pills.push('<span class="pill pill-poetry">काव्य</span>');
-
-          card.innerHTML =
-            '<div class="art-cover">' + coverHtml + '</div>' +
-            '<div class="art-body">' +
-              '<div class="pills">' + pills.join("") + '</div>' +
-              '<div class="art-title">' + esc(item.title || item.filename) + '</div>' +
-              (item.title_en ? '<div class="art-en-sub">' + esc(item.title_en) + '</div>' : '') +
-            '</div>';
-
-          card.addEventListener("click", function () { openArticleEditor(item.filename); });
-          grid.appendChild(card);
-        });
-      }
-
-      async function loadList() {
-        setStatus("⏳ प्रकाशित लेख लोड हो रहे हैं...", "warn");
+      window.loadArticleList = async function (fromRefresh) {
+        if (fromRefresh) hideBanner();
+        var loader = document.getElementById("listLoader");
+        loader.classList.remove("hidden");
+        document.getElementById("articleList").innerHTML = "";
         try {
           var data = await apiCall({ action: "list" });
-          state.items = Array.isArray(data.items) ? data.items : [];
-          state.geminiReady = Boolean(data.geminiReady);
-          document.getElementById("listView").classList.remove("hidden");
-          document.getElementById("editorView").classList.add("hidden");
-          renderTabsAndGrid();
-          if (!state.geminiReady) {
-            setStatus("⚠️ Cloudflare में GEMINI_API_KEY नहीं मिली। कृपया Settings चेक करें।", "err");
-          } else {
-            setStatus("", "");
-          }
+          document.getElementById("loginCard").classList.add("hidden");
+          allItems = (data.items || []).filter(function (it) { return !it.is_draft; });
+          updateTabCounts();
+          renderList();
+          if (fromRefresh) showToast("✓ लेख सूची रिफ्रेश हो गई");
         } catch (err) {
-          setStatus("❌ " + err.message, "err");
-          showToast("❌ " + err.message, "err");
-        }
-      }
-
-      function syncSecondaryButtons(art) {
-        var liveWrap = document.getElementById("liveLinkWrap");
-        var unpubBtn = document.getElementById("unpublishBtn");
-        var skipBtn = document.getElementById("skipBtn");
-        var unskipBtn = document.getElementById("unskipBtn");
-
-        liveWrap.innerHTML = "";
-        var liveSlug = cleanSlugBase(art.slug_en || art.slug || "");
-        if (art.en_published && liveSlug) {
-          liveWrap.innerHTML = '<a href="/en/articles/' + esc(liveSlug) + '" target="_blank" rel="noopener noreferrer" class="btn">🌐 Live English Page ↗</a>';
-        }
-        unpubBtn.classList.toggle("hidden", !art.en_published);
-        skipBtn.classList.toggle("hidden", Boolean(art.en_skip));
-        unskipBtn.classList.toggle("hidden", !art.en_skip);
-      }
-
-      async function openArticleEditor(filename) {
-        if (state.busy) return;
-        setStatus("⏳ लेख लोड हो रहा है...", "warn");
-        try {
-          var data = await apiCall({ action: "get", filename: filename });
-          var art = data.article || {};
-          state.currentFilename = filename;
-          state.currentArticle = art;
-
-          document.getElementById("edHiTitle").textContent = art.title || filename;
-
-          document.getElementById("hiRefContent").textContent =
-            "शीर्षक: " + (art.title || "") +
-            "\n\nसारांश:\n" + (art.excerpt || "") +
-            "\n\nलेख:\n" + (art.body || "");
-
-          var slugInput = document.getElementById("enSlugInput");
-          slugInput.value = cleanSlugBase(art.slug_en || "");
-          slugInput.placeholder = cleanSlugBase(art.slug || "") || "ancient-indian-science";
-
-          document.getElementById("enTitleInput").value = art.title_en || "";
-          document.getElementById("enExcerptInput").value = art.excerpt_en || "";
-          document.getElementById("enBodyInput").value = art.body_en || "";
-          updateSlugPreview();
-          updateWordCount();
-          syncSecondaryButtons(art);
-
-          document.getElementById("listView").classList.add("hidden");
-          document.getElementById("editorView").classList.remove("hidden");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          setStatus("", "");
-        } catch (err) {
-          setStatus("❌ " + err.message, "err");
-          showToast("❌ " + err.message, "err");
-        }
-      }
-
-      function upsertSummaryItem(updatedItem) {
-        if (!updatedItem) return;
-        var found = false;
-        for (var i = 0; i < state.items.length; i++) {
-          if (state.items[i].filename === updatedItem.filename) {
-            state.items[i] = updatedItem;
-            found = true;
-            break;
-          }
-        }
-        if (!found) state.items.unshift(updatedItem);
-      }
-
-      async function runAiTranslate() {
-        if (state.busy || !state.currentFilename) return;
-        var existingBody = document.getElementById("enBodyInput").value.trim();
-        if (existingBody && !window.confirm("मौजूदा अंग्रेज़ी पाठ को नए AI अनुवाद से बदलें?")) return;
-
-        var btn = document.getElementById("aiTranslateBtn");
-        setBusy(true, btn, "⏳ Gemini अनुवाद कर रहा है...", "✨ AI से अंग्रेज़ी बनाएँ");
-        setStatus("⏳ Gemini AI स्तरीय अंग्रेज़ी अनुवाद व SEO स्लग तैयार कर रहा है (10–40 सेकंड लग सकते हैं)...", "warn");
-        showToast("⏳ Gemini AI अनुवाद तैयार हो रहा है...", "", 0);
-
-        try {
-          var data = await apiCall({ action: "translate", filename: state.currentFilename });
-          if (data.slug_en) {
-            document.getElementById("enSlugInput").value = cleanSlugBase(data.slug_en);
-          }
-          document.getElementById("enTitleInput").value = data.title_en || "";
-          document.getElementById("enExcerptInput").value = data.excerpt_en || "";
-          document.getElementById("enBodyInput").value = data.body_en || "";
-          updateSlugPreview();
-          updateWordCount();
-          setStatus("✅ अनुवाद तैयार है (" + (data.model || "Gemini") + ")। कृपया URL Slug व पाठ जाँचें, Preview देखें और Publish English दबाएँ।", "");
-          showToast("✅ अनुवाद तैयार है! Preview देखें और Publish दबाएँ।", "ok");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } catch (err) {
-          setStatus("❌ " + err.message, "err");
-          showToast("❌ अनुवाद में त्रुटि आई", "err");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          showBanner("err", "❌ " + escapeHtml(err.message || "सूची लोड करने में त्रुटि।"));
         } finally {
-          setBusy(false, btn, "", "✨ AI से अंग्रेज़ी बनाएँ");
+          loader.classList.add("hidden");
         }
+      };
+
+      function updateTabCounts() {
+        var pending = 0, live = 0, skip = 0;
+        allItems.forEach(function (it) {
+          if (it.en_skip) skip++;
+          else if (it.en_published) live++;
+          else pending++;
+        });
+        document.getElementById("cntPending").textContent = pending;
+        document.getElementById("cntLive").textContent = live;
+        document.getElementById("cntSkip").textContent = skip;
       }
 
-      async function saveOrPublish(action) {
-        if (state.busy || !state.currentFilename) return;
-        var slugEn = cleanSlugBase(document.getElementById("enSlugInput").value);
-        var titleEn = document.getElementById("enTitleInput").value.trim();
-        var excerptEn = document.getElementById("enExcerptInput").value.trim();
-        var bodyEn = document.getElementById("enBodyInput").value.trim();
+      window.switchTab = function (tab) {
+        activeTab = tab;
+        document.getElementById("tabPending").classList.toggle("active", tab === "pending");
+        document.getElementById("tabLive").classList.toggle("active", tab === "live");
+        document.getElementById("tabSkip").classList.toggle("active", tab === "skip");
+        renderList();
+      };
 
-        if (!titleEn || !bodyEn) {
-          setStatus("⚠️ पहले English Title और Body भरें या '✨ AI से अंग्रेज़ी बनाएँ' दबाएँ।", "err");
-          showToast("⚠️ पहले English Title और Body भरें", "err");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+      window.renderList = function () {
+        var q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        var filtered = allItems.filter(function (it) {
+          if (activeTab === "pending" && (it.en_published || it.en_skip)) return false;
+          if (activeTab === "live" && (!it.en_published || it.en_skip)) return false;
+          if (activeTab === "skip" && !it.en_skip) return false;
+          if (q) {
+            var hay = (it.title + " " + it.title_en + " " + it.slug + " " + it.slug_en + " " + it.category).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        var container = document.getElementById("articleList");
+        if (!filtered.length) {
+          container.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:1.5rem; color:var(--muted);">इस श्रेणी में अभी कोई लेख नहीं है।</div>';
           return;
         }
 
-        document.getElementById("enSlugInput").value = slugEn;
-        updateSlugPreview();
+        container.innerHTML = filtered.map(function (it) {
+          var badge = it.en_skip
+            ? '<span class="pill skip">Hindi-Only</span>'
+            : (it.en_published
+                ? '<span class="pill live">✓ English Live</span>'
+                : (it.has_en_content ? '<span class="pill draft">Draft Saved</span>' : '<span class="pill">Pending</span>'));
+          var activeSlug = it.slug_en || it.slug || "";
+          var enLinkHtml = it.en_published
+            ? '<a class="btn btn-outline btn-sm" href="/en/articles/' + encodeURIComponent(activeSlug) + '" target="_blank" rel="noopener">↗ देखें</a>'
+            : "";
 
-        var isPublish = action === "publish";
-        var btn = document.getElementById(isPublish ? "publishBtn" : "saveDraftBtn");
-        var idleTxt = isPublish ? "🚀 Publish English" : "💾 Save Draft";
-        setBusy(true, btn, isPublish ? "⏳ Publishing..." : "⏳ Saving...", idleTxt);
-        setStatus(isPublish ? "⏳ अंग्रेज़ी लेख GitHub पर पब्लिश किया जा रहा है..." : "⏳ अंग्रेज़ी ड्राफ्ट सेव किया जा रहा है...", "warn");
-        showToast(isPublish ? "⏳ पब्लिश हो रहा है, कृपया प्रतीक्षा करें..." : "⏳ ड्राफ्ट सेव हो रहा है...", "", 0);
+          return (
+            '<article class="art-item">' +
+              '<div>' +
+                '<div class="art-badges">' + badge + (it.category ? '<span class="pill">' + escapeHtml(it.category) + '</span>' : '') + '</div>' +
+                '<h3 class="art-title" style="margin-top:0.45rem;">' + escapeHtml(it.title) + '</h3>' +
+                (it.title_en ? '<p class="art-sub" style="margin-top:0.3rem; color:var(--maroon); font-weight:600;">' + escapeHtml(it.title_en) + '</p>' : '') +
+                '<p class="art-sub" style="margin-top:0.25rem;">/en/articles/' + escapeHtml(activeSlug) + '</p>' +
+              '</div>' +
+              '<div class="art-actions">' +
+                '<button type="button" class="btn btn-maroon btn-sm" onclick="openEditor(\'' + escapeHtml(it.filename).replace(/'/g, "\\'") + '\')">✏️ खोलें / अनुवाद</button>' +
+                enLinkHtml +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+      };
 
+      window.openEditor = async function (filename) {
+        hideBanner();
+        showToast("लेख लोड हो रहा है...");
+        try {
+          var data = await apiCall({ action: "get", filename: filename });
+          currentFilename = filename;
+          currentArticle = data.article || {};
+
+          document.getElementById("edHindiTitle").textContent = currentArticle.title || filename;
+          document.getElementById("inSlugEn").value = currentArticle.slug_en || currentArticle.slug || "";
+          document.getElementById("inTitleEn").value = currentArticle.title_en || "";
+          document.getElementById("inExcerptEn").value = currentArticle.excerpt_en || "";
+          document.getElementById("inBodyEn").value = currentArticle.body_en || "";
+
+          document.getElementById("hiRefContent").textContent =
+            "शीर्षक: " + (currentArticle.title || "") + "\n\n" +
+            "संक्षिप्त परिचय: " + (currentArticle.excerpt || "") + "\n\n" +
+            "मुख्य पाठ:\n" + (currentArticle.body || "");
+
+          var isLive = Boolean(currentArticle.en_published);
+          var isSkip = Boolean(currentArticle.en_skip);
+          document.getElementById("btnUnpublish").classList.toggle("hidden", !isLive);
+          document.getElementById("btnMarkSkip").classList.toggle("hidden", isSkip);
+          document.getElementById("btnUnskip").classList.toggle("hidden", !isSkip);
+
+          document.getElementById("listSection").classList.add("hidden");
+          document.getElementById("editorSection").classList.remove("hidden");
+
+          onEditorFieldChange();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (err) {
+          showBanner("err", "❌ " + escapeHtml(err.message || "लेख खोलने में त्रुटि।"));
+        }
+      };
+
+      window.closeEditor = function () {
+        currentFilename = "";
+        currentArticle = null;
+        document.getElementById("inSlugEn").value = "";
+        document.getElementById("inTitleEn").value = "";
+        document.getElementById("inExcerptEn").value = "";
+        document.getElementById("inBodyEn").value = "";
+        document.getElementById("validatorBox").classList.add("hidden");
+        document.getElementById("editorSection").classList.add("hidden");
+        document.getElementById("listSection").classList.remove("hidden");
+      };
+
+      function extractVerses(md) {
+        var clean = stripInvisible(md).replace(/\r\n/g, "\n");
+        var out = [];
+        var re = /^[ \t]*:::verse[^\n]*\n([\s\S]*?)\n[ \t]*:::[ \t]*$/gim;
+        var m;
+        while ((m = re.exec(clean)) !== null) {
+          out.push(m[1].split("\n").map(function (l) { return l.trim(); }).join("\n").trim());
+        }
+        return out;
+      }
+
+      function extractUploadImages(md) {
+        var matches = String(md || "").match(/\/images\/uploads\/[^\s)"']+/g) || [];
+        return Array.from(new Set(matches));
+      }
+
+      function evaluateValidation() {
+        if (!currentArticle) return { ok: true, checks: [], warnings: [] };
+        var bodyHi = stripInvisible(currentArticle.body || "").replace(/\r\n/g, "\n");
+        var bodyEn = stripInvisible(document.getElementById("inBodyEn").value || "").replace(/\r\n/g, "\n");
+        var slugEn = sanitizeEnglishSlug(document.getElementById("inSlugEn").value || "");
+        var titleEn = (document.getElementById("inTitleEn").value || "").trim();
+
+        if (!titleEn && !bodyEn.trim()) {
+          document.getElementById("validatorBox").classList.add("hidden");
+          return { ok: true, checks: [], warnings: [] };
+        }
+
+        var checks = [];
+        var warnings = [];
+
+        // 1. Locked verses check
+        var hiVerses = extractVerses(bodyHi);
+        var enVerses = extractVerses(bodyEn);
+        var versesOk = hiVerses.length === enVerses.length;
+        if (versesOk) {
+          for (var i = 0; i < hiVerses.length; i++) {
+            if (hiVerses[i].replace(/\s+/g, " ") !== enVerses[i].replace(/\s+/g, " ")) {
+              versesOk = false;
+              break;
+            }
+          }
+        }
+        if (versesOk) {
+          checks.push({ ok: true, text: "मूल श्लोक (:::verse): सभी " + hiVerses.length + " छंद अक्षरशः सुरक्षित हैं।" });
+        } else {
+          var vMsg = "श्लोक (:::verse) असमान या बदले हुए हैं (हिंदी: " + hiVerses.length + ", अंग्रेज़ी: " + enVerses.length + ") — Auto-Fix से ठीक करें।";
+          checks.push({ ok: false, text: vMsg });
+          warnings.push(vMsg);
+        }
+
+        // 2. Image paths check
+        var hiImgs = extractUploadImages(bodyHi);
+        var missingImgs = hiImgs.filter(function (p) { return bodyEn.indexOf(p) === -1; });
+        if (!missingImgs.length) {
+          checks.push({ ok: true, text: "इमेज पाथ: सभी " + hiImgs.length + " इमेज लिंक सुरक्षित हैं।" });
+        } else {
+          var iMsg = "छूटे हुए इमेज पाथ: " + missingImgs.join(", ");
+          checks.push({ ok: false, text: iMsg });
+          warnings.push(iMsg);
+        }
+
+        // 3. Even ::: fences check
+        var fences = bodyEn.match(/^[ \t]*:::/gm) || [];
+        if (fences.length % 2 === 0) {
+          checks.push({ ok: true, text: "ब्लॉक टैग (:::): सभी ब्लॉक ठीक से बंद हैं (" + fences.length + ")।" });
+        } else {
+          var fMsg = "अपूर्ण ब्लॉक (:::) — कुल " + fences.length + " टैग (सम संख्या होनी चाहिए)।";
+          checks.push({ ok: false, text: fMsg });
+          warnings.push(fMsg);
+        }
+
+        // 4. Headings count check
+        var hiH2 = (bodyHi.match(/^##[ \t]+/gm) || []).length;
+        var enH2 = (bodyEn.match(/^##[ \t]+/gm) || []).length;
+        var hiH3 = (bodyHi.match(/^###[ \t]+/gm) || []).length;
+        var enH3 = (bodyEn.match(/^###[ \t]+/gm) || []).length;
+        if (hiH2 === enH2 && hiH3 === enH3) {
+          checks.push({ ok: true, text: "हेडिंग संरचना: ## (" + enH2 + ") व ### (" + enH3 + ") मूल लेख के बराबर हैं।" });
+        } else {
+          var hMsg = "हेडिंग अंतर — हिंदी (##:" + hiH2 + ", ###:" + hiH3 + ") बनाम अंग्रेज़ी (##:" + enH2 + ", ###:" + enH3 + ")।";
+          checks.push({ ok: false, text: hMsg });
+          warnings.push(hMsg);
+        }
+
+        // 5. Q1:/A1: check inside :::faq
+        var faqBlocks = bodyEn.match(/:::faq[\s\S]*?(?::::|$)/gi) || [];
+        var hasBadFaq = faqBlocks.some(function (b) {
+          return /^[ \t]*(?:Q\d+|A\d+|Question\s*\d*|Answer\s*\d*)\s*:/im.test(b);
+        });
+        if (!hasBadFaq) {
+          checks.push({ ok: true, text: "FAQ फ़ॉर्मेट: मानक Q: / A: बिल्कुल सही हैं।" });
+        } else {
+          var qMsg = "FAQ में Q1:/A1: मिला — Auto-Fix से Q: / A: में बदलें।";
+          checks.push({ ok: false, text: qMsg });
+          warnings.push(qMsg);
+        }
+
+        // 6. Glossary, numeral, heading bold, doubled brackets check
+        var proseOnly = bodyEn.replace(/^[ \t]*:::verse[\s\S]*?:::[ \t]*$/gim, "");
+        var badGlossary = /\b(?:Shivashakti|Sadasiva|Hateshvara|Kshirsagar|Kshirasagara|Brahm Khand|Shri Hari|Shri Vishnu|great deluge|Chaturjugis?|Nivritkavach|Upvedas?|Narayanan|Tapoloka|Svargaloka|Naad-brahma|choupai|thatahas)\b/i.test(proseOnly + " " + titleEn);
+        var badNum = /\bbillion\s+\d+\s+(?:million|crore)\b/i.test(proseOnly);
+        var badHeadBold = /^#{2,3}\s+\*\*.+?\*\*\s*$/m.test(proseOnly);
+        var badBrace = /\}\s*$/m.test(proseOnly);
+        var badDoubleBracket = /\b([A-Za-z]{4,})\s*\(\s*\1\s*\)/i.test(proseOnly);
+        if (!badGlossary && !badNum && !badHeadBold && !badBrace && !badDoubleBracket) {
+          checks.push({ ok: true, text: "ग्लॉसरी, संख्या व मार्कडाउन: कोई त्रुटि नहीं।" });
+        } else {
+          var gParts = [];
+          if (badGlossary) gParts.push("ग्लॉसरी वर्तनी");
+          if (badNum) gParts.push("संख्या (billion ... million)");
+          if (badHeadBold) gParts.push("हेडिंग में **bold**");
+          if (badBrace) gParts.push("अतिरिक्त '}'");
+          if (badDoubleBracket) gParts.push("दोहरे ब्रैकेट");
+          var gMsg = "सुधार आवश्यक: " + gParts.join(", ") + "।";
+          checks.push({ ok: false, text: gMsg });
+          warnings.push(gMsg);
+        }
+
+        // 7. SEO Slug word count check
+        var slugWords = slugEn ? slugEn.split("-").filter(Boolean).length : 0;
+        if (slugWords >= 3 && slugWords <= 6) {
+          checks.push({ ok: true, text: "SEO Slug: " + slugWords + " शब्द (मानक 3–6 शब्द)।" });
+        } else {
+          var sMsg = "SEO Slug में " + slugWords + " शब्द हैं (मानक 3 से 6 शब्द रखें)।";
+          checks.push({ ok: false, text: sMsg });
+          warnings.push(sMsg);
+        }
+
+        var box = document.getElementById("validatorBox");
+        var heading = document.getElementById("validatorHeading");
+        var list = document.getElementById("validatorList");
+        var fixBtn = document.getElementById("btnValidatorFix");
+
+        box.classList.remove("hidden", "pass", "warn");
+        if (warnings.length === 0) {
+          box.classList.add("pass");
+          heading.textContent = "✅ सभी 7 प्री-पब्लिश जाँचें पास — प्रकाशन के लिए तैयार";
+          fixBtn.classList.add("hidden");
+        } else {
+          box.classList.add("warn");
+          heading.textContent = "⚠️ " + warnings.length + " चेतावनी मिली — पब्लिश से पहले जाँचें";
+          fixBtn.classList.remove("hidden");
+        }
+
+        list.innerHTML = checks.map(function (c) {
+          return '<li class="' + (c.ok ? "ok-item" : "bad-item") + '">' + escapeHtml(c.text) + "</li>";
+        }).join("");
+
+        return { ok: warnings.length === 0, checks: checks, warnings: warnings };
+      }
+
+      window.sanitizeSlugInput = function () {
+        var inp = document.getElementById("inSlugEn");
+        inp.value = sanitizeEnglishSlug(inp.value);
+        onEditorFieldChange();
+      };
+
+      window.onEditorFieldChange = function () {
+        var rawSlug = document.getElementById("inSlugEn").value || "";
+        var cleanSlug = sanitizeEnglishSlug(rawSlug) || (currentArticle ? currentArticle.slug : "");
+        document.getElementById("edUrlPreview").textContent = "URL: /en/articles/" + cleanSlug;
+
+        var slugWords = cleanSlug ? cleanSlug.split("-").filter(Boolean).length : 0;
+        var badge = document.getElementById("slugWordBadge");
+        badge.textContent = slugWords + " शब्द" + (slugWords >= 3 && slugWords <= 6 ? " ✓" : " (3–6 मानक)");
+        badge.className = "slug-badge " + (slugWords >= 3 && slugWords <= 6 ? "ok" : "warn");
+
+        var bodyVal = (document.getElementById("inBodyEn").value || "").trim();
+        var wc = bodyVal ? bodyVal.split(/\s+/).filter(Boolean).length : 0;
+        document.getElementById("bodyWordCount").textContent = wc + " words";
+
+        lastValidation = evaluateValidation();
+      };
+
+      function applyGlossaryRegex(text) {
+        return String(text || "")
+          .replace(/\bShivashakti\b/g, "Shivshakti")
+          .replace(/\bshivashakti\b/g, "shivshakti")
+          .replace(/\bSadasiva\b/g, "Sadashiva")
+          .replace(/\bsadasiva\b/g, "sadashiva")
+          .replace(/\bTrimurti\b/g, "Tridev")
+          .replace(/\b(Kshirsagar|Kshirasagara)\b/g, "Ksheersagar")
+          .replace(/\bNarayanan\b/g, "Narayana")
+          .replace(/\bShri\s+(Hari|Vishnu|Krishna|Ram|Rama)\b/g, "Sri $1")
+          .replace(/\bHateshvara\b/g, "Hatakeshvara")
+          .replace(/\bSvargaloka\b/g, "Swargaloka")
+          .replace(/\bTapoloka\b/g, "Tapaloka")
+          .replace(/\bChaturjugis?\b/g, "Chaturyugas")
+          .replace(/\bBrahm\s+Khand\b/g, "Brahma Khand")
+          .replace(/\bUpvedas\b/g, "Upavedas")
+          .replace(/\bUpveda\b(?!s)/g, "Upaveda")
+          .replace(/\bMahakal\b(?!a)/g, "Mahakala")
+          .replace(/\bOmkar\b(?!a)/g, "Omkara")
+          .replace(/\bNaad-[Bb]rahma\b/g, "Nada-Brahma")
+          .replace(/\bdoha-choupai\b/gi, "doha and chaupai")
+          .replace(/\bchoupai\b/gi, "chaupai")
+          .replace(/\bpanch-mahabhutas\b/gi, "Pancha-Mahabhutas")
+          .replace(/\bNivritkavach\b/g, "Nivrittakavacha")
+          .replace(/\bBrahma\s+Ji\b/g, "Lord Brahma")
+          .replace(/\bMaharishi\s+Kanad(?:a)?\b/g, "Maharshi Kanada")
+          .replace(/\bMaharshi\s+Kanad\b(?!a)/g, "Maharshi Kanada")
+          .replace(/\bparmanu\b/g, "paramanu")
+          .replace(/\bParmanu\b/g, "Paramanu")
+          .replace(/\bJawar\s+region\b/g, "Zawar region")
+          .replace(/\b4\s+billion\s+32\s+(?:million|crore)\b/gi, "4.32 billion")
+          .replace(/\bgreat deluge(?:\s*\(Mahapralaya\))?/gi, "great dissolution (Mahapralaya)")
+          .replace(/\bPralaya\s*\(great\s+dissolution\)/gi, "Pralaya (dissolution)")
+          .replace(/\btwo\s+Ayana\b/g, "two Ayanas")
+          .replace(/\bone\s+day-night\b/gi, "one day and night")
+          .replace(/\btoday's\s+modern\s+science\b/gi, "modern science")
+          .replace(/\bascended\s+upward\b/gi, "ascended")
+          .replace(/\bdescended\s+downward\b/gi, "descended")
+          .replace(/\bin\s+a\s+auspicious\b/gi, "in an auspicious")
+          .replace(/\bball\s+of\s+brilliance\b/gi, "radiant brilliance")
+          .replace(/\bthatahas\b/gi, "that has")
+          .replace(/([?!])(['"”’])\./g, "$1$2");
+      }
+
+      window.runClientAutoFix = function () {
+        var slugInp = document.getElementById("inSlugEn");
+        var titleInp = document.getElementById("inTitleEn");
+        var excerptInp = document.getElementById("inExcerptEn");
+        var bodyInp = document.getElementById("inBodyEn");
+
+        slugInp.value = sanitizeEnglishSlug(slugInp.value);
+        titleInp.value = applyGlossaryRegex(titleInp.value.trim());
+        excerptInp.value = applyGlossaryRegex(excerptInp.value.trim());
+
+        var hiVerses = currentArticle ? extractVerses(currentArticle.body || "") : [];
+        var rawBody = stripInvisible(bodyInp.value || "").replace(/\r\n/g, "\n").trim();
+
+        // पहले :::verse ब्लॉक्स को लॉक करें (यदि संख्या मूल हिंदी के बराबर है तो मूल देवनागरी छंद रीस्टोर करें)
+        var locked = [];
+        var temp = rawBody.replace(/^[ \t]*:::verse[^\n]*\n([\s\S]*?)\n[ \t]*:::[ \t]*$/gim, function (m, inner) {
+          var idx = locked.length;
+          var cleanInner = (hiVerses[idx] !== undefined)
+            ? hiVerses[idx]
+            : inner.split("\n").map(function (l) { return l.trim(); }).join("\n").trim();
+          locked.push(":::verse\n" + cleanInner + "\n:::");
+          return "[[MM_TMP_VERSE_" + idx + "]]";
+        });
+
+        // ब्लॉक लाइन-ब्रेक ठीक करें
+        temp = temp
+          .replace(/([^\n])[ \t]+(#{2,3}[ \t]+)/g, "$1\n\n$2")
+          .replace(/([^\n])[ \t]+(!\[[^\]]*\]\([^)]+\))/g, "$1\n\n$2")
+          .replace(/(!\[[^\]]*\]\([^)]+\))[ \t]+([^\n])/g, "$1\n\n$2")
+          .replace(/([^\n])[ \t]+(:::(?:highlight|faq)\b)/gi, "$1\n\n$2")
+          .replace(/([^\n])[ \t]+(:::(?=[ \t]*(?:\n|$)))/g, "$1\n$2")
+          .replace(/(^|\n)[ \t]*:::[ \t]+([^\n])/g, "$1:::\n\n$2");
+
+        temp = temp.replace(/(:::faq[^\n]*?)([\s\S]*?)(:::|\s*$)/gi, function (f, openTag, inner) {
+          var fb = String(inner || "")
+            .replace(/[ \t]+((?:Question|Q)\s*\d*\s*:)/gi, "\n\n$1")
+            .replace(/[ \t]+((?:Answer|Ans\.?|A)\s*\d*\s*:)/gi, "\n$1")
+            .trim();
+          return openTag.trim() + "\n" + fb + "\n:::";
+        });
+
+        var activeBlock = "";
+        var hlFirst = false;
+        var outLines = [];
+        temp.split("\n").forEach(function (line) {
+          var t = line.trim();
+          if (/^\[\[MM_TMP_VERSE_\d+\]\]$/.test(t)) {
+            if (activeBlock) { outLines.push(":::"); activeBlock = ""; }
+            outLines.push(t);
+            return;
+          }
+          if (/^:::highlight\b/i.test(t)) {
+            if (activeBlock) outLines.push(":::");
+            activeBlock = "highlight";
+            hlFirst = false;
+            outLines.push(applyGlossaryRegex(t));
+            return;
+          }
+          if (/^:::faq\b/i.test(t)) {
+            if (activeBlock) outLines.push(":::");
+            activeBlock = "faq";
+            outLines.push(t);
+            return;
+          }
+          if (t === ":::") {
+            activeBlock = "";
+            outLines.push(":::");
+            return;
+          }
+
+          var cl = line.replace(/^(#{1,4})\s+\*\*(.+?)\*\*\s*$/, "$1 $2").replace(/\}\s*$/, "");
+          cl = applyGlossaryRegex(cl);
+          cl = cl.replace(/\b([A-Za-z]{4,})\s*\(\s*\1\s*\)/gi, "$1");
+
+          if (activeBlock === "highlight" && !hlFirst && cl.trim()) {
+            cl = cl.replace(/^[ \t]*→[ \t]+/, "");
+            hlFirst = true;
+          }
+          if (activeBlock === "faq") {
+            cl = cl
+              .replace(/^[ \t]*(?:Question\s*\d*|Q\d*)\s*:\s*/i, "Q: ")
+              .replace(/^[ \t]*(?:Answer\s*\d*|Ans\.?\s*\d*|A\d*)\s*:\s*/i, "A: ");
+            if (/^Q:\s+/i.test(cl.trim())) {
+              var prev = outLines.length ? outLines[outLines.length - 1].trim() : "";
+              if (prev && !/^:::faq\b/i.test(prev)) outLines.push("");
+            }
+          }
+          outLines.push(cl);
+        });
+        if (activeBlock) outLines.push(":::");
+
+        var fixed = outLines.join("\n").replace(/\[\[MM_TMP_VERSE_(\d+)\]\]/g, function (m, idx) {
+          return locked[Number(idx)] !== undefined ? "\n\n" + locked[Number(idx)] + "\n\n" : m;
+        }).replace(/\n{3,}/g, "\n\n").trim();
+
+        bodyInp.value = fixed;
+        onEditorFieldChange();
+        showToast("🛠️ Auto-Fix लागू हो गया!");
+      };
+
+      function setBusy(busy, label) {
+        ["btnAiTranslate", "btnSaveDraft", "btnPublish", "btnAutoFixTop"].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (b) b.disabled = busy;
+        });
+        var aiBtn = document.getElementById("btnAiTranslate");
+        if (aiBtn) aiBtn.textContent = busy && label ? label : "✨ AI से अंग्रेज़ी बनाएँ";
+      }
+
+      window.runAiTranslate = async function () {
+        if (!currentFilename) return;
+        hideBanner();
+        setBusy(true, "⏳ अनुवाद बन रहा है...");
+        try {
+          var data = await apiCall({ action: "translate", filename: currentFilename });
+          if (data.slug_en) document.getElementById("inSlugEn").value = data.slug_en;
+          document.getElementById("inTitleEn").value = data.title_en || "";
+          document.getElementById("inExcerptEn").value = data.excerpt_en || "";
+          document.getElementById("inBodyEn").value = data.body_en || "";
+          onEditorFieldChange();
+
+          var warnCount = lastValidation.warnings.length;
+          if (warnCount === 0) {
+            showBanner("ok", "✅ अनुवाद तैयार है (" + escapeHtml(data.model || "Gemini") + ") और सभी 7 प्री-पब्लिश जाँचें पास हैं। कृपया URL Slug व Preview देखकर Publish English दबाएँ।");
+          } else {
+            showBanner("info", "⚠️ अनुवाद तैयार है (" + escapeHtml(data.model || "Gemini") + "), लेकिन नीचे " + warnCount + " चेतावनी दिखी हैं। कृपया Auto-Fix या Preview जाँच लें।");
+          }
+          showToast("✓ AI अनुवाद तैयार है");
+        } catch (err) {
+          showBanner("err", "❌ " + escapeHtml(err.message || "AI अनुवाद विफल रहा।"));
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      window.saveEnglish = async function (action) {
+        if (!currentFilename) return;
+        sanitizeSlugInput();
+        var slugEn = document.getElementById("inSlugEn").value.trim();
+        var titleEn = document.getElementById("inTitleEn").value.trim();
+        var excerptEn = document.getElementById("inExcerptEn").value.trim();
+        var bodyEn = document.getElementById("inBodyEn").value.trim();
+
+        if (!titleEn || !bodyEn) {
+          showBanner("err", "⚠️ अंग्रेज़ी Title और Body खाली नहीं हो सकते।");
+          return;
+        }
+
+        if (action === "publish" && lastValidation.warnings.length > 0) {
+          var okGo = window.confirm(
+            "पब्लिश से पहले ये चेतावनियाँ मिली हैं:\n\n• " +
+            lastValidation.warnings.join("\n• ") +
+            "\n\nक्या आप फिर भी Publish करना चाहते हैं? (Cancel दबाकर पहले Auto-Fix करें)"
+          );
+          if (!okGo) return;
+        }
+
+        hideBanner();
+        setBusy(true, action === "publish" ? "🚀 पब्लिश हो रहा है..." : "💾 सेव हो रहा है...");
         try {
           var data = await apiCall({
             action: action,
-            filename: state.currentFilename,
+            filename: currentFilename,
             slug_en: slugEn,
             title_en: titleEn,
             excerpt_en: excerptEn,
             body_en: bodyEn
           });
 
-          upsertSummaryItem(data.item);
-
-          if (isPublish) {
-            var publishedSlug = cleanSlugBase(
-              (data.article && (data.article.slug_en || data.article.slug)) ||
-              (data.item && (data.item.slug_en || data.item.slug)) ||
-              slugEn
+          var savedSlug = (data.item && (data.item.slug_en || data.item.slug)) || slugEn || (currentArticle ? currentArticle.slug : "");
+          if (action === "publish") {
+            var livePath = "/en/articles/" + savedSlug;
+            closeEditor();
+            await loadArticleList(false);
+            showBanner(
+              "ok",
+              '🚀 अंग्रेज़ी लेख सफलतापूर्वक पब्लिश हो गया! (1–2 मिनट में लाइव अपडेट होगा)<br/>लाइव लिंक: <a href="' +
+                escapeHtml(livePath) + '" target="_blank" rel="noopener">https://manasmanuj.in' + escapeHtml(livePath) + "</a>"
             );
-            var liveBtnHtml = publishedSlug
-              ? '<div class="status-actions"><a href="/en/articles/' + esc(publishedSlug) + '" target="_blank" rel="noopener noreferrer" class="status-live-link">🌐 /en/articles/' + esc(publishedSlug) + ' ↗</a></div>'
-              : "";
-
-            clearEditorForm();
-            document.getElementById("editorView").classList.add("hidden");
-            document.getElementById("listView").classList.remove("hidden");
-            renderTabsAndGrid();
-
-            setStatus(
-              "✅ सफलतापूर्वक पब्लिश हो गया! \"" + titleEn + "\" — 1–2 मिनट में लाइव वेबसाइट पर अपडेट हो जाएगा।",
-              "",
-              liveBtnHtml
-            );
-            showToast("✅ अंग्रेज़ी लेख सफलतापूर्वक पब्लिश हो गया!", "ok", 5000);
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast("🚀 English Article Published!");
           } else {
-            state.currentArticle = data.article;
-            syncSecondaryButtons(data.article);
-            setStatus("💾 अंग्रेज़ी ड्राफ्ट सुरक्षित सेव हो गया।", "");
-            showToast("💾 अंग्रेज़ी ड्राफ्ट सेव हो गया!", "ok");
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            showBanner("ok", "💾 अंग्रेज़ी ड्राफ्ट सफलतापूर्वक सेव हो गया।");
+            showToast("💾 Draft Saved");
           }
         } catch (err) {
-          setStatus("❌ " + err.message, "err");
-          showToast("❌ " + err.message, "err");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } finally {
-          setBusy(false, btn, "", idleTxt);
-        }
-      }
-
-      async function updateFlagAction(action, confirmMsg, doneMsg) {
-        if (state.busy || !state.currentFilename) return;
-        if (confirmMsg && !window.confirm(confirmMsg)) return;
-        setBusy(true);
-        setStatus("⏳ स्थिति अपडेट हो रही है...", "warn");
-        showToast("⏳ स्थिति अपडेट हो रही है...", "", 0);
-        try {
-          var data = await apiCall({ action: action, filename: state.currentFilename });
-          state.currentArticle = data.article;
-          upsertSummaryItem(data.item);
-          syncSecondaryButtons(data.article);
-          setStatus(doneMsg, "");
-          showToast(doneMsg, "ok");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } catch (err) {
-          setStatus("❌ " + err.message, "err");
-          showToast("❌ " + err.message, "err");
+          showBanner("err", "❌ " + escapeHtml(err.message || "सेव करने में त्रुटि।"));
         } finally {
           setBusy(false);
         }
-      }
+      };
 
-      function devanagariToRoman(input) {
-        var vowels = { "अ":"a","आ":"aa","इ":"i","ई":"i","उ":"u","ऊ":"u","ऋ":"ri","ॠ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ॐ":"Om","ऑ":"o" };
-        var consonants = { "क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","ळ":"l" };
-        var nukta = { "क":"q","ख":"kh","ग":"gh","ज":"z","ड":"r","ढ":"rh","फ":"f" };
-        var matras = { "ा":"a","ि":"i","ी":"i","ु":"u","ू":"u","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","ॉ":"o" };
-        var specials = { "ं":"m","ँ":"n","ः":"h","ऽ":"'","।":"|","॥":"||","०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
-        var str = String(input || ""), out = "";
-        for (var i = 0; i < str.length; i++) {
-          var ch = str[i], next = str[i + 1];
-          if (consonants[ch]) {
-            var base = consonants[ch];
-            if (next === "़" && nukta[ch]) { base = nukta[ch]; i++; }
-            var after = str[i + 1];
-            if (after === "्") { out += base; i++; }
-            else if (matras[after]) { out += base + matras[after]; i++; }
-            else out += base + "a";
-          } else if (vowels[ch]) out += vowels[ch];
-          else if (specials[ch]) out += specials[ch];
-          else if (ch !== "़" && ch !== "्") out += ch;
+      window.updateStatus = async function (action) {
+        if (!currentFilename) return;
+        hideBanner();
+        setBusy(true);
+        try {
+          await apiCall({ action: action, filename: currentFilename });
+          closeEditor();
+          await loadArticleList(false);
+          showToast("✓ स्थिति अपडेट हो गई");
+        } catch (err) {
+          showBanner("err", "❌ " + escapeHtml(err.message || "अपडेट विफल।"));
+        } finally {
+          setBusy(false);
         }
-        return out.replace(/\s+/g, " ").trim().replace(/^([a-z])/, function (_, c) { return c.toUpperCase(); });
-      }
+      };
 
-      function fmtInline(txt) {
-        return esc(txt)
+      function inlineMd(text) {
+        return escapeHtml(text)
           .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+          .replace(/\*(.+?)\*/g, "<em>$1</em>");
       }
 
-      function renderPreviewMd(md) {
-        var lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
-        var out = [], mode = "", title = "", buf = [], listTag = "";
+      function renderPreviewHtml(title, excerpt, md) {
+        var html = "<h1>" + escapeHtml(title || "Untitled") + "</h1>";
+        if (excerpt) {
+          html += '<p style="color:var(--muted); font-style:italic; margin-bottom:1rem;">' + escapeHtml(excerpt) + "</p>";
+        }
+
+        var lines = stripInvisible(md).replace(/\r\n/g, "\n").split("\n");
+        var i = 0;
+        var inList = false;
 
         function closeList() {
-          if (listTag) { out.push("</" + listTag + ">"); listTag = ""; }
+          if (inList) { html += "</ul>"; inList = false; }
         }
 
-        function flushCustom() {
-          if (mode === "verse") {
-            var vLines = buf.map(function (l) { return l.trim(); }).filter(Boolean);
-            var hasDev = /[\u0900-\u097F]/.test(vLines.join(" "));
-            var roman = hasDev
-              ? '<div class="prev-verse-roman"><span class="prev-verse-label">Transliteration</span>' +
-                  vLines.map(function (l) { return esc(devanagariToRoman(l.replace(/\*\*/g, "").replace(/\*/g, ""))); }).join("<br/>") +
-                '</div>'
-              : "";
-            out.push('<div class="prev-verse">' + vLines.map(fmtInline).join("<br/>") + roman + '</div>');
-          } else if (mode === "highlight") {
-            out.push('<div class="prev-highlight">' +
-              (title ? '<div class="prev-highlight-title">✦ ' + fmtInline(title) + '</div>' : '') +
-              buf.filter(Boolean).map(function (l) { return '<p>' + fmtInline(l) + '</p>'; }).join("") +
-            '</div>');
-          } else if (mode === "faq") {
-            var qRe = /^(?:[-*]\s+|\d+[\.\)]\s+)?(?:\*{1,2})?(?:(?:Question|Q\d*)\s*[:：\-–—\.\)])\s*(?:\*{1,2})?/i;
-            var aRe = /^(?:[-*]\s+)?(?:\*{1,2})?(?:(?:Answer|Ans\.?|A\d*)\s*[:：\-–—\.\)])\s*(?:\*{1,2})?/i;
-            var qa = [], cq = "", ca = [];
-            function pushQa() { if (cq && ca.length) qa.push({ q: cq, a: ca.join(" ") }); cq = ""; ca = []; }
-            buf.forEach(function (ln) {
-              var s = ln.trim();
-              if (!s) return;
-              if (qRe.test(s)) { pushQa(); cq = s.replace(qRe, "").replace(/^\*{1,2}|\*{1,2}$/g, "").trim(); }
-              else if (aRe.test(s)) { ca.push(s.replace(aRe, "").trim()); }
-              else if (/\?$/.test(s) && (!cq || ca.length)) { pushQa(); cq = s.replace(/^#+\s*/, "").replace(/^\*{1,2}|\*{1,2}$/g, "").trim(); }
-              else if (cq) { ca.push(s); }
-            });
-            pushQa();
-            var itemsHtml = qa.length
-              ? qa.map(function (x) {
-                  return '<div class="prev-faq-item"><div class="prev-faq-q">❓ ' + fmtInline(x.q) + '</div><div class="prev-faq-a">' + fmtInline(x.a) + '</div></div>';
-                }).join("")
-              : buf.filter(Boolean).map(function (l) { return '<p>' + fmtInline(l) + '</p>'; }).join("");
-            out.push('<div class="prev-faq"><div class="prev-faq-title">❓ ' + esc(title || "Frequently Asked Questions") + '</div>' + itemsHtml + '</div>');
-          }
-          mode = ""; title = ""; buf = [];
-        }
+        while (i < lines.length) {
+          var line = lines[i].trim();
+          if (!line) { closeList(); i++; continue; }
 
-        for (var i = 0; i < lines.length; i++) {
-          var ln = lines[i].trim();
-          if (mode) {
-            if (ln === ":::") flushCustom();
-            else buf.push(ln);
+          if (/^:::verse\b/i.test(line)) {
+            closeList();
+            var vLines = [];
+            i++;
+            while (i < lines.length && lines[i].trim() !== ":::") {
+              vLines.push(lines[i]);
+              i++;
+            }
+            html += '<div class="pv-verse">' + escapeHtml(vLines.join("\n").trim()) + "</div>";
+            i++;
             continue;
           }
-          if (/^:::verse\b/i.test(ln)) { closeList(); mode = "verse"; buf = []; continue; }
-          var hm = ln.match(/^:::highlight(?:[ \t]+(.*))?$/i);
-          if (hm) { closeList(); mode = "highlight"; title = (hm[1] || "").trim(); buf = []; continue; }
-          var fm = ln.match(/^:::faq(?:[ \t]+(.*))?$/i);
-          if (fm) { closeList(); mode = "faq"; title = (fm[1] || "").trim(); buf = []; continue; }
-          if (!ln) { closeList(); continue; }
 
-          var imgM = ln.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+          if (/^:::highlight\b/i.test(line)) {
+            closeList();
+            var hlTitle = line.replace(/^:::highlight\s*/i, "").trim();
+            var hLines = [];
+            i++;
+            while (i < lines.length && lines[i].trim() !== ":::") {
+              hLines.push(lines[i]);
+              i++;
+            }
+            html += '<div class="pv-highlight">' +
+              (hlTitle ? '<div style="font-weight:700; color:var(--maroon); margin-bottom:0.35rem;">✦ ' + escapeHtml(hlTitle) + "</div>" : "") +
+              "<div>" + inlineMd(hLines.join("\n").trim()).replace(/\n/g, "<br/>") + "</div></div>";
+            i++;
+            continue;
+          }
+
+          if (/^:::faq\b/i.test(line)) {
+            closeList();
+            var fLines = [];
+            i++;
+            while (i < lines.length && lines[i].trim() !== ":::") {
+              fLines.push(lines[i].trim());
+              i++;
+            }
+            var faqHtml = "";
+            var curQ = "";
+            fLines.forEach(function (fl) {
+              if (/^Q\d*\s*:/i.test(fl)) {
+                curQ = fl.replace(/^Q\d*\s*:\s*/i, "");
+              } else if (/^A\d*\s*:/i.test(fl)) {
+                var ans = fl.replace(/^A\d*\s*:\s*/i, "");
+                faqHtml += '<div class="pv-faq-item"><div class="pv-q">Q: ' + inlineMd(curQ) + '</div><div>A: ' + inlineMd(ans) + "</div></div>";
+                curQ = "";
+              }
+            });
+            html += '<div class="pv-faq"><div style="font-weight:700; color:var(--maroon); margin-bottom:0.55rem;">❓ Frequently Asked Questions</div>' + faqHtml + "</div>";
+            i++;
+            continue;
+          }
+
+          var imgM = line.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)$/);
           if (imgM) {
             closeList();
-            var cap = imgM[3] || imgM[1] || "";
-            out.push('<figure style="margin:14px 0;text-align:center;"><img src="' + esc(normImg(imgM[2])) + '" alt="' + esc(cap) + '"/>' +
-              (cap ? '<figcaption style="font-size:0.84rem;color:#665B54;margin-top:4px;font-family:sans-serif;">' + esc(cap) + '</figcaption>' : '') +
-            '</figure>');
+            var src = imgM[2].startsWith("/") ? imgM[2] : ("/" + imgM[2]);
+            html += '<figure><img src="' + escapeHtml(src) + '" alt="' + escapeHtml(imgM[1]) + '" />' +
+              (imgM[1] ? "<figcaption>" + escapeHtml(imgM[1]) + "</figcaption>" : "") + "</figure>";
+            i++;
             continue;
           }
-          if (/^[-*]\s+/.test(ln)) {
-            if (listTag !== "ul") { closeList(); listTag = "ul"; out.push("<ul>"); }
-            out.push("<li>" + fmtInline(ln.replace(/^[-*]\s+/, "")) + "</li>");
+
+          if (/^###\s+/.test(line)) {
+            closeList();
+            html += "<h3>" + inlineMd(line.replace(/^###\s+/, "")) + "</h3>";
+            i++;
             continue;
           }
-          if (/^\d+\.\s+/.test(ln)) {
-            if (listTag !== "ol") { closeList(); listTag = "ol"; out.push("<ol>"); }
-            out.push("<li>" + fmtInline(ln.replace(/^\d+\.\s+/, "")) + "</li>");
+          if (/^##\s+/.test(line)) {
+            closeList();
+            html += "<h2>" + inlineMd(line.replace(/^##\s+/, "")) + "</h2>";
+            i++;
             continue;
           }
+          if (/^[-*]\s+/.test(line)) {
+            if (!inList) { html += "<ul>"; inList = true; }
+            html += "<li>" + inlineMd(line.replace(/^[-*]\s+/, "")) + "</li>";
+            i++;
+            continue;
+          }
+
           closeList();
-          if (ln.indexOf("### ") === 0) out.push("<h3>" + fmtInline(ln.slice(4)) + "</h3>");
-          else if (ln.indexOf("## ") === 0) out.push("<h2>" + fmtInline(ln.slice(3)) + "</h2>");
-          else if (ln.indexOf("# ") === 0) out.push("<h2>" + fmtInline(ln.slice(2)) + "</h2>");
-          else if (ln.indexOf("> ") === 0) out.push('<div class="prev-verse">' + fmtInline(ln.slice(2)) + '</div>');
-          else out.push("<p>" + fmtInline(ln) + "</p>");
+          html += "<p>" + inlineMd(line) + "</p>";
+          i++;
         }
         closeList();
-        return out.join("");
+        return html;
       }
 
-      function openPreview() {
-        var art = state.currentArticle || {};
-        var catEn = CAT_EN[art.category] || art.category || "Article";
-        var titleEn = document.getElementById("enTitleInput").value.trim() || "Untitled English Article";
-        var excerptEn = document.getElementById("enExcerptInput").value.trim();
-        var bodyEn = document.getElementById("enBodyInput").value.trim();
-        var cover = normImg(art.cover_image);
+      window.openPreview = function () {
+        var title = document.getElementById("inTitleEn").value.trim();
+        var excerpt = document.getElementById("inExcerptEn").value.trim();
+        var body = document.getElementById("inBodyEn").value;
+        document.getElementById("previewBody").innerHTML = renderPreviewHtml(title, excerpt, body);
+        document.getElementById("previewModal").classList.add("open");
+        document.body.style.overflow = "hidden";
+      };
 
-        document.getElementById("previewPaper").innerHTML =
-          '<span class="preview-badge">' + esc(catEn) + '</span>' +
-          '<h1 class="preview-h1">' + esc(titleEn) + '</h1>' +
-          (excerptEn ? '<p class="preview-excerpt">' + esc(excerptEn) + '</p>' : '') +
-          (cover ? '<img class="preview-cover" src="' + esc(encodeURI(cover)) + '" alt="' + esc(titleEn) + '" />' : '') +
-          '<div class="preview-body">' + (bodyEn ? renderPreviewMd(bodyEn) : '<p style="color:#665B54;">English body is empty.</p>') + '</div>';
+      window.closePreview = function () {
+        document.getElementById("previewModal").classList.remove("open");
+        document.body.style.overflow = "";
+      };
 
-        document.getElementById("previewOverlay").classList.add("open");
-      }
-
-      document.getElementById("refreshBtn").addEventListener("click", function () {
-        if (!document.getElementById("editorView").classList.contains("hidden") && state.currentFilename) {
-          openArticleEditor(state.currentFilename);
-        } else {
-          loadList();
-        }
-      });
-      document.getElementById("searchInput").addEventListener("input", function (e) {
-        state.query = e.target.value || "";
-        renderTabsAndGrid();
-      });
-      document.getElementById("backToListBtn").addEventListener("click", function () {
-        clearEditorForm();
-        document.getElementById("editorView").classList.add("hidden");
-        document.getElementById("listView").classList.remove("hidden");
-        renderTabsAndGrid();
-        setStatus("", "");
-      });
-      document.getElementById("enSlugInput").addEventListener("input", updateSlugPreview);
-      document.getElementById("enSlugInput").addEventListener("blur", function (e) {
-        e.target.value = cleanSlugBase(e.target.value);
-        updateSlugPreview();
-      });
-      document.getElementById("enBodyInput").addEventListener("input", updateWordCount);
-      document.getElementById("aiTranslateBtn").addEventListener("click", runAiTranslate);
-      document.getElementById("previewBtn").addEventListener("click", openPreview);
-      document.getElementById("saveDraftBtn").addEventListener("click", function () { saveOrPublish("save_draft"); });
-      document.getElementById("publishBtn").addEventListener("click", function () { saveOrPublish("publish"); });
-      document.getElementById("unpublishBtn").addEventListener("click", function () {
-        updateFlagAction("unpublish", "क्या आप इस लेख का स्थायी अंग्रेज़ी पेज अनपब्लिश करना चाहते हैं?", "⏸ अंग्रेज़ी पेज अनपब्लिश कर दिया गया।");
-      });
-      document.getElementById("skipBtn").addEventListener("click", function () {
-        updateFlagAction("skip", "इस लेख को केवल हिंदी (Hindi-Only) चिह्नित करें?", "🚫 लेख को केवल हिंदी सूची में रखा गया।");
-      });
-      document.getElementById("unskipBtn").addEventListener("click", function () {
-        updateFlagAction("unskip", "", "↩️ लेख पुनः अंग्रेज़ी अनुवाद के लिए उपलब्ध है।");
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closePreview();
       });
 
-      var prevOv = document.getElementById("previewOverlay");
-      document.getElementById("closePreviewBtn").addEventListener("click", function () { prevOv.classList.remove("open"); });
-      prevOv.addEventListener("click", function (e) { if (e.target === prevOv) prevOv.classList.remove("open"); });
-
-      state.token = getToken();
-      if (!state.token) {
-        document.getElementById("authCard").classList.remove("hidden");
-      } else {
-        loadList();
-      }
+      loadArticleList(false);
     })();
   </script>
 </body>
