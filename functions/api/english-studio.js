@@ -46,6 +46,17 @@ function cleanSlugBase(rawSlug) {
     .replace(/-+$/g, "");
 }
 
+function normalizeEnglishSlug(rawSlug) {
+  return cleanSlugBase(
+    String(rawSlug || "")
+      .replace(/sadasiva/gi, "sadashiva")
+      .replace(/shivashakti/gi, "shivshakti")
+      .replace(/trimurti/gi, "tridev")
+      .replace(/maharishi-kanad(?!a)/gi, "maharshi-kanada")
+      .replace(/maharshi-kanad(?!a)/gi, "maharshi-kanada")
+  );
+}
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -262,9 +273,15 @@ function protectBlocksForTranslation(markdown) {
 
   let text = String(markdown || "").replace(/\r\n/g, "\n");
 
-  text = text.replace(/^:::verse[ \t]*\n[\s\S]*?\n:::[ \t]*$/gm, (match) => {
+  // शुरुआती स्पेस/इंडेंट वाले :::verse बॉक्स को भी सुरक्षित करें और साफ़ flush-left रखें
+  text = text.replace(/^[ \t]*:::verse[ \t]*\n([\s\S]*?)\n[ \t]*:::[ \t]*$/gm, (match, inner) => {
     const idx = verses.length;
-    verses.push(match);
+    const cleanInner = String(inner || "")
+      .split("\n")
+      .map((l) => l.trim())
+      .join("\n")
+      .trim();
+    verses.push(`:::verse\n${cleanInner}\n:::`);
     return `[[MM_VERSE_${idx}]]`;
   });
 
@@ -283,7 +300,9 @@ function stripDuplicateBracketGlosses(text) {
     "purana", "puranas", "dharma", "karma", "bhakti", "jnana", "yoga", "mantra", "mantras",
     "shloka", "doha", "chaupai", "pada", "tapovana", "vangmaya", "nada", "kalpa",
     "rishis", "rishi", "prakriti", "purusha", "adishakti", "parabrahman", "sanatana",
-    "sanatan", "bharat", "mahabharata", "ramayana", "aachhadane", "chhanda"
+    "sanatan", "bharat", "mahabharata", "ramayana", "aachhadane", "chhanda",
+    "mahashunya", "mahapralaya", "srishti khand", "the creation section",
+    "sadashiva", "tridev", "nishkama karma"
   ]);
 
   const normalizeWords = (s) =>
@@ -315,7 +334,6 @@ function stripDuplicateBracketGlosses(text) {
         return before.trim();
       }
 
-      // जैसे: gravitational attraction (gravity) या digital computing (Binary & Computing)
       const stemMatch = insideTokens.length > 0 && insideTokens.some((iw) => {
         const stem = iw.length >= 6 ? iw.slice(0, 5) : iw;
         return stem.length >= 5 && beforeTokens.some((bw) => bw.startsWith(stem) || iw.startsWith(bw.slice(0, 5)));
@@ -329,43 +347,63 @@ function stripDuplicateBracketGlosses(text) {
   );
 }
 
+function normalizeManasManujTerminology(text) {
+  return String(text || "")
+    .replace(/\bSadasiva\b/g, "Sadashiva")
+    .replace(/\bsadasiva\b/g, "sadashiva")
+    .replace(/\bShivashakti\b/g, "Shivshakti")
+    .replace(/\bshivashakti\b/g, "shivshakti")
+    .replace(/\bMaharishi\s+Kanad(?:a)?\b/g, "Maharshi Kanada")
+    .replace(/\bMaharshi\s+Kanad\b(?!a)/g, "Maharshi Kanada")
+    .replace(/\bparmanu\b/g, "paramanu")
+    .replace(/\bParmanu\b/g, "Paramanu")
+    .replace(/\bJawar\s+region\b/g, "Zawar region")
+    .replace(/\bgreat deluge(?:\s*\(Mahapralaya\))?/gi, "great dissolution (Mahapralaya)")
+    .replace(/\bTrimurti\b/g, "Tridev")
+    .replace(/([?!])(['"”’])\./g, "$1$2");
+}
+
+function cleanEnglishProseField(text) {
+  return normalizeManasManujTerminology(stripDuplicateBracketGlosses(String(text || "").trim()));
+}
+
 function restoreProtectedBlocks(translated, verses, imgUrls) {
   let out = String(translated || "").replace(/\r\n/g, "\n").trim();
 
-  // यदि अंत में अतिरिक्त '}' छूट गया हो तो हटाएँ
+  // अंत में छूटा कोई अतिरिक्त '}' हटाएँ
   out = out.replace(/\n*\s*\}\s*$/, "");
 
+  // पहले (जब इमेज URL व श्लोक प्लेसहोल्डर सुरक्षित हैं) सभी टेक्स्ट क्लीनर चलाएँ
+  out = out
+    .split("\n")
+    .map((line) => {
+      if (/^[ \t]*\[\[\s*MM_VERSE_\d+\s*\]\][ \t]*$/.test(line)) {
+        return line.trim();
+      }
+      let cleanedLine = line.replace(/^(#{1,4})\s+\*\*(.+?)\*\*\s*$/, "$1 $2");
+      cleanedLine = stripDuplicateBracketGlosses(cleanedLine);
+      cleanedLine = normalizeManasManujTerminology(cleanedLine);
+      return cleanedLine;
+    })
+    .join("\n");
+
+  // अब इमेज URL व मूल देवनागरी श्लोक बॉक्स ज्यों-के-त्यों रीस्टोर करें
   out = out.replace(/MM_IMG_URL_(\d+)/g, (m, num) => {
     const idx = Number(num);
     return imgUrls[idx] !== undefined ? imgUrls[idx] : m;
   });
 
-  out = out.replace(/\[\[\s*MM_VERSE_(\d+)\s*\]\]/g, (m, num) => {
+  out = out.replace(/^[ \t]*\[\[\s*MM_VERSE_(\d+)\s*\]\][ \t]*$/gm, (m, num) => {
     const idx = Number(num);
     return verses[idx] !== undefined ? verses[idx] : m;
   });
 
-  let inVerse = false;
-  out = out
-    .split("\n")
-    .map((line) => {
-      const trimmed = line.trim();
-      if (/^:::verse\b/i.test(trimmed)) {
-        inVerse = true;
-        return line;
-      }
-      if (inVerse) {
-        if (trimmed === ":::") inVerse = false;
-        return line;
-      }
-      // हेडिंग के अंदर अनावश्यक **...** साफ़ करें
-      let cleanedLine = line.replace(/^(#{1,4})\s+\*\*(.+?)\*\*\s*$/, "$1 $2");
-      cleanedLine = stripDuplicateBracketGlosses(cleanedLine);
-      return cleanedLine;
-    })
-    .join("\n");
+  out = out.replace(/\[\[\s*MM_VERSE_(\d+)\s*\]\]/g, (m, num) => {
+    const idx = Number(num);
+    return verses[idx] !== undefined ? `\n\n${verses[idx]}\n\n` : m;
+  });
 
-  return out.replace(/\n*\s*\}\s*$/, "").trim();
+  return out.replace(/\n{3,}/g, "\n\n").replace(/\n*\s*\}\s*$/, "").trim();
 }
 
 function parseGeminiJsonText(rawText) {
@@ -392,7 +430,6 @@ function classifyAndScoreModel(name) {
   if (/(?:tts|audio|image|imagen|veo|lyria|live|embed|vision|robotics|computer|aqa|bison|gecko|gemma|1\.0|1\.5|2\.0|-001|-002)/.test(n)) {
     return null;
   }
-  // gemini-2.5-pro नए API उपयोगकर्ताओं के लिए 404 देता है
   if (n === "gemini-2.5-pro") return null;
 
   if (n.includes("pro")) {
@@ -480,13 +517,15 @@ async function translateWithGemini(apiKey, article) {
 
   const systemInstruction = [
     "You are the senior editorial translator for 'Manas Manuj' (manasmanuj.in), a scholarly Hindi-English platform dedicated to Sanatan Philosophy, Puranic Literature, and Vedic Science.",
-    "Translate the provided Hindi article into refined, dignified, publication-grade English with utmost factual and philosophical accuracy while strictly following these rules:",
-    "1. PRESERVE PLACEHOLDERS EXACTLY: Never modify, translate, or remove any [[MM_VERSE_N]] or MM_IMG_URL_N placeholder. Keep them on their exact lines.",
-    "2. STRICT NUMERICAL, DATE & HISTORICAL ACCURACY: Carefully verify every number, century, year, and quantity in the Hindi text before writing it in English. For example, 'सोलह सौ वर्ष' MUST be translated as 'sixteen hundred years' (or '1,600 years'), NEVER 'sixteen years'. Use standard scholarly English spellings for Indian names and places (e.g., 'Maharshi Kanada', 'Acharya Aryabhata', 'Acharya Charaka', 'Acharya Sushruta', 'Zawar').",
-    "3. NATURAL ENGLISH CAPITALIZATION & NO BRACKET DUPLICATION: When Hindi prose has English terms in parentheses such as 'चेतना (Consciousness)', 'त्रिकोणमिति (Trigonometry)', 'धातु विज्ञान (Metallurgy)', 'प्रतिरोधक क्षमता (Immunity)', or 'गुरुत्वाकर्षण (Gravity)', integrate them smoothly into natural English sentence case (lowercase mid-sentence: 'consciousness', 'trigonometry', 'metallurgy', 'immunity', 'gravity') without repeating the term in parentheses. Keep authentic Sanskrit/philosophical terms cleanly where appropriate (e.g., 'Brahmanda (Cosmic Egg)', 'Vangmaya', 'pada', 'Tapovana', 'Nada-Brahma', 'Parabrahman', 'Adishakti').",
-    "4. ACCURATE SHLOKA & METAPHOR TRANSLATION: Translate prose explanations of Sanskrit shlokas and Hindi dohas with exact precision—never merge distinct metaphors (for example, keep 'the crest of a peacock' and 'the jewel of a serpent' distinct).",
-    "5. CLEAN MARKDOWN & CUSTOM BLOCKS: Keep all headings (##, ###) clean WITHOUT wrapping heading text in **bold**. Preserve bold (**), italic (*), bullet/numbered lists, image captions, and custom container delimiters exactly intact: ':::highlight <English Heading> ... :::' and ':::faq <English Heading> ... :::'. Inside :::faq blocks, format every question starting with 'Q: ' and every answer starting with 'A: '. Never add stray braces or markdown fences inside fields.",
-    "6. ENGLISH SEO SLUG (slug_en): Generate a concise, clear, lowercase ASCII URL slug (3 to 6 words separated by hyphens, e.g., 'ancient-indian-science' or 'spiritual-consciousness-metrical-poetry') that matches the core English topic for Google search.",
+    "Translate the provided Hindi article into refined, dignified, publication-grade English with utmost factual, linguistic, and philosophical accuracy while strictly following these rules:",
+    "1. PRESERVE PLACEHOLDERS EXACTLY: Never modify, translate, indent, or remove any [[MM_VERSE_N]] or MM_IMG_URL_N placeholder. Always keep [[MM_VERSE_N]] on its own flush-left line.",
+    "2. STRICT NUMERICAL, DATE & HISTORICAL ACCURACY: Carefully verify every number, century, year, and quantity in the Hindi text before writing it in English (e.g., 'सोलह सौ वर्ष' MUST be 'sixteen hundred years', NEVER 'sixteen years').",
+    "3. BRAND & SCHOLARLY SPELLING CONSISTENCY: Always use these exact spellings: 'Shivshakti Tridev Gatha' (never 'Shivashakti'), 'Sanatan Gaurav Gatha', 'Sadashiva' (never 'Sadasiva'), 'Adishakti', 'Tridev' (prefer 'Tridev' over 'Trimurti'), 'Srishti Khand (the Creation Section)', 'Maharshi Kanada', 'Acharya Aryabhata', 'Acharya Brahmagupta', 'Acharya Charaka', 'Acharya Sushruta', 'paramanu', 'Zawar'. Translate 'महाप्रलय' as 'great dissolution (Mahapralaya)' (never 'great deluge'). For formless 'Parabrahman', consistently use 'It / Its' throughout both the article and FAQs (never switch to 'They/Their').",
+    "4. RETAIN AUTHENTIC SANSKRIT & PHILOSOPHICAL TERMS: Never drop core Sanskrit/philosophical terms even when the Hindi original includes an English explanation in parentheses. For example, translate 'निष्काम कर्म-सिद्धांत (Focus on Effort over Anxiety of Outcome)' as 'Nishkama Karma (focusing on effort rather than anxiety over outcomes)', and keep 'Purusha', 'Prakriti', 'Mahashunya', 'Mahapralaya', 'Brahmanda (Cosmic Egg)', 'Vangmaya', 'Tapovana', 'Nada-Brahma', 'Samskara', 'Purushartha', 'Brahmavidya', 'pada' intact with concise glosses where helpful.",
+    "5. NATURAL ENGLISH IDIOM, CAPITALIZATION & NO BRACKET DUPLICATION: Use natural scholarly English ('Ways' instead of literal 'Mediums' for 'माध्यम'; avoid repeated words like 'inner equilibrium and inner stability'). Integrate parenthetical common English words smoothly in lowercase mid-sentence ('consciousness', 'trigonometry', 'metallurgy', 'immunity', 'gravity', 'negative numbers') without repeating them in parentheses. Never write redundant punctuation like `'why?'.`.",
+    "6. ACCURATE SHLOKA & VERSE EXPLANATIONS: Translate prose explanations of Sanskrit shlokas and Awadhi dohas accurately without merging distinct metaphors (keep 'the crest of a peacock' and 'the jewel of a serpent' distinct). When explaining a quoted Hindi/Awadhi line, transliterate the short quote cleanly once followed by a single crisp English meaning—never repeat the English meaning twice.",
+    "7. CLEAN MARKDOWN & CUSTOM BLOCKS: Keep all headings (##, ###) clean WITHOUT wrapping heading text in **bold**. Preserve bold (**), italic (*), bullet/numbered lists, image captions, and custom container delimiters intact: ':::highlight <English Heading> ... :::' and ':::faq <English Heading> ... :::'. Inside :::faq blocks, format every question starting with 'Q: ' and every answer starting with 'A: '. Never include stray braces or markdown code fences inside JSON string values.",
+    "8. ENGLISH SEO SLUG (slug_en): Generate a concise, clear, lowercase ASCII URL slug (3 to 6 words separated by hyphens, using 'sadashiva', 'shivshakti', 'tridev', etc., e.g., 'ancient-indian-science' or 'cosmic-void-to-creation-sadashiva-adishakti').",
     "Return ONLY valid JSON with keys: slug_en, title_en, excerpt_en, body_en."
   ].join("\n");
 
@@ -580,10 +619,10 @@ async function translateWithGemini(apiKey, article) {
 
       try {
         const parsed = parseGeminiJsonText(rawText);
-        const titleEn = stripDuplicateBracketGlosses(String(parsed.title_en || "").trim());
-        const excerptEn = stripDuplicateBracketGlosses(String(parsed.excerpt_en || "").trim());
+        const titleEn = cleanEnglishProseField(parsed.title_en || "");
+        const excerptEn = cleanEnglishProseField(parsed.excerpt_en || "");
         const bodyEn = restoreProtectedBlocks(parsed.body_en || "", verses, imgUrls);
-        const slugEn = cleanSlugBase(parsed.slug_en || titleEn.split(/[:—-]/)[0] || article.slug || "");
+        const slugEn = normalizeEnglishSlug(parsed.slug_en || titleEn.split(/[:—-]/)[0] || article.slug || "");
 
         if (!titleEn || !bodyEn) {
           attemptErrors.push(`${model}: incomplete JSON`);
@@ -695,7 +734,7 @@ export async function onRequestPost(context) {
         const titleEn = String(body.title_en || "").trim();
         const excerptEn = String(body.excerpt_en || "").trim();
         const bodyEn = String(body.body_en || "").trim().replace(/\n*\s*\}\s*$/, "");
-        const slugEn = cleanSlugBase(body.slug_en || "");
+        const slugEn = normalizeEnglishSlug(body.slug_en || "");
 
         if (!titleEn || !bodyEn) {
           return jsonResponse({ ok: false, error: "अंग्रेज़ी शीर्षक (Title) और मुख्य पाठ (Body) खाली नहीं हो सकते।" }, 400);
