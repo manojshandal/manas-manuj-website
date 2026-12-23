@@ -27,7 +27,7 @@
       --gold-soft: #F6E6BC;
       --green: #166534;
       --green-bg: #EAF7EE;
-      --green-border: #B7DFC2;
+      --green-border: #86CF9E;
       --red: #9E1B1B;
       --red-bg: #FDECEC;
       --red-border: #F3B8B8;
@@ -115,32 +115,89 @@
     .wrap {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 16px 12px 64px;
+      padding: 16px 12px 76px;
     }
 
     .status-bar {
       display: none;
-      padding: 10px 13px;
-      border-radius: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
       margin-bottom: 14px;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 700;
       background: var(--green-bg);
       color: var(--green);
-      border: 1px solid var(--green-border);
-      line-height: 1.5;
+      border: 1.5px solid var(--green-border);
+      line-height: 1.55;
+      box-shadow: 0 4px 12px rgba(22, 101, 52, 0.1);
     }
     .status-bar.err {
       background: var(--red-bg);
       color: var(--red);
       border-color: var(--red-border);
+      box-shadow: 0 4px 12px rgba(158, 27, 27, 0.1);
     }
     .status-bar.warn {
       background: #FFF6E5;
       color: #8A4300;
       border-color: #E8C07D;
+      box-shadow: 0 4px 12px rgba(138, 67, 0, 0.08);
     }
     .status-bar.show { display: block; }
+    .status-actions {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-live-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--green);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* फ्लोटिंग टोस्ट (हमेशा स्क्रीन पर स्पष्ट दिखेगा) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 24px);
+      z-index: 10000;
+      max-width: calc(100vw - 24px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--maroon-dark);
+      color: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .toast.ok {
+      background: #14532D;
+      color: #FFFFFF;
+      border-color: #86EFAC;
+    }
+    .toast.err {
+      background: #7F1D1D;
+      color: #FFFFFF;
+      border-color: #FCA5A5;
+    }
 
     .card {
       background: var(--surface);
@@ -722,6 +779,8 @@
     </section>
   </main>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <div id="previewOverlay" class="preview-overlay" role="dialog" aria-modal="true" aria-label="English Preview">
     <div class="preview-modal">
       <div class="preview-top">
@@ -753,6 +812,8 @@
         busy: false
       };
 
+      var toastTimer = null;
+
       function getToken() {
         var keys = ["decap-cms-user", "netlify-cms-user"];
         for (var i = 0; i < keys.length; i++) {
@@ -781,17 +842,50 @@
         return "/" + s.replace(/^(\.\.\/|\.\/|\/)+/, "");
       }
 
-      function setStatus(msg, type) {
+      function showToast(msg, type, durationMs) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        if (toastTimer) clearTimeout(toastTimer);
+        if (!msg) {
+          el.className = "toast";
+          return;
+        }
+        el.textContent = msg;
+        el.className = "toast show" + (type === "ok" ? " ok" : (type === "err" ? " err" : ""));
+        if (durationMs !== 0) {
+          toastTimer = setTimeout(function () {
+            el.classList.remove("show");
+          }, durationMs || 4200);
+        }
+      }
+
+      function setStatus(msg, type, extraHtml) {
         var bar = document.getElementById("statusBar");
         bar.className = "status-bar";
         if (!msg) {
-          bar.textContent = "";
+          bar.innerHTML = "";
           return;
         }
-        bar.textContent = msg;
+        bar.innerHTML = "<div>" + esc(msg) + "</div>" + (extraHtml || "");
         if (type === "err") bar.classList.add("err");
         else if (type === "warn") bar.classList.add("warn");
         bar.classList.add("show");
+      }
+
+      function clearEditorForm() {
+        state.currentFilename = "";
+        state.currentArticle = null;
+        document.getElementById("edHiTitle").textContent = "";
+        document.getElementById("edSlugInfo").textContent = "";
+        document.getElementById("hiRefContent").textContent = "";
+        document.getElementById("enTitleInput").value = "";
+        document.getElementById("enExcerptInput").value = "";
+        document.getElementById("enBodyInput").value = "";
+        document.getElementById("liveLinkWrap").innerHTML = "";
+        document.getElementById("unpublishBtn").classList.add("hidden");
+        document.getElementById("skipBtn").classList.add("hidden");
+        document.getElementById("unskipBtn").classList.add("hidden");
+        updateWordCount();
       }
 
       async function apiCall(payload) {
@@ -917,6 +1011,7 @@
           }
         } catch (err) {
           setStatus("❌ " + err.message, "err");
+          showToast("❌ " + err.message, "err");
         }
       }
 
@@ -965,6 +1060,7 @@
           setStatus("", "");
         } catch (err) {
           setStatus("❌ " + err.message, "err");
+          showToast("❌ " + err.message, "err");
         }
       }
 
@@ -988,7 +1084,8 @@
 
         var btn = document.getElementById("aiTranslateBtn");
         setBusy(true, btn, "⏳ Gemini अनुवाद कर रहा है...", "✨ AI से अंग्रेज़ी बनाएँ");
-        setStatus("⏳ Gemini AI स्तरीय अंग्रेज़ी अनुवाद तैयार कर रहा है (10–25 सेकंड लग सकते हैं)...", "warn");
+        setStatus("⏳ Gemini AI स्तरीय अंग्रेज़ी अनुवाद तैयार कर रहा है (10–40 सेकंड लग सकते हैं)...", "warn");
+        showToast("⏳ Gemini AI अनुवाद तैयार हो रहा है...", "", 0);
 
         try {
           var data = await apiCall({ action: "translate", filename: state.currentFilename });
@@ -997,8 +1094,12 @@
           document.getElementById("enBodyInput").value = data.body_en || "";
           updateWordCount();
           setStatus("✅ अनुवाद तैयार है (" + (data.model || "Gemini") + ")। कृपया जाँचें, Preview देखें और Publish English दबाएँ।", "");
+          showToast("✅ अनुवाद तैयार है! Preview देखें और Publish दबाएँ।", "ok");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } catch (err) {
           setStatus("❌ " + err.message, "err");
+          showToast("❌ अनुवाद में त्रुटि आई", "err");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } finally {
           setBusy(false, btn, "", "✨ AI से अंग्रेज़ी बनाएँ");
         }
@@ -1012,13 +1113,17 @@
 
         if (!titleEn || !bodyEn) {
           setStatus("⚠️ पहले English Title और Body भरें या '✨ AI से अंग्रेज़ी बनाएँ' दबाएँ।", "err");
+          showToast("⚠️ पहले English Title और Body भरें", "err");
+          window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
 
-        var btn = document.getElementById(action === "publish" ? "publishBtn" : "saveDraftBtn");
-        var idleTxt = action === "publish" ? "🚀 Publish English" : "💾 Save Draft";
-        setBusy(true, btn, action === "publish" ? "⏳ Publishing..." : "⏳ Saving...", idleTxt);
-        setStatus("⏳ GitHub पर सेव किया जा रहा है...", "warn");
+        var isPublish = action === "publish";
+        var btn = document.getElementById(isPublish ? "publishBtn" : "saveDraftBtn");
+        var idleTxt = isPublish ? "🚀 Publish English" : "💾 Save Draft";
+        setBusy(true, btn, isPublish ? "⏳ Publishing..." : "⏳ Saving...", idleTxt);
+        setStatus(isPublish ? "⏳ अंग्रेज़ी लेख GitHub पर पब्लिश किया जा रहा है..." : "⏳ अंग्रेज़ी ड्राफ्ट सेव किया जा रहा है...", "warn");
+        showToast(isPublish ? "⏳ पब्लिश हो रहा है, कृपया प्रतीक्षा करें..." : "⏳ ड्राफ्ट सेव हो रहा है...", "", 0);
 
         try {
           var data = await apiCall({
@@ -1028,17 +1133,38 @@
             excerpt_en: excerptEn,
             body_en: bodyEn
           });
-          state.currentArticle = data.article;
+
           upsertSummaryItem(data.item);
-          syncSecondaryButtons(data.article);
-          setStatus(
-            action === "publish"
-              ? "✅ अंग्रेज़ी लेख GitHub पर पब्लिश हो गया! 1–2 मिनट में लाइव पेज अपडेट हो जाएगा।"
-              : "💾 अंग्रेज़ी ड्राफ्ट सुरक्षित सेव हो गया।",
-            ""
-          );
+
+          if (isPublish) {
+            var publishedSlug = (data.article && data.article.slug) || (data.item && data.item.slug) || "";
+            var liveBtnHtml = publishedSlug
+              ? '<div class="status-actions"><a href="/en/articles/' + esc(publishedSlug) + '" target="_blank" rel="noopener noreferrer" class="status-live-link">🌐 Live English Page देखें ↗</a></div>'
+              : "";
+
+            clearEditorForm();
+            document.getElementById("editorView").classList.add("hidden");
+            document.getElementById("listView").classList.remove("hidden");
+            renderTabsAndGrid();
+
+            setStatus(
+              "✅ सफलतापूर्वक पब्लिश हो गया! \"" + titleEn + "\" — 1–2 मिनट में लाइव वेबसाइट पर अपडेट हो जाएगा।",
+              "",
+              liveBtnHtml
+            );
+            showToast("✅ अंग्रेज़ी लेख सफलतापूर्वक पब्लिश हो गया!", "ok", 5000);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            state.currentArticle = data.article;
+            syncSecondaryButtons(data.article);
+            setStatus("💾 अंग्रेज़ी ड्राफ्ट सुरक्षित सेव हो गया।", "");
+            showToast("💾 अंग्रेज़ी ड्राफ्ट सेव हो गया!", "ok");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
         } catch (err) {
           setStatus("❌ " + err.message, "err");
+          showToast("❌ " + err.message, "err");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } finally {
           setBusy(false, btn, "", idleTxt);
         }
@@ -1049,14 +1175,18 @@
         if (confirmMsg && !window.confirm(confirmMsg)) return;
         setBusy(true);
         setStatus("⏳ स्थिति अपडेट हो रही है...", "warn");
+        showToast("⏳ स्थिति अपडेट हो रही है...", "", 0);
         try {
           var data = await apiCall({ action: action, filename: state.currentFilename });
           state.currentArticle = data.article;
           upsertSummaryItem(data.item);
           syncSecondaryButtons(data.article);
           setStatus(doneMsg, "");
+          showToast(doneMsg, "ok");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } catch (err) {
           setStatus("❌ " + err.message, "err");
+          showToast("❌ " + err.message, "err");
         } finally {
           setBusy(false);
         }
@@ -1212,6 +1342,7 @@
         renderTabsAndGrid();
       });
       document.getElementById("backToListBtn").addEventListener("click", function () {
+        clearEditorForm();
         document.getElementById("editorView").classList.add("hidden");
         document.getElementById("listView").classList.remove("hidden");
         renderTabsAndGrid();
