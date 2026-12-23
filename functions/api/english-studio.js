@@ -1,8 +1,8 @@
 const ARTICLES_DIR = "content/articles";
 const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
-const GLOBAL_DEADLINE_MS = 78000;
-const PRO_TIMEOUT_MS = 40000;
-const FLASH_TIMEOUT_MS = 26000;
+const GLOBAL_DEADLINE_MS = 82000;
+const PRO_TIMEOUT_MS = 38000;
+const FLASH_TIMEOUT_MS = 32000;
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -273,7 +273,6 @@ function protectBlocksForTranslation(markdown) {
 
   let text = String(markdown || "").replace(/\r\n/g, "\n");
 
-  // शुरुआती स्पेस/इंडेंट वाले :::verse बॉक्स को भी सुरक्षित करें और साफ़ flush-left रखें
   text = text.replace(/^[ \t]*:::verse[ \t]*\n([\s\S]*?)\n[ \t]*:::[ \t]*$/gm, (match, inner) => {
     const idx = verses.length;
     const cleanInner = String(inner || "")
@@ -370,10 +369,8 @@ function cleanEnglishProseField(text) {
 function restoreProtectedBlocks(translated, verses, imgUrls) {
   let out = String(translated || "").replace(/\r\n/g, "\n").trim();
 
-  // अंत में छूटा कोई अतिरिक्त '}' हटाएँ
   out = out.replace(/\n*\s*\}\s*$/, "");
 
-  // पहले (जब इमेज URL व श्लोक प्लेसहोल्डर सुरक्षित हैं) सभी टेक्स्ट क्लीनर चलाएँ
   out = out
     .split("\n")
     .map((line) => {
@@ -387,7 +384,6 @@ function restoreProtectedBlocks(translated, verses, imgUrls) {
     })
     .join("\n");
 
-  // अब इमेज URL व मूल देवनागरी श्लोक बॉक्स ज्यों-के-त्यों रीस्टोर करें
   out = out.replace(/MM_IMG_URL_(\d+)/g, (m, num) => {
     const idx = Number(num);
     return imgUrls[idx] !== undefined ? imgUrls[idx] : m;
@@ -427,7 +423,7 @@ function parseGeminiJsonText(rawText) {
 function classifyAndScoreModel(name) {
   const n = String(name || "").toLowerCase();
   if (!n.includes("gemini")) return null;
-  if (/(?:tts|audio|image|imagen|veo|lyria|live|embed|vision|robotics|computer|aqa|bison|gecko|gemma|1\.0|1\.5|2\.0|-001|-002)/.test(n)) {
+  if (/(?:tts|audio|image|imagen|veo|lyria|live|embed|vision|robotics|computer|customtools|preview|exp|aqa|bison|gecko|gemma|1\.0|1\.5|2\.0|-001|-002)/.test(n)) {
     return null;
   }
   if (n === "gemini-2.5-pro") return null;
@@ -435,7 +431,6 @@ function classifyAndScoreModel(name) {
   if (n.includes("pro")) {
     let score = 70;
     if (/^gemini-3[\d.]*-pro$/.test(n)) score = 120;
-    else if (/^gemini-3[\d.]*-pro/.test(n)) score = 112;
     else if (n === "gemini-pro-latest") score = 108;
     return { name, tier: "pro", score };
   }
@@ -444,7 +439,7 @@ function classifyAndScoreModel(name) {
     let score = 60;
     if (/^gemini-3[\d.]*-flash-lite$/.test(n)) score = 88;
     else if (n === "gemini-2.5-flash-lite") score = 84;
-    else if (/^gemini-3[\d.]*-flash-lite/.test(n)) score = 80;
+    else if (n === "gemini-flash-lite-latest") score = 80;
     return { name, tier: "lite", score };
   }
 
@@ -452,7 +447,6 @@ function classifyAndScoreModel(name) {
     let score = 65;
     if (/^gemini-3[\d.]*-flash$/.test(n)) score = 106;
     else if (n === "gemini-2.5-flash") score = 100;
-    else if (/^gemini-3[\d.]*-flash/.test(n)) score = 96;
     else if (n === "gemini-flash-latest") score = 92;
     return { name, tier: "flash", score };
   }
@@ -473,6 +467,7 @@ async function getSmartPriorityModels(apiKey) {
 
     const data = await res.json();
     const list = Array.isArray(data && data.models) ? data.models : [];
+    const availableSet = new Set();
     const pros = [];
     const flashes = [];
     const lites = [];
@@ -481,6 +476,7 @@ async function getSmartPriorityModels(apiKey) {
       const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
       if (!methods.includes("generateContent")) continue;
       const shortName = String(m.name || "").replace(/^models\//, "").trim();
+      availableSet.add(shortName);
       const info = classifyAndScoreModel(shortName);
       if (!info) continue;
       if (info.tier === "pro") pros.push(info);
@@ -496,7 +492,12 @@ async function getSmartPriorityModels(apiKey) {
     const queue = [];
     if (pros.length) queue.push(pros[0].name);
     for (const f of flashes.slice(0, 2)) queue.push(f.name);
-    if (lites.length) queue.push(lites[0].name);
+    for (const l of lites.slice(0, 2)) queue.push(l.name);
+
+    // मुफ़्त टियर के स्थिर बैकअप मॉडल हमेशा कतार में सुनिश्चित करें
+    for (const fb of FALLBACK_MODELS) {
+      if (availableSet.has(fb)) queue.push(fb);
+    }
 
     const unique = Array.from(new Set(queue));
     return unique.length ? unique : FALLBACK_MODELS;
@@ -540,8 +541,7 @@ async function translateWithGemini(apiKey, article) {
   const attemptErrors = [];
 
   for (const model of modelsToTry) {
-    const isLite = model.toLowerCase().includes("flash-lite");
-    const maxTriesForModel = isLite ? 1 : 2;
+    const maxTriesForModel = 2;
 
     for (let attempt = 1; attempt <= maxTriesForModel; attempt++) {
       const remainingMs = GLOBAL_DEADLINE_MS - (Date.now() - startedAt);
@@ -601,8 +601,8 @@ async function translateWithGemini(apiKey, article) {
             msg = `${res.status} (${String(errJson.error.message).slice(0, 90)})`;
           }
         } catch (e) {}
-        if (res.status === 503 && attempt < maxTriesForModel && (GLOBAL_DEADLINE_MS - (Date.now() - startedAt)) > 22000) {
-          await sleep(1400);
+        if (res.status === 503 && attempt < maxTriesForModel && (GLOBAL_DEADLINE_MS - (Date.now() - startedAt)) > 16000) {
+          await sleep(1500);
           continue;
         }
         attemptErrors.push(`${model}: ${msg}`);
