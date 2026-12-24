@@ -1,5 +1,5 @@
 /* =========================================================
-   Manas Manuj — Razorpay Payment Verification & Brevo Receipt API
+   Manas Manuj — Razorpay Payment Verification, D1 Auto-Save & Brevo Receipt API
    Endpoint: POST /api/verify-payment
    ========================================================= */
 
@@ -143,7 +143,7 @@ function buildAuthorDispatchHtml(info) {
          TEST MODE ORDER — This is a simulated test transaction. No real money was charged; do not dispatch.
        </div>`
     : `<div style="background:#ECFDF5; color:#065F46; border:1px solid #10B981; padding:12px 16px; border-radius:8px; font-weight:600; font-size:13.5px; margin-bottom:20px;">
-         PAYMENT VERIFIED (LIVE ORDER) — Cryptographically verified via Razorpay. Ready for autographing and dispatch.
+         PAYMENT VERIFIED (LIVE ORDER) — Cryptographically verified via Razorpay &amp; logged in Order Manager. Ready for autographing and dispatch.
        </div>`;
 
   return `
@@ -159,7 +159,7 @@ function buildAuthorDispatchHtml(info) {
         ${modeBanner}
 
         <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:#7A5C43; margin-bottom:8px;">Order &amp; Payment Summary</div>
-        <table style="width:100%; border-collapse:collapse; font-size:14px; margin-bottom:22px; border:1px solid #EFE3CE; border-radius:8px;">
+        <table style="width:100%; border-collapse:collapse; font-size:14px; margin-bottom:22px; border:1px solid #EFE3CE;">
           <tr>
             <td style="padding:10px 12px; border-bottom:1px solid #EFE3CE; background:#FAF6EE; font-weight:600; width:36%; color:#4A3428;">Book Title</td>
             <td style="padding:10px 12px; border-bottom:1px solid #EFE3CE;">${escapeHtml(info.bookTitle)}</td>
@@ -206,9 +206,9 @@ function buildAuthorDispatchHtml(info) {
           </tr>
         </table>
 
-        <p style="margin:20px 0 0; font-size:13px; color:#6B584E;">
-          <strong>Dispatch Action:</strong> Simply reply directly to this email to message the customer or share courier tracking details once the package is dispatched.
-        </p>
+        <div style="margin-top:20px; text-align:center;">
+          <a href="https://manasmanuj.in/admin/orders.html" style="display:inline-block; background:#5E1419; color:#FFFDF9; text-decoration:none; font-weight:600; font-size:14px; padding:10px 20px; border-radius:8px;">Open Order Manager Dashboard &rarr;</a>
+        </div>
       </div>
 
       <div style="background:#FAF6EE; border-top:1px solid #EFE3CE; padding:14px 26px; font-size:12px; color:#7A685D; text-align:center;">
@@ -382,9 +382,12 @@ export async function onRequestPost(context) {
       rzOrder && Number.isFinite(Number(rzOrder.amount))
         ? Math.round(Number(rzOrder.amount) / 100)
         : Number(clientInfo.totalInr || 800);
-    const quantity = parseInt(notes.quantity || clientInfo.quantity || "1", 10) || 1;
+    const quantity = Math.max(1, parseInt(notes.quantity || clientInfo.quantity || "1", 10) || 1);
+    const unitPriceInr =
+      parseInt(notes.unit_price_inr || "", 10) || Math.round(totalInr / quantity);
+    const bookKey = cleanText(notes.book_key || "shivshakti-tridev-gatha", 80).toLowerCase();
     const bookTitle = resolveEnglishBookTitle(
-      notes.book_key,
+      bookKey,
       notes.book_title || clientInfo.bookTitle
     );
     const name = cleanText(notes.buyer_name || clientInfo.name || "Valued Reader", 100);
@@ -397,8 +400,10 @@ export async function onRequestPost(context) {
     const receiptInfo = {
       orderId,
       paymentId,
+      bookKey,
       bookTitle,
       quantity,
+      unitPriceInr,
       totalInr,
       name,
       email,
@@ -449,6 +454,60 @@ export async function onRequestPost(context) {
       customerReceiptSent = customerOk;
     }
 
+    /* 4. Auto-save verified order into Cloudflare D1 (ORDERS_DB) */
+    let dbSaved = false;
+    if (env.ORDERS_DB) {
+      try {
+        const nowIso = new Date().toISOString();
+        const initialLog = JSON.stringify([
+          {
+            at: nowIso,
+            status: "pending",
+            note: isTestMode
+              ? "Test payment verified via Razorpay & order logged automatically."
+              : "Live payment verified via Razorpay & order logged automatically.",
+            emailSent: customerReceiptSent
+          }
+        ]);
+
+        await env.ORDERS_DB.prepare(
+          `INSERT OR IGNORE INTO orders (
+            razorpay_order_id, razorpay_payment_id, source, is_test,
+            book_key, book_title, quantity, unit_price_inr, total_inr,
+            payment_status, payment_method, customer_name, customer_email,
+            customer_phone, shipping_address, status, remarks, activity_log,
+            created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+          .bind(
+            orderId,
+            paymentId,
+            "razorpay",
+            isTestMode ? 1 : 0,
+            bookKey,
+            bookTitle,
+            quantity,
+            unitPriceInr,
+            totalInr,
+            "paid",
+            "Razorpay",
+            name,
+            email,
+            phone,
+            address,
+            "pending",
+            "",
+            initialLog,
+            nowIso,
+            nowIso
+          )
+          .run();
+        dbSaved = true;
+      } catch (dbErr) {
+        dbSaved = false;
+      }
+    }
+
     return jsonResponse({
       ok: true,
       verified: true,
@@ -458,7 +517,8 @@ export async function onRequestPost(context) {
       quantity,
       isTestMode,
       authorNotified,
-      customerReceiptSent
+      customerReceiptSent,
+      dbSaved
     });
   } catch (err) {
     return jsonResponse(

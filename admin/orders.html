@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Order Management Studio • Manas Manuj</title>
+  <link rel="icon" type="image/png" href="/images/logo.png" />
+  <meta name="theme-color" content="#5E1419" />
+  <style>
+    :root {
+      --maroon: #5E1419;
+      --maroon-dark: #430C10;
+      --gold: #C89B3C;
+      --gold-soft: #F6E6BC;
+      --cream: #FAF6EE;
+      --card: #FFFFFF;
+      --border: #E5D4B3;
+      --text: #2B1D16;
+      --muted: #6B584E;
+      --ok-bg: #ECFDF5;
+      --ok-fg: #065F46;
+      --warn-bg: #FEF3C7;
+      --warn-fg: #92400E;
+      --info-bg: #EFF6FF;
+      --info-fg: #1E40AF;
+      --pack-bg: #F3E8FF;
+      --pack-fg: #6B21A8;
+      --err-bg: #FEF2F2;
+      --err-fg: #991B1B;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", Arial, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--maroon);
+      color: #FFFDF9;
+      border-bottom: 3px solid var(--gold);
+      padding: 10px 14px;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.16);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #FFFDF9;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
+      object-fit: cover;
+      background: var(--maroon-dark);
+    }
+    .brand-title { font-size: 1rem; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 0.74rem; color: var(--gold-soft); }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(246, 230, 188, 0.35);
+      color: #FFFDF9;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-pill:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px 14px 60px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--maroon); color: #FFFDF9; }
+    .btn-primary:hover:not(:disabled) { background: var(--maroon-dark); }
+    .btn-gold { background: var(--gold); color: #2B1D16; }
+    .btn-outline { background: #FFFFFF; color: var(--maroon); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #FFF8EB; border-color: var(--gold); }
+    .btn-whatsapp { background: #16A34A; color: #FFFFFF; }
+    .btn-whatsapp:hover:not(:disabled) { background: #15803D; }
+    .btn-danger { background: var(--err-bg); color: var(--err-fg); border-color: #FECACA; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
+
+    /* Auth Gate */
+    .auth-card {
+      max-width: 500px;
+      margin: 48px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 8px 26px rgba(43, 29, 22, 0.08);
+    }
+    .auth-card h1 { margin: 0 0 8px; font-size: 1.35rem; color: var(--maroon); }
+    .auth-card p { margin: 0 0 18px; font-size: 0.92rem; color: var(--muted); }
+    .auth-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Action Bar & Filters */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .control-input, .control-select, textarea.control-input {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid #D7C3A1;
+      background: #FFFDF9;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .control-input:focus, .control-select:focus {
+      outline: none;
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 2px rgba(94, 20, 25, 0.12);
+    }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--cream);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border-top: 3px solid var(--gold);
+    }
+    .stat-card.revenue { border-top-color: var(--maroon); background: linear-gradient(180deg, #FFFFFF 0%, #FDF8EE 100%); }
+    .stat-card.pending { border-top-color: #D97706; }
+    .stat-card.dispatched { border-top-color: #2563EB; }
+    .stat-card.delivered { border-top-color: #059669; }
+    .stat-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .stat-value { font-size: 1.45rem; font-weight: 800; color: var(--text); margin-top: 2px; line-height: 1.2; }
+    .stat-card.revenue .stat-value { color: var(--maroon); }
+    .stat-sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+
+    /* Status Filter Tabs */
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--maroon);
+      color: #FFFDF9;
+      border-color: var(--maroon);
+    }
+    .tab-count {
+      background: rgba(0, 0, 0, 0.08);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+    }
+    .tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.22); }
+
+    /* Order Cards */
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .order-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      box-shadow: 0 2px 10px rgba(43, 29, 22, 0.04);
+    }
+    .order-card.is-test {
+      border-left: 4px solid #F59E0B;
+      background: #FFFDF7;
+    }
+    .order-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F1E6D2;
+      margin-bottom: 10px;
+    }
+    .order-id-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .mono { font-family: Consolas, Monaco, monospace; font-size: 0.82rem; font-weight: 700; color: var(--maroon); }
+    .order-date { font-size: 0.78rem; color: var(--muted); }
+    .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .badge-pending { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-packed { background: var(--pack-bg); color: var(--pack-fg); }
+    .badge-dispatched { background: var(--info-bg); color: var(--info-fg); }
+    .badge-delivered { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-cancelled { background: var(--err-bg); color: var(--err-fg); }
+    .badge-paid { background: #DCFCE7; color: #166534; }
+    .badge-pay-pending { background: #FEF3C7; color: #92400E; }
+    .badge-refunded { background: #FEE2E2; color: #991B1B; }
+    .badge-test { background: #FDE68A; color: #78350F; }
+    .badge-manual { background: #E0E7FF; color: #3730A3; }
+
+    .order-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+    .info-block-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .info-line { margin: 2px 0; }
+    .info-line a { color: var(--maroon); font-weight: 600; text-decoration: none; }
+    .info-line a:hover { text-decoration: underline; }
+    .amount-big { font-size: 1.05rem; font-weight: 800; color: var(--maroon); }
+
+    .dispatch-strip {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      font-size: 0.84rem;
+      color: #1E3A8A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .remark-strip {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #FFFBEB;
+      border-left: 3px solid var(--gold);
+      font-size: 0.84rem;
+      color: #4A3428;
+    }
+
+    /* Quick Stage Buttons */
+    .quick-stages {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #E5D4B3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stage-group, .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stage-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #D7C3A1;
+      background: #FAF6EE;
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stage-btn:hover { background: #F2E5CE; border-color: var(--maroon); }
+    .stage-btn.current {
+      background: var(--maroon);
+      color: #FFFDF9;
+      border-color: var(--maroon);
+    }
+
+    /* Activity Log */
+    .history-panel {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #FAF6EE;
+      border-radius: 8px;
+      border: 1px solid #EFE3CE;
+      font-size: 0.81rem;
+    }
+    .history-panel.open { display: block; }
+    .history-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed #E5D4B3;
+    }
+    .history-item:last-child { border-bottom: none; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(20, 10, 10, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
+    }
+    .modal-head {
+      background: var(--maroon);
+      color: #FFFDF9;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+    .modal-head h2 { margin: 0; font-size: 1.05rem; }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFDF9;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .modal-body { padding: 16px 18px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #4A3428;
+      margin-bottom: 4px;
+    }
+    .field .control-input, .field .control-select { width: 100%; }
+    .checkbox-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      font-size: 0.84rem;
+      color: #065F46;
+      margin: 12px 0;
+    }
+    .modal-foot {
+      padding: 12px 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid #F1E6D2;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: var(--maroon-dark);
+      color: #FFFDF9;
+      border: 1.5px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+
+    .empty-box {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .stat-value { font-size: 1.25rem; }
+      .topbar-inner { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/admin/orders.html" class="brand">
+        <img src="/images/logo.png" alt="Manas Manuj" />
+        <div>
+          <div class="brand-title">📦 Order Management Studio</div>
+          <div class="brand-sub">Manas Manuj • Direct Book Sales &amp; Dispatch</div>
+        </div>
+      </a>
+      <div class="top-nav">
+        <a href="/admin/" class="nav-pill">← Admin Studio</a>
+        <a href="/admin/newsletter.html" class="nav-pill">✉️ Email</a>
+        <a href="/admin/analytics.html" class="nav-pill">📊 Analytics</a>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="nav-pill">↗ Website</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Auth Gate (Shown only if admin GitHub token is not found) -->
+    <section id="authGate" class="auth-card" style="display:none;">
+      <h1>🔒 Admin Authentication Required</h1>
+      <p id="authMsg">
+        Order records contain private customer details and are accessible only with your Manas Manuj Admin GitHub login.
+      </p>
+      <div class="auth-actions">
+        <button type="button" class="btn btn-primary" onclick="startGitHubOAuthLogin()">Sign in with GitHub (Popup)</button>
+        <a href="/admin/" class="btn btn-outline">Open Admin Panel (/admin/) to Login</a>
+      </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <section id="dashboardView" style="display:none;">
+      <!-- Top Controls -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="monthFilter" class="control-select" onchange="renderDashboard()">
+            <option value="all">📅 All Months</option>
+          </select>
+          <input
+            type="search"
+            id="searchInput"
+            class="control-input"
+            style="min-width:210px;"
+            placeholder="Search name, phone, Order ID, tracking..."
+            oninput="renderDashboard()"
+          />
+          <label class="toggle-pill" title="Show/Hide Razorpay Test Mode Orders">
+            <input type="checkbox" id="includeTestToggle" checked onchange="renderDashboard()" />
+            <span>Include Test Orders</span>
+          </label>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-primary" onclick="openManualOrderModal()">+ Add Manual Order</button>
+          <button type="button" class="btn btn-outline" onclick="exportFilteredCsv()">⬇️ Export CSV / Excel</button>
+          <button type="button" class="btn btn-outline" onclick="fetchOrders(true)">🔄 Refresh</button>
+          <button type="button" id="clearTestBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="clearAllTestOrders()">🗑️ Clear Test Orders</button>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <!-- Status Tabs -->
+      <div class="tabs-row" id="statusTabs"></div>
+
+      <!-- Orders List -->
+      <div class="orders-list" id="ordersList">
+        <div class="empty-box">Loading orders from Cloudflare D1...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Update / Dispatch Modal -->
+  <div class="modal-overlay" id="updateModal" onclick="if(event.target.id==='updateModal') closeUpdateModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="updateModalTitle">Update Order &amp; Dispatch</h2>
+        <button type="button" class="modal-close" onclick="closeUpdateModal()">✕</button>
+      </div>
+      <form id="updateOrderForm" onsubmit="submitOrderUpdate(event)">
+        <div class="modal-body">
+          <input type="hidden" id="updId" />
+          <div id="updOrderMeta" style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;"></div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="updStatus">Order Status</label>
+              <select id="updStatus" class="control-select" onchange="toggleDispatchFields()">
+                <option value="pending">🕒 Pending</option>
+                <option value="packed">✍️ Autographed &amp; Packed</option>
+                <option value="dispatched">🚚 Dispatched (Courier Sent)</option>
+                <option value="delivered">✅ Delivered</option>
+                <option value="cancelled">❌ Cancelled</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="updPaymentStatus">Payment Status</label>
+              <select id="updPaymentStatus" class="control-select">
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+                <option value="refunded">Refunded</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="dispatchFieldsWrap" style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:12px; margin-bottom:12px;">
+            <div style="font-size:0.78rem; font-weight:700; color:#1E40AF; text-transform:uppercase; margin-bottom:8px;">
+              🚚 Dispatch &amp; Courier Tracking Details
+            </div>
+            <div class="form-row">
+              <div class="field" style="margin-bottom:8px;">
+                <label for="updCourier">Courier Partner</label>
+                <input type="text" id="updCourier" class="control-input" placeholder="e.g. India Post Speed Post, DTDC, BlueDart" />
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label for="updTrackingNo">Tracking / AWB Number</label>
+                <input type="text" id="updTrackingNo" class="control-input" placeholder="e.g. EP123456789IN" />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="updTrackingUrl">Tracking Link (Optional)</label>
+              <input type="url" id="updTrackingUrl" class="control-input" placeholder="https://www.indiapost.gov.in/..." />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="updRemarks">Remarks / Progress Note (Saved in History &amp; Optional Email)</label>
+            <textarea id="updRemarks" rows="3" class="control-input" placeholder="e.g. Autographed copy packed safely, handed to India Post Chandigarh..."></textarea>
+          </div>
+
+          <details style="margin-bottom:10px;">
+            <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:var(--maroon);">Edit Customer Email / Phone / Address (if correction needed)</summary>
+            <div style="margin-top:10px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="updEmail">Customer Email</label>
+                  <input type="email" id="updEmail" class="control-input" />
+                </div>
+                <div class="field">
+                  <label for="updPhone">Customer Mobile</label>
+                  <input type="text" id="updPhone" class="control-input" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="updAddress">Shipping Address</label>
+                <textarea id="updAddress" rows="2" class="control-input"></textarea>
+              </div>
+            </div>
+          </details>
+
+          <label class="checkbox-box">
+            <input type="checkbox" id="updNotifyEmail" checked style="margin-top:3px;" />
+            <span>
+              <strong>Send professional English status update email to customer (Brevo)</strong><br />
+              <small>Includes current status, courier tracking details (if dispatched), and your remark.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-danger btn-sm" style="margin-right:auto;" onclick="deleteCurrentOrder()">🗑️ Delete Order</button>
+          <button type="button" class="btn btn-outline" onclick="closeUpdateModal()">Cancel</button>
+          <button type="submit" id="updSaveBtn" class="btn btn-primary">Save Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Manual Order Modal -->
+  <div class="modal-overlay" id="manualModal" onclick="if(event.target.id==='manualModal') closeManualOrderModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>➕ Add Manual / Offline Book Order</h2>
+        <button type="button" class="modal-close" onclick="closeManualOrderModal()">✕</button>
+      </div>
+      <form id="manualOrderForm" onsubmit="submitManualOrder(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="field">
+              <label for="manName">Customer Full Name *</label>
+              <input type="text" id="manName" class="control-input" required placeholder="Full Name" />
+            </div>
+            <div class="field">
+              <label for="manPhone">Mobile Number (10 Digits) *</label>
+              <input type="tel" id="manPhone" class="control-input" required placeholder="9876543210" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="manEmail">Customer Email (for Receipt/Updates)</label>
+              <input type="email" id="manEmail" class="control-input" placeholder="customer@email.com" />
+            </div>
+            <div class="field">
+              <label for="manBook">Book Title</label>
+              <input type="text" id="manBook" class="control-input" value="ShivShakti Tridev Gatha (Autographed Hardcover Edition)" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="manQty">Quantity *</label>
+              <input type="number" id="manQty" class="control-input" min="1" max="50" value="1" oninput="syncManualTotal()" required />
+            </div>
+            <div class="field">
+              <label for="manTotal">Total Amount (₹ INR) *</label>
+              <input type="number" id="manTotal" class="control-input" min="0" value="800" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="manPayStatus">Payment Status</label>
+              <select id="manPayStatus" class="control-select">
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="manPayMethod">Payment Mode / Ref No.</label>
+              <input type="text" id="manPayMethod" class="control-input" placeholder="e.g. Direct UPI / UTR12345" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="manAddress">Complete Shipping Address (with PIN Code) *</label>
+            <textarea id="manAddress" rows="2" class="control-input" required placeholder="House No., Street, City, State - PIN"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="manRemarks">Remarks (Optional)</label>
+            <input type="text" id="manRemarks" class="control-input" placeholder="e.g. Ordered via phone / special autograph message" />
+          </div>
+
+          <label class="checkbox-box">
+            <input type="checkbox" id="manNotifyEmail" checked style="margin-top:3px;" />
+            <span>Send confirmation email to customer (if email is provided)</span>
+          </label>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeManualOrderModal()">Cancel</button>
+          <button type="submit" id="manSaveBtn" class="btn btn-primary">Save Manual Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let ALL_ORDERS = [];
+    let ACTIVE_STATUS = "all";
+    let AUTH_TOKEN = "";
+
+    const STATUS_META = {
+      pending: { label: "Pending", icon: "🕒", cls: "badge-pending" },
+      packed: { label: "Autographed & Packed", icon: "✍️", cls: "badge-packed" },
+      dispatched: { label: "Dispatched", icon: "🚚", cls: "badge-dispatched" },
+      delivered: { label: "Delivered", icon: "✅", cls: "badge-delivered" },
+      cancelled: { label: "Cancelled", icon: "❌", cls: "badge-cancelled" }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatInr(n) {
+      try {
+        return Number(n || 0).toLocaleString("en-IN");
+      } catch (e) {
+        return String(n || 0);
+      }
+    }
+
+    function formatIst(iso) {
+      if (!iso) return "—";
+      try {
+        return (
+          new Date(iso).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+          }) + " IST"
+        );
+      } catch (e) {
+        return iso;
+      }
+    }
+
+    function getIstMonthKey(iso) {
+      if (!iso) return "unknown";
+      try {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Kolkata",
+          year: "numeric",
+          month: "2-digit"
+        }).formatToParts(new Date(iso));
+        const y = parts.find((p) => p.type === "year")?.value;
+        const m = parts.find((p) => p.type === "month")?.value;
+        return y && m ? `${y}-${m}` : iso.slice(0, 7);
+      } catch (e) {
+        return String(iso).slice(0, 7);
+      }
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym;
+      const [y, m] = ym.split("-");
+      const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return `${names[parseInt(m, 10) - 1] || m} ${y}`;
+    }
+
+    /* Automatically locate existing Admin Studio GitHub OAuth Token */
+    function detectStoredGitHubToken() {
+      const priorityKeys = [
+        "mm_admin_gh_token",
+        "mm_gh_token",
+        "decap-cms-user",
+        "netlify-cms-user",
+        "sveltia-cms.user",
+        "github_token",
+        "gh_token",
+        "mm_cms_token"
+      ];
+
+      function extractFromRaw(raw) {
+        if (!raw || typeof raw !== "string") return "";
+        const trimmed = raw.trim();
+        if (/^(gho_|ghp_|ghu_|github_pat_)[A-Za-z0-9_]+$/.test(trimmed)) return trimmed;
+        if (trimmed.startsWith("{")) {
+          try {
+            const obj = JSON.parse(trimmed);
+            const candidate =
+              obj.token ||
+              obj.access_token ||
+              (obj.user && obj.user.token) ||
+              (obj.data && obj.data.token) ||
+              "";
+            if (typeof candidate === "string" && candidate.length > 15) return candidate.trim();
+          } catch (e) {}
+        }
+        return "";
+      }
+
+      for (const store of [localStorage, sessionStorage]) {
+        for (const k of priorityKeys) {
+          try {
+            const found = extractFromRaw(store.getItem(k));
+            if (found) return found;
+          } catch (e) {}
+        }
+        try {
+          for (let i = 0; i < store.length; i++) {
+            const k = store.key(i);
+            const found = extractFromRaw(store.getItem(k));
+            if (found) return found;
+          }
+        } catch (e) {}
+      }
+      return "";
+    }
+
+    function startGitHubOAuthLogin() {
+      const w = 600;
+      const h = 680;
+      const left = Math.max(0, (screen.width - w) / 2);
+      const top = Math.max(0, (screen.height - h) / 2);
+      const popup = window.open(
+        `/auth?provider=github&site_id=${encodeURIComponent(location.hostname)}`,
+        "ManasAdminGitHubAuth",
+        `width=${w},height=${h},left=${left},top=${top}`
+      );
+      if (!popup) {
+        showToast("Popup blocked. Please allow popups or login via /admin/ first.");
+        return;
+      }
+
+      function onAuthMessage(e) {
+        if (typeof e.data !== "string") return;
+        if (e.data === "authorizing:github") {
+          try {
+            e.source.postMessage("authorizing:github", e.origin);
+          } catch (err) {}
+          return;
+        }
+        if (e.data.startsWith("authorization:github:success:")) {
+          window.removeEventListener("message", onAuthMessage);
+          try {
+            const payload = JSON.parse(e.data.replace("authorization:github:success:", ""));
+            if (payload && payload.token) {
+              localStorage.setItem("mm_admin_gh_token", payload.token);
+              AUTH_TOKEN = payload.token;
+              showDashboard();
+              fetchOrders();
+              showToast("Admin login successful!");
+            }
+          } catch (err) {}
+        }
+      }
+      window.addEventListener("message", onAuthMessage);
+    }
+
+    function showAuthGate(message) {
+      document.getElementById("dashboardView").style.display = "none";
+      document.getElementById("authGate").style.display = "block";
+      if (message) document.getElementById("authMsg").textContent = message;
+    }
+
+    function showDashboard() {
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("dashboardView").style.display = "block";
+    }
+
+    async function apiOrders(payload) {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${AUTH_TOKEN}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 || res.status === 403) {
+        showAuthGate(data.error || "Session expired. Please sign in with GitHub Admin again.");
+        throw new Error(data.error || "Unauthorized");
+      }
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Request failed");
+      }
+      return data;
+    }
+
+    async function fetchOrders(showFeedback = false) {
+      try {
+        const data = await apiOrders({ action: "list" });
+        ALL_ORDERS = Array.isArray(data.orders) ? data.orders : [];
+        populateMonthDropdown();
+        renderDashboard();
+        if (showFeedback) showToast("Orders refreshed!");
+      } catch (err) {
+        if (document.getElementById("dashboardView").style.display !== "none") {
+          document.getElementById("ordersList").innerHTML =
+            `<div class="empty-box" style="color:var(--err-fg);">${escapeHtml(err.message)}</div>`;
+        }
+      }
+    }
+
+    function populateMonthDropdown() {
+      const sel = document.getElementById("monthFilter");
+      const currentVal = sel.value || "all";
+      const months = Array.from(new Set(ALL_ORDERS.map((o) => getIstMonthKey(o.created_at))))
+        .filter((m) => m && m !== "unknown")
+        .sort()
+        .reverse();
+
+      sel.innerHTML =
+        `<option value="all">📅 All Months</option>` +
+        months.map((m) => `<option value="${m}">${formatMonthLabel(m)}</option>`).join("");
+
+      if (months.includes(currentVal)) sel.value = currentVal;
+    }
+
+    function getScopedOrders(ignoreStatusTab = false) {
+      const includeTest = document.getElementById("includeTestToggle").checked;
+      const selectedMonth = document.getElementById("monthFilter").value;
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      return ALL_ORDERS.filter((o) => {
+        if (!includeTest && Number(o.is_test) === 1) return false;
+        if (selectedMonth !== "all" && getIstMonthKey(o.created_at) !== selectedMonth) return false;
+        if (!ignoreStatusTab && ACTIVE_STATUS !== "all" && o.status !== ACTIVE_STATUS) return false;
+        if (q) {
+          const hay = [
+            o.razorpay_order_id,
+            o.razorpay_payment_id,
+            o.customer_name,
+            o.customer_phone,
+            o.customer_email,
+            o.shipping_address,
+            o.courier_name,
+            o.tracking_number,
+            o.remarks,
+            o.book_title
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderDashboard() {
+      const testCount = ALL_ORDERS.filter((o) => Number(o.is_test) === 1).length;
+      const clearBtn = document.getElementById("clearTestBtn");
+      clearBtn.style.display = testCount > 0 ? "inline-flex" : "none";
+      if (testCount > 0) clearBtn.textContent = `🗑️ Clear Test Orders (${testCount})`;
+
+      const baseOrders = getScopedOrders(true);
+      const visibleOrders = getScopedOrders(false);
+
+      /* 1. Summary Calculations */
+      let totalOrders = baseOrders.length;
+      let pendingCount = 0;
+      let packedCount = 0;
+      let dispatchedCount = 0;
+      let deliveredCount = 0;
+      let cancelledCount = 0;
+      let totalCopies = 0;
+      let paidAmount = 0;
+      let pendingPayAmount = 0;
+
+      for (const o of baseOrders) {
+        if (o.status === "pending") pendingCount++;
+        else if (o.status === "packed") packedCount++;
+        else if (o.status === "dispatched") dispatchedCount++;
+        else if (o.status === "delivered") deliveredCount++;
+        else if (o.status === "cancelled") cancelledCount++;
+
+        if (o.status !== "cancelled") {
+          totalCopies += Number(o.quantity || 0);
+        }
+        if (o.payment_status === "paid" && o.status !== "cancelled") {
+          paidAmount += Number(o.total_inr || 0);
+        } else if (o.payment_status === "pending" && o.status !== "cancelled") {
+          pendingPayAmount += Number(o.total_inr || 0);
+        }
+      }
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card revenue">
+          <div class="stat-label">Payment Received</div>
+          <div class="stat-value">₹${formatInr(paidAmount)}</div>
+          <div class="stat-sub">${pendingPayAmount > 0 ? `Pending: ₹${formatInr(pendingPayAmount)}` : "Verified & Paid"}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value">${totalOrders}</div>
+          <div class="stat-sub">${totalCopies} ${totalCopies === 1 ? "Copy" : "Copies"} ordered</div>
+        </div>
+        <div class="stat-card pending">
+          <div class="stat-label">Pending / Packed</div>
+          <div class="stat-value">${pendingCount + packedCount}</div>
+          <div class="stat-sub">${pendingCount} pending • ${packedCount} packed</div>
+        </div>
+        <div class="stat-card dispatched">
+          <div class="stat-label">Dispatched</div>
+          <div class="stat-value">${dispatchedCount}</div>
+          <div class="stat-sub">In transit to readers</div>
+        </div>
+        <div class="stat-card delivered">
+          <div class="stat-label">Delivered</div>
+          <div class="stat-value">${deliveredCount}</div>
+          <div class="stat-sub">${cancelledCount > 0 ? `Cancelled: ${cancelledCount}` : "Completed orders"}</div>
+        </div>
+      `;
+
+      /* 2. Status Tabs */
+      const tabs = [
+        { key: "all", label: "All Orders", count: totalOrders },
+        { key: "pending", label: "🕒 Pending", count: pendingCount },
+        { key: "packed", label: "✍️ Packed", count: packedCount },
+        { key: "dispatched", label: "🚚 Dispatched", count: dispatchedCount },
+        { key: "delivered", label: "✅ Delivered", count: deliveredCount },
+        { key: "cancelled", label: "❌ Cancelled", count: cancelledCount }
+      ];
+
+      document.getElementById("statusTabs").innerHTML = tabs
+        .map(
+          (t) => `
+          <button type="button" class="tab-btn ${ACTIVE_STATUS === t.key ? "active" : ""}" onclick="setActiveTab('${t.key}')">
+            <span>${t.label}</span>
+            <span class="tab-count">${t.count}</span>
+          </button>`
+        )
+        .join("");
+
+      /* 3. Render Order Cards */
+      const listEl = document.getElementById("ordersList");
+      if (!visibleOrders.length) {
+        listEl.innerHTML = `
+          <div class="empty-box">
+            <strong>No orders found for this filter.</strong><br />
+            New verified Razorpay orders will appear here automatically, or click <em>+ Add Manual Order</em>.
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = visibleOrders
+        .map((o) => {
+          const st = STATUS_META[o.status] || STATUS_META.pending;
+          const isTest = Number(o.is_test) === 1;
+          const payCls =
+            o.payment_status === "paid"
+              ? "badge-paid"
+              : o.payment_status === "refunded"
+              ? "badge-refunded"
+              : "badge-pay-pending";
+
+          const dispatchHtml =
+            o.courier_name || o.tracking_number
+              ? `<div class="dispatch-strip">
+                   <div>
+                     <strong>🚚 Dispatch:</strong> ${escapeHtml(o.courier_name || "Courier")} &nbsp;|&nbsp;
+                     <strong>Tracking:</strong> <span class="mono">${escapeHtml(o.tracking_number || "—")}</span>
+                   </div>
+                   ${
+                     o.tracking_url
+                       ? `<a href="${escapeHtml(o.tracking_url)}" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:#1E40AF;">Track Parcel ↗</a>`
+                       : ""
+                   }
+                 </div>`
+              : "";
+
+          const remarkHtml = o.remarks
+            ? `<div class="remark-strip"><strong>📝 Remark:</strong> ${escapeHtml(o.remarks)}</div>`
+            : "";
+
+          const logs = Array.isArray(o.activity_log) ? o.activity_log : [];
+          const logsHtml = logs.length
+            ? logs
+                .map(
+                  (lg) => `
+                <div class="history-item">
+                  <strong>${escapeHtml((lg.status || "").toUpperCase())}</strong>
+                  <span style="color:var(--muted);">• ${escapeHtml(formatIst(lg.at))}</span>
+                  ${lg.emailSent ? `<span style="color:#065F46; font-weight:700;"> • ✉️ Email Sent</span>` : ""}
+                  <div>${escapeHtml(lg.note || "")}</div>
+                </div>`
+                )
+                .join("")
+            : `<div class="history-item">No history entries yet.</div>`;
+
+          return `
+            <article class="order-card ${isTest ? "is-test" : ""}">
+              <div class="order-head">
+                <div>
+                  <div class="order-id-line">
+                    <span class="mono">${escapeHtml(o.razorpay_order_id || "MM-" + o.id)}</span>
+                    ${isTest ? `<span class="badge badge-test">TEST MODE</span>` : ""}
+                    ${o.source === "manual" ? `<span class="badge badge-manual">MANUAL</span>` : ""}
+                  </div>
+                  <div class="order-date">Ordered: ${escapeHtml(formatIst(o.created_at))}</div>
+                </div>
+                <div class="badges">
+                  <span class="badge ${payCls}">PAYMENT: ${escapeHtml(String(o.payment_status || "paid").toUpperCase())}</span>
+                  <span class="badge ${st.cls}">${st.icon} ${st.label}</span>
+                </div>
+              </div>
+
+              <div class="order-grid">
+                <div>
+                  <div class="info-block-title">Customer &amp; Contact</div>
+                  <div class="info-line"><strong>${escapeHtml(o.customer_name)}</strong></div>
+                  <div class="info-line">📞 <a href="tel:+91${escapeHtml(o.customer_phone)}">+91 ${escapeHtml(o.customer_phone)}</a></div>
+                  ${
+                    o.customer_email
+                      ? `<div class="info-line">✉️ <a href="mailto:${escapeHtml(o.customer_email)}">${escapeHtml(o.customer_email)}</a></div>`
+                      : ""
+                  }
+                </div>
+
+                <div>
+                  <div class="info-block-title">Book &amp; Payment</div>
+                  <div class="info-line"><strong>${escapeHtml(o.book_title)}</strong></div>
+                  <div class="info-line">
+                    Qty: <strong>${escapeHtml(String(o.quantity))}</strong> &nbsp;•&nbsp;
+                    <span class="amount-big">₹${formatInr(o.total_inr)}</span>
+                  </div>
+                  <div class="info-line" style="font-size:0.8rem; color:var(--muted);">
+                    Payment ID: <span class="mono" style="font-size:0.78rem;">${escapeHtml(o.razorpay_payment_id || "—")}</span> (${escapeHtml(o.payment_method || "Razorpay")})
+                  </div>
+                </div>
+
+                <div>
+                  <div class="info-block-title">Shipping Address</div>
+                  <div class="info-line">${escapeHtml(o.shipping_address)}</div>
+                </div>
+              </div>
+
+              ${dispatchHtml}
+              ${remarkHtml}
+
+              <div class="quick-stages">
+                <div class="stage-group">
+                  <button type="button" class="stage-btn ${o.status === "pending" ? "current" : ""}" onclick="openUpdateModal(${o.id}, 'pending')">🕒 Pending</button>
+                  <button type="button" class="stage-btn ${o.status === "packed" ? "current" : ""}" onclick="openUpdateModal(${o.id}, 'packed')">✍️ Packed</button>
+                  <button type="button" class="stage-btn ${o.status === "dispatched" ? "current" : ""}" onclick="openUpdateModal(${o.id}, 'dispatched')">🚚 Dispatch</button>
+                  <button type="button" class="stage-btn ${o.status === "delivered" ? "current" : ""}" onclick="openUpdateModal(${o.id}, 'delivered')">✅ Delivered</button>
+                </div>
+
+                <div class="action-group">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openUpdateModal(${o.id})">✏️ Edit / Remark</button>
+                  <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendWhatsAppUpdate(${o.id})">📲 WhatsApp</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="printShippingLabel(${o.id})">🏷️ Label</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleHistory(${o.id})">📜 Log (${logs.length})</button>
+                </div>
+              </div>
+
+              <div class="history-panel" id="hist-${o.id}">${logsHtml}</div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function setActiveTab(tab) {
+      ACTIVE_STATUS = tab;
+      renderDashboard();
+    }
+
+    function toggleHistory(id) {
+      const el = document.getElementById(`hist-${id}`);
+      if (el) el.classList.toggle("open");
+    }
+
+    function findOrderById(id) {
+      return ALL_ORDERS.find((o) => Number(o.id) === Number(id));
+    }
+
+    /* Update / Dispatch Modal */
+    function openUpdateModal(id, presetStatus) {
+      const o = findOrderById(id);
+      if (!o) return;
+      const targetStatus = presetStatus || o.status || "pending";
+
+      document.getElementById("updId").value = o.id;
+      document.getElementById("updateModalTitle").textContent = `Update Order — ${o.customer_name}`;
+      document.getElementById("updOrderMeta").innerHTML =
+        `<strong>Order ID:</strong> <span class="mono">${escapeHtml(o.razorpay_order_id || "MM-" + o.id)}</span> &nbsp;|&nbsp; <strong>Amount:</strong> ₹${formatInr(o.total_inr)} (${o.quantity} ${o.quantity > 1 ? "Copies" : "Copy"})`;
+
+      document.getElementById("updStatus").value = targetStatus;
+      document.getElementById("updPaymentStatus").value = o.payment_status || "paid";
+      document.getElementById("updCourier").value = o.courier_name || "";
+      document.getElementById("updTrackingNo").value = o.tracking_number || "";
+      document.getElementById("updTrackingUrl").value = o.tracking_url || "";
+      document.getElementById("updRemarks").value = o.remarks || "";
+      document.getElementById("updEmail").value = o.customer_email || "";
+      document.getElementById("updPhone").value = o.customer_phone || "";
+      document.getElementById("updAddress").value = o.shipping_address || "";
+      document.getElementById("updNotifyEmail").checked = Boolean(o.customer_email);
+
+      toggleDispatchFields();
+      document.getElementById("updateModal").classList.add("open");
+    }
+
+    function closeUpdateModal() {
+      document.getElementById("updateModal").classList.remove("open");
+    }
+
+    function toggleDispatchFields() {
+      const status = document.getElementById("updStatus").value;
+      const wrap = document.getElementById("dispatchFieldsWrap");
+      wrap.style.display = status === "dispatched" || status === "delivered" ? "block" : "none";
+    }
+
+    async function submitOrderUpdate(e) {
+      e.preventDefault();
+      const btn = document.getElementById("updSaveBtn");
+      const id = Number(document.getElementById("updId").value);
+      const status = document.getElementById("updStatus").value;
+      const remarks = document.getElementById("updRemarks").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const res = await apiOrders({
+          action: "update_order",
+          id,
+          status,
+          payment_status: document.getElementById("updPaymentStatus").value,
+          courier_name: document.getElementById("updCourier").value.trim(),
+          tracking_number: document.getElementById("updTrackingNo").value.trim(),
+          tracking_url: document.getElementById("updTrackingUrl").value.trim(),
+          remarks,
+          logNote: remarks || `Status updated to ${status}.`,
+          customer_email: document.getElementById("updEmail").value.trim(),
+          customer_phone: document.getElementById("updPhone").value.trim(),
+          shipping_address: document.getElementById("updAddress").value.trim(),
+          notifyCustomer: document.getElementById("updNotifyEmail").checked
+        });
+
+        const idx = ALL_ORDERS.findIndex((o) => Number(o.id) === id);
+        if (idx !== -1 && res.order) ALL_ORDERS[idx] = res.order;
+        closeUpdateModal();
+        renderDashboard();
+        showToast(
+          res.emailSent
+            ? "✓ Order updated & professional English email sent to customer!"
+            : "✓ Order updated and saved!"
+        );
+      } catch (err) {
+        showToast("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Update";
+      }
+    }
+
+    async function deleteCurrentOrder() {
+      const id = Number(document.getElementById("updId").value);
+      if (!confirm("Are you sure you want to permanently delete this order record?")) return;
+      try {
+        await apiOrders({ action: "delete_order", id });
+        ALL_ORDERS = ALL_ORDERS.filter((o) => Number(o.id) !== id);
+        closeUpdateModal();
+        renderDashboard();
+        showToast("Order deleted.");
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    }
+
+    async function clearAllTestOrders() {
+      if (!confirm("Delete all TEST MODE orders from the database? Live orders will not be affected.")) return;
+      try {
+        await apiOrders({ action: "clear_test_orders" });
+        ALL_ORDERS = ALL_ORDERS.filter((o) => Number(o.is_test) !== 1);
+        populateMonthDropdown();
+        renderDashboard();
+        showToast("All test orders cleared!");
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    }
+
+    /* Manual Order Modal */
+    function openManualOrderModal() {
+      document.getElementById("manualOrderForm").reset();
+      document.getElementById("manBook").value = "ShivShakti Tridev Gatha (Autographed Hardcover Edition)";
+      document.getElementById("manQty").value = "1";
+      document.getElementById("manTotal").value = "800";
+      document.getElementById("manualModal").classList.add("open");
+    }
+
+    function closeManualOrderModal() {
+      document.getElementById("manualModal").classList.remove("open");
+    }
+
+    function syncManualTotal() {
+      const q = Math.max(1, parseInt(document.getElementById("manQty").value || "1", 10) || 1);
+      document.getElementById("manTotal").value = String(q * 800);
+    }
+
+    async function submitManualOrder(e) {
+      e.preventDefault();
+      const btn = document.getElementById("manSaveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const res = await apiOrders({
+          action: "create_manual",
+          customer_name: document.getElementById("manName").value.trim(),
+          customer_phone: document.getElementById("manPhone").value.trim(),
+          customer_email: document.getElementById("manEmail").value.trim(),
+          book_title: document.getElementById("manBook").value.trim(),
+          quantity: parseInt(document.getElementById("manQty").value, 10) || 1,
+          total_inr: parseInt(document.getElementById("manTotal").value, 10) || 800,
+          payment_status: document.getElementById("manPayStatus").value,
+          payment_method: document.getElementById("manPayMethod").value.trim() || "Direct UPI",
+          razorpay_payment_id: document.getElementById("manPayMethod").value.trim() || "Manual Entry",
+          shipping_address: document.getElementById("manAddress").value.trim(),
+          remarks: document.getElementById("manRemarks").value.trim(),
+          notifyCustomer: document.getElementById("manNotifyEmail").checked
+        });
+        closeManualOrderModal();
+        await fetchOrders();
+        showToast(
+          res.emailSent
+            ? `✓ Manual order ${res.orderId} added & confirmation emailed!`
+            : `✓ Manual order ${res.orderId} added!`
+        );
+      } catch (err) {
+        showToast("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Manual Order";
+      }
+    }
+
+    /* 1-Click WhatsApp Customer Update */
+    function sendWhatsAppUpdate(id) {
+      const o = findOrderById(id);
+      if (!o) return;
+      const digits = String(o.customer_phone || "").replace(/\D/g, "");
+      const waNum = digits.length === 10 ? `91${digits}` : digits;
+      const orderRef = o.razorpay_order_id || `MM-${o.id}`;
+      const stLabel = (STATUS_META[o.status] && STATUS_META[o.status].label) || o.status;
+
+      let msg = `Namaste ${o.customer_name} ji,\n\nUpdate on your book order from *manasmanuj.in*:\n`;
+      msg += `• Book: ${o.book_title} (${o.quantity} ${o.quantity > 1 ? "Copies" : "Copy"})\n`;
+      msg += `• Order ID: ${orderRef}\n`;
+      msg += `• Current Status: *${stLabel}*\n`;
+      if (o.courier_name) msg += `• Courier: ${o.courier_name}\n`;
+      if (o.tracking_number) msg += `• Tracking No.: ${o.tracking_number}\n`;
+      if (o.tracking_url) msg += `• Track Link: ${o.tracking_url}\n`;
+      if (o.remarks) msg += `• Note: ${o.remarks}\n`;
+      if (o.status === "delivered") {
+        msg += `\nWe hope you enjoy reading the book! Feel free to share your review here: https://manasmanuj.in/reviews/\n`;
+      }
+      msg += `\nWarm regards,\nManas Manuj (booking@manasmanuj.in)`;
+
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    }
+
+    /* Printable Shipping Label */
+    function printShippingLabel(id) {
+      const o = findOrderById(id);
+      if (!o) return;
+      const orderRef = o.razorpay_order_id || `MM-${o.id}`;
+      const win = window.open("", "_blank", "width=680,height=520");
+      if (!win) {
+        showToast("Popup blocked. Please allow popups to print label.");
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8" />
+          <title>Shipping Label — ${escapeHtml(orderRef)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 24px; color: #111; }
+            .label { max-width: 520px; border: 2px solid #222; border-radius: 8px; padding: 18px 20px; }
+            .head { border-bottom: 2px solid #222; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; }
+            .to-tag { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #555; font-weight: bold; }
+            .to-box { font-size: 16px; line-height: 1.55; margin: 6px 0 16px; }
+            .from-box { border-top: 1px dashed #666; padding-top: 10px; font-size: 13px; line-height: 1.5; }
+            .meta { margin-top: 10px; font-size: 12px; color: #333; }
+            @media print { .no-print { display: none; } body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="label">
+            <div class="head">
+              <span>PREPAID BOOK PARCEL</span>
+              <span>QTY: ${escapeHtml(String(o.quantity))} COPY</span>
+            </div>
+            <div class="to-tag">Deliver To:</div>
+            <div class="to-box">
+              <strong>${escapeHtml(o.customer_name)}</strong><br />
+              ${escapeHtml(o.shipping_address)}<br />
+              <strong>Mobile:</strong> +91 ${escapeHtml(o.customer_phone)}
+            </div>
+            <div class="from-box">
+              <strong>From:</strong> Manas Manuj (Manoj Kumar) • manasmanuj.in<br />
+              Chandigarh, India | Email: booking@manasmanuj.in
+            </div>
+            <div class="meta">
+              Order ID: <strong>${escapeHtml(orderRef)}</strong> &nbsp;|&nbsp; Book: ${escapeHtml(o.book_title)}
+            </div>
+          </div>
+          <p class="no-print" style="margin-top:16px;">
+            <button onclick="window.print()" style="padding:8px 16px; font-weight:bold; cursor:pointer;">🖨️ Print Label</button>
+          </p>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    /* 1-Click CSV / Excel Export */
+    function exportFilteredCsv() {
+      const rows = getScopedOrders(false);
+      if (!rows.length) {
+        showToast("No orders to export in current view.");
+        return;
+      }
+
+      const headers = [
+        "DB ID",
+        "Order Date (IST)",
+        "Mode",
+        "Source",
+        "Order ID",
+        "Payment ID",
+        "Payment Status",
+        "Order Status",
+        "Book Title",
+        "Quantity",
+        "Total INR",
+        "Customer Name",
+        "Email",
+        "Phone",
+        "Shipping Address",
+        "Courier",
+        "Tracking Number",
+        "Remarks",
+        "Dispatched At (IST)",
+        "Delivered At (IST)"
+      ];
+
+      function csvCell(val) {
+        const s = String(val ?? "").replace(/"/g, '""');
+        return `"${s}"`;
+      }
+
+      const lines = [headers.map(csvCell).join(",")];
+      for (const o of rows) {
+        lines.push(
+          [
+            o.id,
+            formatIst(o.created_at),
+            Number(o.is_test) === 1 ? "TEST" : "LIVE",
+            o.source || "razorpay",
+            o.razorpay_order_id || "",
+            o.razorpay_payment_id || "",
+            o.payment_status || "",
+            o.status || "",
+            o.book_title || "",
+            o.quantity || 1,
+            o.total_inr || 0,
+            o.customer_name || "",
+            o.customer_email || "",
+            o.customer_phone || "",
+            o.shipping_address || "",
+            o.courier_name || "",
+            o.tracking_number || "",
+            o.remarks || "",
+            o.dispatched_at ? formatIst(o.dispatched_at) : "",
+            o.delivered_at ? formatIst(o.delivered_at) : ""
+          ]
+            .map(csvCell)
+            .join(",")
+        );
+      }
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const monthTag = document.getElementById("monthFilter").value || "all";
+      a.href = url;
+      a.download = `manasmanuj-orders-${monthTag}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} order(s) to CSV!`);
+    }
+
+    /* Boot */
+    window.addEventListener("DOMContentLoaded", () => {
+      AUTH_TOKEN = detectStoredGitHubToken();
+      if (!AUTH_TOKEN) {
+        showAuthGate("Please sign in with your Admin GitHub account to access Order Management Studio.");
+        return;
+      }
+      showDashboard();
+      fetchOrders();
+    });
+  </script>
+</body>
+</html>
