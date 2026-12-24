@@ -8,7 +8,7 @@
   <title>Manas Editorial Studio | Manas Manuj</title>
   <link rel="icon" type="image/png" href="../images/logo.png" />
   <link rel="apple-touch-icon" href="../images/logo.png" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="/admin/manifest.json" />
   <meta name="theme-color" content="#5E1419" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,7 +135,7 @@
       display: block;
     }
 
-    /* --- व्यवस्थित स्टूडियो हेडर (मोबाइल पर 2-पंक्ति ग्रिड) --- */
+    /* --- व्यवस्थित स्टूडियो हेडर (मोबाइल पर 2-पंक्ति ग्रिड: 3 + 4) --- */
     [class*="AppHeader-"] {
       background: linear-gradient(90deg, var(--mm-maroon-dark), var(--mm-maroon)) !important;
       border-bottom: 2px solid var(--mm-gold) !important;
@@ -238,6 +238,13 @@
       border: 1px solid rgba(246, 230, 188, 0.35) !important;
     }
     .mm-header-btn-primary:hover { background: var(--mm-saffron-hover) !important; }
+
+    .mm-header-btn-orders {
+      background: linear-gradient(135deg, #D9A438, #B88320) !important;
+      color: #2B120C !important;
+      border: 1px solid var(--mm-gold-soft) !important;
+    }
+    .mm-header-btn-orders:hover { filter: brightness(1.06) !important; }
 
     .mm-header-btn-wa {
       background: linear-gradient(135deg, var(--mm-wa-mid), var(--mm-wa-dark)) !important;
@@ -405,7 +412,7 @@
       box-shadow: 0 3px 10px rgba(200, 90, 23, 0.24) !important;
     }
 
-    /* English Studio शॉर्टकट पट्टी */
+    /* English Studio एवं Order Management Studio शॉर्टकट पट्टी */
     .mm-en-studio-bar {
       display: flex;
       align-items: center;
@@ -1807,24 +1814,29 @@
       font-weight: 700 !important;
     }
 
-    /* --- मोबाइल रिस्पॉन्सिव (2-पंक्ति हेडर + 2-कॉलम मेनू + 2-कॉलम कॉम्पैक्ट ग्रिड) --- */
+    /* --- मोबाइल रिस्पॉन्सिव (2-पंक्ति हेडर 3+4 + 2-कॉलम मेनू + 2-कॉलम कॉम्पैक्ट ग्रिड) --- */
     @media (max-width: 850px) {
       [class*="AppHeaderContent"] { padding: 7px 8px !important; }
       [class*="AppHeaderActions"] { gap: 7px !important; align-items: center !important; }
       .mm-studio-action-group {
         display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(24, minmax(0, 1fr)) !important;
         gap: 5px !important;
         width: calc(100% - 45px) !important;
         max-width: none !important;
         overflow: visible !important;
       }
+      .mm-hb-r1 { grid-column: span 8; }
+      .mm-hb-orders { grid-column: span 7; }
+      .mm-hb-email { grid-column: span 6; }
+      .mm-hb-qr { grid-column: span 4; }
+      .mm-hb-site { grid-column: span 7; }
       .mm-header-btn {
         width: 100% !important;
-        padding: 5px 4px !important;
-        font-size: 0.72rem !important;
+        padding: 5px 3px !important;
+        font-size: 0.71rem !important;
         min-height: 31px !important;
-        gap: 4px !important;
+        gap: 3px !important;
       }
       [class*="AvatarDropdownButton"], button.mm-avatar-logo-btn {
         width: 38px !important;
@@ -1883,7 +1895,7 @@
     }
 
     @media (max-width: 400px) {
-      .mm-header-btn { padding: 4px 3px !important; font-size: 0.67rem !important; gap: 3px !important; }
+      .mm-header-btn { padding: 4px 2px !important; font-size: 0.65rem !important; gap: 2px !important; }
       .mm-studio-action-group { gap: 4px !important; }
     }
   </style>
@@ -3504,6 +3516,34 @@
         colTop.parentElement.insertBefore(bar, colTop.nextSibling);
       }
 
+      function renderOrderStudioBar() {
+        var existing = document.getElementById("mmOrderStudioBar");
+        if (!isBooksListPage()) {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        var colTop = document.querySelector('[class*="CollectionTopContainer"]');
+        if (!colTop || !colTop.parentElement) return;
+
+        var bar = document.createElement("a");
+        bar.id = "mmOrderStudioBar";
+        bar.href = "orders.html";
+        bar.className = "mm-en-studio-bar";
+        bar.innerHTML =
+          '<div class="mm-en-studio-left">' +
+            '<span class="mm-en-studio-icon">📦</span>' +
+            '<div>' +
+              '<div class="mm-en-studio-title">Order Management Studio (Book Orders)</div>' +
+              '<div class="mm-en-studio-sub">नए ऑर्डर, डिस्पैच ट्रैकिंग, शिपिंग लेबल और मासिक हिसाब देखें</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="mm-en-studio-cta">खोलें →</span>';
+
+        colTop.parentElement.insertBefore(bar, colTop.nextSibling);
+      }
+
       (function bindGalEditModalEvents() {
         var overlay = document.getElementById("mmGalEditOverlay");
         var closeBtn = document.getElementById("mmGalEditCloseBtn");
@@ -3519,7 +3559,7 @@
         if (saveBtn) saveBtn.addEventListener("click", saveGalEditModal);
       })();
 
-      /* 2-पंक्ति व्यवस्थित टॉप स्टूडियो मेन्यू (6 बटन: 3 + 3 ग्रिड; Media बटन गैलरी के अंदर) */
+      /* 2-पंक्ति व्यवस्थित टॉप स्टूडियो मेन्यू (7 बटन: 3 + 4 ग्रिड; Media बटन गैलरी के अंदर) */
       function createHeaderActionsGroup() {
         var group = document.createElement("div");
         group.id = "mmStudioHeaderActions";
@@ -3527,13 +3567,13 @@
 
         var analyticsLink = document.createElement("a");
         analyticsLink.href = "analytics.html";
-        analyticsLink.className = "mm-header-btn mm-header-btn-primary";
+        analyticsLink.className = "mm-header-btn mm-header-btn-primary mm-hb-r1";
         analyticsLink.innerHTML = '📊 <span>Analytics</span>';
 
         var draftsBtn = document.createElement("button");
         draftsBtn.type = "button";
         draftsBtn.id = "mmDraftsNavBtn";
-        draftsBtn.className = "mm-header-btn mm-header-btn-ghost";
+        draftsBtn.className = "mm-header-btn mm-header-btn-ghost mm-hb-r1";
         draftsBtn.innerHTML = '📝 <span>Drafts</span>';
         draftsBtn.addEventListener("click", function () {
           if (isArticlesListPage() && mmDraftsMode) setDraftsMode(false);
@@ -3546,18 +3586,24 @@
 
         var whatsappLink = document.createElement("a");
         whatsappLink.href = "whatsapp.html";
-        whatsappLink.className = "mm-header-btn mm-header-btn-wa";
+        whatsappLink.className = "mm-header-btn mm-header-btn-wa mm-hb-r1";
         whatsappLink.innerHTML = WA_ICON_SVG + '<span>WhatsApp</span>';
         whatsappLink.setAttribute("title", "1-Tap WhatsApp Channel Poster");
 
+        var ordersLink = document.createElement("a");
+        ordersLink.href = "orders.html";
+        ordersLink.className = "mm-header-btn mm-header-btn-orders mm-hb-orders";
+        ordersLink.innerHTML = '📦 <span>Orders</span>';
+        ordersLink.setAttribute("title", "Book Order Management Studio");
+
         var newsletterLink = document.createElement("a");
         newsletterLink.href = "newsletter.html";
-        newsletterLink.className = "mm-header-btn mm-header-btn-ghost";
+        newsletterLink.className = "mm-header-btn mm-header-btn-ghost mm-hb-email";
         newsletterLink.innerHTML = '✉️ <span>Email</span>';
 
         var qrLink = document.createElement("a");
         qrLink.href = "qr.html";
-        qrLink.className = "mm-header-btn mm-header-btn-ghost";
+        qrLink.className = "mm-header-btn mm-header-btn-ghost mm-hb-qr";
         qrLink.innerHTML = QR_ICON_SVG + '<span>QR</span>';
         qrLink.setAttribute("title", "Official QR Code Studio");
 
@@ -3565,12 +3611,13 @@
         siteLink.href = "/";
         siteLink.target = "_blank";
         siteLink.rel = "noopener noreferrer";
-        siteLink.className = "mm-header-btn mm-header-btn-ghost";
+        siteLink.className = "mm-header-btn mm-header-btn-ghost mm-hb-site";
         siteLink.innerHTML = '↗ <span>Website</span>';
 
         group.appendChild(analyticsLink);
         group.appendChild(draftsBtn);
         group.appendChild(whatsappLink);
+        group.appendChild(ordersLink);
         group.appendChild(newsletterLink);
         group.appendChild(qrLink);
         group.appendChild(siteLink);
@@ -5078,6 +5125,7 @@
         cleanupCompactGridIfNeeded();
         applyArticlesListFilter();
         renderEnglishStudioBar();
+        renderOrderStudioBar();
         applyBooksCompactGrid();
         renderGalleryManagerPanel();
         setupArticleDirectButtons();

@@ -1,10 +1,14 @@
 {
+  "id": "/",
   "name": "मानस मनुज — सनातन दर्शन, पौराणिक साहित्य एवं वैदिक विज्ञान",
   "short_name": "मानस मनुज",
   "description": "लेखक एवं शोधकर्ता मानस मनुज की आधिकारिक वेबसाइट — पुस्तकें, साहित्यिक लेख, वैदिक विज्ञान, वीडियो एवं पॉडकास्ट।",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "orientation": "portrait",
   "background_color": "#FDF8EE",
   "theme_color": "#5E1419",
