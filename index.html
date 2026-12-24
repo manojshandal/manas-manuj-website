@@ -177,6 +177,29 @@
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
       display: block;
     }
+    .order-summary-box {
+      margin: 1rem 0 1.1rem;
+      padding: 0.9rem 1.05rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FFFDF8 0%, #FAF1DF 100%);
+      border: 1px solid rgba(200, 155, 60, 0.55);
+      border-left: 4px solid var(--maroon, #5E1419);
+      color: var(--text-dark, #2d1e17);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .order-policy-note {
+      margin-top: 0.85rem;
+      font-size: 0.84rem;
+      text-align: center;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .order-policy-note a {
+      color: var(--maroon, #5E1419);
+      font-weight: 600;
+      text-decoration: underline;
+    }
     .video-embed-box {
       position: relative;
       width: 100%;
@@ -816,7 +839,7 @@
       </div>
     </section>
 
-    <!-- डायरेक्ट सेल ऑर्डर फॉर्म -->
+    <!-- डायरेक्ट सेल ऑर्डर फॉर्म (सुरक्षित Razorpay भुगतान + आगामी पुस्तक सूचना) -->
     <section id="direct-order">
       <div class="section-header">
         <h2 data-hi="लेखक से सीधी पुस्तक मँगवाएँ (Direct Sale)" data-en="Order Directly from Author (Direct Sale)">लेखक से सीधी पुस्तक मँगवाएँ (Direct Sale)</h2>
@@ -833,12 +856,13 @@
       </div>
 
       <div class="card" style="max-width:740px; margin:auto;">
-        <p style="margin-bottom:1.2rem; color:var(--text-muted);" data-hi="नीचे विवरण भरकर ऑर्डर सबमिट करें—आपका ऑर्डर सीधे <strong>booking@manasmanuj.in</strong> पर सुरक्षित दर्ज हो जाएगा।" data-en="Fill in the details below and submit your order—it will be logged directly at <strong>booking@manasmanuj.in</strong>.">
-          नीचे विवरण भरकर ऑर्डर सबमिट करें—आपका ऑर्डर सीधे <strong>booking@manasmanuj.in</strong> पर सुरक्षित दर्ज हो जाएगा।
+        <p style="margin-bottom:1.2rem; color:var(--text-muted);" data-hi="नीचे विवरण भरें—प्रकाशित पुस्तक के लिए <strong>Razorpay</strong> (UPI, कार्ड, नेटबैंकिंग) से सुरक्षित ऑनलाइन भुगतान करें और तुरंत अपने ईमेल पर पक्की रसीद पाएँ।" data-en="Fill in your details below to complete secure online payment via <strong>Razorpay</strong> (UPI, Card, Netbanking) and receive an instant order confirmation receipt by email.">
+          नीचे विवरण भरें—प्रकाशित पुस्तक के लिए <strong>Razorpay</strong> (UPI, कार्ड, नेटबैंकिंग) से सुरक्षित ऑनलाइन भुगतान करें और तुरंत अपने ईमेल पर पक्की रसीद पाएँ।
         </p>
+
         <div class="form-group">
           <label for="bookSelect" data-hi="पुस्तक चुनें *" data-en="Select Book *">पुस्तक चुनें *</label>
-          <select id="bookSelect">
+          <select id="bookSelect" onchange="if(typeof syncDirectOrderFormUi==='function') syncDirectOrderFormUi()">
             <option value="शिवशक्ति त्रिदेव गाथा — ₹800 (ऑटोग्राफ हार्डकवर • निःशुल्क डिलीवरी)">शिवशक्ति त्रिदेव गाथा — ₹800 (ऑटोग्राफ हार्डकवर • निःशुल्क डिलीवरी)</option>
             <option value="सनातन गौरव गाथा — भाग 1 (अग्रिम बुकिंग / सूचना)">सनातन गौरव गाथा — भाग 1 (अग्रिम बुकिंग / सूचना)</option>
             <option value="सनातन गौरव गाथा — भाग 2 (अग्रिम बुकिंग / सूचना)">सनातन गौरव गाथा — भाग 2 (अग्रिम बुकिंग / सूचना)</option>
@@ -846,33 +870,56 @@
             <option value="सनातन गौरव गाथा — संपूर्ण त्रयी सेट (भाग 1, 2 व 3)">सनातन गौरव गाथा — संपूर्ण त्रयी सेट (भाग 1, 2 व 3 - अग्रिम सूचना)</option>
           </select>
         </div>
+
         <div class="form-group">
           <label for="buyerName" data-hi="आपका पूरा नाम *" data-en="Your Full Name *">आपका पूरा नाम *</label>
-          <input type="text" id="buyerName" placeholder="अपना नाम लिखें / Enter your name" />
+          <input type="text" id="buyerName" autocomplete="name" placeholder="अपना नाम लिखें / Enter your name" />
         </div>
+
         <div class="form-group">
-          <label for="buyerPhone" data-hi="मोबाइल नंबर *" data-en="Mobile Number *">मोबाइल नंबर *</label>
-          <input type="tel" id="buyerPhone" placeholder="10 अंकों का मोबाइल नंबर / 10-digit mobile number" />
+          <label for="buyerEmail" data-hi="आपका ईमेल पता (रसीद व ट्रैकिंग के लिए) *" data-en="Your Email Address (for Receipt & Tracking) *">आपका ईमेल पता (रसीद व ट्रैकिंग के लिए) *</label>
+          <input type="email" id="buyerEmail" autocomplete="email" placeholder="example@email.com" />
         </div>
+
+        <div class="form-group">
+          <label for="buyerPhone" data-hi="मोबाइल नंबर (10 अंक) *" data-en="Mobile Number (10 Digits) *">मोबाइल नंबर (10 अंक) *</label>
+          <input type="tel" id="buyerPhone" autocomplete="tel" maxlength="14" placeholder="10 अंकों का मोबाइल नंबर / 10-digit mobile number" />
+        </div>
+
         <div class="form-group">
           <label for="bookQty" data-hi="प्रतियों की संख्या" data-en="Number of Copies">प्रतियों की संख्या</label>
-          <select id="bookQty">
-            <option value="1 प्रति">1 प्रति / 1 Copy</option>
-            <option value="2 प्रतियाँ">2 प्रतियाँ / 2 Copies</option>
-            <option value="5 प्रतियाँ">5 प्रतियाँ / 5 Copies</option>
-            <option value="अन्य">अन्य / Other</option>
+          <select id="bookQty" onchange="if(typeof syncDirectOrderFormUi==='function') syncDirectOrderFormUi()">
+            <option value="1">1 प्रति / 1 Copy</option>
+            <option value="2">2 प्रतियाँ / 2 Copies</option>
+            <option value="3">3 प्रतियाँ / 3 Copies</option>
+            <option value="4">4 प्रतियाँ / 4 Copies</option>
+            <option value="5">5 प्रतियाँ / 5 Copies</option>
+            <option value="10">10 प्रतियाँ / 10 Copies</option>
           </select>
         </div>
+
         <div class="form-group">
           <label for="buyerAddress" data-hi="पूरा डाक पता (पिनकोड सहित) *" data-en="Complete Postal Address (with Pincode) *">पूरा डाक पता (पिनकोड सहित) *</label>
-          <textarea id="buyerAddress" rows="3" placeholder="मकान नंबर, शहर, राज्य और पिनकोड / Full Address with Pincode"></textarea>
+          <textarea id="buyerAddress" rows="3" autocomplete="street-address" placeholder="मकान नंबर, गली/मोहल्ला, शहर, राज्य और 6 अंकों का पिनकोड / Full Address with Pincode"></textarea>
         </div>
+
+        <div id="orderSummaryBox" class="order-summary-box notranslate" translate="no">
+          <strong>कुल देय राशि: ₹800</strong> (1 प्रति × ₹800) • <strong>भारत भर में निःशुल्क डिलीवरी</strong><br />
+          <small style="color:var(--text-muted);">लेखक के हस्ताक्षर सहित हार्डकवर प्रति • Razorpay द्वारा सुरक्षित UPI / कार्ड / नेटबैंकिंग भुगतान</small>
+        </div>
+
         <div class="btn-group">
-          <button type="button" id="bookOrderSubmitBtn" class="btn btn-primary" style="width:100%;" onclick="sendDirectBookOrder()" data-hi="ऑर्डर सबमिट करें (Email द्वारा)" data-en="Submit Book Order (via Email)">ऑर्डर सबमिट करें (Email द्वारा)</button>
+          <button type="button" id="bookOrderSubmitBtn" class="btn btn-primary notranslate" translate="no" style="width:100%;" onclick="sendDirectBookOrder()">₹800 का सुरक्षित ऑनलाइन भुगतान करें (Razorpay)</button>
         </div>
-        <div id="bookOrderStatus" class="review-status-msg" role="status" aria-live="polite"></div>
-        <p style="margin-top:0.9rem; font-size:0.86rem; text-align:center; color:var(--text-muted);">
-          <span data-hi="बुक ऑर्डर सहायता ईमेल:" data-en="Book Order Support Email:">बुक ऑर्डर सहायता ईमेल:</span>
+
+        <div id="bookOrderStatus" class="review-status-msg notranslate" translate="no" role="status" aria-live="polite"></div>
+
+        <p class="order-policy-note">
+          <span data-hi="ऑर्डर करने से पहले कृपया हमारी" data-en="By ordering, you agree to our">ऑर्डर करने से पहले कृपया हमारी</span>
+          <a href="/legal/shipping-policy" data-hi="शिपिंग नीति" data-en="Shipping Policy">शिपिंग नीति</a>
+          <span data-hi="एवं" data-en="and">एवं</span>
+          <a href="/legal/refund-policy" data-hi="रिफ़ंड नीति" data-en="Refund Policy">रिफ़ंड नीति</a>
+          <span data-hi="पढ़ें। सहायता ईमेल:" data-en=". Support Email:">पढ़ें। सहायता ईमेल:</span>
           <a href="mailto:booking@manasmanuj.in" class="email-info-link">booking@manasmanuj.in</a>
         </p>
       </div>
@@ -1140,6 +1187,9 @@
       };
       if (map[key]) {
         sel.value = map[key];
+      }
+      if (typeof syncDirectOrderFormUi === "function") {
+        syncDirectOrderFormUi();
       }
     }
 
@@ -1620,6 +1670,10 @@
           preselectDirectBook(bookParam);
         }
       } catch (e) {}
+
+      if (typeof syncDirectOrderFormUi === "function") {
+        syncDirectOrderFormUi();
+      }
 
       if (!window.location.hash && window.scrollY > 0 && window.scrollY < 160) {
         window.scrollTo(0, 0);

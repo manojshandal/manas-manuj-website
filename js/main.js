@@ -36,8 +36,19 @@ const EMAILS = {
   guidance: "guidance@manasmanuj.in"
 };
 
+// ऑनलाइन भुगतान के लिए सक्रिय पुस्तकें (अंतिम राशि की गणना सर्वर पर भी सुरक्षित होती है)
+const RAZORPAY_ONLINE_BOOKS = {
+  "shivshakti-tridev-gatha": {
+    key: "shivshakti-tridev-gatha",
+    unitPriceInr: 800,
+    labelHi: "शिवशक्ति त्रिदेव गाथा (ऑटोग्राफ हार्डकवर • निःशुल्क डिलीवरी)",
+    labelEn: "ShivShakti Tridev Gatha (Autographed Hardcover • Free Delivery)"
+  }
+};
+
 let isBookOrderSubmitting = false;
 let isContactSubmitting = false;
+let razorpayScriptPromise = null;
 
 // कवर फ़ोटो व मीडिया पाथ को रूट व सब-फ़ोल्डर दोनों के लिए सुरक्षित बनाना
 function normalizeSiteMediaPath(rawPath, prefix = "") {
@@ -110,11 +121,144 @@ function showFormStatusMessage(elId, type, message) {
   }
 }
 
-// डायरेक्ट पुस्तक ऑर्डर (केवल Email — booking@manasmanuj.in, सक्सेस मैसेज व ऑटो-ब्लैंक सहित)
+// भारतीय मोबाइल नंबर (10 अंक) और ईमेल सत्यापन हेल्पर
+function normalizeIndianPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+  return digits;
+}
+
+function isValidEmailAddress(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
+}
+
+function getActiveSiteLang() {
+  return (
+    document.documentElement.getAttribute("data-site-lang") ||
+    localStorage.getItem("siteLang") ||
+    "hi"
+  );
+}
+
+// चुनी गई पुस्तक के लिए ऑनलाइन भुगतान कॉन्फ़िगरेशन पहचानना
+function getSelectedPayableBook() {
+  const bookEl = document.getElementById("bookSelect");
+  const val = bookEl ? String(bookEl.value || "") : "";
+  if (/शिवशक्ति|shivshakti/i.test(val)) {
+    return RAZORPAY_ONLINE_BOOKS["shivshakti-tridev-gatha"];
+  }
+  return null;
+}
+
+function getSelectedOrderQuantity() {
+  const qtyEl = document.getElementById("bookQty");
+  if (!qtyEl) return 1;
+  const parsed = parseInt(String(qtyEl.value || "1").replace(/[^\d]/g, ""), 10);
+  if (!Number.isInteger(parsed) || parsed < 1) return 1;
+  return Math.min(20, parsed);
+}
+
+function formatInrAmount(num) {
+  try {
+    return Number(num).toLocaleString("en-IN");
+  } catch (e) {
+    return String(num);
+  }
+}
+
+// Razorpay Checkout स्क्रिप्ट को आवश्यकता पड़ने पर ही लोड करना (ताकि पेज स्पीड तेज़ रहे)
+function loadRazorpayCheckoutScript() {
+  if (typeof window.Razorpay === "function") {
+    return Promise.resolve(window.Razorpay);
+  }
+  if (razorpayScriptPromise) return razorpayScriptPromise;
+
+  razorpayScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[src*="checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener("load", () => {
+        if (typeof window.Razorpay === "function") resolve(window.Razorpay);
+        else reject(new Error("Razorpay load failed"));
+      });
+      existing.addEventListener("error", () => {
+        razorpayScriptPromise = null;
+        reject(new Error("Razorpay script error"));
+      });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => {
+      if (typeof window.Razorpay === "function") {
+        resolve(window.Razorpay);
+      } else {
+        razorpayScriptPromise = null;
+        reject(new Error("Razorpay unavailable"));
+      }
+    };
+    script.onerror = () => {
+      razorpayScriptPromise = null;
+      reject(new Error("Razorpay network error"));
+    };
+    document.head.appendChild(script);
+  });
+
+  return razorpayScriptPromise;
+}
+
+// डायरेक्ट ऑर्डर फ़ॉर्म का मूल्य बॉक्स और बटन टेक्स्ट लाइव अपडेट करना
+function syncDirectOrderFormUi() {
+  const summaryEl = document.getElementById("orderSummaryBox");
+  const submitBtn = document.getElementById("bookOrderSubmitBtn");
+  const bookEl = document.getElementById("bookSelect");
+  if (!bookEl && !summaryEl && !submitBtn) return;
+
+  const lang = getActiveSiteLang();
+  const payable = getSelectedPayableBook();
+  const qty = getSelectedOrderQuantity();
+
+  if (payable) {
+    const total = payable.unitPriceInr * qty;
+    const totalFmt = formatInrAmount(total);
+    if (summaryEl) {
+      summaryEl.innerHTML =
+        lang === "en"
+          ? `<strong>Total Payable: ₹${totalFmt}</strong> (${qty} ${qty > 1 ? "copies" : "copy"} × ₹${payable.unitPriceInr}) • <strong>Free Pan-India Delivery</strong><br /><small style="color:var(--text-muted);">Autographed hardcover copy • Secure UPI / Card / Netbanking via Razorpay</small>`
+          : `<strong>कुल देय राशि: ₹${totalFmt}</strong> (${qty} ${qty > 1 ? "प्रतियाँ" : "प्रति"} × ₹${payable.unitPriceInr}) • <strong>भारत भर में निःशुल्क डिलीवरी</strong><br /><small style="color:var(--text-muted);">लेखक के हस्ताक्षर सहित हार्डकवर प्रति • Razorpay द्वारा सुरक्षित UPI / कार्ड / नेटबैंकिंग भुगतान</small>`;
+    }
+    if (submitBtn && !isBookOrderSubmitting) {
+      submitBtn.textContent =
+        lang === "en"
+          ? `Pay ₹${totalFmt} & Place Order (Razorpay)`
+          : `₹${totalFmt} का सुरक्षित ऑनलाइन भुगतान करें (Razorpay)`;
+    }
+  } else {
+    if (summaryEl) {
+      summaryEl.innerHTML =
+        lang === "en"
+          ? `<strong>Upcoming Book — Free Pre-Release Alert</strong><br /><small style="color:var(--text-muted);">No payment is charged now. We will notify you by email as soon as this volume is published.</small>`
+          : `<strong>आगामी पुस्तक — निःशुल्क प्रकाशन सूचना पंजीकरण</strong><br /><small style="color:var(--text-muted);">अभी कोई भुगतान नहीं लिया जाएगा। पुस्तक प्रकाशित होते ही आपको ईमेल द्वारा सूचित किया जाएगा।</small>`;
+    }
+    if (submitBtn && !isBookOrderSubmitting) {
+      submitBtn.textContent =
+        lang === "en"
+          ? "Register for Publication Alert (Free)"
+          : "प्रकाशन सूचना / अग्रिम पंजीकरण करें (निःशुल्क)";
+    }
+  }
+}
+
+window.syncDirectOrderFormUi = syncDirectOrderFormUi;
+
+// डायरेक्ट पुस्तक ऑर्डर (प्रकाशित पुस्तक: सुरक्षित Razorpay भुगतान + Brevo रसीद | आगामी पुस्तक: निःशुल्क ईमेल पंजीकरण)
 async function sendDirectBookOrder() {
   if (isBookOrderSubmitting) return;
 
   const nameEl = document.getElementById("buyerName");
+  const emailEl = document.getElementById("buyerEmail");
   const phoneEl = document.getElementById("buyerPhone");
   const addressEl = document.getElementById("buyerAddress");
   const qtyEl = document.getElementById("bookQty");
@@ -123,91 +267,313 @@ async function sendDirectBookOrder() {
 
   if (!nameEl || !phoneEl || !addressEl) return;
 
+  const currentLang = getActiveSiteLang();
   const name = nameEl.value.trim();
-  const phone = phoneEl.value.trim();
+  const email = emailEl ? emailEl.value.trim().toLowerCase() : "";
+  const phone = normalizeIndianPhone(phoneEl.value.trim());
   const address = addressEl.value.trim();
-  const qty = qtyEl ? qtyEl.value : "1";
+  const qty = getSelectedOrderQuantity();
   const selectedBook =
     bookEl && bookEl.value
       ? bookEl.value
-      : "शिवशक्ति त्रिदेव गाथा (डायरेक्ट सेल - 10% छूट / ₹720)";
-  const currentLang = document.documentElement.getAttribute("data-site-lang") || localStorage.getItem("siteLang") || "hi";
+      : "शिवशक्ति त्रिदेव गाथा — ₹800 (ऑटोग्राफ हार्डकवर • निःशुल्क डिलीवरी)";
+  const payable = getSelectedPayableBook();
 
-  if (!name || !phone || !address) {
+  if (name.length < 2) {
     showFormStatusMessage(
       "bookOrderStatus",
       "error",
       currentLang === "en"
-        ? "Please enter your full name, mobile number, and complete postal address."
-        : "कृपया अपना नाम, मोबाइल नंबर और पूरा पता अवश्य लिखें।"
+        ? "Please enter your full name."
+        : "कृपया अपना पूरा नाम लिखें।"
     );
+    nameEl.focus();
     return;
   }
 
-  const emailPayload = {
-    _subject: `नया पुस्तक ऑर्डर: ${selectedBook} (${name})`,
-    "माध्यम (Mode)": "Website Direct Book Order (Email)",
-    "पुस्तक (Book)": selectedBook,
-    "नाम (Name)": name,
-    "मोबाइल नंबर (Phone)": phone,
-    "प्रतियाँ (Quantity)": qty,
-    "पूरा पता (Address)": address
-  };
+  if (emailEl && !isValidEmailAddress(email)) {
+    showFormStatusMessage(
+      "bookOrderStatus",
+      "error",
+      currentLang === "en"
+        ? "Please enter a valid email address (required for order receipt & tracking)."
+        : "कृपया सही ईमेल पता लिखें (ऑर्डर रसीद और ट्रैकिंग के लिए अनिवार्य)।"
+    );
+    emailEl.focus();
+    return;
+  }
 
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    showFormStatusMessage(
+      "bookOrderStatus",
+      "error",
+      currentLang === "en"
+        ? "Please enter a valid 10-digit Indian mobile number."
+        : "कृपया 10 अंकों का सही भारतीय मोबाइल नंबर लिखें।"
+    );
+    phoneEl.focus();
+    return;
+  }
+
+  if (address.length < 10) {
+    showFormStatusMessage(
+      "bookOrderStatus",
+      "error",
+      currentLang === "en"
+        ? "Please enter your complete postal address including PIN code."
+        : "कृपया पिनकोड सहित पूरा डाक पता लिखें।"
+    );
+    addressEl.focus();
+    return;
+  }
+
+  // 1) आगामी पुस्तकों (सनातन गौरव गाथा) के लिए निःशुल्क ईमेल सूचना पंजीकरण
+  if (!payable) {
+    const emailPayload = {
+      _subject: `आगामी पुस्तक अग्रिम सूचना: ${selectedBook} (${name})`,
+      "माध्यम (Mode)": "Upcoming Book Free Alert Registration",
+      "पुस्तक (Book)": selectedBook,
+      "नाम (Name)": name,
+      "ईमेल (Email)": email || "—",
+      "मोबाइल नंबर (Phone)": phone,
+      "प्रतियाँ (Quantity)": `${qty} प्रति`,
+      "पूरा पता (Address)": address
+    };
+
+    isBookOrderSubmitting = true;
+    showFormStatusMessage("bookOrderStatus", "", "");
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent =
+        currentLang === "en" ? "Registering..." : "पंजीकरण भेजा जा रहा है...";
+    }
+
+    try {
+      const res = await sendViaFormSubmit(EMAILS.booking, emailPayload);
+      if (!res.ok) throw new Error("Network error");
+      try {
+        const data = await res.json();
+        if (data && (data.success === false || data.success === "false")) {
+          throw new Error("Submission failed");
+        }
+      } catch (parseErr) {
+        if (parseErr && parseErr.message === "Submission failed") throw parseErr;
+      }
+
+      nameEl.value = "";
+      if (emailEl) emailEl.value = "";
+      phoneEl.value = "";
+      addressEl.value = "";
+      if (qtyEl) qtyEl.selectedIndex = 0;
+
+      showFormStatusMessage(
+        "bookOrderStatus",
+        "success",
+        currentLang === "en"
+          ? "✓ Thank you! Your free pre-release alert request has been saved at booking@manasmanuj.in. We will notify you as soon as this book is published."
+          : "✓ धन्यवाद! आगामी पुस्तक के लिए आपका निःशुल्क सूचना पंजीकरण booking@manasmanuj.in पर दर्ज हो गया है। प्रकाशन होते ही आपको सूचित किया जाएगा।"
+      );
+    } catch (err) {
+      showFormStatusMessage(
+        "bookOrderStatus",
+        "error",
+        currentLang === "en"
+          ? "Could not submit your request right now. Please try again or email booking@manasmanuj.in."
+          : "अभी पंजीकरण भेजने में तकनीकी दिक्कत आई। कृपया दोबारा प्रयास करें या booking@manasmanuj.in पर ईमेल करें।"
+      );
+    } finally {
+      isBookOrderSubmitting = false;
+      if (submitBtn) submitBtn.disabled = false;
+      syncDirectOrderFormUi();
+    }
+    return;
+  }
+
+  // 2) प्रकाशित पुस्तक (शिवशक्ति त्रिदेव गाथा — ₹800) के लिए सुरक्षित Razorpay चेकआउट
   isBookOrderSubmitting = true;
   showFormStatusMessage("bookOrderStatus", "", "");
-
   if (submitBtn) {
     submitBtn.disabled = true;
     submitBtn.textContent =
-      currentLang === "en" ? "Submitting order..." : "ऑर्डर भेजा जा रहा है...";
+      currentLang === "en"
+        ? "Preparing secure checkout..."
+        : "सुरक्षित पेमेंट विंडो तैयार हो रही है...";
   }
 
+  const resetCheckoutLock = () => {
+    isBookOrderSubmitting = false;
+    if (submitBtn) submitBtn.disabled = false;
+    syncDirectOrderFormUi();
+  };
+
   try {
-    const res = await sendViaFormSubmit(EMAILS.booking, emailPayload);
-    if (!res.ok) throw new Error("Network error");
-    try {
-      const data = await res.json();
-      if (data && (data.success === false || data.success === "false")) {
-        throw new Error("Submission failed");
-      }
-    } catch (parseErr) {
-      if (parseErr && parseErr.message === "Submission failed") throw parseErr;
+    const [orderRes, RazorpayCtor] = await Promise.all([
+      fetch("/api/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bookKey: payable.key,
+          quantity: qty,
+          name,
+          email,
+          phone,
+          address
+        })
+      }),
+      loadRazorpayCheckoutScript()
+    ]);
+
+    const orderData = await orderRes.json().catch(() => ({}));
+    if (!orderRes.ok || !orderData.ok || !orderData.orderId || !orderData.keyId) {
+      throw new Error(
+        orderData.error ||
+          (currentLang === "en"
+            ? "Could not initiate payment order. Please try again."
+            : "पेमेंट ऑर्डर शुरू करने में समस्या आई। कृपया पुनः प्रयास करें।")
+      );
     }
 
-    nameEl.value = "";
-    phoneEl.value = "";
-    addressEl.value = "";
-    if (qtyEl) qtyEl.selectedIndex = 0;
-    if (bookEl) bookEl.selectedIndex = 0;
+    let paymentHandled = false;
 
-    showFormStatusMessage(
-      "bookOrderStatus",
-      "success",
-      currentLang === "en"
-        ? "✓ Thank you! Your book order has been successfully sent to booking@manasmanuj.in. The form has been cleared and we will contact you shortly."
-        : "✓ धन्यवाद! आपका पुस्तक ऑर्डर सफलतापूर्वक booking@manasmanuj.in पर दर्ज हो गया है। फ़ॉर्म रीसेट कर दिया गया है—हम शीघ्र ही आपसे संपर्क करेंगे।"
-    );
+    const rzpOptions = {
+      key: orderData.keyId,
+      amount: orderData.amount,
+      currency: orderData.currency || "INR",
+      name: "मानस मनुज (Manas Manuj)",
+      description:
+        currentLang === "en"
+          ? `${orderData.bookTitleEn || payable.labelEn} × ${orderData.quantity}`
+          : `${orderData.bookTitle || payable.labelHi} × ${orderData.quantity}`,
+      image: "https://manasmanuj.in/images/logo.png",
+      order_id: orderData.orderId,
+      prefill: {
+        name,
+        email,
+        contact: phone
+      },
+      notes: {
+        book: payable.key,
+        quantity: String(orderData.quantity)
+      },
+      theme: {
+        color: "#5E1419"
+      },
+      modal: {
+        ondismiss: function () {
+          if (!paymentHandled) {
+            resetCheckoutLock();
+            showFormStatusMessage(
+              "bookOrderStatus",
+              "error",
+              currentLang === "en"
+                ? "Payment window was closed before completion. No amount was charged — you may try again anytime."
+                : "भुगतान पूरा होने से पहले विंडो बंद कर दी गई। कोई राशि नहीं कटी है—आप पुनः प्रयास कर सकते हैं।"
+            );
+          }
+        }
+      },
+      handler: async function (response) {
+        paymentHandled = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent =
+            currentLang === "en"
+              ? "Verifying payment..."
+              : "भुगतान सत्यापित किया जा रहा है...";
+        }
+
+        try {
+          const verifyRes = await fetch("/api/verify-payment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              orderDetails: {
+                name,
+                email,
+                phone,
+                address,
+                quantity: orderData.quantity,
+                totalInr: orderData.totalInr,
+                bookTitle: orderData.bookTitle || payable.labelHi
+              }
+            })
+          });
+
+          const verifyData = await verifyRes.json().catch(() => ({}));
+          if (!verifyRes.ok || !verifyData.ok || !verifyData.verified) {
+            throw new Error(
+              verifyData.error ||
+                (currentLang === "en"
+                  ? "Payment verification failed. Please email booking@manasmanuj.in with your Payment ID."
+                  : "भुगतान सत्यापन में समस्या आई। कृपया अपनी Payment ID के साथ booking@manasmanuj.in पर ईमेल करें।")
+            );
+          }
+
+          nameEl.value = "";
+          if (emailEl) emailEl.value = "";
+          phoneEl.value = "";
+          addressEl.value = "";
+          if (qtyEl) qtyEl.selectedIndex = 0;
+
+          const testTag = verifyData.isTestMode
+            ? currentLang === "en"
+              ? " [TEST MODE]"
+              : " [TEST MODE — परीक्षण भुगतान]"
+            : "";
+
+          showFormStatusMessage(
+            "bookOrderStatus",
+            "success",
+            currentLang === "en"
+              ? `✓ Payment Verified & Order Confirmed!${testTag} Paid ₹${formatInrAmount(verifyData.totalInr)} | Order ID: ${verifyData.orderId} | Payment ID: ${verifyData.paymentId}. Confirmation receipt has been sent to ${email} and booking@manasmanuj.in.`
+              : `✓ भुगतान सत्यापित व ऑर्डर कन्फ़र्म हो गया है!${testTag} प्राप्त राशि: ₹${formatInrAmount(verifyData.totalInr)} | Order ID: ${verifyData.orderId} | Payment ID: ${verifyData.paymentId}। आपकी रसीद ${email} और booking@manasmanuj.in पर भेज दी गई है।`
+          );
+        } catch (verifyErr) {
+          showFormStatusMessage(
+            "bookOrderStatus",
+            "error",
+            (verifyErr && verifyErr.message) ||
+              (currentLang === "en"
+                ? `Payment received (${response.razorpay_payment_id}), but verification timed out. Please email booking@manasmanuj.in with this Payment ID.`
+                : `भुगतान प्राप्त हुआ (${response.razorpay_payment_id}), पर सत्यापन में त्रुटि आई। कृपया इस Payment ID के साथ booking@manasmanuj.in पर ईमेल करें।`)
+          );
+        } finally {
+          resetCheckoutLock();
+        }
+      }
+    };
+
+    const rzp = new RazorpayCtor(rzpOptions);
+    rzp.on("payment.failed", function (failResp) {
+      paymentHandled = true;
+      const reason =
+        failResp && failResp.error && failResp.error.description
+          ? failResp.error.description
+          : "";
+      showFormStatusMessage(
+        "bookOrderStatus",
+        "error",
+        currentLang === "en"
+          ? `Payment failed${reason ? ": " + reason : ""}. Please try again or use another payment method.`
+          : `भुगतान असफल रहा${reason ? ": " + reason : ""}। कृपया पुनः प्रयास करें या कोई अन्य भुगतान माध्यम चुनें।`
+      );
+      resetCheckoutLock();
+    });
+
+    rzp.open();
   } catch (err) {
     showFormStatusMessage(
       "bookOrderStatus",
       "error",
-      currentLang === "en"
-        ? "Could not submit your order right now. Please try again or email us directly at booking@manasmanuj.in."
-        : "अभी ऑर्डर भेजने में तकनीकी दिक्कत आई। कृपया दोबारा प्रयास करें या सीधे booking@manasmanuj.in पर ईमेल करें।"
+      (err && err.message) ||
+        (currentLang === "en"
+          ? "Could not open payment gateway right now. Please check your internet and try again."
+          : "अभी पेमेंट गेटवे खुलने में दिक्कत आई। कृपया इंटरनेट जाँच कर पुनः प्रयास करें।")
     );
-  } finally {
-    isBookOrderSubmitting = false;
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      const activeLang = document.documentElement.getAttribute("data-site-lang") || localStorage.getItem("siteLang") || "hi";
-      const label = submitBtn.getAttribute(`data-${activeLang}`);
-      submitBtn.textContent =
-        label ||
-        (activeLang === "en"
-          ? "Submit Book Order (via Email)"
-          : "ऑर्डर सबमिट करें (Email द्वारा)");
-    }
+    resetCheckoutLock();
   }
 }
 
@@ -224,7 +590,7 @@ async function sendContactMessage() {
   const name = nameEl.value.trim();
   const topic = topicEl.value;
   const message = messageEl.value.trim();
-  const currentLang = document.documentElement.getAttribute("data-site-lang") || localStorage.getItem("siteLang") || "hi";
+  const currentLang = getActiveSiteLang();
 
   if (!name || !message) {
     showFormStatusMessage(
@@ -345,6 +711,7 @@ function setLanguage(lang, opts) {
     localStorage.setItem("siteLang", safeLang);
   }
   syncBrowserTranslationState();
+  syncDirectOrderFormUi();
 }
 
 // डायनामिक कार्ड्स लोड होने के बाद सहेजी गई भाषा लागू करने का हेल्पर
@@ -382,7 +749,13 @@ window.addEventListener("DOMContentLoaded", () => {
   } else {
     htmlEl.setAttribute("data-site-lang", "hi");
     syncBrowserTranslationState();
+    syncDirectOrderFormUi();
   }
+
+  const bookEl = document.getElementById("bookSelect");
+  const qtyEl = document.getElementById("bookQty");
+  if (bookEl) bookEl.addEventListener("change", syncDirectOrderFormUi);
+  if (qtyEl) qtyEl.addEventListener("change", syncDirectOrderFormUi);
 
   document.addEventListener("click", (e) => {
     const link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
