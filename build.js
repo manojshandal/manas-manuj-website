@@ -1,1268 +1,1688 @@
-const fs = require("fs");
-const path = require("path");
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>मानस मनुज • लेखक एवं शोधकर्ता | आधिकारिक साहित्यिक वेबसाइट</title>
 
-const SITE_URL = "https://manasmanuj.in";
-const GA_MEASUREMENT_ID = "G-LQLTQRS0X0";
-const SUBSCRIBE_API_URL = "/api/subscribe";
-const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbEsjGfKQuJNit5P151H";
-const BOOK_SHIVSHAKTI_ISBN = "9781613018972";
-const AUTHOR_SAME_AS = [
-  `${SITE_URL}/`,
-  "https://www.youtube.com/@ManasManuj",
-  "https://www.facebook.com/manasmanuj",
-  "https://www.instagram.com/manasmanuj/",
-  "https://www.threads.com/@manasmanuj",
-  WHATSAPP_CHANNEL_URL,
-  "https://x.com/Manas_manuj",
-  "https://www.pinterest.com/manasmanuj/",
-  "https://www.linkedin.com/in/manasmanuj",
-  "https://medium.com/@manasmanuj",
-  "https://hi.quora.com/profile/Manas-Manuj",
-  "https://www.quora.com/profile/Manas-Manuj",
-  "https://www.goodreads.com/manasmanuj",
-  "https://openlibrary.org/authors/OL17113939A/Manas_Manuj"
-];
-const BOOK_SHIVSHAKTI_SAME_AS = [
-  "https://openlibrary.org/books/OL64072150M",
-  "https://openlibrary.org/works/OL47284478W"
-];
-const CATEGORY_EN_MAP = {
-  "सनातन दर्शन": "Sanatan Philosophy",
-  "भारतीय ज्ञान परंपरा": "Indian Knowledge Systems",
-  "साहित्यिक चिंतन": "Literary Reflections",
-  "समकालीन चिंतन": "Contemporary Thought",
-  "विविध": "Miscellaneous"
-};
-const WHATSAPP_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm5.8 14.01c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.16.11-1.87-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.32-5.09-4.52-.15-.2-1.21-1.61-1.21-3.08 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.12.08.72-.16 1.4z"/></svg>';
+  <!-- Google Analytics (GA4) — तेज़ और नॉन-ब्लॉकिंग लोडिंग हेतु सीधे head में -->
+  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+  <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LQLTQRS0X0"></script>
+  <script>
+    window.__gaInitialized = true;
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    window.gtag = gtag;
+    gtag("js", new Date());
+    gtag("config", "G-LQLTQRS0X0");
+  </script>
 
-const SOCIAL_ICONS = {
-  youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
-  whatsapp: WHATSAPP_ICON_SVG,
-  facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.7 12.1A10.7 10.7 0 1 0 10.3 22.6v-7.5H7.6v-3h2.7V9.8c0-2.7 1.6-4.2 4-4.2 1.2 0 2.4.2 2.4.2v2.6h-1.4c-1.3 0-1.7.8-1.7 1.7v2h2.9l-.5 3h-2.4v7.5a10.7 10.7 0 0 0 9.1-10.5z"/></svg>',
-  instagram: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.9.2 2.3.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.3.1 1.3.1 1.6.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.9-.4 2.3-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.3.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.9-.2-2.3-.4a3.9 3.9 0 0 1-1.4-.9 3.9 3.9 0 0 1-.9-1.4c-.2-.4-.4-1.1-.4-2.3-.1-1.3-.1-1.6-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.9.4-2.3.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.3-.4 1.3-.1 1.6-.1 4.9-.1M12 0C8.7 0 8.3 0 7 .1 5.7.1 4.8.3 4 .6c-.8.3-1.5.7-2.2 1.4A6 6 0 0 0 .6 4C.3 4.8.1 5.7.1 7 0 8.3 0 8.7 0 12s0 3.7.1 5c.1 1.3.2 2.2.5 3 .3.8.7 1.5 1.4 2.2.7.7 1.4 1.1 2.2 1.4.8.3 1.7.5 3 .5 1.3.1 1.7.1 5 .1s3.7 0 5-.1c1.3-.1 2.2-.2 3-.5.8-.3 1.5-.7 2.2-1.4.7-.7 1.1-1.4 1.4-2.2.3-.8.5-1.7.5-3 .1-1.3.1-1.7.1-5s0-3.7-.1-5c-.1-1.3-.2-2.2-.5-3-.3-.8-.7-1.5-1.4-2.2A6 6 0 0 0 20 .6c-.8-.3-1.7-.5-3-.5C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>',
-  threads: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.2 2C6.5 2 2.5 5.9 2.5 12s4 10 9.7 10c4.1 0 7.1-1.9 8.7-5.2l-1.9-.9c-1.2 2.6-3.5 4.1-6.8 4.1-4.5 0-7.5-3.1-7.5-8s3-8 7.5-8c4.4 0 7.2 2.7 7.2 7 0 2.1-.8 3.7-2.2 3.7-.8 0-1.3-.5-1.3-1.5V9.1h-2.1v1.2c-.6-.9-1.5-1.4-2.7-1.4-2.2 0-3.9 1.8-3.9 4.2s1.6 4.2 3.8 4.2c1.4 0 2.5-.6 3.1-1.6.4 1 1.4 1.6 2.7 1.6 2.7 0 4.5-2.3 4.5-5.7C21.6 5.8 17.8 2 12.2 2zm-.8 13.4c-1.2 0-2-.9-2-2.3s.8-2.3 2-2.3 2 .9 2 2.3-.8 2.3-2 2.3z"/></svg>',
-  x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
-  pinterest: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .89-.57 2.23-.86 3.47-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.7 2.22-4.7 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.25 1.04-.29 1.18-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.62-2.28 6.53-5.44 6.53-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>',
-  linkedin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
-  medium: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.8 6.8a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm8.5.4c-1.5 0-2.6 2.1-2.6 4.8s1.1 4.8 2.6 4.8 2.6-2.1 2.6-4.8-1.1-4.8-2.6-4.8zm4.8.6c-.6 0-1 1.9-1 4.2s.4 4.2 1 4.2 1-1.9 1-4.2-.4-4.2-1-4.2z"/></svg>',
-  quora: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11.2" cy="11" r="6.3"/><path d="M14.3 14.3l4.6 4.6"/></svg>',
-  goodreads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11.5" cy="9.8" r="4.2"/><path d="M15.7 5.6v9.4c0 2.7-1.7 4.2-4.4 4.2-1.9 0-3.3-.8-3.9-2"/></svg>',
-  openlibrary: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.25 4.533A9.707 9.707 0 0 0 6 3a9.735 9.735 0 0 0-3.25.555.75.75 0 0 0-.5.707v14.25a.75.75 0 0 0 1 .707A8.237 8.237 0 0 1 6 18.75c1.995 0 3.823.707 5.25 1.886V4.533ZM12.75 20.636A8.214 8.214 0 0 1 18 18.75c.966 0 1.89.166 2.75.47a.75.75 0 0 0 1-.708V4.262a.75.75 0 0 0-.5-.707A9.735 9.735 0 0 0 18 3a9.707 9.707 0 0 0-5.25 1.533v16.103Z"/></svg>',
-  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z"/></svg>'
-};
+  <!-- Favicon (ब्राउज़र टैब एवं होम स्क्रीन लोगो) -->
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="apple-touch-icon" href="images/logo.png" />
+  <meta name="theme-color" content="#5E1419" />
 
-const FOOTER_SOCIAL_PROFILES = [
-  { labelHi: "YouTube", labelEn: "YouTube", url: "https://www.youtube.com/@ManasManuj", icon: "youtube" },
-  { labelHi: "WhatsApp", labelEn: "WhatsApp", url: WHATSAPP_CHANNEL_URL, icon: "whatsapp" },
-  { labelHi: "Facebook", labelEn: "Facebook", url: "https://www.facebook.com/manasmanuj", icon: "facebook" },
-  { labelHi: "Instagram", labelEn: "Instagram", url: "https://www.instagram.com/manasmanuj/", icon: "instagram" },
-  { labelHi: "Threads", labelEn: "Threads", url: "https://www.threads.com/@manasmanuj", icon: "threads" },
-  { labelHi: "X (Twitter)", labelEn: "X (Twitter)", url: "https://x.com/Manas_manuj", icon: "x" },
-  { labelHi: "Pinterest", labelEn: "Pinterest", url: "https://www.pinterest.com/manasmanuj/", icon: "pinterest" },
-  { labelHi: "LinkedIn", labelEn: "LinkedIn", url: "https://www.linkedin.com/in/manasmanuj", icon: "linkedin" },
-  { labelHi: "Medium", labelEn: "Medium", url: "https://medium.com/@manasmanuj", icon: "medium" },
-  { labelHi: "Quora (हिंदी)", labelEn: "Quora (Hindi)", url: "https://hi.quora.com/profile/Manas-Manuj", icon: "quora" },
-  { labelHi: "Quora (English)", labelEn: "Quora (English)", url: "https://www.quora.com/profile/Manas-Manuj", icon: "quora" },
-  { labelHi: "Goodreads", labelEn: "Goodreads", url: "https://www.goodreads.com/manasmanuj", icon: "goodreads" },
-  { labelHi: "Open Library", labelEn: "Open Library", url: "https://openlibrary.org/authors/OL17113939A/Manas_Manuj", icon: "openlibrary" }
-];
+  <!-- SEO एवं Google AdSense के लिए मेटा टैग्स -->
+  <meta name="description" content="मानस मनुज (लेखक एवं सनातन विषयों के शोधकर्ता) की आधिकारिक वेबसाइट। सनातन दर्शन, पौराणिक साहित्य, वैदिक विज्ञान, शिवशक्ति त्रिदेव गाथा, सनातन गौरव गाथा, लेख, वीडियो और पाठक समीक्षाएँ।" />
+  <meta name="keywords" content="मानस मनुज, Manas Manuj, Author and Researcher, सनातन शोधकर्ता, शिवशक्ति त्रिदेव गाथा, सनातन गौरव गाथा, पौराणिक साहित्य, वैदिक विज्ञान, हिंदी साहित्य" />
+  <meta name="author" content="मानस मनुज (मनोज कुमार)" />
+  <meta name="robots" content="index, follow" />
+  <meta name="google-site-verification" content="O0xTm9nX4JcHzn3EjpUyS6rxn89DPxF3sjo1cyZgHw8" />
+  <meta name="p:domain_verify" content="9e808df3e98b03f4aaba65a6e2ffd5de" />
+  <link rel="canonical" href="https://manasmanuj.in/" />
+  <meta property="og:title" content="मानस मनुज • लेखक एवं शोधकर्ता | सनातन दर्शन एवं पौराणिक साहित्य" />
+  <meta property="og:description" content="सनातन दर्शन, पौराणिक साहित्य, वैदिक विज्ञान एवं भारतीय ज्ञान परंपरा पर आधारित पुस्तकों, शोध और लेखों का आधिकारिक मंच।" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://manasmanuj.in/" />
+  <meta property="og:image" content="https://manasmanuj.in/images/author.jpg" />
 
-const ROOT_DIR = __dirname;
-const CONTENT_ARTICLES_DIR = path.join(ROOT_DIR, "content", "articles");
-const CONTENT_BOOKS_DIR = path.join(ROOT_DIR, "content", "books");
-const DATA_DIR = path.join(ROOT_DIR, "data");
-const ARTICLES_JSON = path.join(DATA_DIR, "articles.json");
-const SEARCH_INDEX_JSON = path.join(DATA_DIR, "search-index.json");
-const ARTICLES_DIR = path.join(ROOT_DIR, "articles");
-const EN_ARTICLES_DIR = path.join(ROOT_DIR, "en", "articles");
+  <!-- LCP मुख्य इमेज प्रीलोड -->
+  <link rel="preload" as="image" href="images/author.jpg" fetchpriority="high" />
 
-function translateCategoryEn(cat) {
-  const clean = String(cat || "").trim();
-  return CATEGORY_EN_MAP[clean] || clean || "Literary Reflections";
-}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="css/style.css" />
 
-function isArticleEnglishPublished(art) {
-  return Boolean(
-    art &&
-    art.en_published === true &&
-    !art.en_skip &&
-    String(art.title_en || "").trim() &&
-    String(art.body_en || "").trim()
-  );
-}
-
-function buildGa4HeadBlock() {
-  return (
-    `<!-- MM_GA4_START -->\n` +
-    `  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />\n` +
-    `  <link rel="dns-prefetch" href="https://www.google-analytics.com" />\n` +
-    `  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}"></script>\n` +
-    `  <script>\n` +
-    `    window.__gaInitialized = true;\n` +
-    `    window.dataLayer = window.dataLayer || [];\n` +
-    `    function gtag() { dataLayer.push(arguments); }\n` +
-    `    window.gtag = gtag;\n` +
-    `    gtag("js", new Date());\n` +
-    `    gtag("config", "${GA_MEASUREMENT_ID}");\n` +
-    `  </script>\n` +
-    `  <!-- MM_GA4_END -->`
-  );
-}
-
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function escapeXml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-function stripInvisible(str) {
-  return String(str || "").replace(/[\u200B-\u200D\uFEFF]/g, "");
-}
-
-function formatSplitTitleHtml(rawTitle) {
-  const full = String(rawTitle || "").trim();
-  const match = full.match(/^([^:：]+)[:：]\s*(.+)$/);
-  if (match) {
-    const mainPart = match[1].trim();
-    const subPart = match[2].trim();
-    if (mainPart && subPart) {
-      return (
-        `<span class="title-main">${escapeHtml(mainPart)}</span>` +
-        `<span class="title-sub">${escapeHtml(subPart)}</span>`
-      );
+  <style>
+    #home,
+    section[id] {
+      scroll-margin-top: 138px;
     }
-  }
-  return escapeHtml(full);
-}
-
-function cleanSlugBase(rawSlug) {
-  return String(rawSlug || "")
-    .toLowerCase()
-    .trim()
-    .replace(/\.html$/i, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function makeSlug(rawSlug, idx) {
-  const clean = cleanSlugBase(rawSlug);
-  return clean ? `${clean}.html` : `article-${idx + 1}.html`;
-}
-
-function normalizeAssetRelPath(rawPath, relPrefix = "../") {
-  const p = String(rawPath || "").trim();
-  if (!p) return "";
-  if (/^https?:\/\//i.test(p)) return p;
-  const stripped = p.replace(/^(\.\.\/|\.\/|\/)+/, "");
-  return `${relPrefix}${stripped}`;
-}
-
-function normalizeWebRootPath(rawPath) {
-  const p = String(rawPath || "").trim();
-  if (!p) return "";
-  if (/^https?:\/\//i.test(p)) return p;
-  return `/${p.replace(/^(\.\.\/|\.\/|\/)+/, "")}`;
-}
-
-function normalizeAssetAbsUrl(rawPath) {
-  const p = String(rawPath || "").trim();
-  if (!p) return `${SITE_URL}/images/author.jpg`;
-  if (/^https?:\/\//i.test(p)) return p;
-  return `${SITE_URL}/${p.replace(/^(\.\.\/|\.\/|\/)+/, "")}`;
-}
-
-function resolveOgImageMeta(rawPath) {
-  const absUrl = normalizeAssetAbsUrl(rawPath);
-  const siteImagesRe = /^https?:\/\/(?:www\.)?manasmanuj\.in\/(images\/(?!og\/)[^?#]+)$/i;
-  const match = absUrl.match(siteImagesRe);
-  if (match) {
-    const rawRel = match[1];
-    let decodedRel = rawRel;
-    try {
-      decodedRel = decodeURIComponent(rawRel);
-    } catch (e) {}
-    const subPath = decodedRel.replace(/^images\//i, "");
-    const dotIdx = subPath.lastIndexOf(".");
-    const relNoExt = dotIdx > 0 ? subPath.slice(0, dotIdx) : subPath;
-    const ogDiskPath = path.join(ROOT_DIR, "images", "og", `${relNoExt}.jpg`);
-    if (fs.existsSync(ogDiskPath)) {
-      const ogWebRel = `images/og/${relNoExt}.jpg`
-        .split("/")
-        .map((seg) => encodeURIComponent(seg))
-        .join("/");
-      return {
-        url: `${SITE_URL}/${ogWebRel}`,
-        isOgCard: true,
-        width: 1200,
-        height: 630,
-        type: "image/jpeg"
-      };
+    .brand-title.brand-with-logo {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.65rem;
     }
-  }
-  if (/^https?:\/\/(?:www\.)?manasmanuj\.in\/images\/og\/[^?#]+\.jpg$/i.test(absUrl)) {
-    return {
-      url: absUrl,
-      isOgCard: true,
-      width: 1200,
-      height: 630,
-      type: "image/jpeg"
-    };
-  }
-  return {
-    url: absUrl,
-    isOgCard: false,
-    width: null,
-    height: null,
-    type: ""
-  };
-}
-
-function extractMetaContent(headHtml, attrName, attrVal) {
-  const escapedVal = attrVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re1 = new RegExp(`<meta\\b[^>]*\\b${attrName}\\s*=\\s*["']${escapedVal}["'][^>]*\\bcontent\\s*=\\s*(["'])([^"']*)\\1[^>]*>`, "i");
-  const re2 = new RegExp(`<meta\\b[^>]*\\bcontent\\s*=\\s*(["'])([^"']*)\\1[^>]*\\b${attrName}\\s*=\\s*["']${escapedVal}["'][^>]*>`, "i");
-  const m = headHtml.match(re1) || headHtml.match(re2);
-  return m ? m[2].trim() : "";
-}
-
-function upsertMetaTag(headHtml, attrName, attrVal, contentVal) {
-  const escapedVal = attrVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const tagRe = new RegExp(`<meta\\b[^>]*\\b${attrName}\\s*=\\s*["']${escapedVal}["'][^>]*>`, "i");
-  const newTag = `<meta ${attrName}="${attrVal}" content="${escapeHtml(contentVal)}" />`;
-  if (tagRe.test(headHtml)) {
-    return headHtml.replace(tagRe, () => newTag);
-  }
-  return headHtml.replace(/<\/head>/i, () => `  ${newTag}\n</head>`);
-}
-
-function extractYoutubeThumbAbs(rawUrl) {
-  const m = String(rawUrl || "").match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
-  return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : "";
-}
-
-function stripMarkdownToPlain(md) {
-  return stripInvisible(md)
-    .replace(/\r\n/g, "\n")
-    .replace(/^:::verse[^\n]*$/gim, " ")
-    .replace(/^:::highlight[ \t]*/gim, " ")
-    .replace(/^:::faq[ \t]*/gim, " ")
-    .replace(/^:::$/gim, " ")
-    .replace(/!\[([^\]]*)\]\([^)]+\)/g, " $1 ")
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, " $1 ")
-    .replace(/[#>*_`~|-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function stripFaqMarkdown(md) {
-  return stripInvisible(md)
-    .replace(/\r\n/g, "\n")
-    .replace(/^:::verse[^\n]*$/gim, " ")
-    .replace(/^:::highlight[ \t]*/gim, " ")
-    .replace(/^:::faq[ \t]*/gim, " ")
-    .replace(/^:::$/gim, " ")
-    .replace(/!\[([^\]]*)\]\([^)]+\)/g, " $1 ")
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/^#{1,6}\s+/gm, "")
-    .replace(/^>\s?/gm, "")
-    .replace(/[*_`~]+/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-const FAQ_Q_PREFIX_RE = /^(?:[-*•]\s+|[\d०-९]+[\.\)]\s+)?(?:\*{1,2}\s*)?(?:❓\s*)?(?:(?:प्रश्न|सवाल|Question)(?:\s*[\d०-९]+)?\s*[:：\-–—\.\)]|(?:प्रश्न|सवाल|Question)\s+[\d०-९]+(?=\s)|प्र\.(?:\s*[\d०-९]+)?(?:\s*[:：\-–—\.\)])?(?=\s|$)|प्र\s+[\d०-९]+\s*[:：\-–—\.\)]|प्र\s*[:：]|Q(?:\.|\s*[\d०-९]+)?\s*[:：\-–—\.\)]|Q[\d०-९]+(?=\s))\s*(?:\*{1,2}\s*)?/i;
-const FAQ_A_PREFIX_RE = /^(?:[-*•]\s+)?(?:\*{1,2}\s*)?(?:(?:उत्तर|जवाब|Answer|Ans\.?)(?:\s*[\d०-९]+)?\s*[:：\-–—\.\)]|उ\.(?:\s*[\d०-९]+)?(?:\s*[:：\-–—\.\)])?(?=\s|$)|उ\s*[:：]|A(?:\.|\s*[\d०-९]+)?\s*[:：\-–—\.\)])\s*(?:\*{1,2}\s*)?/i;
-const FAQ_INLINE_ANSWER_SPLIT_RE = /\s+(?:\*{1,2}\s*)?(?:(?:उत्तर|जवाब|Answer|Ans\.?)(?:\s*[\d०-९]+)?\s*[:：\-–—]|उ\.(?:\s*[\d०-९]+)?(?:\s*[:：\-–—])?|A\s*[:：])\s*(?:\*{1,2}\s*)?/i;
-
-function formatDisplayFaqQuestion(str) {
-  let s = stripInvisible(str).trim().replace(/^#{1,6}\s+/, "").trim();
-  if (/^\*\*[^*]+\*\*$/.test(s)) {
-    s = s.slice(2, -2).trim();
-  }
-  for (let i = 0; i < 3; i++) {
-    const prev = s;
-    s = s
-      .replace(/^❓\s*/, "")
-      .replace(FAQ_Q_PREFIX_RE, "")
-      .replace(/^(?:[-*•]\s+|[\d०-९]+[\.\)\-–—:]\s+)/, "")
-      .trim();
-    if (/^\*\*[^*]+\*\*$/.test(s)) {
-      s = s.slice(2, -2).trim();
+    .brand-logo-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid #C89B3C;
+      background: #430C10;
+      box-shadow: 0 2px 8px rgba(72, 12, 16, 0.22);
+      flex-shrink: 0;
+      display: block;
     }
-    if (s === prev) break;
-  }
-  return s;
-}
-
-function cleanFaqQuestion(str) {
-  let s = stripFaqMarkdown(str);
-  for (let i = 0; i < 3; i++) {
-    const prev = s;
-    s = s
-      .replace(/^❓\s*/, "")
-      .replace(FAQ_Q_PREFIX_RE, "")
-      .replace(/^(?:[-*•]\s+|[\d०-९]+[\.\)\-–—:]\s+)/, "")
-      .trim();
-    if (s === prev) break;
-  }
-  return s;
-}
-
-function cleanFaqAnswer(str) {
-  return stripFaqMarkdown(str)
-    .replace(/^(?:[-*•]\s+)+/, "")
-    .replace(FAQ_A_PREFIX_RE, "")
-    .trim();
-}
-
-function stripRawAnswerPrefix(line) {
-  return stripInvisible(line)
-    .trim()
-    .replace(FAQ_A_PREFIX_RE, "")
-    .replace(/^\*{1,2}\s*/, "")
-    .trim();
-}
-
-function parseFaqBlockLines(lines) {
-  const pairs = [];
-  let curQ = "";
-  let curALines = [];
-
-  const flush = () => {
-    const displayQ = formatDisplayFaqQuestion(curQ);
-    const schemaQ = cleanFaqQuestion(curQ) || displayQ;
-    const cleanALines = curALines.map((l) => l.trim()).filter(Boolean);
-    if (displayQ && cleanALines.length > 0) {
-      pairs.push({
-        displayQuestion: displayQ,
-        question: schemaQ,
-        answerLines: cleanALines
-      });
+    .brand-text-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
     }
-    curQ = "";
-    curALines = [];
-  };
-
-  for (const rawLine of lines) {
-    const line = stripInvisible(rawLine).trim();
-    if (!line || /^[-*_]{3,}$/.test(line)) continue;
-
-    if (/^#{1,6}\s+/.test(line)) {
-      flush();
-      curQ = line.replace(/^#{1,6}\s+/, "");
-      continue;
+    .brand-name-row {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .brand-role {
+      font-size: 0.62em;
+      font-weight: 600;
+      color: var(--saffron, #A64506);
+      letter-spacing: 0.01em;
+    }
+    .research-highlights {
+      margin: 1.15rem 0;
+      padding: 1rem 1.15rem;
+      background: rgba(122, 28, 28, 0.035);
+      border-left: 3px solid var(--maroon, #7a1c1c);
+      border-radius: 0 8px 8px 0;
+    }
+    .research-highlights h4 {
+      margin: 0 0 0.55rem;
+      font-size: 1.04rem;
+      color: var(--maroon, #7a1c1c);
+    }
+    .research-highlights p {
+      margin: 0 0 0.65rem;
+      font-size: 0.95rem;
+    }
+    .research-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .research-list li {
+      line-height: 1.68;
+      font-size: 0.95rem;
+    }
+    .prime-social-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.55rem;
+      margin-top: 0.9rem;
+    }
+    .prime-social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--maroon, #7a1c1c);
+      border: 1px solid rgba(122, 28, 28, 0.22);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .prime-social-link svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .prime-social-link:hover {
+      background: var(--maroon, #7a1c1c);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .trilogy-mini-covers-link {
+      display: block;
+      text-decoration: none;
+      margin: 1rem 0;
+      padding: 0.65rem;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(61, 10, 14, 0.06) 0%, rgba(200, 155, 60, 0.14) 100%);
+      border: 1px solid rgba(200, 155, 60, 0.45);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .trilogy-mini-covers-link:hover {
+      transform: translateY(-3px);
+      border-color: #C89B3C;
+      box-shadow: 0 10px 22px rgba(94, 20, 25, 0.16);
+    }
+    .trilogy-mini-covers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      align-items: center;
+    }
+    .trilogy-mini-covers img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 6px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+      display: block;
+    }
+    .order-summary-box {
+      margin: 1rem 0 1.1rem;
+      padding: 0.9rem 1.05rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FFFDF8 0%, #FAF1DF 100%);
+      border: 1px solid rgba(200, 155, 60, 0.55);
+      border-left: 4px solid var(--maroon, #5E1419);
+      color: var(--text-dark, #2d1e17);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .order-policy-note {
+      margin-top: 0.85rem;
+      font-size: 0.84rem;
+      text-align: center;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .order-policy-note a {
+      color: var(--maroon, #5E1419);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .video-embed-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(122, 28, 28, 0.08), rgba(166, 69, 6, 0.12));
+      border: 1px solid rgba(122, 28, 28, 0.16);
+      margin: 0.85rem 0 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .video-placeholder {
+      padding: 1rem;
+      color: var(--maroon, #7a1c1c);
+    }
+    .video-placeholder-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--maroon, #7a1c1c);
+      color: #ffffff;
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 4px 12px rgba(122, 28, 28, 0.25);
+    }
+    .home-video-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .home-video-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(122, 28, 28, 0.14);
+    }
+    .home-video-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #5e1515, #9a3412);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.9rem;
+    }
+    .home-video-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .home-play-badge {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(122, 28, 28, 0.92);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease;
+    }
+    .home-video-card:hover .home-play-badge {
+      transform: scale(1.08);
+    }
+    .home-platform-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+    .section-more-wrap {
+      text-align: center;
+      margin-top: 1.6rem;
+    }
+    .email-info-link {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--maroon, #7a1c1c);
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .email-info-link:hover {
+      text-decoration: underline;
     }
 
-    if (FAQ_Q_PREFIX_RE.test(line)) {
-      flush();
-      const parts = line.split(FAQ_INLINE_ANSWER_SPLIT_RE);
-      curQ = parts[0];
-      if (parts.length > 1) {
-        const ans = stripRawAnswerPrefix(parts.slice(1).join(" "));
-        if (ans) curALines.push(ans);
+    /* होम पेज पाठक समीक्षा सेक्शन */
+    .home-reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.6rem;
+    }
+    .home-review-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .home-review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .home-review-stars {
+      color: #9A4105;
+      font-size: 1.02rem;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+    .home-review-msg {
+      margin: 0;
+      color: var(--text-dark, #2d1e17);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+    .home-review-photo {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(122, 28, 28, 0.16);
+      cursor: zoom-in;
+      background: #f8f1e5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-review-photo img {
+      width: 100%;
+      height: auto;
+      max-height: 320px;
+      object-fit: contain;
+      display: block;
+    }
+    .home-review-photo-tag {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(0, 0, 0, 0.68);
+      color: #ffffff;
+      font-size: 0.72rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+    .home-review-author {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding-top: 0.7rem;
+      border-top: 1px solid rgba(122, 28, 28, 0.12);
+    }
+    .home-review-name {
+      font-weight: 700;
+      color: var(--maroon, #7a1c1c);
+      font-size: 0.94rem;
+    }
+    .home-review-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted, #5c4b43);
+    }
+    .star-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.25rem;
+    }
+    .star-pick-btn {
+      background: none;
+      border: none;
+      font-size: 1.7rem;
+      cursor: pointer;
+      color: #9e8b79;
+      padding: 0.1rem 0.15rem;
+      line-height: 1;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .star-pick-btn.selected {
+      color: #9A4105;
+    }
+    .star-pick-btn:hover {
+      transform: scale(1.15);
+    }
+    .star-rating-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--maroon, #7a1c1c);
+      margin-left: 0.45rem;
+    }
+    .photo-upload-preview {
+      margin-top: 0.7rem;
+      display: none;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.65rem;
+      border-radius: 8px;
+      background: rgba(122, 28, 28, 0.04);
+      border: 1px solid rgba(122, 28, 28, 0.18);
+    }
+    .photo-upload-preview img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .review-status-msg {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+    .review-status-msg.success {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .review-status-msg.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* फुल-स्क्रीन पॉपअप लाइटबॉक्स (वीडियो, लेख और रिव्यू फ़ोटो) */
+    .video-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 0.75rem 2.8rem;
+    }
+    .video-modal-overlay.open {
+      display: flex;
+    }
+    .video-modal-box {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .video-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      color: #ffffff;
+    }
+    .video-modal-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+      color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .video-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .video-modal-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 0.38rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .video-modal-btn:hover {
+      background: var(--maroon, #7a1c1c);
+    }
+    .video-modal-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+    .video-modal-frame.vertical-video {
+      width: min(100%, 420px);
+      height: min(72dvh, 700px);
+      aspect-ratio: 9 / 16;
+      margin: 0 auto;
+    }
+    .video-modal-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .video-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.85rem;
+      padding: 0.15rem 0.25rem;
+    }
+    .video-modal-ext {
+      color: #fcd34d;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .article-modal-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #fffdf9;
+      color: var(--text-dark, #2d1e17);
+      border-radius: 12px;
+      padding: 1.4rem;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    }
+    .article-modal-body {
+      margin-top: 1rem;
+      line-height: 1.85;
+      font-size: 1.02rem;
+      white-space: pre-line;
+    }
+    .photo-modal-img {
+      max-width: 94vw;
+      max-height: 78vh;
+      border-radius: 10px;
+      object-fit: contain;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+    }
+    .photo-modal-caption {
+      color: #fffdf8;
+      margin-top: 0.85rem;
+      font-size: 0.94rem;
+      text-align: center;
+      max-width: 680px;
+    }
+
+    @media (max-width: 640px) {
+      #home,
+      section[id] {
+        scroll-margin-top: 132px;
       }
-      continue;
-    }
-
-    if (FAQ_A_PREFIX_RE.test(line)) {
-      if (curQ) {
-        const ans = stripRawAnswerPrefix(line);
-        if (ans) curALines.push(ans);
+      .brand-logo-img {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
       }
-      continue;
-    }
-
-    if (curQ && FAQ_INLINE_ANSWER_SPLIT_RE.test(line)) {
-      const splitParts = line.split(FAQ_INLINE_ANSWER_SPLIT_RE);
-      if (splitParts.length > 1) {
-        const qTail = formatDisplayFaqQuestion(splitParts[0]);
-        if (qTail) curQ = `${curQ} ${qTail}`.trim();
-        const ansPart = stripRawAnswerPrefix(splitParts.slice(1).join(" "));
-        if (ansPart) curALines.push(ansPart);
-        continue;
+      .video-modal-overlay {
+        padding: 0.45rem 0.45rem 3.4rem;
+      }
+      .video-modal-frame {
+        border-radius: 6px;
+      }
+      .video-modal-frame.vertical-video {
+        width: 100%;
+        height: 70dvh;
       }
     }
-
-    const looksLikeQuestion = /[?？]\s*(?:\*{1,2})?$/.test(line) && (!curQ || curALines.length > 0);
-    if (looksLikeQuestion) {
-      flush();
-      curQ = line;
-      continue;
-    }
-
-    if (curQ) {
-      curALines.push(line);
-    }
-  }
-
-  flush();
-  return pairs;
-}
-
-function extractFaqItems(art) {
-  const results = [];
-  const seen = new Set();
-
-  function addPair(rawQ, rawA) {
-    const q = cleanFaqQuestion(rawQ);
-    const a = cleanFaqAnswer(rawA);
-    if (q.length < 5 || a.length < 10) return;
-    const key = q.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
-    results.push({ question: q, answer: a });
-  }
-
-  if (art && Array.isArray(art.faqs)) {
-    for (const item of art.faqs) {
-      if (!item) continue;
-      addPair(item.question || item.q || "", item.answer || item.a || "");
-    }
-    if (results.length > 0) return results.slice(0, 15);
-  }
-
-  const body = stripInvisible((art && art.body) || "").replace(/\r\n/g, "\n");
-  if (!body.trim()) return [];
-
-  const faqBlockRe = /^:::faq(?:[ \t]+[^\n]*)?\n([\s\S]*?)\n:::$/gim;
-  let blockMatch;
-  while ((blockMatch = faqBlockRe.exec(body)) !== null) {
-    const pairs = parseFaqBlockLines(blockMatch[1].split("\n"));
-    for (const p of pairs) {
-      addPair(p.question, p.answerLines.join(" "));
-    }
-  }
-  if (results.length > 0) return results.slice(0, 15);
-
-  const lines = body.split("\n");
-  const faqHeadingRe = /^(#{1,3})\s+.*(?:faq|frequently\s+asked|प्रश्नोत्तर|प्रश्न[\s\-–—]*(?:एवं|और|व)[\s\-–—]*उत्तर|अक्सर\s+पूछे\s+जाने\s+वाले\s+प्रश्न|प्रमुख\s+प्रश्न|पाठकों\s+(?:के|द्वारा\s+पूछे\s+गए)\s+प्रश्न|सामान्य\s+प्रश्न)/i;
-
-  let faqStartIdx = -1;
-  let faqHeadingLevel = 2;
-
-  for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].trim().match(faqHeadingRe);
-    if (m) {
-      faqStartIdx = i + 1;
-      faqHeadingLevel = m[1].length;
-    }
-  }
-
-  if (faqStartIdx !== -1) {
-    const sectionLines = [];
-    for (const rawLine of lines.slice(faqStartIdx)) {
-      const line = rawLine.trim();
-      const hm = line.match(/^(#{1,6})\s+/);
-      if (hm && hm[1].length <= faqHeadingLevel) break;
-      if (/^!\[/.test(line) || /^:::/.test(line)) continue;
-      sectionLines.push(rawLine);
-    }
-    const pairs = parseFaqBlockLines(sectionLines);
-    for (const p of pairs) {
-      addPair(p.question, p.answerLines.join(" "));
-    }
-  } else {
-    const fallbackItems = [];
-    let curQ = "";
-    let curALines = [];
-    let hasExplicitAnswer = false;
-
-    const flushFallback = () => {
-      if (curQ && hasExplicitAnswer && curALines.length > 0) {
-        const q = cleanFaqQuestion(curQ);
-        const a = cleanFaqAnswer(curALines.join(" "));
-        if (q.length >= 5 && a.length >= 10) {
-          fallbackItems.push({ question: q, answer: a });
-        }
-      }
-      curQ = "";
-      curALines = [];
-      hasExplicitAnswer = false;
-    };
-
-    for (const rawLine of lines) {
-      const line = rawLine.trim();
-      if (!line) continue;
-      if (/^#{1,6}\s+/.test(line) || /^[-*_]{3,}$/.test(line)) {
-        flushFallback();
-        continue;
-      }
-      if (FAQ_Q_PREFIX_RE.test(line)) {
-        flushFallback();
-        const parts = line.split(FAQ_INLINE_ANSWER_SPLIT_RE);
-        curQ = parts[0];
-        if (parts.length > 1) {
-          hasExplicitAnswer = true;
-          curALines.push(parts.slice(1).join(" "));
-        }
-      } else if (FAQ_A_PREFIX_RE.test(line) && curQ) {
-        hasExplicitAnswer = true;
-        curALines.push(line);
-      } else if (curQ && hasExplicitAnswer) {
-        curALines.push(line);
-      }
-    }
-    flushFallback();
-
-    if (fallbackItems.length >= 2) {
-      for (const item of fallbackItems) addPair(item.question, item.answer);
-    }
-  }
-
-  return results.slice(0, 15);
-}
-
-function isArticleDraft(art) {
-  if (!art) return true;
-  if (art.is_draft === true) return true;
-  const st = String(art.status || "").toLowerCase();
-  return st.includes("ड्राफ्ट") || st.includes("draft");
-}
-
-function extractPublishedMeta(art, sourceName) {
-  const match = String(sourceName || "").match(/^(\d{4}-\d{2}-\d{2})(?:-(\d{2})(\d{2}))?/);
-  if (match) {
-    const iso = match[2]
-      ? `${match[1]}T${match[2]}:${match[3]}:00+05:30`
-      : `${match[1]}T00:00:00+05:30`;
-    const ts = Date.parse(iso);
-    return { sortVal: Number.isNaN(ts) ? 0 : ts, isoDate: iso, shortDate: match[1] };
-  }
-  const rawDate = String(art.date || "").trim();
-  if (rawDate) {
-    const iso = rawDate.includes("T") ? rawDate : rawDate.replace(" ", "T");
-    const ts = Date.parse(iso);
-    if (!Number.isNaN(ts)) {
-      return { sortVal: ts, isoDate: new Date(ts).toISOString(), shortDate: rawDate.slice(0, 10) };
-    }
-  }
-  const today = new Date().toISOString().split("T")[0];
-  return { sortVal: 0, isoDate: `${today}T00:00:00+05:30`, shortDate: today };
-}
-
-function devanagariToRoman(input) {
-  const vowels = {
-    "अ": "a", "आ": "aa", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u",
-    "ऋ": "ri", "ॠ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au",
-    "ॐ": "Om", "ऑ": "o"
-  };
-  const consonants = {
-    "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ng",
-    "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "ny",
-    "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n",
-    "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
-    "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
-    "य": "y", "र": "r", "ल": "l", "व": "v",
-    "श": "sh", "ष": "sh", "स": "s", "ह": "h", "ळ": "l"
-  };
-  const nuktaMap = {
-    "क": "q", "ख": "kh", "ग": "gh", "ज": "z", "ड": "r", "ढ": "rh", "फ": "f"
-  };
-  const matras = {
-    "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u",
-    "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ॉ": "o"
-  };
-  const specials = {
-    "ं": "m", "ँ": "n", "ः": "h", "ऽ": "'",
-    "।": "|", "॥": "||",
-    "०": "0", "१": "1", "२": "2", "३": "3", "४": "4",
-    "५": "5", "६": "6", "७": "7", "८": "8", "९": "9"
-  };
-
-  const str = String(input || "");
-  let out = "";
-
-  for (let i = 0; i < str.length; i++) {
-    const ch = str[i];
-    const next = str[i + 1];
-
-    if (consonants[ch]) {
-      let base = consonants[ch];
-      if (next === "़" && nuktaMap[ch]) {
-        base = nuktaMap[ch];
-        i++;
-      }
-      const after = str[i + 1];
-      if (after === "्") {
-        out += base;
-        i++;
-      } else if (matras[after]) {
-        out += base + matras[after];
-        i++;
-      } else {
-        out += base + "a";
-      }
-    } else if (vowels[ch]) {
-      out += vowels[ch];
-    } else if (specials[ch]) {
-      out += specials[ch];
-    } else if (ch === "़" || ch === "्") {
-      // पहले से संसाधित
-    } else {
-      out += ch;
-    }
-  }
-
-  return out
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/^([a-z])/, (_, c) => c.toUpperCase());
-}
-
-function wrapEnglishBrackets(escapedText) {
-  return escapedText.replace(/(\s*)\(([^()]+)\)/g, (fullMatch, space, inner) => {
-    const hasLatin = /[A-Za-z]/.test(inner);
-    const hasDevanagari = /[\u0900-\u097F]/.test(inner);
-    if (hasLatin && !hasDevanagari) {
-      return `<span class="en-bracket-term notranslate" translate="no">${space}(${inner})</span>`;
-    }
-    return fullMatch;
-  });
-}
-
-function formatTocLabelHtml(rawText, isPoetry = false, isEn = false) {
-  const plain = stripInvisible(rawText)
-    .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
-    .replace(/[*_`~]+/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const escaped = escapeHtml(plain);
-  return (isPoetry || isEn) ? escaped : wrapEnglishBrackets(escaped);
-}
-
-function formatInline(text, options = {}) {
-  const links = [];
-  const withPlaceholders = String(text || "").replace(
-    /\[([^\]]+)\]\(([^)\s]+)\)/g,
-    (_, label, url) => {
-      const idx = links.length;
-      const safeUrl = escapeHtml(url.trim());
-      const isExternal = /^https?:\/\//i.test(url.trim());
-      const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
-      links.push(
-        `<a href="${safeUrl}"${targetAttr} class="article-inline-link">${escapeHtml(label)}</a>`
-      );
-      return `@@MMLINK_${idx}@@`;
-    }
-  );
-
-  let html = escapeHtml(withPlaceholders);
-
-  if (!options.skipBracketWrap) {
-    html = wrapEnglishBrackets(html);
-  }
-
-  html = html
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
-
-  links.forEach((anchor, idx) => {
-    html = html.replace(`@@MMLINK_${idx}@@`, () => anchor);
-  });
-
-  return html;
-}
-
-function renderVerseBoxHtml(lines) {
-  const cleaned = lines.map((l) => String(l || "").trim());
-  const nonEmpty = cleaned.filter(Boolean);
-  if (nonEmpty.length === 0) return "";
-
-  const originalHtml = cleaned
-    .map((l) => (l === "" ? "" : formatInline(l, { skipBracketWrap: true })))
-    .join("<br />");
-
-  const hasDevanagari = /[\u0900-\u097F]/.test(nonEmpty.join(" "));
-  if (!hasDevanagari) {
-    return `<div class="article-verse-box notranslate" translate="no"><div class="verse-original">${originalHtml}</div></div>`;
-  }
-
-  const romanHtml = cleaned
-    .map((l) => (l === "" ? "" : escapeHtml(devanagariToRoman(l.replace(/\*\*/g, "").replace(/\*/g, "")))))
-    .join("<br />");
-
-  return (
-    `<div class="article-verse-box has-roman notranslate" translate="no">` +
-      `<div class="verse-original">${originalHtml}</div>` +
-      `<div class="verse-roman">` +
-        `<span class="verse-roman-label">Transliteration</span>` +
-        `<div class="verse-roman-text">${romanHtml}</div>` +
-      `</div>` +
-    `</div>`
-  );
-}
-
-function renderHighlightBoxHtml(heading, lines, isPoetry, isEn = false) {
-  const cleanHeading = String(heading || "").trim();
-  const nonEmpty = lines.map((l) => String(l || "").trim()).filter(Boolean);
-  if (!cleanHeading && nonEmpty.length === 0) return "";
-
-  const skipBracket = Boolean(isPoetry || isEn);
-  const titleHtml = cleanHeading
-    ? `<div class="article-highlight-title">✦ ${formatInline(cleanHeading, { skipBracketWrap: skipBracket })}</div>`
-    : "";
-  const bodyHtml = nonEmpty
-    .map((l) => `<p>${formatInline(l, { skipBracketWrap: skipBracket })}</p>`)
-    .join("");
-
-  return (
-    `<aside class="article-highlight-box">` +
-      titleHtml +
-      `<div class="article-highlight-content">${bodyHtml}</div>` +
-    `</aside>`
-  );
-}
-
-function renderFaqBoxHtml(heading, lines, isPoetry, tocItems = null, faqId = "sec-faq", isEn = false) {
-  const defaultTitle = isEn ? "Frequently Asked Questions (FAQ)" : "प्रमुख प्रश्नोत्तर (FAQ)";
-  const cleanHeading = stripInvisible(heading).trim() || defaultTitle;
-  const isDefaultHeading = !isEn && cleanHeading === "प्रमुख प्रश्नोत्तर (FAQ)";
-  const headingAttrs = isDefaultHeading
-    ? ` data-hi="❓ प्रमुख प्रश्नोत्तर (FAQ)" data-en="❓ Frequently Asked Questions (FAQ)"`
-    : "";
-  const skipBracket = Boolean(isPoetry || isEn);
-  const pairs = parseFaqBlockLines(lines);
-
-  if (pairs.length === 0) {
-    const nonEmpty = lines.map((l) => stripInvisible(l).trim()).filter(Boolean);
-    if (nonEmpty.length === 0) return "";
-    if (Array.isArray(tocItems)) {
-      tocItems.push({ id: faqId, rawText: cleanHeading, isDefaultFaq: isDefaultHeading });
-    }
-    const fallbackHtml = nonEmpty
-      .map((l) => `<p>${formatInline(l, { skipBracketWrap: skipBracket })}</p>`)
-      .join("");
-    return (
-      `<div id="${escapeHtml(faqId)}" class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
-        `<h2 class="article-faq-heading"${headingAttrs}>❓ ${formatInline(cleanHeading, { skipBracketWrap: skipBracket })}</h2>` +
-        `<div class="article-faq-item"><div class="article-faq-answer">${fallbackHtml}</div></div>` +
-      `</div>`
-    );
-  }
-
-  if (Array.isArray(tocItems)) {
-    tocItems.push({ id: faqId, rawText: cleanHeading, isDefaultFaq: isDefaultHeading });
-  }
-
-  const itemsHtml = pairs
-    .map((pair, idx) => {
-      const ansHtml = pair.answerLines
-        .map((a) => `<p>${formatInline(a, { skipBracketWrap: skipBracket })}</p>`)
-        .join("");
-      const qLabel = isEn ? `Q${idx + 1}:` : `प्रश्न ${idx + 1}:`;
-      return (
-        `<div class="article-faq-item">` +
-          `<h3 class="article-faq-question">❓ ${qLabel} ${formatInline(pair.displayQuestion, { skipBracketWrap: skipBracket })}</h3>` +
-          `<div class="article-faq-answer">${ansHtml}</div>` +
-        `</div>`
-      );
-    })
-    .join("");
-
-  return (
-    `<div id="${escapeHtml(faqId)}" class="article-faq-box" role="region" aria-label="${escapeHtml(cleanHeading)}">` +
-      `<h2 class="article-faq-heading"${headingAttrs}>❓ ${formatInline(cleanHeading, { skipBracketWrap: skipBracket })}</h2>` +
-      `<div class="article-faq-list">${itemsHtml}</div>` +
-    `</div>`
-  );
-}
-
-function renderTocHtml(tocItems, isPoetry = false, isEn = false) {
-  if (isPoetry || !Array.isArray(tocItems) || tocItems.length < 2) return "";
-
-  const listItemsHtml = tocItems
-    .map((item) => {
-      if (item.isDefaultFaq) {
-        return `<li><a href="#${escapeHtml(item.id)}" data-hi="प्रमुख प्रश्नोत्तर (FAQ)" data-en="Frequently Asked Questions (FAQ)">प्रमुख प्रश्नोत्तर (FAQ)</a></li>`;
-      }
-      return `<li><a href="#${escapeHtml(item.id)}">${formatTocLabelHtml(item.rawText, isPoetry, isEn)}</a></li>`;
-    })
-    .join("");
-
-  const ariaLabel = isEn ? "Table of Contents" : "लेख की विषय-सूची";
-  const tocTitle = isEn ? "📑 In This Article (Table of Contents)" : "📑 इस लेख में (विषय-सूची)";
-
-  return `
-      <nav class="article-toc-wrap" aria-label="${ariaLabel}">
-        <details class="article-toc" open>
-          <summary class="article-toc-summary">
-            <span class="article-toc-title" data-hi="📑 इस लेख में (विषय-सूची)" data-en="📑 In This Article (Table of Contents)">${tocTitle}</span>
-            <span class="article-toc-arrow" aria-hidden="true">▾</span>
-          </summary>
-          <ol class="article-toc-list">
-            ${listItemsHtml}
-          </ol>
-        </details>
-      </nav>`;
-}
-
-function renderEmailSubscribeBoxHtml(isHomeSection = false, isEn = false) {
-  const headingTag = isHomeSection ? "h2" : "h3";
-  return `
-      <div class="mm-subscribe-box">
-        <div class="sacred-badge mm-sub-badge" data-hi="✦ मानस मनुज • ईमेल अपडेट्स ✦" data-en="✦ Manas Manuj • Email Updates ✦">${isEn ? "✦ Manas Manuj • Email Updates ✦" : "✦ मानस मनुज • ईमेल अपडेट्स ✦"}</div>
-        <${headingTag} data-hi="नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ" data-en="Receive New Literary Articles in Your Inbox">${isEn ? "Receive New Literary Articles in Your Inbox" : "नए साहित्यिक लेख सीधे अपने ईमेल पर पाएँ"}</${headingTag}>
-        <p class="mm-subscribe-desc" data-hi="नए शोध-लेख, पुस्तकें, वीडियो एवं पॉडकास्ट सीधे अपने ईमेल पर प्राप्त करें।" data-en="Get newly published research articles, books, videos, and podcasts directly in your inbox.">
-          ${isEn ? "Get newly published research articles, books, videos, and podcasts directly in your inbox." : "नए शोध-लेख, पुस्तकें, वीडियो एवं पॉडकास्ट सीधे अपने ईमेल पर प्राप्त करें।"}
-        </p>
-        <form action="${escapeHtml(SUBSCRIBE_API_URL)}" method="POST" class="mm-subscribe-form" onsubmit="return handleMmBrevoSubscribe(event, this)">
-          <input type="email" name="email" required placeholder="${isEn ? "Enter your email address" : "अपना ईमेल पता लिखें"}" data-ph-hi="अपना ईमेल पता लिखें" data-ph-en="Enter your email address" aria-label="Email Address" autocomplete="email" oninput="resetMmSubButton(this)" />
-          <button type="submit" class="btn btn-primary mm-sub-submit-btn" data-hi="सब्सक्राइब" data-en="Subscribe">${isEn ? "Subscribe" : "सब्सक्राइब"}</button>
-        </form>
-        <div class="mm-sub-status" aria-live="polite"></div>
-        <div class="mm-subscribe-meta">
-          <button type="button" class="mm-pwa-install-btn" data-hi="📱 मोबाइल ऐप इंस्टॉल करें" data-en="📱 Install Mobile App">${isEn ? "📱 Install Mobile App" : "📱 मोबाइल ऐप इंस्टॉल करें"}</button>
-        </div>
-      </div>`;
-}
-
-function renderWhatsAppFollowBoxHtml(isHomeSection = false, isEn = false) {
-  const headingTag = isHomeSection ? "h2" : "h3";
-  return `
-      <div class="mm-wa-follow-box">
-        <div class="mm-wa-badge" data-hi="✦ आधिकारिक WhatsApp चैनल ✦" data-en="✦ Official WhatsApp Channel ✦">${isEn ? "✦ Official WhatsApp Channel ✦" : "✦ आधिकारिक WhatsApp चैनल ✦"}</div>
-        <${headingTag} data-hi="WhatsApp पर तुरंत अपडेट्स पाएँ" data-en="Get Instant Updates on WhatsApp">${isEn ? "Get Instant Updates on WhatsApp" : "WhatsApp पर तुरंत अपडेट्स पाएँ"}</${headingTag}>
-        <p class="mm-wa-follow-desc" data-hi="नए शोध-लेख, पुस्तक सूचना, वीडियो एवं साहित्यिक विचार सीधे अपने WhatsApp पर पाने के लिए आधिकारिक चैनल फ़ॉलो करें।" data-en="Follow the official channel to receive new research articles, book releases, videos, and literary updates directly on WhatsApp.">
-          ${isEn ? "Follow the official channel to receive new research articles, book releases, videos, and literary updates directly on WhatsApp." : "नए शोध-लेख, पुस्तक सूचना, वीडियो एवं साहित्यिक विचार सीधे अपने WhatsApp पर पाने के लिए आधिकारिक चैनल फ़ॉलो करें।"}
-        </p>
-        <a href="${escapeHtml(WHATSAPP_CHANNEL_URL)}" target="_blank" rel="noopener noreferrer" class="mm-wa-follow-cta">
-          ${WHATSAPP_ICON_SVG}
-          <span data-hi="WhatsApp चैनल फ़ॉलो करें" data-en="Follow WhatsApp Channel">${isEn ? "Follow WhatsApp Channel" : "WhatsApp चैनल फ़ॉलो करें"}</span>
-        </a>
-      </div>`;
-}
-
-function markdownToHtml(md, isPoetry = false, tocItems = null, options = {}) {
-  const isEn = Boolean(options.isEn);
-  const relPrefix = options.relPrefix || "../";
-  const skipBracket = Boolean(isPoetry || isEn);
-  const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
-  const html = [];
-  let inUl = false;
-  let inOl = false;
-  let inVerseBlock = false;
-  let verseLines = [];
-  let inHighlightBlock = false;
-  let highlightHeading = "";
-  let highlightLines = [];
-  let inFaqBlock = false;
-  let faqHeading = "";
-  let faqLines = [];
-  let quoteLines = [];
-  let headingCounter = 0;
-  let faqCounter = 0;
-
-  function closeLists() {
-    if (inUl) { html.push("</ul>"); inUl = false; }
-    if (inOl) { html.push("</ol>"); inOl = false; }
-  }
-
-  function flushQuote() {
-    if (quoteLines.length === 0) return;
-    const box = renderVerseBoxHtml(quoteLines);
-    if (box) html.push(box);
-    quoteLines = [];
-  }
-
-  function pushMajorHeading(rawText) {
-    headingCounter++;
-    const secId = `sec-${headingCounter}`;
-    if (Array.isArray(tocItems) && !isPoetry) {
-      tocItems.push({ id: secId, rawText, isDefaultFaq: false });
-    }
-    html.push(`<h2 id="${secId}">${formatInline(rawText, { skipBracketWrap: skipBracket })}</h2>`);
-  }
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-
-    if (inVerseBlock) {
-      if (line === ":::") {
-        const box = renderVerseBoxHtml(verseLines);
-        if (box) html.push(box);
-        verseLines = [];
-        inVerseBlock = false;
-      } else {
-        verseLines.push(line);
-      }
-      continue;
-    }
-
-    if (inHighlightBlock) {
-      if (line === ":::") {
-        const box = renderHighlightBoxHtml(highlightHeading, highlightLines, isPoetry, isEn);
-        if (box) html.push(box);
-        highlightHeading = "";
-        highlightLines = [];
-        inHighlightBlock = false;
-      } else {
-        highlightLines.push(line);
-      }
-      continue;
-    }
-
-    if (inFaqBlock) {
-      if (line === ":::") {
-        faqCounter++;
-        const faqId = faqCounter === 1 ? "sec-faq" : `sec-faq-${faqCounter}`;
-        const box = renderFaqBoxHtml(faqHeading, faqLines, isPoetry, tocItems, faqId, isEn);
-        if (box) html.push(box);
-        faqHeading = "";
-        faqLines = [];
-        inFaqBlock = false;
-      } else {
-        faqLines.push(line);
-      }
-      continue;
-    }
-
-    if (/^:::verse\b/i.test(line)) {
-      flushQuote();
-      closeLists();
-      inVerseBlock = true;
-      verseLines = [];
-      continue;
-    }
-
-    const hlMatch = line.match(/^:::highlight(?:[ \t]+(.*))?$/i);
-    if (hlMatch) {
-      flushQuote();
-      closeLists();
-      inHighlightBlock = true;
-      highlightHeading = (hlMatch[1] || "").trim();
-      highlightLines = [];
-      continue;
-    }
-
-    const faqMatch = line.match(/^:::faq(?:[ \t]+(.*))?$/i);
-    if (faqMatch) {
-      flushQuote();
-      closeLists();
-      inFaqBlock = true;
-      faqHeading = (faqMatch[1] || "").trim();
-      faqLines = [];
-      continue;
-    }
-
-    if (line.startsWith(">")) {
-      closeLists();
-      quoteLines.push(line.replace(/^>\s?/, ""));
-      continue;
-    } else {
-      flushQuote();
-    }
-
-    if (!line) {
-      closeLists();
-      continue;
-    }
-
-    const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
-    if (imgMatch) {
-      closeLists();
-      const altText = (imgMatch[1] || "").trim();
-      const imgSrc = normalizeAssetRelPath(imgMatch[2], relPrefix);
-      const titleCaption = (imgMatch[3] || "").trim();
-      const caption = titleCaption || altText;
-      html.push(
-        `<figure class="article-visual-figure">` +
-          `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(altText || (isEn ? "Article Illustration" : "लेख चित्र"))}" loading="lazy" />` +
-          (caption ? `<figcaption class="article-visual-caption">${formatInline(caption, { skipBracketWrap: skipBracket })}</figcaption>` : "") +
-        `</figure>`
-      );
-      continue;
-    }
-
-    if (/^[-*_]{3,}$/.test(line)) {
-      closeLists();
-      html.push('<hr class="article-hr" />');
-      continue;
-    }
-
-    if (line.startsWith("### ")) {
-      closeLists();
-      html.push(`<h3>${formatInline(line.slice(4), { skipBracketWrap: skipBracket })}</h3>`);
-    } else if (line.startsWith("## ")) {
-      closeLists();
-      pushMajorHeading(line.slice(3));
-    } else if (line.startsWith("# ")) {
-      closeLists();
-      pushMajorHeading(line.slice(2));
-    } else if (line.startsWith("- ") || line.startsWith("* ")) {
-      if (inOl) { html.push("</ol>"); inOl = false; }
-      if (!inUl) { html.push('<ul class="article-list">'); inUl = true; }
-      html.push(`<li>${formatInline(line.slice(2), { skipBracketWrap: skipBracket })}</li>`);
-    } else if (/^\d+\.\s+/.test(line)) {
-      if (inUl) { html.push("</ul>"); inUl = false; }
-      if (!inOl) { html.push('<ol class="article-list">'); inOl = true; }
-      html.push(`<li>${formatInline(line.replace(/^\d+\.\s+/, ""), { skipBracketWrap: skipBracket })}</li>`);
-    } else {
-      closeLists();
-      html.push(`<p>${formatInline(line, { skipBracketWrap: skipBracket })}</p>`);
-    }
-  }
-
-  if (inVerseBlock && verseLines.length > 0) {
-    const box = renderVerseBoxHtml(verseLines);
-    if (box) html.push(box);
-  }
-  if (inHighlightBlock && (highlightHeading || highlightLines.length > 0)) {
-    const box = renderHighlightBoxHtml(highlightHeading, highlightLines, isPoetry, isEn);
-    if (box) html.push(box);
-  }
-  if (inFaqBlock && faqLines.length > 0) {
-    faqCounter++;
-    const faqId = faqCounter === 1 ? "sec-faq" : `sec-faq-${faqCounter}`;
-    const box = renderFaqBoxHtml(faqHeading, faqLines, isPoetry, tocItems, faqId, isEn);
-    if (box) html.push(box);
-  }
-  flushQuote();
-  closeLists();
-  return html.join("\n      ");
-}
-
-function loadBooksCatalog() {
-  const known = {
-    "shivshakti-tridev-gatha": {
-      isbn: BOOK_SHIVSHAKTI_ISBN,
-      badgeHi: "संबंधित प्रकाशित कृति • भारतीय साहित्य संग्रह",
-      badgeEn: "Related Published Work • Bhartiya Sahitya Sangrah",
-      titleHi: "शिवशक्ति त्रिदेव गाथा",
-      titleEn: "ShivShakti Tridev Gatha",
-      descHi: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित यह काव्य ग्रंथ श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता प्रस्तुत करता है।",
-      descEn: "Structured across 6 Khands (109 Chapters), this poetic treatise presents cosmic creation, Adishakti, and the unity of the Tridev in Shlokas, Doha-Chaupai verses, and lucid Hindi commentary.",
-      img: "images/shivshakti-front.jpg",
-      detailUrl: "/books/shivshakti-tridev-gatha",
-      orderUrl: "/?book=shivshakti-tridev-gatha#direct-order",
-      detailBtnHi: "पुस्तक का विवरण पढ़ें →",
-      detailBtnEn: "Read Book Details →",
-      orderBtnHi: "ऑटोग्राफ कॉपी खरीदें (₹800)",
-      orderBtnEn: "Order Autographed Copy (₹800)"
-    },
-    "sanatan-gaurav-gatha-part-1": {
-      badgeHi: "आगामी त्रयी • भाग 1 (खंड 1–6)",
-      badgeEn: "Upcoming Trilogy • Volume 1 (Khands 1–6)",
-      titleHi: "सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति",
-      titleEn: "Sanatan Gaurav Gatha — Vol. 1: Cosmos, Consciousness & Culture",
-      descHi: "महाशून्य, नाद-ब्रह्म, बहु-ब्रह्मांड (Multiverse), 14 लोकों, वैदिक काल-गणना, मंदिर वास्तुकला और पारिस्थितिकी का आधुनिक विज्ञान के साथ तार्किक समन्वय।",
-      descEn: "A logical synthesis of Vedic cosmology, Nada-Brahma, Multiverse concepts, the 14 Lokas, cyclical timekeeping, temple architecture, and ecology with modern science.",
-      img: "images/sanatan-gaurav-gatha-part-1.png",
-      detailUrl: "/books/sanatan-gaurav-gatha-part-1",
-      orderUrl: "/?book=sanatan-gaurav-gatha-part-1#direct-order",
-      detailBtnHi: "भाग 1 का विस्तृत विवरण पढ़ें →",
-      detailBtnEn: "Read Volume 1 Details →",
-      orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
-      orderBtnEn: "Pre-Book / Get Alert"
-    },
-    "sanatan-gaurav-gatha-part-2": {
-      badgeHi: "आगामी त्रयी • भाग 2 (खंड 7–12)",
-      badgeEn: "Upcoming Trilogy • Volume 2 (Khands 7–12)",
-      titleHi: "सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद",
-      titleEn: "Sanatan Gaurav Gatha — Vol. 2: Vedic Science, Technology & Ayurveda",
-      descHi: "दशावतार जैव-विकास, महर्षि कणाद का परमाणु दर्शन, विमान शास्त्र, सुश्रुत-चरक आयुर्वेद, सनातन जीवन-पद्धति और वैदिक गणित की प्रामाणिक खोज।",
-      descEn: "An evidence-oriented exploration of Dashavatara evolutionary science, Maharshi Kanada's atomic theory, ancient aeronautics, Ayurveda and surgery, and Vedic mathematics.",
-      img: "images/sanatan-gaurav-gatha-part-2.png",
-      detailUrl: "/books/sanatan-gaurav-gatha-part-2",
-      orderUrl: "/?book=sanatan-gaurav-gatha-part-2#direct-order",
-      detailBtnHi: "भाग 2 का विस्तृत विवरण पढ़ें →",
-      detailBtnEn: "Read Volume 2 Details →",
-      orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
-      orderBtnEn: "Pre-Book / Get Alert"
-    },
-    "sanatan-gaurav-gatha-part-3": {
-      badgeHi: "आगामी त्रयी • भाग 3 (खंड 13–18)",
-      badgeEn: "Upcoming Trilogy • Volume 3 (Khands 13–18)",
-      titleHi: "सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत",
-      titleEn: "Sanatan Gaurav Gatha — Vol. 3: History, Yoga & Vishwaguru Bharat",
-      descHi: "राजधर्म व वैदिक अर्थशास्त्र, संस्कृत-मंत्र ध्वनि विज्ञान, ऐतिहासिक विमर्श, नारी शक्ति, अष्टांग योग-कुंडलिनी और 2050 के विश्वगुरु भारत का दर्शन।",
-      descEn: "Reflections on Chanakya governance, Sanskrit acoustics, authentic historical analysis, womanhood, Ashtanga Yoga, and India's vision as Vishwaguru Bharat.",
-      img: "images/sanatan-gaurav-gatha-part-3.png",
-      detailUrl: "/books/sanatan-gaurav-gatha-part-3",
-      orderUrl: "/?book=sanatan-gaurav-gatha-part-3#direct-order",
-      detailBtnHi: "भाग 3 का विस्तृत विवरण पढ़ें →",
-      detailBtnEn: "Read Volume 3 Details →",
-      orderBtnHi: "अग्रिम बुकिंग / सूचना पाएँ",
-      orderBtnEn: "Pre-Book / Get Alert"
-    }
-  };
-
-  if (fs.existsSync(CONTENT_BOOKS_DIR)) {
-    const files = fs.readdirSync(CONTENT_BOOKS_DIR).filter((f) => f.endsWith(".json"));
-    for (const file of files) {
-      try {
-        const b = JSON.parse(fs.readFileSync(path.join(CONTENT_BOOKS_DIR, file), "utf8"));
-        const slug = cleanSlugBase(b.slug || file.replace(/\.json$/i, ""));
-        if (!slug) continue;
-        if (!known[slug]) {
-          const detailFile = path.join(ROOT_DIR, "books", `${slug}.html`);
-          known[slug] = {
-            badgeHi: b.book_type || "संबंधित पुस्तक",
-            badgeEn: "Related Book",
-            titleHi: b.title || slug,
-            titleEn: b.title || slug,
-            descHi: b.description || "मानस मनुज द्वारा रचित साहित्यिक एवं शोधपरक कृति। पुस्तक के पूर्ण विवरण और प्राप्ति हेतु नीचे देखें।",
-            descEn: "A literary and research work by Manas Manuj. Explore full details and ordering options below.",
-            img: b.cover_image ? b.cover_image : "images/logo.png",
-            detailUrl: fs.existsSync(detailFile) ? `/books/${slug}` : "/books/",
-            orderUrl: "/#direct-order",
-            detailBtnHi: "पुस्तक का विवरण पढ़ें →",
-            detailBtnEn: "Read Book Details →",
-            orderBtnHi: "पुस्तक ऑर्डर करें",
-            orderBtnEn: "Order Book"
-          };
-        }
-      } catch (e) {}
-    }
-  }
-
-  return known;
-}
-
-function getBookCtaConfig(relatedBook, catalog) {
-  const key = String(relatedBook || "").trim();
-  if (!key || key === "कोई नहीं" || key.toLowerCase() === "none") return null;
-
-  const slugKey = cleanSlugBase(key);
-  if (catalog[slugKey]) return catalog[slugKey];
-  if (key.includes("भाग 1")) return catalog["sanatan-gaurav-gatha-part-1"];
-  if (key.includes("भाग 2")) return catalog["sanatan-gaurav-gatha-part-2"];
-  if (key.includes("भाग 3")) return catalog["sanatan-gaurav-gatha-part-3"];
-  if (key.includes("शिवशक्ति")) return catalog["shivshakti-tridev-gatha"];
-  return null;
-}
-
-function renderBookCtaHtml(relatedBook, catalog, isEn = false, relPrefix = "../") {
-  const book = getBookCtaConfig(relatedBook, catalog);
-  if (!book) return "";
-  const imgSrc = normalizeAssetRelPath(book.img, relPrefix);
-
-  return `
-      <div class="article-book-cta">
-        <div class="article-book-cta-cover">
-          <a href="${escapeHtml(book.detailUrl)}">
-            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(isEn ? book.titleEn : book.titleHi)}" loading="lazy" />
+  </style>
+  <!-- MM_SEO_START -->
+  <link rel="alternate" type="application/rss+xml" title="मानस मनुज — साहित्यिक लेख (RSS)" href="https://manasmanuj.in/rss.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://manasmanuj.in/#website","url":"https://manasmanuj.in/","name":"मानस मनुज — आधिकारिक साहित्यिक मंच","alternateName":"Manas Manuj","inLanguage":["hi","en"],"author":{"@id":"https://manasmanuj.in/#author"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://manasmanuj.in/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"Person","@id":"https://manasmanuj.in/#author","name":"मानस मनुज","alternateName":["Manas Manuj","Manoj Kumar"],"url":"https://manasmanuj.in/about/","mainEntityOfPage":"https://manasmanuj.in/about/","image":"https://manasmanuj.in/images/author.jpg","jobTitle":"Author & Independent Researcher","knowsAbout":["Sanatan Philosophy","Pauranik Literature","Vedic Cosmology","Indian Knowledge Systems","Shivshakti Tridev Gatha","Sanatan Gaurav Gatha"],"sameAs":["https://manasmanuj.in/","https://www.youtube.com/@ManasManuj","https://www.facebook.com/manasmanuj","https://www.instagram.com/manasmanuj/","https://www.threads.com/@manasmanuj"]},{"@type":"Book","@id":"https://manasmanuj.in/books/shivshakti-tridev-gatha#book","name":"शिवशक्ति त्रिदेव गाथा","alternateName":"ShivShakti Tridev Gatha","isbn":"9781613018972","author":{"@id":"https://manasmanuj.in/#author"},"publisher":{"@type":"Organization","name":"भारतीय साहित्य संग्रह (Bhartiya Sahitya Sangrah)"},"inLanguage":"hi","bookFormat":"https://schema.org/Hardcover","image":"https://manasmanuj.in/images/shivshakti-front.jpg","url":"https://manasmanuj.in/books/shivshakti-tridev-gatha","sameAs":["https://openlibrary.org/books/OL64072150M","https://openlibrary.org/works/OL47284478W","https://www.amazon.in/dp/1613018975"],"description":"महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ—श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता।","offers":{"@type":"Offer","price":"800","priceCurrency":"INR","availability":"https://schema.org/InStock","url":"https://manasmanuj.in/?book=shivshakti-tridev-gatha#direct-order"}},{"@type":"BookSeries","@id":"https://manasmanuj.in/books/sanatan-gaurav-gatha#bookseries","name":"सनातन गौरव गाथा","alternateName":"Sanatan Gaurav Gatha","author":{"@id":"https://manasmanuj.in/#author"},"inLanguage":"hi","image":"https://manasmanuj.in/images/sanatan-gaurav-gatha-part-1.png","url":"https://manasmanuj.in/books/sanatan-gaurav-gatha","description":"तीन भागों (18 खंड, 108 अध्याय) की महाशृंखला—प्राचीन भारतीय ऋषि-परंपरा, वैदिक ब्रह्मांड-विज्ञान, आयुर्वेद, वास्तुकला और आधुनिक विज्ञान का तार्किक समन्वय।","hasPart":[{"@type":"Book","position":1,"name":"सनातन गौरव गाथा — भाग 1: ब्रह्मांड, चेतना और संस्कृति","url":"https://manasmanuj.in/books/sanatan-gaurav-gatha-part-1","image":"https://manasmanuj.in/images/sanatan-gaurav-gatha-part-1.png"},{"@type":"Book","position":2,"name":"सनातन गौरव गाथा — भाग 2: वैदिक विज्ञान, तकनीक और आयुर्वेद","url":"https://manasmanuj.in/books/sanatan-gaurav-gatha-part-2","image":"https://manasmanuj.in/images/sanatan-gaurav-gatha-part-2.png"},{"@type":"Book","position":3,"name":"सनातन गौरव गाथा — भाग 3: इतिहास, योग और विश्वगुरु भारत","url":"https://manasmanuj.in/books/sanatan-gaurav-gatha-part-3","image":"https://manasmanuj.in/images/sanatan-gaurav-gatha-part-3.png"}]}]}</script>
+  <!-- MM_SEO_END -->
+</head>
+<body>
+
+  <!-- हेडर एवं नेविगेशन मेनू -->
+  <header>
+    <div class="nav-container">
+      <a href="/" class="brand-title brand-with-logo">
+        <img src="images/logo.png" alt="मानस मनुज लोगो" class="brand-logo-img" width="46" height="46" decoding="async" />
+        <span class="brand-text-wrap">
+          <span class="brand-name-row">
+            <span data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</span>
+            <span class="brand-role" data-hi="• लेखक एवं शोधकर्ता" data-en="• Author & Researcher">• लेखक एवं शोधकर्ता</span>
+          </span>
+          <span class="brand-sub" data-hi="सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान" data-en="Sanatan Philosophy • Pauranik Literature & Vedic Science">सनातन दर्शन • पौराणिक साहित्य एवं वैदिक विज्ञान</span>
+        </span>
+      </a>
+
+      <div class="lang-switch">
+        <button type="button" id="btn-hi" class="lang-btn active" onclick="setLanguage('hi')">हिंदी</button>
+        <button type="button" id="btn-en" class="lang-btn" onclick="setLanguage('en')">English</button>
+      </div>
+
+      <button type="button" class="menu-toggle" onclick="toggleMenu()">☰</button>
+
+      <nav>
+        <ul id="navList">
+          <li><a href="/" class="active" data-hi="मुख्य पृष्ठ" data-en="Home">मुख्य पृष्ठ</a></li>
+          <li><a href="/about/" data-hi="लेखक परिचय" data-en="About">लेखक परिचय</a></li>
+          <li><a href="/books/" data-hi="पुस्तकें" data-en="Books">पुस्तकें</a></li>
+          <li><a href="/articles/" data-hi="लेख" data-en="Articles">लेख</a></li>
+          <li><a href="/videos/" data-hi="वीडियो" data-en="Videos">वीडियो</a></li>
+          <li><a href="/podcast/" data-hi="पॉडकास्ट" data-en="Podcast">पॉडकास्ट</a></li>
+          <li><a href="/reviews/" data-hi="समीक्षाएँ" data-en="Reviews">समीक्षाएँ</a></li>
+          <li><a href="/contact/" class="nav-contact-btn" data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- संक्षिप्त शीर्षक सेक्शन + प्राइम सोशल मीडिया लिंक -->
+    <div class="hero" id="home" style="padding: 1.6rem 1.2rem 0.9rem;">
+      <div class="hero-inner" style="margin-bottom: 0;">
+        <div class="sacred-badge" data-hi="✦ सनातन साहित्य एवं भारतीय ज्ञान परंपरा ✦" data-en="✦ Sanatan Literature & Indian Knowledge Tradition ✦">✦ सनातन साहित्य एवं भारतीय ज्ञान परंपरा ✦</div>
+        <h1 style="margin-bottom: 0.4rem;" data-hi="शब्दों में संस्कृति, आस्था और तर्क का संगम" data-en="A Confluence of Culture, Faith, and Logic in Words">शब्दों में संस्कृति, आस्था और तर्क का संगम</h1>
+
+        <!-- प्राइम सोशल मीडिया आइकन्स -->
+        <div class="prime-social-bar" aria-label="Official Social Media Links">
+          <a href="https://www.youtube.com/@ManasManuj" target="_blank" rel="noopener noreferrer" class="prime-social-link" title="YouTube - सनातन धर्म – मानस मनुज">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            <span>YouTube</span>
+          </a>
+          <a href="https://www.facebook.com/manasmanuj" target="_blank" rel="noopener noreferrer" class="prime-social-link" title="Facebook - सनातन धर्म – मानस मनुज">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 12.1A10.7 10.7 0 1 0 10.3 22.6v-7.5H7.6v-3h2.7V9.8c0-2.7 1.6-4.2 4-4.2 1.2 0 2.4.2 2.4.2v2.6h-1.4c-1.3 0-1.7.8-1.7 1.7v2h2.9l-.5 3h-2.4v7.5a10.7 10.7 0 0 0 9.1-10.5z"/></svg>
+            <span>Facebook</span>
+          </a>
+          <a href="https://www.instagram.com/manasmanuj/" target="_blank" rel="noopener noreferrer" class="prime-social-link" title="Instagram - @manasmanuj">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.9.2 2.3.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.3.1 1.3.1 1.6.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.9-.4 2.3-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.3.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.9-.2-2.3-.4a3.9 3.9 0 0 1-1.4-.9 3.9 3.9 0 0 1-.9-1.4c-.2-.4-.4-1.1-.4-2.3-.1-1.3-.1-1.6-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.9.4-2.3.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.3-.4 1.3-.1 1.6-.1 4.9-.1M12 0C8.7 0 8.3 0 7 .1 5.7.1 4.8.3 4 .6c-.8.3-1.5.7-2.2 1.4A6 6 0 0 0 .6 4C.3 4.8.1 5.7.1 7 0 8.3 0 8.7 0 12s0 3.7.1 5c.1 1.3.2 2.2.5 3 .3.8.7 1.5 1.4 2.2.7.7 1.4 1.1 2.2 1.4.8.3 1.7.5 3 .5 1.3.1 1.7.1 5 .1s3.7 0 5-.1c1.3-.1 2.2-.2 3-.5.8-.3 1.5-.7 2.2-1.4.7-.7 1.1-1.4 1.4-2.2.3-.8.5-1.7.5-3 .1-1.3.1-1.7.1-5s0-3.7-.1-5c-.1-1.3-.2-2.2-.5-3-.3-.8-.7-1.5-1.4-2.2A6 6 0 0 0 20 .6c-.8-.3-1.7-.5-3-.5C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>
+            <span>Instagram</span>
+          </a>
+          <a href="https://www.threads.com/@manasmanuj" target="_blank" rel="noopener noreferrer" class="prime-social-link" title="Threads - @manasmanuj">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 2C6.5 2 2.5 5.9 2.5 12s4 10 9.7 10c4.1 0 7.1-1.9 8.7-5.2l-1.9-.9c-1.2 2.6-3.5 4.1-6.8 4.1-4.5 0-7.5-3.1-7.5-8s3-8 7.5-8c4.4 0 7.2 2.7 7.2 7 0 2.1-.8 3.7-2.2 3.7-.8 0-1.3-.5-1.3-1.5V9.1h-2.1v1.2c-.6-.9-1.5-1.4-2.7-1.4-2.2 0-3.9 1.8-3.9 4.2s1.6 4.2 3.8 4.2c1.4 0 2.5-.6 3.1-1.6.4 1 1.4 1.6 2.7 1.6 2.7 0 4.5-2.3 4.5-5.7C21.6 5.8 17.8 2 12.2 2zm-.8 13.4c-1.2 0-2-.9-2-2.3s.8-2.3 2-2.3 2 .9 2 2.3-.8 2.3-2 2.3z"/></svg>
+            <span>Threads</span>
           </a>
         </div>
-        <div class="article-book-cta-content">
-          <div class="sacred-badge" style="margin-bottom:0.55rem;" data-hi="${escapeHtml(book.badgeHi)}" data-en="${escapeHtml(book.badgeEn)}">${escapeHtml(isEn ? book.badgeEn : book.badgeHi)}</div>
-          <h3 style="margin:0.2rem 0 0.55rem;" data-hi="${escapeHtml(book.titleHi)}" data-en="${escapeHtml(book.titleEn)}">${escapeHtml(isEn ? book.titleEn : book.titleHi)}</h3>
-          <p style="color:var(--text-muted); margin-bottom:1.15rem;" data-hi="${escapeHtml(book.descHi)}" data-en="${escapeHtml(book.descEn)}">${escapeHtml(isEn ? book.descEn : book.descHi)}</p>
-          <div class="article-book-cta-actions">
-            <a href="${escapeHtml(book.orderUrl)}" class="btn btn-primary" data-hi="${escapeHtml(book.orderBtnHi)}" data-en="${escapeHtml(book.orderBtnEn)}">${escapeHtml(isEn ? book.orderBtnEn : book.orderBtnHi)}</a>
-            <a href="${escapeHtml(book.detailUrl)}" class="btn btn-outline" data-hi="${escapeHtml(book.detailBtnHi)}" data-en="${escapeHtml(book.detailBtnEn)}">${escapeHtml(isEn ? book.detailBtnEn : book.detailBtnHi)}</a>
+      </div>
+    </div>
+
+    <!-- लेखक परिचय -->
+    <section id="about" style="padding-top: 1.2rem;">
+      <div class="section-header">
+        <h2 data-hi="लेखक एवं शोधकर्ता परिचय" data-en="About the Author & Researcher">लेखक एवं शोधकर्ता परिचय</h2>
+        <div class="divider"></div>
+      </div>
+
+      <div class="card about-layout">
+        <div class="about-sidebar">
+          <div class="author-photo-frame">
+            <img src="images/author.jpg" alt="मानस मनुज - लेखक एवं सनातन शोधकर्ता (Manas Manuj)" fetchpriority="high" width="480" height="648" decoding="async" />
+          </div>
+
+          <div class="quick-profile">
+            <h3 data-hi="संक्षिप्त प्रोफाइल" data-en="Quick Profile">संक्षिप्त प्रोफाइल</h3>
+            <ul class="profile-list">
+              <li>
+                <span class="profile-label" data-hi="साहित्यिक नाम" data-en="Pen Name">साहित्यिक नाम</span>
+                <span class="profile-value" data-hi="मानस मनुज" data-en="Manas Manuj">मानस मनुज</span>
+              </li>
+              <li>
+                <span class="profile-label" data-hi="मूल नाम" data-en="Official Name">मूल नाम</span>
+                <span class="profile-value" data-hi="मनोज कुमार" data-en="Manoj Kumar">मनोज कुमार</span>
+              </li>
+              <li>
+                <span class="profile-label" data-hi="मूल संबंध" data-en="Native Place">मूल संबंध</span>
+                <span class="profile-value" data-hi="ज़िला कांगड़ा, हिमाचल प्रदेश" data-en="District Kangra, Himachal Pradesh">ज़िला कांगड़ा, हिमाचल प्रदेश</span>
+              </li>
+              <li>
+                <span class="profile-label" data-hi="वर्तमान निवास" data-en="Current Residence">वर्तमान निवास</span>
+                <span class="profile-value" data-hi="चंडीगढ़" data-en="Chandigarh">चंडीगढ़</span>
+              </li>
+              <li>
+                <span class="profile-label" data-hi="शैक्षणिक योग्यता" data-en="Education">शैक्षणिक योग्यता</span>
+                <span class="profile-value" data-hi="कला स्नातक, हिमाचल प्रदेश विश्वविद्यालय, शिमला" data-en="Bachelor of Arts (B.A.), Himachal Pradesh University, Shimla">कला स्नातक, हिमाचल प्रदेश विश्वविद्यालय, शिमला</span>
+              </li>
+              <li>
+                <span class="profile-label" data-hi="व्यावसायिक अनुभव" data-en="Professional Background">व्यावसायिक अनुभव</span>
+                <span class="profile-value" data-hi="लेखांकन एवं वित्त क्षेत्र में 15 वर्षों तक नेतृत्व (2007–2022); वर्ष 2022 से स्वतंत्र व्यवसाय एवं साहित्य साधना" data-en="15 years heading Accounts & Finance roles (2007–2022); Independent Entrepreneur & Author since 2022">लेखांकन एवं वित्त क्षेत्र में 15 वर्षों तक नेतृत्व (2007–2022); वर्ष 2022 से स्वतंत्र व्यवसाय एवं साहित्य साधना</span>
+              </li>
+              <li>
+                <span class="profile-label" data-hi="शोध क्षेत्र" data-en="Research Focus">शोध क्षेत्र</span>
+                <span class="profile-value" data-hi="पौराणिक समन्वय, वैदिक ब्रह्मांड-विज्ञान (Cosmology), काल-गणना, भारतीय ज्ञान परंपरा तथा विज्ञान-अध्यात्म संवाद" data-en="Pauranik Synthesis, Vedic Cosmology, Timekeeping, Indian Knowledge Systems & Science-Spirituality Dialogue">पौराणिक समन्वय, वैदिक ब्रह्मांड-विज्ञान (Cosmology), काल-गणना, भारतीय ज्ञान परंपरा तथा विज्ञान-अध्यात्म संवाद</span>
+              </li>
+              <li>
+                <span class="profile-label" data-hi="प्रमुख कृतियाँ" data-en="Notable Works">प्रमुख कृतियाँ</span>
+                <span class="profile-value" data-hi="शिवशक्ति त्रिदेव गाथा (भारतीय साहित्य संग्रह); सनातन गौरव गाथा (आगामी त्रयी — 18 खंड, 108 अध्याय)" data-en="ShivShakti Tridev Gatha (Bhartiya Sahitya Sangrah); Sanatan Gaurav Gatha (Upcoming Trilogy — 18 Khands, 108 Chapters)">शिवशक्ति त्रिदेव गाथा (भारतीय साहित्य संग्रह); सनातन गौरव गाथा (आगामी त्रयी — 18 खंड, 108 अध्याय)</span>
+              </li>
+            </ul>
           </div>
         </div>
-      </div>`;
-}
 
-function renderSeriesNavHtml(seriesLink, isEn = false) {
-  if (!seriesLink || (!seriesLink.prev && !seriesLink.next)) return "";
+        <div class="about-bio">
+          <h3 data-hi="विस्तृत लेखक परिचय" data-en="Detailed Biography">विस्तृत लेखक परिचय</h3>
 
-  const prevUrl = seriesLink.prev ? (isEn && seriesLink.prev.enUrl ? seriesLink.prev.enUrl : seriesLink.prev.url) : "";
-  const prevTitle = seriesLink.prev ? (isEn && seriesLink.prev.titleEn ? seriesLink.prev.titleEn : seriesLink.prev.title) : "";
-  const nextUrl = seriesLink.next ? (isEn && seriesLink.next.enUrl ? seriesLink.next.enUrl : seriesLink.next.url) : "";
-  const nextTitle = seriesLink.next ? (isEn && seriesLink.next.titleEn ? seriesLink.next.titleEn : seriesLink.next.title) : "";
+          <p data-hi="<strong>मानस मनुज</strong> (मूल नाम: मनोज कुमार) समकालीन हिंदी साहित्यकार और सनातन ज्ञान परंपरा के स्वतंत्र शोधकर्ता हैं। हिमाचल प्रदेश के कांगड़ा ज़िले में जन्मे और वर्तमान में चंडीगढ़ में निवास करने वाले मानस मनुज ने हिमाचल प्रदेश विश्वविद्यालय, शिमला से स्नातक की शिक्षा प्राप्त की। वर्ष 2007 से 2022 तक लेखांकन एवं वित्त (Accounts & Finance) क्षेत्र में प्रमुख नेतृत्वकारी भूमिकाएँ निभाने के बाद, वे स्वतंत्र व्यवसाय के साथ पूर्ण समर्पण से साहित्य और शोध कार्य में संलग्न हैं।" data-en="<strong>Manas Manuj</strong> (official name: Manoj Kumar) is a contemporary Hindi author and independent researcher of Sanatan philosophy and Indian Knowledge Systems. Born in the Kangra district of Himachal Pradesh and currently based in Chandigarh, he graduated in Arts from Himachal Pradesh University, Shimla. After leading Accounts and Finance verticals for 15 years (2007–2022), he transitioned to independent entrepreneurship alongside dedicated literary and research pursuits.">
+            <strong>मानस मनुज</strong> (मूल नाम: मनोज कुमार) समकालीन हिंदी साहित्यकार और सनातन ज्ञान परंपरा के स्वतंत्र शोधकर्ता हैं। हिमाचल प्रदेश के कांगड़ा ज़िले में जन्मे और वर्तमान में चंडीगढ़ में निवास करने वाले मानस मनुज ने हिमाचल प्रदेश विश्वविद्यालय, शिमला से स्नातक की शिक्षा प्राप्त की। वर्ष 2007 से 2022 तक लेखांकन एवं वित्त (Accounts & Finance) क्षेत्र में प्रमुख नेतृत्वकारी भूमिकाएँ निभाने के बाद, वे स्वतंत्र व्यवसाय के साथ पूर्ण समर्पण से साहित्य और शोध कार्य में संलग्न हैं।
+          </p>
 
-  const prevHtml = seriesLink.prev
-    ? `<a href="${escapeHtml(prevUrl)}" class="series-nav-card series-nav-prev">
-         <span class="series-nav-label" data-hi="← पिछला भाग पढ़ें" data-en="← Read Previous Part">${isEn ? "← Read Previous Part" : "← पिछला भाग पढ़ें"}</span>
-         <strong class="series-nav-title">${formatSplitTitleHtml(prevTitle)}</strong>
-       </a>`
-    : `<div class="series-nav-spacer"></div>`;
+          <p data-hi="वित्त और विश्लेषण की सुदीर्घ व्यावसायिक पृष्ठभूमि ने उनके साहित्यिक चिंतन को एक सुव्यवस्थित, तार्किक और तथ्यपरक शोध-दृष्टि प्रदान की है। वर्ष 2017 में प्रारंभ हुई उनकी आठ वर्षों (2017–2025) की निरंतर साधना का परिणाम उनकी प्रथम कृति <strong>'शिवशक्ति त्रिदेव गाथा'</strong> है, जिसका प्रकाशन <em>भारतीय साहित्य संग्रह</em> द्वारा किया जा रहा है। प्रथम चरण (2017–2023) में भगवान श्रीहरि विष्णु के 24 अवतारों को लिपिबद्ध करने के पश्चात, द्वितीय चरण (2023–2025) में उन्होंने सृष्टि की उत्पत्ति, आदिशक्ति के स्वरूप और त्रिदेवों की एकता को एक अखंड धारा में पिरोया। शिव महापुराण, श्रीमद्भागवत महापुराण और देवी भागवत महापुराण के सार को समेटे इस 6 खंडों (109 अध्याय) के काव्य-ग्रंथ में संस्कृत श्लोक, अवधी-हिंदी के गेय दोहा-चौपाई और सरल भावार्थ का संतुलित समन्वय है।" data-en="His long analytical background in finance shaped a structured, research-driven approach to Pauranik and philosophical literature. Culminating eight years of continuous study and writing (2017–2025), his debut poetic treatise, <strong>'ShivShakti Tridev Gatha'</strong> (published by <em>Bhartiya Sahitya Sangrah</em>), synthesizes the core essence of the Shiv Mahapuran, Shrimad Bhagavat Mahapuran, and Devi Bhagavat Mahapuran. Beginning with the 24 incarnations of Lord Vishnu (2017–2023) and expanding into cosmic origins, Adishakti, and the indivisible unity of the Tridev (2023–2025), this six-volume (109-chapter) work weaves together Sanskrit shlokas, rhythmic Awadhi-Hindi Doha-Chaupai verses, and lucid Hindi commentary.">
+            वित्त और विश्लेषण की सुदीर्घ व्यावसायिक पृष्ठभूमि ने उनके साहित्यिक चिंतन को एक सुव्यवस्थित, तार्किक और तथ्यपरक शोध-दृष्टि प्रदान की है। वर्ष 2017 में प्रारंभ हुई उनकी आठ वर्षों (2017–2025) की निरंतर साधना का परिणाम उनकी प्रथम कृति <strong>'शिवशक्ति त्रिदेव गाथा'</strong> है, जिसका प्रकाशन <em>भारतीय साहित्य संग्रह</em> द्वारा किया जा रहा है। प्रथम चरण (2017–2023) में भगवान श्रीहरि विष्णु के 24 अवतारों को लिपिबद्ध करने के पश्चात, द्वितीय चरण (2023–2025) में उन्होंने सृष्टि की उत्पत्ति, आदिशक्ति के स्वरूप और त्रिदेवों की एकता को एक अखंड धारा में पिरोया। शिव महापुराण, श्रीमद्भागवत महापुराण और देवी भागवत महापुराण के सार को समेटे इस 6 खंडों (109 अध्याय) के काव्य-ग्रंथ में संस्कृत श्लोक, अवधी-हिंदी के गेय दोहा-चौपाई और सरल भावार्थ का संतुलित समन्वय है।
+          </p>
 
-  const nextHtml = seriesLink.next
-    ? `<a href="${escapeHtml(nextUrl)}" class="series-nav-card series-nav-next">
-         <span class="series-nav-label" data-hi="अगला भाग पढ़ें →" data-en="Read Next Part →">${isEn ? "Read Next Part →" : "अगला भाग पढ़ें →"}</span>
-         <strong class="series-nav-title">${formatSplitTitleHtml(nextTitle)}</strong>
-       </a>`
-    : `<div class="series-nav-spacer"></div>`;
+          <div class="research-highlights">
+            <h4 data-hi="प्रमुख शोध आयाम (Key Research Areas)" data-en="Key Research Highlights">प्रमुख शोध आयाम (Key Research Areas)</h4>
+            <p data-hi="अपनी आगामी तीन-भागों की महाश्रृंखला <strong>'सनातन गौरव गाथा' (18 खंड, 108 अध्याय)</strong> के माध्यम से वे प्राचीन भारतीय ऋषि-परंपरा और आधुनिक विज्ञान के मध्य एक तार्किक सेतु निर्मित करने पर कार्य कर रहे हैं:" data-en="Through his upcoming three-volume series, <strong>'Sanatan Gaurav Gatha' (18 Khands, 108 Chapters)</strong>, he explores the intersection of ancient Indian wisdom and modern scientific inquiry:">
+              अपनी आगामी तीन-भागों की महाश्रृंखला <strong>'सनातन गौरव गाथा' (18 खंड, 108 अध्याय)</strong> के माध्यम से वे प्राचीन भारतीय ऋषि-परंपरा और आधुनिक विज्ञान के मध्य एक तार्किक सेतु निर्मित करने पर कार्य कर रहे हैं:
+            </p>
+            <ul class="research-list">
+              <li data-hi="<strong>चेतना एवं ब्रह्मांड-विज्ञान:</strong> महाशून्य (Singularity), निराकार परब्रह्म, नाद-ब्रह्म (ॐ), शिव-शक्ति (ऊर्जा एवं पदार्थ का रूपांतरण), बहु-ब्रह्मांड (Multiverse) और 14 लोकों का आयाम-आधारित विश्लेषण।" data-en="<strong>Consciousness & Cosmology:</strong> Conceptual parallels between Vedic cosmology—Mahashunya, Nirakar Parabrahman, Nada-Brahma (Om), Shiv-Shakti (energy-matter equivalence), Multiverse frameworks, and the 14 Lokas—and modern quantum physics.">
+                <strong>चेतना एवं ब्रह्मांड-विज्ञान:</strong> महाशून्य (Singularity), निराकार परब्रह्म, नाद-ब्रह्म (ॐ), शिव-शक्ति (ऊर्जा एवं पदार्थ का रूपांतरण), बहु-ब्रह्मांड (Multiverse) और 14 लोकों का आयाम-आधारित विश्लेषण।
+              </li>
+              <li data-hi="<strong>वैदिक काल-गणना एवं खगोल:</strong> चक्रीय समय (चतुर्युग, मन्वंतर एवं 4.32 अरब वर्षों के कल्प), समय की सापेक्षता (Time Dilation), पृथ्वी के अक्षीय चक्र और 33 कोटि ब्रह्मांडीय बलों का अध्ययन।" data-en="<strong>Vedic Timekeeping & Astronomy:</strong> Analytical study of cyclical time (Chatur-Yuga, Manvantara, and the 4.32-billion-year Kalpa), time dilation narratives, axial precession, and the 33 Koti cosmic forces.">
+                <strong>वैदिक काल-गणना एवं खगोल:</strong> चक्रीय समय (चतुर्युग, मन्वंतर एवं 4.32 अरब वर्षों के कल्प), समय की सापेक्षता (Time Dilation), पृथ्वी के अक्षीय चक्र और 33 कोटि ब्रह्मांडीय बलों का अध्ययन।
+              </li>
+              <li data-hi="<strong>प्राचीन भारतीय विज्ञान, वास्तु एवं चिकित्सा:</strong> मंदिर वास्तुकला (12 ज्योतिर्लिंग, एलोरा, कोणार्क), महर्षि कणाद का परमाणु दर्शन, विमान शास्त्र, आयुर्वेद-शल्य क्रिया (चरक व सुश्रुत), वैदिक गणित और पर्यावरण-दर्शन।" data-en="<strong>Ancient Indian Science, Architecture & Medicine:</strong> Research on temple engineering (12 Jyotirlingas, Ellora, Konark), Maharshi Kanada's atomic theory (Parmanu), Ayurveda and surgery (Charaka & Sushruta), Vedic mathematics, and ecological ethics.">
+                <strong>प्राचीन भारतीय विज्ञान, वास्तु एवं चिकित्सा:</strong> मंदिर वास्तुकला (12 ज्योतिर्लिंग, एलोरा, कोणार्क), महर्षि कणाद का परमाणु दर्शन, विमान शास्त्र, आयुर्वेद-शल्य क्रिया (चरक व सुश्रुत), वैदिक गणित और पर्यावरण-दर्शन।
+              </li>
+              <li data-hi="<strong>संस्कृति, इतिहास एवं समकालीन विमर्श:</strong> पौराणिक प्रतीकों की वैज्ञानिक-मनोवैज्ञानिक व्याख्या, भारतीय ज्ञान प्रणाली (IKS) और आधुनिक पाठकों के लिए तर्कसंगत सांस्कृतिक संवाद।" data-en="<strong>Cultural Heritage & Contemporary Discourse:</strong> Presenting logical, evidence-oriented interpretations of Sanatan traditions and Indian Knowledge Systems for modern and global readers.">
+                <strong>संस्कृति, इतिहास एवं समकालीन विमर्श:</strong> पौराणिक प्रतीकों की वैज्ञानिक-मनोवैज्ञानिक व्याख्या, भारतीय ज्ञान प्रणाली (IKS) और आधुनिक पाठकों के लिए तर्कसंगत सांस्कृतिक संवाद।
+              </li>
+            </ul>
+          </div>
 
-  return `
-      <nav class="article-series-nav" aria-label="${isEn ? "Other Parts in This Series" : "श्रृंखला के अन्य भाग"}">
-        <div class="series-nav-heading" data-hi="✦ इस श्रृंखला के अन्य भाग ✦" data-en="✦ Other Parts in This Series ✦">${isEn ? "✦ Other Parts in This Series ✦" : "✦ इस श्रृंखला के अन्य भाग ✦"}</div>
-        <div class="series-nav-grid">
-          ${prevHtml}
-          ${nextHtml}
+          <p data-hi="उनके लेखन का मूल उद्देश्य पौराणिक ग्रंथों और सनातन दर्शन के गूढ़ सिद्धांतों को रूढ़ियों से परे निकालकर, सरल भाषा और तार्किक प्रमाणों के साथ वैश्विक एवं आधुनिक पाठकों तक पहुँचाना है।" data-en="His core literary mission is to bridge faith and reason—bringing the depth of classical scriptures and Indian heritage to contemporary readers with clarity, authenticity, and analytical rigor.">
+            उनके लेखन का मूल उद्देश्य पौराणिक ग्रंथों और सनातन दर्शन के गूढ़ सिद्धांतों को रूढ़ियों से परे निकालकर, सरल भाषा और तार्किक प्रमाणों के साथ वैश्विक एवं आधुनिक पाठकों तक पहुँचाना है।
+          </p>
         </div>
-      </nav>`;
-}
+      </div>
+    </section>
 
-function renderRelatedArticlesHtml(currentRec, allRecords, isEn = false, relPrefix = "../") {
-  let pool = allRecords.filter((r) => r.fileName !== currentRec.fileName);
-  if (isEn) {
-    const enPool = pool.filter((r) => r.hasEn);
-    if (enPool.length > 0) pool = enPool;
-  }
-  if (!pool.length) return "";
+    <!-- पुस्तकें सेक्शन (2 मुख्य कार्ड: शिवशक्ति -> सीधा डिटेल पेज | सनातन गौरव गाथा -> 3-कार्ड त्रयी पेज) -->
+    <section id="books">
+      <div class="section-header">
+        <h2 data-hi="प्रमुख पुस्तकें" data-en="Featured Books">प्रमुख पुस्तकें</h2>
+        <div class="divider"></div>
+      </div>
 
-  const sameCat = pool.filter((r) => (r.art.category || "") === (currentRec.art.category || ""));
-  const diffCat = pool.filter((r) => (r.art.category || "") !== (currentRec.art.category || ""));
-  const picks = [...sameCat, ...diffCat].slice(0, 3);
-
-  const cardsHtml = picks
-    .map((item) => {
-      const useEnCard = isEn && item.hasEn;
-      const cat = useEnCard ? translateCategoryEn(item.art.category) : (item.art.category || "साहित्यिक चिंतन");
-      const cardTitle = useEnCard ? item.art.title_en : item.art.title;
-      const cardUrl = useEnCard ? item.enPath : item.cleanPath;
-      const cover = normalizeAssetRelPath(item.art.cover_image, relPrefix);
-      const coverTag = cover
-        ? `<div class="related-card-thumb"><img src="${escapeHtml(cover)}" alt="${escapeHtml(cardTitle)}" loading="lazy" /></div>`
-        : "";
-      return `
-          <a href="${escapeHtml(cardUrl)}" class="related-article-card">
-            ${coverTag}
-            <div class="related-card-body">
-              <span class="book-badge" style="margin:0 0 0.45rem; font-size:0.74rem;">${escapeHtml(cat)}</span>
-              <h4 class="related-card-title">${formatSplitTitleHtml(cardTitle)}</h4>
+      <div class="grid-2">
+        <!-- पुस्तक 1: शिवशक्ति त्रिदेव गाथा -> सीधा डिटेल पेज -->
+        <div class="card">
+          <span class="book-badge" data-hi="हार्डकवर एवं ई-पुस्तक • भारतीय साहित्य संग्रह" data-en="Hardcover & E-Book • Bhartiya Sahitya Sangrah">हार्डकवर एवं ई-पुस्तक • भारतीय साहित्य संग्रह</span>
+          <a href="/books/shivshakti-tridev-gatha" style="display:block; text-decoration:none;">
+            <div class="book-3d-stage">
+              <div class="book-3d">
+                <img src="images/shivshakti-front.jpg" alt="शिवशक्ति त्रिदेव गाथा - लेखक मानस मनुज" loading="lazy" width="394" height="613" decoding="async" />
+              </div>
             </div>
-          </a>`;
-    })
-    .join("");
+          </a>
+          <h3>
+            <a href="/books/shivshakti-tridev-gatha" data-hi="शिवशक्ति त्रिदेव गाथा" data-en="ShivShakti Tridev Gatha">शिवशक्ति त्रिदेव गाथा</a>
+          </h3>
+          <p style="margin:0.7rem 0;" data-hi="महा-मंगलाचरण एवं 6 खण्डों (109 अध्याय) में रचित यह आध्यात्मिक काव्य ग्रंथ श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ के साथ सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता प्रस्तुत करता है।" data-en="Structured across Maha-Mangalacharan and 6 Khands (109 Chapters), this spiritual poetic work presents Srishti, Adishakti, and the unity of the Tridev through Shlokas, Doha-Chaupai verses, and lucid Hindi explanations.">
+            महा-मंगलाचरण एवं 6 खण्डों (109 अध्याय) में रचित यह आध्यात्मिक काव्य ग्रंथ श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ के साथ सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता प्रस्तुत करता है।
+          </p>
 
-  return `
-      <aside class="article-related-section" aria-label="${isEn ? "More Articles to Explore" : "अन्य पठनीय लेख"}">
-        <div class="related-section-heading" data-hi="✦ अन्य पठनीय साहित्यिक लेख ✦" data-en="✦ More Articles to Explore ✦">${isEn ? "✦ More Articles to Explore ✦" : "✦ अन्य पठनीय साहित्यिक लेख ✦"}</div>
-        <div class="related-articles-grid">
-          ${cardsHtml}
+          <div class="price-box" style="padding:0.75rem 1rem; margin:0.9rem 0;">
+            <span class="price-new" style="font-size:1.35rem;">₹800</span>
+            <span class="discount-pill" data-hi="निःशुल्क डिलीवरी (भारत भर)" data-en="Free Delivery (Pan-India)">निःशुल्क डिलीवरी (भारत भर)</span>
+          </div>
+
+          <div class="book-links">
+            <a href="/books/shivshakti-tridev-gatha" class="btn btn-outline" style="width:100%;" data-hi="विस्तृत जानकारी एवं खण्ड-परिचय पढ़ें →" data-en="Read Full Details & Overview →">विस्तृत जानकारी एवं खण्ड-परिचय पढ़ें →</a>
+            <a href="#direct-order" onclick="preselectDirectBook('shivshakti-tridev-gatha')" class="btn btn-primary" style="width:100%;" data-hi="ऑटोग्राफ कॉपी मँगवाएँ (₹800)" data-en="Order Autographed Copy (₹800)">ऑटोग्राफ कॉपी मँगवाएँ (₹800)</a>
+            <a href="https://www.amazon.in/dp/1613018975" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="width:100%;" data-hi="Amazon पर खरीदें ↗" data-en="Buy on Amazon ↗">Amazon पर खरीदें ↗</a>
+            <span class="store-tag" data-hi="Pustak.org — शीघ्र उपलब्ध" data-en="Pustak.org — Coming Soon">Pustak.org — शीघ्र उपलब्ध</span>
+            <span class="store-tag" data-hi="Flipkart — शीघ्र उपलब्ध" data-en="Flipkart — Coming Soon">Flipkart — शीघ्र उपलब्ध</span>
+          </div>
         </div>
-      </aside>`;
-}
 
-function renderShareBarHtml(title, canonicalUrl, isEn = false) {
-  const shareText = isEn ? `${title} — Manas Manuj` : `${title} — मानस मनुज`;
-  const waHref = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${canonicalUrl}`)}`;
-  const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonicalUrl)}`;
-  const threadsHref = `https://www.threads.net/intent/post?text=${encodeURIComponent(`${shareText} ${canonicalUrl}`)}`;
-  const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(canonicalUrl)}`;
-
-  return `
-      <div class="article-share-bar">
-        <div class="article-share-heading" data-hi="✦ इस लेख को साझा करें (Share Article) ✦" data-en="✦ Share This Article ✦">${isEn ? "✦ Share This Article ✦" : "✦ इस लेख को साझा करें (Share Article) ✦"}</div>
-        <div class="article-share-buttons">
-          <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="share-btn share-wa">WhatsApp</a>
-          <a href="${escapeHtml(fbHref)}" target="_blank" rel="noopener noreferrer" class="share-btn share-fb">Facebook</a>
-          <button type="button" class="share-btn share-ig" onclick="shareArticleInstagram()">Instagram</button>
-          <a href="${escapeHtml(threadsHref)}" target="_blank" rel="noopener noreferrer" class="share-btn share-th">Threads</a>
-          <a href="${escapeHtml(xHref)}" target="_blank" rel="noopener noreferrer" class="share-btn share-x">X</a>
-          <button type="button" class="share-btn share-copy" onclick="copyArticleShareLink()" data-hi="🔗 लिंक कॉपी करें" data-en="🔗 Copy Link">${isEn ? "🔗 Copy Link" : "🔗 लिंक कॉपी करें"}</button>
-          <button type="button" id="nativeShareBtn" class="share-btn share-native" onclick="shareArticleNative()" style="display:none;" data-hi="📤 अन्य ऐप्स" data-en="📤 More Apps">${isEn ? "📤 More Apps" : "📤 अन्य ऐप्स"}</button>
+        <!-- पुस्तक 2: सनातन गौरव गाथा -> सीधा 3-कार्ड वाला त्रयी पेज -->
+        <div class="card">
+          <span class="book-badge" data-hi="आगामी त्रयी • 3 भाग | 18 खंड | 108 अध्याय" data-en="Upcoming Trilogy • 3 Volumes | 18 Khands | 108 Chapters">आगामी त्रयी • 3 भाग | 18 खंड | 108 अध्याय</span>
+          <a href="/books/sanatan-gaurav-gatha" class="trilogy-mini-covers-link" title="सनातन गौरव गाथा — तीनों भाग देखें">
+            <div class="trilogy-mini-covers">
+              <img src="images/sanatan-gaurav-gatha-part-1.png" alt="सनातन गौरव गाथा - भाग 1" loading="lazy" width="200" height="300" decoding="async" />
+              <img src="images/sanatan-gaurav-gatha-part-2.png" alt="सनातन गौरव गाथा - भाग 2" loading="lazy" width="200" height="300" decoding="async" />
+              <img src="images/sanatan-gaurav-gatha-part-3.png" alt="सनातन गौरव गाथा - भाग 3" loading="lazy" width="200" height="300" decoding="async" />
+            </div>
+          </a>
+          <h3>
+            <a href="/books/sanatan-gaurav-gatha" data-hi="सनातन गौरव गाथा" data-en="Sanatan Gaurav Gatha">सनातन गौरव गाथा</a>
+          </h3>
+          <p style="margin:0.7rem 0;" data-hi="<strong>तीन स्वतंत्र भागों</strong> में नियोजित महाश्रृंखला: (1) ब्रह्मांड, चेतना और संस्कृति, (2) वैदिक विज्ञान, तकनीक और आयुर्वेद, तथा (3) इतिहास, योग और विश्वगुरु भारत।" data-en="A <strong>three-volume series</strong>: (1) Cosmos, Consciousness & Culture, (2) Vedic Science, Technology & Ayurveda, and (3) History, Yoga & Vishwaguru Bharat.">
+            <strong>तीन स्वतंत्र भागों</strong> में नियोजित महाश्रृंखला: (1) ब्रह्मांड, चेतना और संस्कृति, (2) वैदिक विज्ञान, तकनीक और आयुर्वेद, तथा (3) इतिहास, योग और विश्वगुरु भारत।
+          </p>
+          <div class="progress-wrap">
+            <small style="font-weight:600; color:var(--maroon);" data-hi="लेखन एवं प्रकाशन तैयारी प्रगति: 75%" data-en="Writing & Publication Progress: 75%">लेखन एवं प्रकाशन तैयारी प्रगति: 75%</small>
+            <div class="progress-bar">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+          <div class="book-links" style="margin-top:0.8rem;">
+            <a href="/books/sanatan-gaurav-gatha" class="btn btn-outline" style="width:100%;" data-hi="तीनों भाग अलग-अलग देखें →" data-en="Explore All 3 Volumes →">तीनों भाग अलग-अलग देखें →</a>
+            <a href="#direct-order" onclick="preselectDirectBook('sanatan-gaurav-gatha-set')" class="btn btn-primary" style="width:100%;" data-hi="अग्रिम बुकिंग / प्रकाशन सूचना पाएँ" data-en="Pre-Booking / Publication Alert">अग्रिम बुकिंग / प्रकाशन सूचना पाएँ</a>
+          </div>
         </div>
-        <div id="articleShareToast" class="article-share-toast" aria-live="polite"></div>
-      </div>`;
-}
+      </div>
+
+      <div class="section-more-wrap">
+        <a href="/books/" class="btn btn-outline" data-hi="सभी पुस्तकों का संग्रह देखें →" data-en="Explore All Books Collection →">सभी पुस्तकों का संग्रह देखें →</a>
+      </div>
+    </section>
+
+    <!-- डायरेक्ट सेल ऑर्डर फॉर्म (सुरक्षित Razorpay भुगतान + आगामी पुस्तक सूचना) -->
+    <section id="direct-order">
+      <div class="section-header">
+        <h2 data-hi="लेखक से सीधी पुस्तक मँगवाएँ (Direct Sale)" data-en="Order Directly from Author (Direct Sale)">लेखक से सीधी पुस्तक मँगवाएँ (Direct Sale)</h2>
+        <div class="divider"></div>
+      </div>
+
+      <div class="direct-sale-banner" style="max-width:740px; margin:0 auto 1.4rem;">
+        <div>
+          <h2 data-hi="विशेष पाठक सुविधा: लेखक से सीधी प्रति प्राप्त करें" data-en="Special Reader Offer: Get Direct Copy from the Author">विशेष पाठक सुविधा: लेखक से सीधी प्रति प्राप्त करें</h2>
+          <p data-hi="Pustak.org, Amazon और Flipkart के अतिरिक्त आप सीधे लेखक से <strong>₹800 (MRP)</strong> पर <strong>संपूर्ण भारत में निःशुल्क डिलीवरी (Free Delivery)</strong> एवं <strong>लेखक के हस्ताक्षर (Autograph)</strong> सहित हार्डकवर पुस्तक मँगवा सकते हैं।" data-en="In addition to Pustak.org, Amazon, and Flipkart, you can order the hardcover copy directly from the author at <strong>₹800 (MRP)</strong> with <strong>Free Delivery across India</strong> and the <strong>author's autograph</strong>.">
+            Pustak.org, Amazon और Flipkart के अतिरिक्त आप सीधे लेखक से <strong>₹800 (MRP)</strong> पर <strong>संपूर्ण भारत में निःशुल्क डिलीवरी (Free Delivery)</strong> एवं <strong>लेखक के हस्ताक्षर (Autograph)</strong> सहित हार्डकवर पुस्तक मँगवा सकते हैं।
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:740px; margin:auto;">
+        <p style="margin-bottom:1.2rem; color:var(--text-muted);" data-hi="नीचे विवरण भरें—प्रकाशित पुस्तक के लिए <strong>Razorpay</strong> (UPI, कार्ड, नेटबैंकिंग) से सुरक्षित ऑनलाइन भुगतान करें और तुरंत अपने ईमेल पर पक्की रसीद पाएँ।" data-en="Fill in your details below to complete secure online payment via <strong>Razorpay</strong> (UPI, Card, Netbanking) and receive an instant order confirmation receipt by email.">
+          नीचे विवरण भरें—प्रकाशित पुस्तक के लिए <strong>Razorpay</strong> (UPI, कार्ड, नेटबैंकिंग) से सुरक्षित ऑनलाइन भुगतान करें और तुरंत अपने ईमेल पर पक्की रसीद पाएँ।
+        </p>
+
+        <div class="form-group">
+          <label for="bookSelect" data-hi="पुस्तक चुनें *" data-en="Select Book *">पुस्तक चुनें *</label>
+          <select id="bookSelect" onchange="if(typeof syncDirectOrderFormUi==='function') syncDirectOrderFormUi()">
+            <option value="शिवशक्ति त्रिदेव गाथा — ₹800 (ऑटोग्राफ हार्डकवर • निःशुल्क डिलीवरी)">शिवशक्ति त्रिदेव गाथा — ₹800 (ऑटोग्राफ हार्डकवर • निःशुल्क डिलीवरी)</option>
+            <option value="सनातन गौरव गाथा — भाग 1 (अग्रिम बुकिंग / सूचना)">सनातन गौरव गाथा — भाग 1 (अग्रिम बुकिंग / सूचना)</option>
+            <option value="सनातन गौरव गाथा — भाग 2 (अग्रिम बुकिंग / सूचना)">सनातन गौरव गाथा — भाग 2 (अग्रिम बुकिंग / सूचना)</option>
+            <option value="सनातन गौरव गाथा — भाग 3 (अग्रिम बुकिंग / सूचना)">सनातन गौरव गाथा — भाग 3 (अग्रिम बुकिंग / सूचना)</option>
+            <option value="सनातन गौरव गाथा — संपूर्ण त्रयी सेट (भाग 1, 2 व 3)">सनातन गौरव गाथा — संपूर्ण त्रयी सेट (भाग 1, 2 व 3 - अग्रिम सूचना)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="buyerName" data-hi="आपका पूरा नाम *" data-en="Your Full Name *">आपका पूरा नाम *</label>
+          <input type="text" id="buyerName" autocomplete="name" placeholder="अपना नाम लिखें / Enter your name" />
+        </div>
+
+        <div class="form-group">
+          <label for="buyerEmail" data-hi="आपका ईमेल पता (रसीद व ट्रैकिंग के लिए) *" data-en="Your Email Address (for Receipt & Tracking) *">आपका ईमेल पता (रसीद व ट्रैकिंग के लिए) *</label>
+          <input type="email" id="buyerEmail" autocomplete="email" placeholder="example@email.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="buyerPhone" data-hi="मोबाइल नंबर (10 अंक) *" data-en="Mobile Number (10 Digits) *">मोबाइल नंबर (10 अंक) *</label>
+          <input type="tel" id="buyerPhone" autocomplete="tel" maxlength="14" placeholder="10 अंकों का मोबाइल नंबर / 10-digit mobile number" />
+        </div>
+
+        <div class="form-group">
+          <label for="bookQty" data-hi="प्रतियों की संख्या" data-en="Number of Copies">प्रतियों की संख्या</label>
+          <select id="bookQty" onchange="if(typeof syncDirectOrderFormUi==='function') syncDirectOrderFormUi()">
+            <option value="1">1 प्रति / 1 Copy</option>
+            <option value="2">2 प्रतियाँ / 2 Copies</option>
+            <option value="3">3 प्रतियाँ / 3 Copies</option>
+            <option value="4">4 प्रतियाँ / 4 Copies</option>
+            <option value="5">5 प्रतियाँ / 5 Copies</option>
+            <option value="10">10 प्रतियाँ / 10 Copies</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="buyerAddress" data-hi="पूरा डाक पता (पिनकोड सहित) *" data-en="Complete Postal Address (with Pincode) *">पूरा डाक पता (पिनकोड सहित) *</label>
+          <textarea id="buyerAddress" rows="3" autocomplete="street-address" placeholder="मकान नंबर, गली/मोहल्ला, शहर, राज्य और 6 अंकों का पिनकोड / Full Address with Pincode"></textarea>
+        </div>
+
+        <div id="orderSummaryBox" class="order-summary-box notranslate" translate="no">
+          <strong>कुल देय राशि: ₹800</strong> (1 प्रति × ₹800) • <strong>भारत भर में निःशुल्क डिलीवरी</strong><br />
+          <small style="color:var(--text-muted);">लेखक के हस्ताक्षर सहित हार्डकवर प्रति • Razorpay द्वारा सुरक्षित UPI / कार्ड / नेटबैंकिंग भुगतान</small>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" id="bookOrderSubmitBtn" class="btn btn-primary notranslate" translate="no" style="width:100%;" onclick="sendDirectBookOrder()">₹800 का सुरक्षित ऑनलाइन भुगतान करें (Razorpay)</button>
+        </div>
+
+        <div id="bookOrderStatus" class="review-status-msg notranslate" translate="no" role="status" aria-live="polite"></div>
+
+        <p class="order-policy-note">
+          <span data-hi="ऑर्डर करने से पहले कृपया हमारी" data-en="By ordering, you agree to our">ऑर्डर करने से पहले कृपया हमारी</span>
+          <a href="/legal/shipping-policy" data-hi="शिपिंग नीति" data-en="Shipping Policy">शिपिंग नीति</a>
+          <span data-hi="एवं" data-en="and">एवं</span>
+          <a href="/legal/refund-policy" data-hi="रिफ़ंड नीति" data-en="Refund Policy">रिफ़ंड नीति</a>
+          <span data-hi="पढ़ें। सहायता ईमेल:" data-en=". Support Email:">पढ़ें। सहायता ईमेल:</span>
+          <a href="mailto:booking@manasmanuj.in" class="email-info-link">booking@manasmanuj.in</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- चुनिंदा साहित्यिक लेख -->
+    <section id="articles">
+      <div class="section-header">
+        <h2 data-hi="प्रमुख साहित्यिक लेख (Featured Articles)" data-en="Featured Literary Articles">प्रमुख साहित्यिक लेख (Featured Articles)</h2>
+        <div class="divider"></div>
+      </div>
+      <div class="grid-3" id="homeArticlesGrid">
+        <div class="card" style="grid-column:1 / -1; text-align:center; padding:1.6rem;">
+          <p style="margin:0; color:var(--text-muted);" data-hi="साहित्यिक लेख लोड हो रहे हैं..." data-en="Loading literary articles...">साहित्यिक लेख लोड हो रहे हैं...</p>
+        </div>
+      </div>
+
+      <div class="section-more-wrap">
+        <a href="/articles/" class="btn btn-primary" data-hi="सभी साहित्यिक लेख पढ़ें →" data-en="Read All Literary Articles →">सभी साहित्यिक लेख पढ़ें →</a>
+      </div>
+    </section>
+
+    <!-- वीडियो एवं व्याख्यान -->
+    <section id="videos">
+      <div class="section-header">
+        <h2 data-hi="वीडियो एवं व्याख्यान (Videos)" data-en="Videos & Talks">वीडियो एवं व्याख्यान (Videos)</h2>
+        <div class="divider"></div>
+      </div>
+      <div class="grid-2" id="homeVideosGrid">
+        <div class="card">
+          <span class="book-badge" data-hi="पुस्तक परिचय • वीडियो" data-en="Book Intro • Video">पुस्तक परिचय • वीडियो</span>
+          <h3 data-hi="शिवशक्ति त्रिदेव गाथा — आधिकारिक परिचय वीडियो" data-en="ShivShakti Tridev Gatha — Official Book Video">शिवशक्ति त्रिदेव गाथा — आधिकारिक परिचय वीडियो</h3>
+          <div class="video-embed-box">
+            <div class="video-placeholder">
+              <div class="video-placeholder-icon">▶</div>
+              <p style="font-size:0.9rem; font-weight:600; margin:0;" data-hi="वीडियो शीघ्र यहाँ जुड़ेंगे" data-en="Videos will appear here soon">वीडियो शीघ्र यहाँ जुड़ेंगे</p>
+            </div>
+          </div>
+          <p style="margin:0; color:var(--text-muted);" data-hi="छह खंडों के इस महाकाव्य की रचना-यात्रा, प्रमुख प्रसंगों और आध्यात्मिक संदेश की दृश्यात्मक झलक आप सीधे वेबसाइट पर देख सकेंगे।" data-en="Watch the visual introduction to the eight-year writing journey, key themes, and spiritual message directly on the website.">
+            छह खंडों के इस महाकाव्य की रचना-यात्रा, प्रमुख प्रसंगों और आध्यात्मिक संदेश की दृश्यात्मक झलक आप सीधे वेबसाइट पर देख सकेंगे।
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="book-badge" data-hi="सनातन चिंतन • वीडियो" data-en="Sanatan Insights • Video">सनातन चिंतन • वीडियो</span>
+          <h3 data-hi="सनातन विज्ञान एवं पौराणिक चिंतन व्याख्यान" data-en="Talks on Sanatan Science & Pauranik Insights">सनातन विज्ञान एवं पौराणिक चिंतन व्याख्यान</h3>
+          <div class="video-embed-box">
+            <div class="video-placeholder">
+              <div class="video-placeholder-icon">▶</div>
+              <p style="font-size:0.9rem; font-weight:600; margin:0;" data-hi="वीडियो शीघ्र यहाँ जुड़ेंगे" data-en="Videos will appear here soon">वीडियो शीघ्र यहाँ जुड़ेंगे</p>
+            </div>
+          </div>
+          <p style="margin:0; color:var(--text-muted);" data-hi="'सनातन गौरव गाथा' के 18 खंडों से जुड़े वैज्ञानिक, सांस्कृतिक एवं पौराणिक संदर्भों पर आधारित विशेष वीडियो श्रृंखला।" data-en="A curated video series exploring scientific, cultural, and Pauranik references from the 18 Khands of 'Sanatan Gaurav Gatha'.">
+            'सनातन गौरव गाथा' के 18 खंडों से जुड़े वैज्ञानिक, सांस्कृतिक एवं पौराणिक संदर्भों पर आधारित विशेष वीडियो श्रृंखला।
+          </p>
+        </div>
+      </div>
+
+      <div class="section-more-wrap">
+        <a href="/videos/" class="btn btn-primary" data-hi="सभी वीडियो देखें (वीडियो गैलरी) →" data-en="Watch All Videos (Video Gallery) →">सभी वीडियो देखें (वीडियो गैलरी) →</a>
+      </div>
+    </section>
+
+    <!-- पॉडकास्ट एवं साहित्यिक संवाद -->
+    <section id="podcast">
+      <div class="section-header">
+        <h2 data-hi="पॉडकास्ट एवं साहित्यिक संवाद (Podcast)" data-en="Podcast & Literary Dialogues">पॉडकास्ट एवं साहित्यिक संवाद (Podcast)</h2>
+        <div class="divider"></div>
+      </div>
+      <div id="homePodcastWrap">
+        <div class="card" style="text-align:center; max-width:820px; margin:auto;">
+          <span class="book-badge" data-hi="साहित्यिक संवाद • ग्रंथ एवं आध्यात्मिक वार्तालाप" data-en="Literary Dialogue • Scriptures & Spirituality">साहित्यिक संवाद • ग्रंथ एवं आध्यात्मिक वार्तालाप</span>
+          <h3 style="margin-bottom:0.6rem;" data-hi="मानस वाणी — ग्रंथ, दर्शन एवं आध्यात्मिकता पर संवाद" data-en="Manas Vaani — Conversations on Scriptures, Philosophy & Spirituality">मानस वाणी — ग्रंथ, दर्शन एवं आध्यात्मिकता पर संवाद</h3>
+          <p style="margin-bottom:1.3rem; color:var(--text-muted);" data-hi="सनातन धर्मग्रंथों, भारतीय दर्शन, साहित्यिक चिंतन और आध्यात्मिकता से जुड़े गंभीर प्रश्नों पर सार्थक एवं विचारोत्तेजक वार्तालाप के विशेष एपिसोड यहाँ सुनें।" data-en="Listen to meaningful and thought-provoking conversations on Sanatan scriptures, Indian philosophy, literary reflection, and profound questions of spirituality.">
+            सनातन धर्मग्रंथों, भारतीय दर्शन, साहित्यिक चिंतन और आध्यात्मिकता से जुड़े गंभीर प्रश्नों पर सार्थक एवं विचारोत्तेजक वार्तालाप के विशेष एपिसोड यहाँ सुनें।
+          </p>
+          <a href="/podcast/" class="btn btn-primary" data-hi="साहित्यिक संवाद एवं पॉडकास्ट देखें →" data-en="Explore Literary Dialogues & Podcast →">साहित्यिक संवाद एवं पॉडकास्ट देखें →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- परामर्श एवं मार्गदर्शन -->
+    <section id="consultation">
+      <div class="section-header">
+        <h2 data-hi="व्यक्तिगत परामर्श एवं मार्गदर्शन" data-en="Personal Consultation & Guidance">व्यक्तिगत परामर्श एवं मार्गदर्शन</h2>
+        <div class="divider"></div>
+      </div>
+      <div class="card" style="text-align:center; max-width:820px; margin:auto;">
+        <span class="book-badge" data-hi="शीघ्र आ रहा है • ऑनलाइन सत्र" data-en="Coming Soon • Online Sessions">शीघ्र आ रहा है • ऑनलाइन सत्र</span>
+        <p style="margin:0.8rem 0 1.4rem; color:var(--text-muted);" data-hi="साहित्यिक मार्गदर्शन, सनातन दर्शन चर्चा तथा विशेष व्यक्तिगत परामर्श सत्रों के लिए अपॉइंटमेंट बुकिंग की सुविधा शीघ्र प्रारंभ की जा रही है। पूर्व-पंजीकरण या मार्गदर्शन अनुरोध हेतु सीधे ईमेल करें या संपर्क पृष्ठ का उपयोग करें।" data-en="Appointment booking for literary guidance, Sanatan philosophy discussions, and personal consultation sessions will be launching soon. For pre-registration or guidance requests, email us directly or use our Contact page.">
+          साहित्यिक मार्गदर्शन, सनातन दर्शन चर्चा तथा विशेष व्यक्तिगत परामर्श सत्रों के लिए अपॉइंटमेंट बुकिंग की सुविधा शीघ्र प्रारंभ की जा रही है। पूर्व-पंजीकरण या मार्गदर्शन अनुरोध हेतु सीधे ईमेल करें या संपर्क पृष्ठ का उपयोग करें।
+        </p>
+        <div class="btn-group" style="justify-content:center;">
+          <a href="mailto:guidance@manasmanuj.in?subject=Personal%20Consultation%20%26%20Guidance" class="btn btn-primary" data-hi="सीधे ईमेल करें: guidance@manasmanuj.in" data-en="Email Directly: guidance@manasmanuj.in">सीधे ईमेल करें: guidance@manasmanuj.in</a>
+          <a href="/contact/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-hi="परामर्श के लिए संपर्क करें" data-en="Contact for Consultation">परामर्श के लिए संपर्क करें</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- पाठक समीक्षाएँ सेक्शन (होम पेज के बॉटम में — चुनिंदा 4-5 समीक्षाएँ + रिव्यू फ़ॉर्म) -->
+    <section id="reviews">
+      <div class="section-header">
+        <h2 data-hi="पाठक समीक्षाएँ (Reader Reviews)" data-en="Reader Reviews & Testimonials">पाठक समीक्षाएँ (Reader Reviews)</h2>
+        <div class="divider"></div>
+      </div>
+
+      <!-- चुनिंदा 4-5 अप्रूव्ड रिव्यू (एडमिन पैनल से लाइव नियंत्रित) -->
+      <div class="home-reviews-grid" id="homeReviewsGrid"></div>
+
+      <div class="section-more-wrap" style="margin-top:0; margin-bottom:2rem;">
+        <a href="/reviews/" class="btn btn-outline" data-hi="सभी पाठक समीक्षाएँ देखें →" data-en="View All Reader Reviews →">सभी पाठक समीक्षाएँ देखें →</a>
+      </div>
+
+      <!-- पाठक के लिए नया रिव्यू सबमिट करने का फ़ॉर्म (सीधे एडमिन पैनल में जाएगा) -->
+      <div class="card" style="max-width:740px; margin:auto;">
+        <h3 style="margin-bottom:0.4rem;" data-hi="✍ अपनी समीक्षा लिखें (Write a Review)" data-en="✍ Write a Review">✍ अपनी समीक्षा लिखें (Write a Review)</h3>
+        <p style="margin-bottom:1.2rem; color:var(--text-muted); font-size:0.92rem;" data-hi="पुस्तक या वेबसाइट पर अपना अनुभव और फ़ोटो साझा करें। लेखक की स्वीकृति के बाद आपकी समीक्षा यहाँ प्रकाशित हो जाएगी।" data-en="Share your experience and optional photo. Once approved by the author, your review will be published here.">
+          पुस्तक या वेबसाइट पर अपना अनुभव और फ़ोटो साझा करें। लेखक की स्वीकृति के बाद आपकी समीक्षा यहाँ प्रकाशित हो जाएगी।
+        </p>
+
+        <form id="homeReviewForm" onsubmit="handleHomeReviewSubmit(event)">
+          <input type="text" id="homeRevWebsite" class="hp-field" autocomplete="off" tabindex="-1" aria-hidden="true" aria-label="Website" />
+
+          <div class="form-group">
+            <label for="homeRevName" data-hi="आपका पूरा नाम *" data-en="Your Full Name *">आपका पूरा नाम *</label>
+            <input type="text" id="homeRevName" required maxlength="80" placeholder="अपना नाम लिखें / Enter your name" />
+          </div>
+
+          <div class="form-group">
+            <label for="homeRevCity" data-hi="शहर / स्थान (वैकल्पिक)" data-en="City / Location (Optional)">शहर / स्थान (वैकल्पिक)</label>
+            <input type="text" id="homeRevCity" maxlength="60" placeholder="उदा. चंडीगढ़, दिल्ली, कांगड़ा" />
+          </div>
+
+          <div class="form-group">
+            <label for="homeRevBook" data-hi="पुस्तक / विषय चुनें" data-en="Select Book / Topic">पुस्तक / विषय चुनें</label>
+            <select id="homeRevBook">
+              <option value="शिवशक्ति त्रिदेव गाथा">शिवशक्ति त्रिदेव गाथा</option>
+              <option value="सनातन गौरव गाथा">सनातन गौरव गाथा</option>
+              <option value="वेबसाइट एवं साहित्य">वेबसाइट एवं साहित्य</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label data-hi="आपकी रेटिंग *" data-en="Your Rating *">आपकी रेटिंग *</label>
+            <input type="hidden" id="homeRevRating" value="5" />
+            <div class="star-picker" id="homeStarPicker">
+              <button type="button" class="star-pick-btn selected" data-val="1" onclick="setHomeStarRating(1)">★</button>
+              <button type="button" class="star-pick-btn selected" data-val="2" onclick="setHomeStarRating(2)">★</button>
+              <button type="button" class="star-pick-btn selected" data-val="3" onclick="setHomeStarRating(3)">★</button>
+              <button type="button" class="star-pick-btn selected" data-val="4" onclick="setHomeStarRating(4)">★</button>
+              <button type="button" class="star-pick-btn selected" data-val="5" onclick="setHomeStarRating(5)">★</button>
+              <span class="star-rating-label" id="homeStarLabel">5 / 5</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="homeRevMessage" data-hi="आपकी समीक्षा *" data-en="Your Review *">आपकी समीक्षा *</label>
+            <textarea id="homeRevMessage" required rows="4" maxlength="1500" placeholder="अपना अनुभव यहाँ लिखें / Write your review here..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="homeRevPhoto" data-hi="पुस्तक या पाठक की फ़ोटो अपलोड करें (वैकल्पिक)" data-en="Upload Book or Reader Photo (Optional)">पुस्तक या पाठक की फ़ोटो अपलोड करें (वैकल्पिक)</label>
+            <input type="file" id="homeRevPhoto" accept="image/*" onchange="handleHomePhotoSelect(event)" />
+            <div class="photo-upload-preview" id="homePhotoPreviewWrap">
+              <img id="homePhotoPreviewImg" src="" alt="Preview" />
+              <div style="flex:1;">
+                <div style="font-size:0.86rem; font-weight:600; color:var(--maroon);">फ़ोटो तैयार है</div>
+                <small style="color:var(--text-muted);">समीक्षा के साथ सुरक्षित अपलोड होगी</small>
+              </div>
+              <button type="button" class="btn btn-outline" style="padding:0.32rem 0.72rem; font-size:0.82rem;" onclick="clearHomeSelectedPhoto()">हटाएँ</button>
+            </div>
+          </div>
+
+          <button type="submit" id="homeRevSubmitBtn" class="btn btn-primary" style="width:100%;" data-hi="समीक्षा सबमिट करें" data-en="Submit Review">समीक्षा सबमिट करें</button>
+          <div id="homeRevStatus" class="review-status-msg"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- फ्लोटिंग संपर्क बटन (नई विंडो में संपर्क पेज खोलेगा) -->
+  <a href="/contact/" target="_blank" rel="noopener noreferrer" class="floating-whatsapp" data-hi="✉ लेखक से संपर्क करें" data-en="✉ Contact Author">✉ लेखक से संपर्क करें</a>
+
+  <!-- फुल-स्क्रीन पॉपअप लाइटबॉक्स वीडियो प्लेयर -->
+  <div class="video-modal-overlay" id="homeVideoModal" onclick="if(event.target.id==='homeVideoModal') closeHomeVideoModal()">
+    <div class="video-modal-box">
+      <div class="video-modal-header">
+        <h3 class="video-modal-title" id="homeModalTitle">वीडियो</h3>
+        <div class="video-modal-actions">
+          <button type="button" class="video-modal-btn" onclick="toggleHomeVideoAspect()" title="आकार बदलें">📱 आकार</button>
+          <button type="button" class="video-modal-btn" onclick="toggleHomeVideoFullscreen()" title="फुल स्क्रीन">⛶ फुल स्क्रीन</button>
+          <button type="button" class="video-modal-btn" onclick="closeHomeVideoModal()">✕ बंद करें</button>
+        </div>
+      </div>
+      <div class="video-modal-frame" id="homeModalFrame"></div>
+      <div class="video-modal-footer">
+        <a href="#" id="homeModalOriginalLink" target="_blank" rel="noopener noreferrer" class="video-modal-ext">मूल ऐप में खोलें ↗</a>
+        <span id="homeModalDesc"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- होम पेज पॉपअप लेख रीडर -->
+  <div class="video-modal-overlay" id="homeArticleModal" onclick="if(event.target.id==='homeArticleModal') closeHomeArticleModal()">
+    <div class="article-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.6rem;">
+        <span class="book-badge" id="homeArticleBadge" style="margin:0;"></span>
+        <button type="button" class="btn btn-outline" style="padding:0.32rem 0.8rem; font-size:0.85rem;" onclick="closeHomeArticleModal()">✕ बंद करें</button>
+      </div>
+      <h2 id="homeArticleTitle" style="margin:0.35rem 0 0.4rem;"></h2>
+      <div class="article-modal-body" id="homeArticleBody"></div>
+    </div>
+  </div>
+
+  <!-- होम पेज रिव्यू फ़ोटो लाइटबॉक्स -->
+  <div class="video-modal-overlay" id="homePhotoModal" onclick="if(event.target.id==='homePhotoModal') closeHomePhotoLightbox()">
+    <button type="button" class="video-modal-btn" style="position:fixed; top:16px; right:16px;" onclick="closeHomePhotoLightbox()">✕ बंद करें</button>
+    <img id="homePhotoLightboxImg" class="photo-modal-img" src="" alt="पाठक फ़ोटो" />
+    <p id="homePhotoLightboxCaption" class="photo-modal-caption"></p>
+  </div>
+
+  <!-- फुटर -->
+  <footer>
+    <div class="brand-title" style="font-size:1.35rem;" data-hi="मानस मनुज • लेखक एवं शोधकर्ता" data-en="Manas Manuj • Author & Researcher">मानस मनुज • लेखक एवं शोधकर्ता</div>
+    <div class="footer-links">
+      <a href="https://www.youtube.com/@ManasManuj" target="_blank" rel="noopener noreferrer">YouTube</a>
+      <a href="https://www.facebook.com/manasmanuj" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a href="https://www.instagram.com/manasmanuj/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://www.threads.com/@manasmanuj" target="_blank" rel="noopener noreferrer">Threads</a>
+    </div>
+    <div class="footer-links" style="margin-top:0.5rem;">
+      <a href="/about/" data-hi="लेखक परिचय (About)" data-en="About Author">लेखक परिचय (About)</a>
+      <a href="/books/" data-hi="पुस्तकें (Books)" data-en="Books">पुस्तकें (Books)</a>
+      <a href="/reviews/" data-hi="पाठक समीक्षाएँ (Reviews)" data-en="Reader Reviews">पाठक समीक्षाएँ (Reviews)</a>
+      <a href="/contact/" target="_blank" rel="noopener noreferrer" data-hi="संपर्क करें (Contact Us)" data-en="Contact Us">संपर्क करें (Contact Us)</a>
+    </div>
+    <div class="footer-links" style="margin-top:0.4rem;">
+      <a href="/legal/privacy-policy" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">गोपनीयता नीति (Privacy Policy)</a>
+      <a href="/legal/terms" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">नियम एवं शर्तें (Terms)</a>
+      <a href="/legal/shipping-policy" data-hi="शिपिंग नीति (Shipping)" data-en="Shipping Policy">शिपिंग नीति (Shipping)</a>
+      <a href="/legal/refund-policy" data-hi="रिफ़ंड एवं कैंसिलेशन (Refund)" data-en="Refund & Cancellation">रिफ़ंड एवं कैंसिलेशन (Refund)</a>
+      <a href="/legal/disclaimer" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">अस्वीकरण (Disclaimer)</a>
+    </div>
+    <p style="font-size:0.88rem; margin-top:0.8rem;" data-hi="© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।" data-en="© 2026 Manas Manuj. All rights reserved.">© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    let HOME_VIDEOS = [];
+    let HOME_ARTICLES = [];
+    let HOME_REVIEWS = [];
+    let homeCompressedPhoto = "";
+
+    function preselectDirectBook(bookKey) {
+      const sel = document.getElementById("bookSelect");
+      if (!sel || !bookKey) return;
+      const key = String(bookKey).trim().toLowerCase();
+      const map = {
+        "shivshakti-tridev-gatha": "शिवशक्ति त्रिदेव गाथा — ₹800 (ऑटोग्राफ हार्डकवर • निःशुल्क डिलीवरी)",
+        "sanatan-gaurav-gatha-part-1": "सनातन गौरव गाथा — भाग 1 (अग्रिम बुकिंग / सूचना)",
+        "sanatan-gaurav-gatha-part-2": "सनातन गौरव गाथा — भाग 2 (अग्रिम बुकिंग / सूचना)",
+        "sanatan-gaurav-gatha-part-3": "सनातन गौरव गाथा — भाग 3 (अग्रिम बुकिंग / सूचना)",
+        "sanatan-gaurav-gatha-set": "सनातन गौरव गाथा — संपूर्ण त्रयी सेट (भाग 1, 2 व 3)",
+        "sanatan-gaurav-gatha": "सनातन गौरव गाथा — संपूर्ण त्रयी सेट (भाग 1, 2 व 3)"
+      };
+      if (map[key]) {
+        sel.value = map[key];
+      }
+      if (typeof syncDirectOrderFormUi === "function") {
+        syncDirectOrderFormUi();
+      }
+    }
+
+    function escapeHomeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeHomePhotoPath(photo) {
+      if (typeof normalizeSiteMediaPath === "function") {
+        return normalizeSiteMediaPath(photo, "");
+      }
+      const p = String(photo || "").trim();
+      if (!p) return "";
+      if (p.startsWith("http://") || p.startsWith("https://") || p.startsWith("/")) return p;
+      return p.replace(/^\.?\//, "");
+    }
+
+    function renderHomeStars(rating) {
+      const r = Math.min(5, Math.max(1, parseInt(rating, 10) || 5));
+      return "★".repeat(r) + "☆".repeat(5 - r);
+    }
+
+    function isShownOnHome(item) {
+      if (!item || typeof item !== "object") return false;
+      if (typeof item.featured === "boolean") return item.featured;
+      const keys = ["showOnHome", "show_on_home", "homepage", "onHome", "home", "isFeatured", "pinToHome"];
+      for (const k of keys) {
+        if (item[k] === true) return true;
+      }
+      return Object.entries(item).some(
+        ([k, val]) => val === true && !/draft|hide|hidden|disable|approved|series|poetry/i.test(k)
+      );
+    }
+
+    function getHomeArticleUrl(art, origIdx) {
+      const clean = String(art.slug || "")
+        .toLowerCase()
+        .trim()
+        .replace(/\.html$/i, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return clean ? `/articles/${clean}` : `/articles/article-${origIdx + 1}`;
+    }
+
+    function getHomeEmbedInfo(rawUrl, fallbackPlatform) {
+      if (!rawUrl || !rawUrl.trim()) return null;
+      const url = rawUrl.trim();
+
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (ytMatch && ytMatch[1]) {
+        const videoId = ytMatch[1];
+        return {
+          platform: "YouTube",
+          isVertical: url.includes("/shorts/"),
+          embedUrl: `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`,
+          thumbUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+        };
+      }
+
+      if (url.includes("facebook.com") || url.includes("fb.watch") || url.includes("fb.com")) {
+        return {
+          platform: "Facebook",
+          isVertical: url.includes("/reel/") || url.includes("/share/r/"),
+          embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=1`,
+          thumbUrl: ""
+        };
+      }
+
+      return {
+        platform: fallbackPlatform || "Video",
+        isVertical: false,
+        embedUrl: url,
+        thumbUrl: ""
+      };
+    }
+
+    function openHomeVideoModal(idx) {
+      const video = HOME_VIDEOS[idx];
+      if (!video) return;
+
+      const embed = getHomeEmbedInfo(video.url, video.platform);
+      const modal = document.getElementById("homeVideoModal");
+      const frame = document.getElementById("homeModalFrame");
+
+      document.getElementById("homeModalTitle").textContent = video.title || "वीडियो";
+      document.getElementById("homeModalDesc").textContent = video.desc || "";
+      document.getElementById("homeModalOriginalLink").href = video.url;
+
+      if (embed && embed.isVertical) {
+        frame.classList.add("vertical-video");
+      } else {
+        frame.classList.remove("vertical-video");
+      }
+
+      if (embed && embed.embedUrl) {
+        frame.innerHTML = `<iframe src="${embed.embedUrl}" title="${escapeHomeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
+      }
+
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeHomeVideoModal() {
+      const modal = document.getElementById("homeVideoModal");
+      const frame = document.getElementById("homeModalFrame");
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      frame.innerHTML = "";
+      modal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function toggleHomeVideoAspect() {
+      const frame = document.getElementById("homeModalFrame");
+      if (frame) frame.classList.toggle("vertical-video");
+    }
+
+    function toggleHomeVideoFullscreen() {
+      const el = document.getElementById("homeModalFrame");
+      if (!el) return;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    function openHomeArticleModal(idx) {
+      const art = HOME_ARTICLES[idx];
+      if (!art) return;
+      document.getElementById("homeArticleBadge").textContent = art.category || "साहित्यिक चिंतन";
+      document.getElementById("homeArticleTitle").textContent = art.title || "";
+      document.getElementById("homeArticleBody").textContent = art.body || art.excerpt || "";
+      document.getElementById("homeArticleModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeHomeArticleModal() {
+      document.getElementById("homeArticleModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function openHomePhotoLightbox(idx) {
+      const rev = HOME_REVIEWS[idx];
+      if (!rev || !rev.photo) return;
+      document.getElementById("homePhotoLightboxImg").src = normalizeHomePhotoPath(rev.photo);
+      document.getElementById("homePhotoLightboxCaption").textContent =
+        `${rev.name || "पाठक"}${rev.book ? " — " + rev.book : ""}`;
+      document.getElementById("homePhotoModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeHomePhotoLightbox() {
+      document.getElementById("homePhotoModal").classList.remove("open");
+      document.getElementById("homePhotoLightboxImg").src = "";
+      document.body.style.overflow = "";
+    }
+
+    function setHomeStarRating(val) {
+      document.getElementById("homeRevRating").value = String(val);
+      document.getElementById("homeStarLabel").textContent = `${val} / 5`;
+      document.querySelectorAll("#homeStarPicker .star-pick-btn").forEach((btn) => {
+        const bVal = parseInt(btn.getAttribute("data-val"), 10);
+        btn.classList.toggle("selected", bVal <= val);
+      });
+    }
+
+    function compressHomeImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("फ़ाइल पढ़ने में त्रुटि"));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("अमान्य छवि फ़ाइल"));
+          img.onload = () => {
+            const maxDim = 1000;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleHomePhotoSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) {
+        clearHomeSelectedPhoto();
+        return;
+      }
+      try {
+        homeCompressedPhoto = await compressHomeImageFile(file);
+        document.getElementById("homePhotoPreviewImg").src = homeCompressedPhoto;
+        document.getElementById("homePhotoPreviewWrap").style.display = "flex";
+      } catch (err) {
+        clearHomeSelectedPhoto();
+        alert("कृपया एक मान्य छवि (JPG/PNG) चुनें।");
+      }
+    }
+
+    function clearHomeSelectedPhoto() {
+      homeCompressedPhoto = "";
+      const input = document.getElementById("homeRevPhoto");
+      if (input) input.value = "";
+      document.getElementById("homePhotoPreviewImg").src = "";
+      document.getElementById("homePhotoPreviewWrap").style.display = "none";
+    }
+
+    async function handleHomeReviewSubmit(event) {
+      event.preventDefault();
+      const btn = document.getElementById("homeRevSubmitBtn");
+      const statusEl = document.getElementById("homeRevStatus");
+
+      const payload = {
+        name: document.getElementById("homeRevName").value.trim(),
+        city: document.getElementById("homeRevCity").value.trim(),
+        book: document.getElementById("homeRevBook").value,
+        rating: document.getElementById("homeRevRating").value,
+        message: document.getElementById("homeRevMessage").value.trim(),
+        photoBase64: homeCompressedPhoto,
+        website: document.getElementById("homeRevWebsite").value
+      };
+
+      if (!payload.name || payload.message.length < 5) {
+        statusEl.className = "review-status-msg error";
+        statusEl.textContent = "कृपया अपना नाम और कम से कम 5 अक्षरों की समीक्षा लिखें।";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "भेजा जा रहा है...";
+      statusEl.className = "review-status-msg";
+      statusEl.textContent = "";
+
+      try {
+        const res = await fetch("/api/submit-review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
+          statusEl.className = "review-status-msg success";
+          statusEl.textContent = data.message || "धन्यवाद! आपकी समीक्षा प्राप्त हो गई है। लेखक की स्वीकृति के बाद यह प्रकाशित हो जाएगी।";
+          document.getElementById("homeReviewForm").reset();
+          setHomeStarRating(5);
+          clearHomeSelectedPhoto();
+        } else {
+          statusEl.className = "review-status-msg error";
+          statusEl.textContent = data.error || "समीक्षा भेजने में समस्या आई। कृपया पुनः प्रयास करें।";
+        }
+      } catch (err) {
+        statusEl.className = "review-status-msg error";
+        statusEl.textContent = "नेटवर्क त्रुटि हुई। कृपया इंटरनेट जाँच कर पुनः प्रयास करें।";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "समीक्षा सबमिट करें";
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeHomeVideoModal();
+        closeHomeArticleModal();
+        closeHomePhotoLightbox();
+      }
+    });
+
+    async function loadHomeDynamicContent() {
+      // 1. होम पेज वीडियो लोड करें
+      try {
+        const res = await fetch(`data/videos.json?v=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        const allVideos = Array.isArray(data.items)
+          ? data.items.filter((v) => v && v.url && v.url.trim())
+          : [];
+        const featuredVideos = allVideos.filter(isShownOnHome);
+
+        if (featuredVideos.length > 0) {
+          HOME_VIDEOS = featuredVideos;
+          const grid = document.getElementById("homeVideosGrid");
+          grid.innerHTML = HOME_VIDEOS.map((item, idx) => {
+            const embed = getHomeEmbedInfo(item.url, item.platform);
+            const platformLabel = (embed && embed.platform) || item.platform || "Video";
+            const thumbSrc = item.thumbnail || item.thumb || (embed && embed.thumbUrl) || "";
+            const thumbHtml = thumbSrc
+              ? `<img src="${escapeHomeHtml(thumbSrc)}" alt="${escapeHomeHtml(item.title)}" loading="lazy" />`
+              : "";
+
+            return `
+              <div class="card home-video-card" onclick="openHomeVideoModal(${idx})">
+                <div class="home-video-thumb">
+                  ${thumbHtml}
+                  <span class="home-platform-tag">${escapeHomeHtml(platformLabel)}</span>
+                  <div class="home-play-badge">▶</div>
+                </div>
+                <span class="book-badge">${escapeHomeHtml(platformLabel)} • डायरेक्ट प्ले</span>
+                <h3>${escapeHomeHtml(item.title)}</h3>
+                ${item.desc ? `<p style="margin:0.45rem 0 0; color:var(--text-muted);">${escapeHomeHtml(item.desc)}</p>` : ""}
+              </div>
+            `;
+          }).join("");
+        }
+      } catch (err) {}
+
+      // 2. होम पेज लेख लोड करें (कवर फ़ोटो, श्रृंखला भाग टैग और Clean URL लिंक सहित)
+      try {
+        const res = await fetch(`data/articles.json?v=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        const allArticles = Array.isArray(data.items)
+          ? data.items
+              .map((art, origIdx) => ({ art, origIdx }))
+              .filter(({ art }) => art && art.title && art.title.trim())
+          : [];
+        const featuredArticles = allArticles.filter(({ art }) => isShownOnHome(art));
+        const listToShow = featuredArticles.length > 0 ? featuredArticles : allArticles.slice(0, 3);
+        const grid = document.getElementById("homeArticlesGrid");
+
+        if (listToShow.length === 0) {
+          grid.innerHTML = `
+            <div class="card" style="grid-column:1 / -1; text-align:center; padding:1.6rem;">
+              <p style="margin:0; color:var(--text-muted);" data-hi="नए साहित्यिक लेख शीघ्र यहाँ प्रकाशित होंगे।" data-en="New literary articles will be published here soon.">नए साहित्यिक लेख शीघ्र यहाँ प्रकाशित होंगे।</p>
+            </div>
+          `;
+        } else {
+          HOME_ARTICLES = listToShow.map(({ art }) => art);
+          grid.innerHTML = listToShow.map(({ art, origIdx }) => {
+            const href = escapeHomeHtml(getHomeArticleUrl(art, origIdx));
+            const coverUrl = normalizeHomePhotoPath(art.cover_image);
+            const partTag = art.is_series && art.series_part
+              ? String(art.series_part).replace(/\s*\([^)]*\)/g, "").trim()
+              : (art.is_series ? "श्रृंखला लेख" : "");
+            const coverHtml = coverUrl
+              ? `
+                <a href="${href}" class="article-card-cover">
+                  <img src="${escapeHomeHtml(coverUrl)}" alt="${escapeHomeHtml(art.title)}" loading="lazy" />
+                  ${partTag ? `<span class="article-series-pill">${escapeHomeHtml(partTag)}</span>` : ""}
+                </a>
+              `
+              : "";
+
+            return `
+              <article class="card home-article-card">
+                <div>
+                  ${coverHtml}
+                  <div class="home-article-meta">
+                    <span class="book-badge" style="margin:0;">${escapeHomeHtml(art.category || "साहित्यिक चिंतन")}</span>
+                  </div>
+                  <h3>
+                    <a href="${href}">${escapeHomeHtml(art.title)}</a>
+                  </h3>
+                  <p style="margin:0.55rem 0 1rem; color:var(--text-muted);">${escapeHomeHtml(art.excerpt || "")}</p>
+                </div>
+                <a href="${href}" class="home-article-read-link" data-hi="पूरा लेख पढ़ें →" data-en="Read Full Article →">पूरा लेख पढ़ें →</a>
+              </article>
+            `;
+          }).join("");
+        }
+
+        if (typeof applySavedLanguage === "function") applySavedLanguage();
+      } catch (err) {
+        const grid = document.getElementById("homeArticlesGrid");
+        if (grid) {
+          grid.innerHTML = `
+            <div class="card" style="grid-column:1 / -1; text-align:center; padding:1.6rem;">
+              <p style="margin:0; color:var(--text-muted);" data-hi="नए साहित्यिक लेख शीघ्र यहाँ प्रकाशित होंगे।" data-en="New literary articles will be published here soon.">नए साहित्यिक लेख शीघ्र यहाँ प्रकाशित होंगे।</p>
+            </div>
+          `;
+        }
+      }
+
+      // 3. होम पेज पॉडकास्ट लोड करें
+      try {
+        const res = await fetch(`data/podcasts.json?v=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        const allPods = Array.isArray(data.items)
+          ? data.items.filter((p) => p && p.mediaUrl && p.mediaUrl.trim())
+          : [];
+        const featuredPods = allPods.filter(isShownOnHome);
+
+        if (featuredPods.length > 0) {
+          const ep = featuredPods[0];
+          const wrap = document.getElementById("homePodcastWrap");
+          wrap.innerHTML = `
+            <div class="card" style="text-align:center; max-width:820px; margin:auto;">
+              <span class="book-badge">${escapeHomeHtml(ep.host || "नवीनतम पॉडकास्ट एपिसोड")}</span>
+              <h3 style="margin-bottom:0.6rem;">${escapeHomeHtml(ep.title)}</h3>
+              ${ep.desc ? `<p style="margin-bottom:1.3rem; color:var(--text-muted);">${escapeHomeHtml(ep.desc)}</p>` : ""}
+              <a href="/podcast/" class="btn btn-primary" data-hi="पॉडकास्ट सुनें एवं सभी एपिसोड देखें →" data-en="Listen & View All Episodes →">पॉडकास्ट सुनें एवं सभी एपिसोड देखें →</a>
+            </div>
+          `;
+          if (typeof applySavedLanguage === "function") applySavedLanguage();
+        }
+      } catch (err) {}
+
+      // 4. होम पेज प्रमुख पाठक समीक्षाएँ लोड करें (अधिकतम 5 चुनिंदा अप्रूव्ड समीक्षाएँ)
+      try {
+        const res = await fetch(`data/reviews.json?v=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        const approvedReviews = Array.isArray(data.items)
+          ? data.items.filter((r) => r && r.approved === true && r.message && r.message.trim())
+          : [];
+        const featuredReviews = approvedReviews.filter((r) => r.featured === true);
+        HOME_REVIEWS = (featuredReviews.length > 0 ? featuredReviews : approvedReviews).slice(0, 5);
+
+        const grid = document.getElementById("homeReviewsGrid");
+        if (HOME_REVIEWS.length === 0) {
+          grid.innerHTML = `
+            <div class="card" style="grid-column:1 / -1; text-align:center; padding:1.6rem;">
+              <p style="margin:0; color:var(--text-muted);">पाठकों की समीक्षाएँ शीघ्र यहाँ प्रदर्शित होंगी। नीचे दिए गए फ़ॉर्म से अपनी पहली समीक्षा साझा करें।</p>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = HOME_REVIEWS.map((rev, idx) => {
+            const photoUrl = normalizeHomePhotoPath(rev.photo);
+            const photoHtml = photoUrl
+              ? `
+                <div class="home-review-photo" onclick="openHomePhotoLightbox(${idx})">
+                  <img src="${escapeHomeHtml(photoUrl)}" alt="${escapeHomeHtml(rev.name || "पाठक")}" loading="lazy" />
+                  <span class="home-review-photo-tag">🔍 बड़ा देखें</span>
+                </div>
+              `
+              : "";
+            const metaParts = [];
+            if (rev.city && rev.city.trim()) metaParts.push(rev.city.trim());
+            if (rev.date && rev.date.trim()) metaParts.push(rev.date.trim());
+
+            return `
+              <article class="card home-review-card">
+                <div style="display:flex; flex-direction:column; gap:0.7rem;">
+                  <div class="home-review-top">
+                    <span class="book-badge" style="margin:0;">${escapeHomeHtml(rev.book || "शिवशक्ति त्रिदेव गाथा")}</span>
+                    <span class="home-review-stars">${renderHomeStars(rev.rating)}</span>
+                  </div>
+                  <p class="home-review-msg">“${escapeHomeHtml(rev.message)}”</p>
+                  ${photoHtml}
+                </div>
+                <div class="home-review-author">
+                  <span class="home-review-name">— ${escapeHomeHtml(rev.name || "पाठक")}</span>
+                  ${metaParts.length ? `<span class="home-review-meta">${escapeHomeHtml(metaParts.join(" • "))}</span>` : ""}
+                </div>
+              </article>
+            `;
+          }).join("");
+        }
+      } catch (err) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const bookParam = params.get("book");
+        if (bookParam) {
+          preselectDirectBook(bookParam);
+        }
+      } catch (e) {}
+
+      if (typeof syncDirectOrderFormUi === "function") {
+        syncDirectOrderFormUi();
+      }
+
+      if (!window.location.hash && window.scrollY > 0 && window.scrollY < 160) {
+        window.scrollTo(0, 0);
+      }
+      loadHomeDynamicContent();
+    });
+  </script>
+</body>
+</html>
 function renderArticlePage(rec, seriesLink, booksCatalog, allRecords, options = {}) {
   const isEn = Boolean(options.isEn);
   const relPrefix = isEn ? "../../" : "../";
@@ -4013,8 +4433,9 @@ function buildLlmsTxt(records, enRecords, booksCatalog) {
         ? `${cleanLine(b.titleHi)} (${cleanLine(b.titleEn)})`
         : cleanLine(b.titleHi);
       const isbnNote = b.isbn ? ` [ISBN-13: ${b.isbn}]` : "";
+      const amazonNote = b.amazonUrl ? ` | [Amazon पर खरीदें](${b.amazonUrl})` : "";
       const desc = cleanLine(b.descHi || b.descEn || "");
-      return `- [${titleLabel}](${url})${isbnNote}: ${desc}`;
+      return `- [${titleLabel}](${url})${isbnNote}${amazonNote}: ${desc}`;
     })
   ];
 
@@ -4124,6 +4545,7 @@ function buildLlmsTxt(records, enRecords, booksCatalog) {
     "- [Goodreads (manasmanuj)](https://www.goodreads.com/manasmanuj)",
     "- [Open Library Author Page (Manas Manuj)](https://openlibrary.org/authors/OL17113939A/Manas_Manuj)",
     "- [Open Library Book Record (ShivShakti Tridev Gatha)](https://openlibrary.org/books/OL64072150M)",
+    `- [Amazon Book Page (ShivShakti Tridev Gatha)](${BOOK_SHIVSHAKTI_AMAZON_URL})`,
     "",
     "## फ़ीड, साइटमैप एवं नीतियाँ (Feeds, Sitemap & Legal)",
     `- [XML Sitemap](${SITE_URL}/sitemap.xml): वेबसाइट के सभी अनुक्रमित पृष्ठों की सूची।`,
