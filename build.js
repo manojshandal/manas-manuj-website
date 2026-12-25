@@ -1048,8 +1048,8 @@ function loadBooksCatalog() {
       orderUrl: "/?book=shivshakti-tridev-gatha#direct-order",
       detailBtnHi: "पुस्तक का विवरण पढ़ें →",
       detailBtnEn: "Read Book Details →",
-      orderBtnHi: "ऑटोग्राफ कॉपी खरीदें (₹720)",
-      orderBtnEn: "Order Autographed Copy (₹720)"
+      orderBtnHi: "ऑटोग्राफ कॉपी खरीदें (₹800)",
+      orderBtnEn: "Order Autographed Copy (₹800)"
     },
     "sanatan-gaurav-gatha-part-1": {
       badgeHi: "आगामी त्रयी • भाग 1 (खंड 1–6)",
@@ -1585,6 +1585,8 @@ function renderArticlePage(rec, seriesLink, booksCatalog, allRecords, options = 
     <div class="footer-links" style="margin-top:0.4rem;">
       <a href="/legal/privacy-policy" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">${isEn ? "Privacy Policy" : "गोपनीयता नीति (Privacy Policy)"}</a>
       <a href="/legal/terms" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">${isEn ? "Terms & Conditions" : "नियम एवं शर्तें (Terms)"}</a>
+      <a href="/legal/shipping-policy" data-hi="शिपिंग नीति (Shipping)" data-en="Shipping Policy">${isEn ? "Shipping Policy" : "शिपिंग नीति (Shipping)"}</a>
+      <a href="/legal/refund-policy" data-hi="रिफ़ंड नीति (Refund)" data-en="Refund Policy">${isEn ? "Refund Policy" : "रिफ़ंड नीति (Refund)"}</a>
       <a href="/legal/disclaimer" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">${isEn ? "Disclaimer" : "अस्वीकरण (Disclaimer)"}</a>
     </div>
     <p style="font-size:0.88rem; margin-top:0.8rem;" data-hi="© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।" data-en="© 2026 Manas Manuj. All rights reserved.">${isEn ? "© 2026 Manas Manuj. All rights reserved." : "© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।"}</p>
@@ -1887,6 +1889,8 @@ function renderEnglishArticlesIndexPage(enRecords, totalHindiCount) {
     <div class="footer-links" style="margin-top:0.4rem;">
       <a href="/legal/privacy-policy" data-hi="गोपनीयता नीति (Privacy Policy)" data-en="Privacy Policy">Privacy Policy</a>
       <a href="/legal/terms" data-hi="नियम एवं शर्तें (Terms)" data-en="Terms & Conditions">Terms & Conditions</a>
+      <a href="/legal/shipping-policy" data-hi="शिपिंग नीति (Shipping)" data-en="Shipping Policy">Shipping Policy</a>
+      <a href="/legal/refund-policy" data-hi="रिफ़ंड नीति (Refund)" data-en="Refund Policy">Refund Policy</a>
       <a href="/legal/disclaimer" data-hi="अस्वीकरण (Disclaimer)" data-en="Disclaimer">Disclaimer</a>
     </div>
     <p style="font-size:0.88rem; margin-top:0.8rem;" data-hi="© 2026 मानस मनुज। सर्वाधिकार सुरक्षित।" data-en="© 2026 Manas Manuj. All rights reserved.">© 2026 Manas Manuj. All rights reserved.</p>
@@ -2238,7 +2242,7 @@ function injectSeoIntoStaticPages() {
         description: "महा-मंगलाचरण एवं 6 खंडों (109 अध्याय) में रचित काव्य ग्रंथ—श्लोक, दोहा-चौपाई और सरल हिंदी भावार्थ में सृष्टि, आदिशक्ति तथा त्रिदेवों की एकता।",
         offers: {
           "@type": "Offer",
-          price: "720",
+          price: "800",
           priceCurrency: "INR",
           availability: "https://schema.org/InStock",
           url: `${SITE_URL}/?book=shivshakti-tridev-gatha#direct-order`
@@ -4125,7 +4129,7 @@ function buildLlmsTxt(records, enRecords, booksCatalog) {
     `- [XML Sitemap](${SITE_URL}/sitemap.xml): वेबसाइट के सभी अनुक्रमित पृष्ठों की सूची।`,
     `- [RSS Feed](${SITE_URL}/rss.xml): नवीनतम साहित्यिक लेखों का स्वचालित फ़ीड।`,
     `- [Search Index JSON](${SITE_URL}/data/search-index.json): हिंदी, अंग्रेज़ी और हिंग्लिश खोज सूचकांक।`,
-    `- [Privacy Policy](${SITE_URL}/legal/privacy-policy) | [Terms](${SITE_URL}/legal/terms) | [Disclaimer](${SITE_URL}/legal/disclaimer)`,
+    `- [Privacy Policy](${SITE_URL}/legal/privacy-policy) | [Terms](${SITE_URL}/legal/terms) | [Shipping Policy](${SITE_URL}/legal/shipping-policy) | [Refund Policy](${SITE_URL}/legal/refund-policy) | [Disclaimer](${SITE_URL}/legal/disclaimer)`,
     ""
   );
 
